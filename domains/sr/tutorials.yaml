@@ -423,6 +423,121 @@ tutorials:
       command: open-study-questions
     pointer:
       target: details:study-questions
+- tutorial_id: mass-energy-short
+  title: Mass–energy equivalence in fourteen cards
+  category: physics
+  summary: Start in SR-2 and use the teaching tree to find out why a resting
+    body has energy and how heating it changes its mass.
+  sequence: 21
+  domains: [sr]
+  steps:
+  - step_id: frame-sr2
+    title: Find SR-2
+    commentary: Start with Relativistic Particle Mechanics. Keep the graph
+      and Details open as we follow the argument.
+    demonstrate: false
+    actions:
+    - action: {command: set-view, value: both}
+    - action: {command: set-display-scope, value: overview}
+    - action: {command: select, target: 'module:sr.relativistic_mechanics'}
+    - action: {command: set-module-representation, target: 'module:sr.relativistic_mechanics', value: folded}
+    - action: {command: fit, value: selection}
+  - step_id: expand-sr2
+    title: Open up the module
+    commentary: Find Mass–energy equivalence and Momentum four-vector
+      in the expanded module. We’ll use both concepts.
+    demonstrate: false
+    actions:
+    - action: {command: set-module-representation, target: 'module:sr.relativistic_mechanics', value: expanded}
+    - action: {command: fit, value: selection}
+  - step_id: select-mass-energy
+    title: Pick Mass–energy equivalence
+    commentary: A body at rest has no bulk kinetic energy. What energy can it
+      still have?
+    demonstrate: false
+    action: {command: select, target: 'concept:sr.mass_energy_equivalence'}
+  - step_id: synchronise-teaching-tree
+    title: Read with the graph
+    commentary: The Detailed teaching tree follows supporting concepts up to
+      three links away. Fit++ brings them together in the graph.
+    demonstrate: false
+    actions:
+    - action: {command: open-reading-tree, recipe: teaching, depth: three-hops, synchronise: true, open: true}
+    - action: {command: fit, value: context}
+  - step_id: consider-the-box
+    title: Heat a box without moving it
+    commentary: Imagine heating a box without adding matter. It stays at
+      rest. Would the warmer box be harder to accelerate?
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.mass_energy_equivalence.heated_box'}
+  - step_id: distinguish-energies
+    title: Which energy are we comparing?
+    commentary: Compare warming the box with setting it in motion. Only
+      warming it changes how much energy it has in its own rest frame.
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.mass_energy_equivalence.three_energies'}
+  - step_id: follow-opposite-pulses
+    title: Lose energy without a kick
+    commentary: Equal, opposite light pulses carry energy away but leave the
+      emitter at the same speed. A moving observer finds its kinetic energy
+      falls. What must have changed?
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.mass_energy_equivalence.light_emission'}
+  - step_id: read-four-momentum
+    title: Put energy and momentum together
+    commentary: Notice the gold reading marker move to SR-2.5. In this block,
+      find energy divided by the speed of light alongside the three momentum components.
+    demonstrate: false
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      target: 'concept:sr.momentum_four_vector'
+      block: 'block:sr.momentum_four_vector.definition'
+  - step_id: connect-to-physical-energy
+    title: What does work tell us?
+    commentary: Work tells us how energy changes. Conservation and the
+      transformation of four-momentum tell us which energy goes with the momentum.
+    demonstrate: false
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      target: 'concept:sr.momentum_four_vector'
+      block: 'block:sr.momentum_four_vector.energy_physical_input'
+  - step_id: find-the-invariant
+    title: What stays the same between frames?
+    commentary: Energy and momentum each depend on the observer. Combine
+      them as shown in the equation and every inertial observer finds the same mass.
+    demonstrate: false
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      target: 'concept:sr.momentum_four_vector'
+      block: 'block:sr.momentum_four_vector.energy_momentum_relation'
+  - step_id: find-rest-energy
+    title: Set total momentum to zero
+    commentary: In the body’s rest frame the momentum term vanishes.
+      Take the positive root to get the rest energy, \(E_0=Mc^2\).
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.mass_energy_equivalence.rest_frame'}
+  - step_id: choose-the-system
+    title: Where do we draw the boundary?
+    commentary: For the box, include its walls and contents. Internal motion,
+      fields and binding energy all enter the total.
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.mass_energy_equivalence.systems'}
+  - step_id: weigh-trapped-light
+    title: Can light add mass to a box?
+    commentary: Two equal light pulses moving in opposite directions have
+      zero total momentum. Their energies add, so together they have invariant mass.
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.mass_energy_equivalence.trapped_light'}
+  - step_id: calculate-the-mass-gain
+    title: Back to the heated box
+    commentary: The box retains 90 kJ. Divide that energy by \(c^2\) to find
+      the gain in mass. What happens if the box radiates the heat away?
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.mass_energy_equivalence.heating_calculation'}
+
 - tutorial_id: time-dilation
   title: Why moving clocks record less time (part voiced)
   category: physics

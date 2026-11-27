@@ -17,7 +17,7 @@ def test_physics_routes_start_with_quiet_introduction():
     assert physics
     for route in physics:
         intro = route.steps[0]
-        if route.tutorial_id == "time-dilation-short":
+        if route.tutorial_id in {"time-dilation-short", "mass-energy-short"}:
             assert not intro.demonstrate
             assert [item["action"]["command"] for item in intro.actions][-3:] == [
                 "select", "set-module-representation", "fit",
