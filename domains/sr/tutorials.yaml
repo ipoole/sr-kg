@@ -804,3 +804,79 @@ tutorials:
       target: details:study-questions
     demonstrate: false
   author: ''
+
+- tutorial_id: time-dilation-short
+  title: Time dilation in ten cards
+  category: physics
+  summary: Start in SR-1 and follow the teaching tree to compare a travelling
+    clock with the lab clocks that time its ticks.
+  sequence: 31
+  domains: [sr]
+  steps:
+  - step_id: frame-sr1
+    title: Find SR-1
+    commentary: SR-1 is where we’ll look for Time dilation. Keep the graph and
+      Details open as we follow the argument.
+    demonstrate: false
+    actions:
+    - action: {command: set-view, value: both}
+    - action: {command: set-display-scope, value: overview}
+    - action: {command: select, target: 'module:sr.spacetime_foundations'}
+    - action: {command: set-module-representation, target: 'module:sr.spacetime_foundations', value: folded}
+    - action: {command: fit, value: selection}
+  - step_id: expand-sr1
+    title: Open up the module
+    commentary: The expanded module shows Time dilation alongside Lorentz
+      transformations and Spacetime interval.
+    demonstrate: false
+    actions:
+    - action: {command: set-module-representation, target: 'module:sr.spacetime_foundations', value: expanded}
+    - action: {command: fit, value: selection}
+  - step_id: select-time-dilation
+    title: Pick Time dilation
+    commentary: Two ticks on a travelling clock set the question. How much time
+      does that clock record, and how much does the lab assign?
+    demonstrate: false
+    action: {command: select, target: 'concept:sr.time_dilation'}
+  - step_id: synchronise-teaching-tree
+    title: Read with the graph
+    commentary: The Detailed teaching tree follows the concepts behind Time
+      dilation. Synchronising it shows those connections in the graph.
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, depth: two-hops, synchronise: true, open: true}
+  - step_id: compare-the-clocks
+    title: One clock, two lab readings
+    commentary: Follow ticks A and B on the same travelling clock. Why does the
+      lab need two synchronised clocks to time them locally?
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.time_dilation.measurement'}
+  - step_id: follow-the-diagonal
+    title: A longer path for light
+    commentary: In the clock’s own frame the pulse travels straight up and back.
+      In the lab it takes a longer diagonal path at the same speed.
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.time_dilation.light_clock_triangle'}
+  - step_id: read-the-clock-rule
+    title: Which time is longer?
+    commentary: The lab interval is the travelling clock’s reading multiplied
+      by the Lorentz factor. At zero relative speed, the readings agree.
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.time_dilation.definition'}
+  - step_id: try-a-speed
+    title: Ten seconds or eight?
+    commentary: At 0.6c, the factor is 1.25. Which reading is eight seconds,
+      and which is ten?
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.time_dilation.worked_comparison'}
+  - step_id: follow-the-boost-branch
+    title: Check the Lorentz connection
+    commentary: The standard boost mixes time and position. In the travelling
+      clock’s rest frame, both ticks occur at the same position.
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, target: 'concept:sr.lorentz_transformations', block: 'block:sr.lorentz_transformations.boost_formula'}
+  - step_id: reverse-the-comparison
+    title: Can each call the other slow?
+    commentary: Reverse the comparison and you pick ticks on a different clock.
+      Each frame uses its own synchronised network to time them.
+    demonstrate: false
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.time_dilation.reciprocal'}

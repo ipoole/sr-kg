@@ -505,13 +505,17 @@ def test_revised_physics_equations_render_with_real_mathjax(repo_browser_graph, 
 
 @pytest.mark.browser_full  # Dynamic fixture lookup bypasses automatic fixture classification.
 @pytest.mark.parametrize("graph_fixture", ["repo_browser_graph", "mobile_repo_browser_graph"])
-@pytest.mark.parametrize("tutorial_id", ["using-physicskg", "rest-energy-to-sr-foundations", "time-dilation"])
+@pytest.mark.parametrize(
+    "tutorial_id", ["using-physicskg", "rest-energy-to-sr-foundations", "time-dilation", "time-dilation-short"]
+)
 def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
     graph = request.getfixturevalue(graph_fixture)
     page = _open_tutorial(graph, tutorial_id)
     baseline = page.evaluate("kgCaptureTutorialPresentation()")
     personal = page.evaluate("kgPersonalData.getSnapshot()")
     steps = page.evaluate("id => tutorialData.find(t => t.tutorial_id === id).steps", tutorial_id)
+    if tutorial_id == "time-dilation-short":
+        assert len(steps) == 10
     previous_selection = baseline["selection"]
     page.locator("#kg_tutorial_start").click()
     for index, step in enumerate(steps):
@@ -519,7 +523,32 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
         assert page.locator("#kg_tutorial_error").is_hidden(), (step["step_id"], page.locator("#kg_tutorial_error").inner_text())
         assert page.evaluate("kgViewerStateSnapshot().selection.type") != "none"
         selection = page.evaluate("kgViewerStateSnapshot().selection")
-        if tutorial_id != "using-physicskg":
+        if tutorial_id == "time-dilation-short":
+            presentation = page.evaluate("kgCaptureTutorialPresentation()")
+            assert presentation["view"] == "both"
+            module = "sr.spacetime_foundations"
+            if index < 2:
+                assert selection == {"type": "module", "id": module}
+                assert presentation["moduleRepresentation"][module] == ("folded" if index == 0 else "expanded")
+            else:
+                assert selection == {"type": "concept", "id": "sr.time_dilation"}
+            if index >= 3:
+                assert presentation["reading"]["synchronised"] == "teaching"
+                assert presentation["contextRule"]["preset"] == "foundations"
+                assert presentation["contextRule"]["depth"] == "two-hops"
+            action = step.get("action", {})
+            if "block" in action:
+                block_id = action["block"].removeprefix("block:")
+                block = page.locator(f'.kg-reading-teaching [data-content-block-id="{block_id}"]').first
+                assert block.evaluate("el => el.open"), block_id
+                assert block.evaluate("""el => {
+                    const panel = document.getElementById('info_panel');
+                    const y = el.getBoundingClientRect().top;
+                    return y >= panel.getBoundingClientRect().top && y < panel.getBoundingClientRect().bottom;
+                }"""), block_id
+                expected_position = action.get("target", "concept:sr.time_dilation").removeprefix("concept:")
+                assert presentation["reading"]["position"] == expected_position
+        elif tutorial_id != "using-physicskg":
             final_action = (step.get("actions") or [step])[-1]["action"]
             if final_action["command"] in {
                 "open-details-block", "open-details-graphic", "open-details-relationship", "open-study-questions"
