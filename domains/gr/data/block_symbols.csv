@@ -1,0 +1,60 @@
+block_id,symbol_ids
+gr.foundations_and_spacetime_geometry.overview,gr.spacetime_metric gr.inverse_metric_symbol gr.invariant_four_volume gr.line_element_squared
+gr.equivalence_principle.definition,sr.coordinate_acceleration gr.gravitational_response_mass gr.inertial_response_mass gr.gravitational_acceleration
+gr.local_inertial_frame.definition,sr.minkowski_signature gr.spacetime_metric sr.minkowski_metric sr.coordinate_derivative
+gr.local_inertial_frame.authored_3,sr.minkowski_metric gr.spacetime_metric gr.spacetime_coordinates
+gr.freely_falling_observer.definition,gr.four_velocity_symbol gr.spacetime_coordinates sr.proper_time_symbol gr.four_acceleration_symbol gr.covariant_derivative_symbol
+gr.freely_falling_observer.authored_3,gr.four_velocity_symbol gr.spacetime_coordinates sr.proper_time_symbol gr.four_acceleration_symbol gr.christoffel_coefficients
+gr.tidal_gravity.definition,gr.gravitational_acceleration gr.newtonian_potential gr.separation_vector sr.coordinate_acceleration
+gr.tidal_gravity.authored_3,gr.newtonian_potential gr.newton_constant sr.coordinate_acceleration gr.separation_vector gr.gravitational_acceleration
+gr.tidal_gravity.authored_4,gr.riemann_curvature gr.newtonian_potential
+gr.gravity_as_geometry.definition,gr.spacetime_metric
+gr.gravity_as_geometry.authored_5,gr.spacetime_metric gr.riemann_curvature
+gr.metric_tensor.overview,sr.minkowski_metric gr.spacetime_metric gr.spacetime_coordinates
+gr.metric_tensor.definition,gr.spacetime_metric sr.minkowski_signature math.vector_components math.spacetime_indices
+gr.metric_tensor.from_sr_metric,sr.time_coordinate_length sr.light_speed sr.coordinate_time_symbol gr.line_element_squared gr.spacetime_metric gr.spacetime_coordinates
+gr.metric_tensor.line_element_preview,gr.line_element_squared sr.light_speed sr.coordinate_time_symbol
+gr.metric_tensor.not_grid,sr.minkowski_metric gr.spacetime_metric
+gr.inverse_metric.overview,gr.spacetime_metric gr.inverse_metric_symbol
+gr.inverse_metric.definition,gr.inverse_metric_symbol gr.spacetime_metric math.kronecker_delta
+gr.inverse_metric.raising_indices,gr.inverse_metric_symbol gr.spacetime_metric math.kronecker_delta math.spacetime_indices
+gr.inverse_metric.coordinate_dependence,sr.coordinate_time_symbol gr.line_element_squared sr.light_speed gr.inverse_metric_symbol
+gr.volume_element.overview,gr.coordinate_four_volume gr.spacetime_metric gr.metric_determinant gr.invariant_four_volume
+gr.volume_element.definition,gr.metric_determinant gr.spacetime_metric gr.invariant_four_volume gr.coordinate_four_volume
+gr.volume_element.why_needed,gr.jacobian_determinant gr.metric_determinant gr.coordinate_four_volume gr.invariant_four_volume
+gr.volume_element.determinant_role,sr.time_coordinate_length gr.metric_determinant gr.invariant_four_volume sr.coordinate_time_symbol sr.light_speed
+gr.volume_element.not_extra_matter,gr.metric_determinant sr.coordinate_time_symbol gr.invariant_four_volume
+gr.line_element.overview,gr.line_element_squared gr.spacetime_metric
+gr.line_element.definition,gr.line_element_squared gr.spacetime_metric gr.spacetime_coordinates sr.minkowski_signature sr.proper_time_symbol sr.light_speed gr.local_spatial_distance
+gr.line_element.metric_use,gr.spacetime_coordinates sr.proper_time_symbol sr.light_speed gr.spacetime_metric
+gr.line_element.sr_limit,gr.line_element_squared sr.light_speed sr.coordinate_time_symbol gr.local_spatial_distance sr.proper_time_symbol
+gr.line_element.not_global_distance,sr.proper_time_symbol gr.line_element_squared
+gr.proper_time.overview,sr.proper_time_symbol
+gr.proper_time.definition,sr.proper_time_symbol sr.light_speed gr.spacetime_metric gr.spacetime_coordinates sr.minkowski_signature sr.coordinate_time_symbol
+gr.proper_time.worldline_dependence,gr.line_element_squared sr.light_speed sr.coordinate_time_symbol sr.proper_time_symbol sr.minkowski_metric sr.particle_velocity
+gr.proper_time.sr_generalisation,sr.time_coordinate_length sr.proper_time_symbol gr.spacetime_metric sr.coordinate_time_symbol
+gr.proper_time.not_coordinate_time,sr.proper_time_symbol
+gr.null_curve.overview,sr.light_speed sr.coordinate_time_symbol gr.line_element_squared
+gr.null_curve.definition,gr.null_tangent gr.spacetime_coordinates gr.spacetime_metric
+gr.null_curve.lightlike,sr.light_speed sr.coordinate_time_symbol gr.spacetime_metric
+gr.null_curve.cone_boundary,sr.light_speed
+gr.null_curve.not_zero_motion,sr.proper_time_symbol
+gr.causal_structure.overview,gr.spacetime_metric
+gr.causal_structure.local_to_global,gr.spacetime_metric
+gr.local_flatness.overview,gr.spacetime_metric sr.minkowski_metric
+gr.local_flatness.definition,gr.spacetime_coordinates gr.spacetime_metric sr.minkowski_metric sr.coordinate_derivative
+gr.local_flatness.equivalence_principle,gr.riemann_curvature gr.spacetime_metric
+gr.metric_signature.overview,sr.minkowski_signature
+gr.metric_signature.definition,sr.minkowski_metric sr.minkowski_signature
+gr.metric_signature.alternative,sr.time_coordinate_length sr.light_speed sr.coordinate_time_symbol gr.spacetime_metric gr.four_velocity_symbol
+gr.metric_signature.units,sr.minkowski_signature gr.spacetime_metric gr.christoffel_coefficients
+gr.metric_signature.warning,sr.minkowski_signature gr.riemann_curvature
+gr.equivalence_principle.graphic,sr.coordinate_acceleration gr.gravitational_acceleration
+gr.inverse_metric.graphic,gr.spacetime_metric gr.inverse_metric_symbol math.kronecker_delta
+gr.line_element.graphic,gr.line_element_squared
+gr.local_inertial_frame.graphic,gr.spacetime_coordinates sr.time_coordinate_length
+gr.metric_signature.graphic,sr.minkowski_signature
+gr.metric_tensor.graphic,gr.spacetime_metric
+gr.null_curve.graphic,gr.line_element_squared
+gr.proper_time.graphic,sr.proper_time_symbol
+gr.volume_element.graphic,gr.metric_determinant gr.invariant_four_volume
