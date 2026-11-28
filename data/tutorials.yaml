@@ -3,424 +3,171 @@ tutorials:
 - tutorial_id: using-physicskg
   title: Using PhysicsKG
   category: interface
-  summary: See how Selection, Context and the displayed graph work together.
+  summary: Move from the Home map to a concept. Try the graph, Details, reading trees and study tools.
   sequence: 10
-  domains:
-  - sr
-  - math
+  domains: [sr, math]
   steps:
   - step_id: see-the-whole-map
-    title: See the whole map
-    commentary: PhysicsKG begins as a map of subject modules. Folded modules let you see the wood before the trees;
-      Fit frames the displayed graph.
+    title: Start at Home
+    commentary: Home gives you the starting map. Use Next to follow the tour,
+      Explore to try things yourself, Resume to return, or Exit to leave.
     demonstrate: false
-    actions:
-    - action:
-        command: select
-        target: module:sr.spacetime_foundations
-      pointer:
-        target: narration
-      pause_ms: 0
-    - action:
-        command: set-all-module-representations
-        value: folded
-      pointer:
-        target: narration
-      pause_ms: 0
-    - action:
-        command: set-display-scope
-        value: overview
-      pointer:
-        target: control:display-scope
-      pause_ms: 0
-    - action:
-        command: set-view
-        value: graph
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: set-context
-        preset: derivation
-        depth: one-hop
-      pointer:
-        target: control:context
-      pause_ms: 0
-    - action:
-        command: fit
-        value: displayed
-      pointer:
-        target: control:fit
-  - step_id: select-a-module
-    demonstrate: true
-    title: Select a module
-    commentary: Modules organise the landscape into coherent subjects. Selecting SR-2 makes it the subject in the
-      graph; Details follows the same selection.
-    action:
-      command: select
-      target: module:sr.relativistic_mechanics
-    pointer:
-      target: graph:module:sr.relativistic_mechanics
-  - step_id: choose-the-pane
-    demonstrate: true
-    title: Choose what occupies the screen
-    commentary: View chooses Graph, Details or Both. These actions demonstrate each; changing panes preserves the
-      selection, graph mode and reading state.
-    actions:
-    - action:
-        command: set-view
-        value: details
-      pointer:
-        target: control:view
-      pause_ms: 3000
-    - action:
-        command: set-view
-        value: both
-      pointer:
-        target: control:view
-      pause_ms: 3000
-    - action:
-        command: set-view
-        value: graph
-      pointer:
-        target: control:view
+    action: {command: home}
   - step_id: reveal-the-concepts
+    title: Select, expand and fit SR-2
+    commentary: Select SR-2, then expand it to reveal its concepts.
+      Fit selection brings the whole module into view.
     demonstrate: true
-    title: Reveal its concepts
-    commentary: The plus control expands a module in place. Its concepts appear inside the same persistent area
-      of the map. The tutorial then frames those concepts clear of this card.
     actions:
-    - action:
-        command: set-module-representation
-        target: module:sr.relativistic_mechanics
-        value: expanded
-      pointer:
-        target: control:module-fold:sr.relativistic_mechanics
-    - action:
-        command: fit
-        value: selection
-      pointer:
-        target: control:fit
-  - step_id: overview-across-subjects
+    - action: {command: set-view, value: graph}
+      pointer: {target: 'control:view'}
+      pause_ms: 600
+    - action: {command: select, target: 'module:sr.relativistic_mechanics'}
+      pointer: {target: 'graph:module:sr.relativistic_mechanics'}
+      pause_ms: 800
+    - action: {command: set-module-representation, target: 'module:sr.relativistic_mechanics', value: expanded}
+      pointer: {target: 'control:module-fold:sr.relativistic_mechanics'}
+      pause_ms: 750
+    - action: {command: fit, value: selection}
+      pointer: {target: 'control:fit'}
+  - step_id: choose-the-pane
+    title: Both, Graph or Details
+    commentary: View changes what you can see. Watch the same selection
+      in Both, Graph and Details.
     demonstrate: true
-    title: See the wood and the trees
-    commentary: Overview combines open and folded modules. Here SR and Maths are expanded while GR stays folded.
-      Derivation links connect concepts within each open module; between modules, summary links stop at the module boundaries.
-      Module titles remain visible below their concepts.
     actions:
-    - action:
-        command: set-module-representation
-        target: module:sr.spacetime_foundations
-        value: expanded
-      pointer:
-        target: control:module-fold:sr.spacetime_foundations
-    - action:
-        command: set-module-representation
-        target: module:sr.variational_and_field_theory
-        value: expanded
-      pointer:
-        target: control:module-fold:sr.variational_and_field_theory
-    - action:
-        command: set-module-representation
-        target: module:sr.electromagnetic_structure_gauge_and_stress_energy
-        value: expanded
-      pointer:
-        target: control:module-fold:sr.electromagnetic_structure_gauge_and_stress_energy
-    - action:
-        command: set-module-representation
-        target: module:sr.field_dynamics_conservation_and_radiation
-        value: expanded
-      pointer:
-        target: control:module-fold:sr.field_dynamics_conservation_and_radiation
-    - action:
-        command: set-module-representation
-        target: module:math.m01_manifolds_and_coordinates
-        value: expanded
-      pointer:
-        target: control:module-fold:math.m01_manifolds_and_coordinates
-    - action:
-        command: set-module-representation
-        target: module:math.m02_tensor_calculus
-        value: expanded
-      pointer:
-        target: control:module-fold:math.m02_tensor_calculus
-    - action:
-        command: fit
-        value: displayed
-      pointer:
-        target: control:fit
-  - step_id: return-to-one-module
-    demonstrate: true
-    title: Take a closer look
-    commentary: The tutorial brings SR-2 back into view. Expanding other modules has not moved its concepts or changed
-      the selection. Next, compare how the graph modes treat the same map.
-    action:
-      command: fit
-      value: selection
-    pointer:
-      target: control:fit
-  - step_id: choose-graph-emphasis
-    demonstrate: true
-    title: Choose how the graph is treated
-    commentary: Overview shows the whole map with internal concept links and module summaries. Context + background emphasises the selected context;
-      Context only omits the background. Selecting something never changes this choice automatically.
-    actions:
-    - action:
-        command: set-display-scope
-        value: overview
-      pointer:
-        target: control:display-scope
-      pause_ms: 3000
-    - action:
-        command: set-display-scope
-        value: context
-      pointer:
-        target: control:display-scope
-      pause_ms: 3000
-    - action:
-        command: set-display-scope
-        value: full
-      pointer:
-        target: control:display-scope
+    - action: {command: set-view, value: both}
+      pointer: {target: 'control:view'}
+      pause_ms: 2000
+    - action: {command: set-view, value: graph}
+      pointer: {target: 'control:view'}
+      pause_ms: 2000
+    - action: {command: set-view, value: details}
+      pointer: {target: 'control:view'}
   - step_id: preview-a-concept
+    title: Hover, then select
+    commentary: Hover over Momentum four-vector to preview it. Selecting it
+      makes it the subject of the graph and Details.
     demonstrate: true
-    title: Preview without selecting
-    commentary: On a pointer device, hovering over a concept previews it without changing Selection. PhysicsKG demonstrates
-      that preview here.
-    action:
-      command: show-graph-concept-hover
-      target: concept:sr.momentum_four_vector
-    pointer:
-      target: graph:concept:sr.momentum_four_vector
-  - step_id: select-a-concept
-    demonstrate: true
-    title: Select a concept
-    commentary: Selection gives the viewer a subject. Here, momentum four-vector becomes the subject shown in the
-      graph and Details.
-    action:
-      command: select
-      target: concept:sr.momentum_four_vector
-    pointer:
-      target: graph:concept:sr.momentum_four_vector
-  - step_id: choose-connections
-    demonstrate: true
-    title: Choose a Context
-    commentary: Context chooses which relationships to follow from the selection. Connections gives a broad one-hop
-      neighbourhood.
-    action:
-      command: set-context
-      preset: connections
-      depth: one-hop
-    pointer:
-      target: control:context
+    actions:
+    - action: {command: set-view, value: graph}
+      pointer: {target: 'control:view'}
+      pause_ms: 600
+    - action: {command: show-graph-concept-hover, target: 'concept:sr.momentum_four_vector'}
+      pointer: {target: 'graph:concept:sr.momentum_four_vector'}
+      pause_ms: 1500
+    - action: {command: select, target: 'concept:sr.momentum_four_vector'}
+      pointer: {target: 'graph:concept:sr.momentum_four_vector'}
   - step_id: show-the-context
-    demonstrate: true
-    title: See the context clearly
-    commentary: Context only hides the background graph while leaving the selected concept and its context visible.
-    action:
-      command: set-display-scope
-      value: context
-    pointer:
-      target: control:display-scope
-  - step_id: frame-the-result
-    demonstrate: true
-    title: Frame the result
-    commentary: Fit context adjusts the camera around the context without changing Selection, Context or the graph
-      itself.
-    action:
-      command: fit
-      value: context
-    pointer:
-      target: control:fit
-  - step_id: preview-a-relationship
-    demonstrate: true
-    title: Preview a relationship
-    commentary: On a pointer device, hovering over an edge emphasises it and explains the relationship. On touch
-      devices, tapping an edge opens its details.
-    action:
-      command: show-graph-edge-hover
-      target: edge:sr.momentum_four_vector|DERIVES_FROM|sr.velocity_four_vector
-    pointer:
-      target: graph:edge:sr.momentum_four_vector|DERIVES_FROM|sr.velocity_four_vector
-  - step_id: return-to-the-map
-    demonstrate: true
-    title: Return to the full map
-    commentary: Context + background restores the wider map. The same Selection and Context remain active, so changing
-      this axis does not silently change them.
-    action:
-      command: set-display-scope
-      value: full
-    pointer:
-      target: control:display-scope
-  - step_id: search-for-lorentz-transformations
-    demonstrate: true
-    title: Search across PhysicsKG
-    commentary: Search finds concepts and modules by identifier, title or authored text. PhysicsKG enters this query
-      and displays the matches.
-    action:
-      command: search
-      query: Lorentz transformations
-    pointer:
-      target: control:search
-  - step_id: choose-a-search-result
-    demonstrate: true
-    title: Choose a result
-    commentary: Selecting a search result changes Selection exactly as selecting its node in the graph would.
-    action:
-      command: select
-      target: concept:sr.lorentz_transformations
-    pointer:
-      target: search:concept:sr.lorentz_transformations
-  - step_id: inspect-details
-    title: Read the Details
-    commentary: Details develops the selected concept in authored blocks. Contents and folded headings help you
-      move through a longer explanation.
+    title: See the foundations
+    commentary: Foundations shows the ideas this concept builds on directly.
+      Context + background keeps the map. Context only clears it away.
     demonstrate: true
     actions:
-    - action:
-        command: close-search
-      pointer:
-        target: control:search
-      pause_ms: 0
-    - action:
-        command: set-view
-        value: details
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: open-details-block
-        target: block:sr.lorentz_transformations.overview
-      pointer:
-        target: details:block:sr.lorentz_transformations.overview
-  - step_id: inspect-a-derivation-tree
-    demonstrate: true
-    title: Follow an idea back to its foundations
-    commentary: Open Mass-energy equivalence and its Derived from section. Full tree includes earlier foundations
-      as well as the immediate inputs. Read the explanations beside the links to see why each connection matters.
-    actions:
-    - action:
-        command: select
-        target: concept:sr.mass_energy_equivalence
-      pointer:
-        target: details:heading
-    - action:
-        command: open-details-relationship
-        value: derived-from
-      pointer:
-        target: details:heading
-    - action:
-        command: set-relationship-full-tree
-        value: derived-from
-        full_tree: true
-      pointer:
-        target: details:derived-from-full-tree
-  - step_id: show-the-derivation-in-graph
-    demonstrate: true
-    title: Turn the reading into a graph
-    commentary: Briefly show Both to see the reading and graph controls together. Choose Context only, then Show in graph.
-      This shortcut sets Derivation and Transitive depth and
-      fits the context automatically. Switch to Graph for more room, then fit again to frame the concepts.
-    actions:
-    - action:
-        command: set-view
-        value: both
-      pointer:
-        target: control:view
-    - action:
-        command: set-display-scope
-        value: context
-      pointer:
-        target: control:display-scope
-    - action:
-        command: show-relationship-in-graph
-        preset: derivation
-        full_tree: true
-      pointer:
-        target: details:derived-from-show-graph
-    - action:
-        command: set-view
-        value: graph
-      pointer:
-        target: control:view
-    - action:
-        command: fit
-        value: context
-      pointer:
-        target: control:fit
-  - step_id: show-a-derivation-tree
-    demonstrate: true
-    title: Bring the tree together with Fit++
-    commentary: After Fit context, the button becomes Fit++. Press it to bring the context concepts closer together.
-      You can adjust these positions while exploring; navigating away restores the saved layout.
-    action:
-      command: fit
-      value: context
-    pointer:
-      target: control:fit
-  - step_id: open-a-reading-tree
-    title: Follow explanations without leaving the page
-    commentary: Reading trees gather the original content of supporting concepts beneath your selected topic.
-      The Teaching tree includes definitions, explanations, intuition and examples. It starts at three hops;
-      you can choose a smaller depth or extend to Full tree.
-    demonstrate: false
-    actions:
-    - action:
-        command: select
-        target: concept:sr.mass_energy_equivalence
-      pointer:
-        target: narration
-      pause_ms: 0
-    - action:
-        command: set-view
-        value: details
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: open-reading-tree
-        recipe: teaching
-        depth: three-hops
-      pointer:
-        target: details:reading-tree:teaching
-  - step_id: open-a-reading-support
-    demonstrate: true
-    title: Read a supporting concept in place
-    commentary: Four-momentum supports the mass-energy argument. The text explains why the connection matters,
-      and the expanded concept offers its own blocks. These are the original blocks, so reading marks and personal
-      notes are shared wherever you encounter them. Explore lets you open any block for yourself.
-    action:
-      command: open-reading-tree
-      recipe: teaching
-      target: concept:sr.momentum_four_vector
-    pointer:
-      target: details:reading-concept:teaching:sr.momentum_four_vector
-  - step_id: locate-your-reading-on-the-graph
-    demonstrate: true
-    title: Keep your place on the map
-    commentary: Synchronise graph sets the tree's context and depth, reveals its concepts and fits them.
-      Mass-energy equivalence remains selected. The amber ring marks four-momentum, where we are reading.
-      Opening further supports moves that ring without moving the selection or camera.
-    actions:
-    - action:
-        command: open-reading-tree
-        recipe: teaching
-        synchronise: true
-      pointer:
-        target: details:reading-sync:teaching
+    - action: {command: set-context, preset: foundations, depth: one-hop}
+      pointer: {target: 'control:context'}
+      pause_ms: 600
+    - action: {command: set-display-scope, value: full}
+      pointer: {target: 'control:display-scope'}
       pause_ms: 1200
-    - action:
-        command: set-view
-        value: graph
-      pointer:
-        target: graph:concept:sr.momentum_four_vector
-  - step_id: continue-your-study
+    - action: {command: set-display-scope, value: context}
+      pointer: {target: 'control:display-scope'}
+  - step_id: preview-a-relationship
+    title: See what a link means
+    commentary: Expand the context, then use Fit++ to bring the concepts
+      together. Hover over an arrow to read why it links them.
     demonstrate: true
-    title: Continue your study
-    commentary: Tools contains study questions, reading progress, notes, layouts and portable personal data. This
-      tutorial only points them out; it does not change your study record.
+    actions:
+    - action: {command: expand-context-modules}
+      pointer: {target: 'control:expand-context'}
+      pause_ms: 500
+    - action: {command: fit, value: context}
+      pointer: {target: 'control:fit'}
+      pause_ms: 500
+    - action: {command: fit, value: context}
+      pointer: {target: 'control:fit'}
+      pause_ms: 500
+    - action: {command: show-graph-edge-hover, target: 'edge:sr.momentum_four_vector|DERIVES_FROM|sr.velocity_four_vector'}
+      pointer: {target: 'graph:edge:sr.momentum_four_vector|DERIVES_FROM|sr.velocity_four_vector'}
+  - step_id: find-by-search
+    title: Jump to a concept with Search
+    commentary: Search for SR-2.6 and choose Mass-energy equivalence.
+      Fit++ frames the new selection and its foundations.
+    demonstrate: true
+    actions:
+    - action: {command: search, query: SR-2.6}
+      pointer: {target: 'control:search'}
+      pause_ms: 1200
+    - action: {command: select, target: 'concept:sr.mass_energy_equivalence'}
+      pointer: {target: 'search:concept:sr.mass_energy_equivalence'}
+      pause_ms: 600
+    - action: {command: close-search}
+      pointer: {target: 'control:search'}
+      pause_ms: 0
+    - action: {command: set-context, preset: foundations, depth: two-hops}
+      pointer: {target: 'control:context'}
+      pause_ms: 0
+    - action: {command: fit, value: context}
+      pointer: {target: 'control:fit'}
+      pause_ms: 400
+    - action: {command: fit, value: context}
+      pointer: {target: 'control:fit'}
+  - step_id: inspect-details
+    title: Open a graphic in Details
+    commentary: Switch to Details and open the graphic. It shows why the energy term
+      remains even when momentum is zero.
+    demonstrate: true
+    actions:
+    - action: {command: set-view, value: details}
+      pointer: {target: 'control:view'}
+      pause_ms: 600
+    - action: {command: open-details-graphic}
+      pointer: {target: 'details:graphic'}
+  - step_id: open-a-clarification
+    title: Unfold a clarification
+    commentary: In “Light leaves without a kick”, open the clarification to see
+      the calculation behind the two light pulses.
+    demonstrate: false
     action:
-      command: show-tools-section
-      value: study
-    pointer:
-      target: control:tools
+      command: open-details-block
+      target: 'block:sr.mass_energy_equivalence.light_emission'
+      first_clarification: true
+  - step_id: open-a-reading-tree
+    title: Bring the teaching graph together
+    commentary: The Detailed teaching tree gathers supporting concepts. Synchronise
+      graph shows the same connections. Fit++ brings them closer together.
+    demonstrate: true
+    actions:
+    - action: {command: open-reading-tree, recipe: teaching, depth: three-hops}
+      pointer: {target: 'details:reading-tree:teaching'}
+      pause_ms: 800
+    - action: {command: open-reading-tree, recipe: teaching, synchronise: true}
+      pointer: {target: 'details:reading-sync:teaching'}
+      pause_ms: 600
+    - action: {command: fit, value: context}
+      pointer: {target: 'control:fit'}
+  - step_id: open-a-reading-support
+    title: See where you are reading
+    commentary: Open the four-momentum branch. The gold ring follows your reading
+      while Mass-energy equivalence stays selected.
+    demonstrate: true
+    action: {command: open-reading-tree, recipe: teaching, target: 'concept:sr.momentum_four_vector'}
+    pointer: {target: 'details:reading-concept:teaching:sr.momentum_four_vector'}
+  - step_id: try-study-questions
+    title: Test your understanding
+    commentary: Study Questions let you check what you understood about a
+      concept. Use Explore if you want to try one now.
+    demonstrate: true
+    actions:
+    - action: {command: set-view, value: details}
+      pointer: {target: 'control:view'}
+      pause_ms: 600
+    - action: {command: open-study-questions}
+      pointer: {target: 'details:study-questions'}
+  - step_id: continue-your-study
+    title: Find your study tools
+    commentary: Tools brings together questions, reading progress, notes and
+      layouts. Explore to try them, or Exit to return to where you started.
+    demonstrate: true
+    action: {command: show-tools-section, value: study}
+    pointer: {target: 'control:tools'}
