@@ -22,6 +22,8 @@ def installation(tmp_path):
     manifest["domains_root"] = str(ROOT / "domains")
     (data / "manifest.yaml").write_text(yaml.safe_dump(manifest))
     route = load_knowledge_base(data, include_graphics=False).tutorials[0].to_viewer_data()
+    for step in route["steps"]:
+        step.pop("audio", None)
     route["author"] = "A physics teacher"
     route["steps"][0]["demonstrate"] = False
     package = tmp_path / "tutorial.json"
@@ -100,7 +102,7 @@ def test_stored_zip_install_and_missing_domains_are_inferred(installation):
 
 
 
-def test_voiced_zip_installs_into_moving_clocks_catalogue_and_builds(installation, tmp_path):
+def test_voiced_zip_installs_into_domain_catalogue_and_builds(installation, tmp_path):
     import hashlib
     import io
     import wave
@@ -112,7 +114,7 @@ def test_voiced_zip_installs_into_moving_clocks_catalogue_and_builds(installatio
     manifest["domains_root"] = str(domains)
     (data / "manifest.yaml").write_text(yaml.safe_dump(manifest))
     moving = next(t for t in load_knowledge_base(data, include_graphics=False).tutorials
-                  if t.tutorial_id == "time-dilation")
+                  if t.tutorial_id == "time-dilation-short")
     assert moving.source.is_relative_to(domains)
     route = moving.to_viewer_data()
     stream = io.BytesIO()
