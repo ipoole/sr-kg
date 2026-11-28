@@ -7,7 +7,7 @@ import tarfile
 import pytest
 
 from srkg.site_deployment import (
-    ACKNOWLEDGMENT_FILES, GUIDE_FILES, SITE_FILES, assemble, digest, extract_verified, make_package, read_package, safe_path,
+    ACKNOWLEDGMENT_FILES, GUIDE_FILES, HERO_FILES, SITE_FILES, assemble, digest, extract_verified, make_package, read_package, safe_path,
     validate_site,
 )
 
@@ -87,7 +87,7 @@ def test_preview_cannot_accidentally_bootstrap_empty_release(source):
 def test_preview_preserves_a_release_without_optional_pages(source, tmp_path):
     root, viewer = source
     previous = assemble(root, viewer, 'release')
-    for name in (*GUIDE_FILES, *ACKNOWLEDGMENT_FILES):
+    for name in (*GUIDE_FILES, *ACKNOWLEDGMENT_FILES, *HERO_FILES):
         previous.pop(name)
     # Earlier pages contain no navigation links to these newer pages.
     for name in previous:
@@ -108,6 +108,13 @@ def test_guide_preview_requires_its_images(source):
     preview.pop('preview/guide/phone-both.png')
     with pytest.raises(ValueError, match='Broken local link'):
         validate_site(preview)
+
+
+def test_homepage_capture_requires_both_sizes(source):
+    files = assemble(*source, 'release')
+    files.pop('hero/time-dilation-phone.png')
+    with pytest.raises(ValueError, match='hero/time-dilation-phone.png'):
+        validate_site(files)
 
 
 def test_acknowledgments_cannot_lose_its_licence_texts(source):

@@ -20,15 +20,15 @@ BASE_SITE_FILES = (
     'index.html', 'privacy.html', 'terms.html', 'site.css', 'favicon.svg',
     'favicon-32.png', 'favicon.ico', 'apple-touch-icon.png',
     'physicskg-logo-120.png', 'robots.txt', 'sitemap.xml', 'CNAME',
-    'hero/time-dilation.png', 'hero/time-dilation-phone.png',
 )
+HERO_FILES = ('hero/time-dilation.png', 'hero/time-dilation-phone.png')
 GUIDE_FILES = (
     'user-guide.html', 'guide/overview.png', 'guide/module-details.png',
     'guide/clarifications-notes.png', 'guide/phone-both.png', 'guide/reading-tree.png',
 )
 # Optional in older archives; include them in every newly assembled channel.
 ACKNOWLEDGMENT_FILES = ('acknowledgments.html', 'third-party-notices.txt')
-SITE_FILES = BASE_SITE_FILES + GUIDE_FILES + ACKNOWLEDGMENT_FILES
+SITE_FILES = BASE_SITE_FILES + HERO_FILES + GUIDE_FILES + ACKNOWLEDGMENT_FILES
 PREVIEW_SITE_FILES = GUIDE_FILES + ACKNOWLEDGMENT_FILES + (
     'site.css', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png',
     'physicskg-logo-120.png',
@@ -67,6 +67,8 @@ def validate_site(files: dict[str, bytes]) -> None:
     # packages must remain readable as the base for preview updates and rollbacks.
     required = {*BASE_SITE_FILES, 'output/PhysicsKG.html',
                 'output/interactive_graph.html', 'output/lib/bindings/utils.js'}
+    if any(name in files for name in HERO_FILES):
+        required.update(HERO_FILES)
     missing = required - files.keys()
     if missing:
         raise ValueError(f'Missing site files: {sorted(missing)}')
