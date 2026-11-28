@@ -27,78 +27,58 @@
 
   <main>
     <section class="hero site-shell" aria-labelledby="hero-title">
-      <div>
+      <div class="hero-heading">
         <p class="eyebrow">Study physics through visually connected concepts</p>
         <h1 id="hero-title">PhysicsKG</h1>
-        <a class="release-badge" href="#new-in-v5">New: version 5.0</a>
+        <a class="release-badge" href="#new-in-v5">New in version 5.1</a>
         <p class="hero-tagline">An Atlas of Physics Knowledge</p>
-        <p class="hero-copy">
-          Explore the ideas of special and general relativity as a navigable
-          knowledge graph. See the broad structure through teaching modules,
-          then open individual concepts for equations, explanations, graphics,
-          historical context and study questions.
-        </p>
-        <div class="hero-actions">
-          <a class="button" href="output/PhysicsKG.html">Explore PhysicsKG</a>
+      </div>
+
+      <p class="hero-copy">
+        Explore the ideas of special and general relativity as a navigable
+        knowledge graph. See the broad structure through teaching modules,
+        then open individual concepts for equations, explanations, graphics,
+        historical context and study questions.
+      </p>
+
+      <div class="hero-actions">
+        <a class="button hero-primary" href="output/PhysicsKG.html">Explore PhysicsKG</a>
+        <div class="hero-followup">
           <a class="button" href="output/PhysicsKG.html?tutorial=using-physicskg">Launch guided tutorial</a>
           <a class="text-link" href="user-guide.html">User guide</a>
         </div>
       </div>
 
-      <figure class="atlas-figure" aria-label="A stylised network of connected physics concepts">
-        <svg viewBox="0 0 520 460" role="img" aria-labelledby="atlas-title atlas-description">
-          <title id="atlas-title">PhysicsKG knowledge map</title>
-          <desc id="atlas-description">Connected modules and concepts arranged as a branching knowledge graph.</desc>
-          <g fill="none" stroke-linecap="round">
-            <path d="M258 230 C205 195 169 148 120 96 M258 230 C337 187 383 134 432 83 M258 230 C345 240 397 287 445 345 M258 230 C207 281 159 330 97 377" stroke="#c4d3d9" stroke-width="8"/>
-            <path d="M120 96 C158 109 178 135 190 168 M432 83 C407 124 388 153 363 174 M445 345 C400 334 372 313 349 287 M97 377 C126 337 153 311 183 291" stroke="#d9e5e8" stroke-width="5"/>
-            <path d="M258 230 L190 168 L120 96" stroke="#247da2" stroke-width="3"/>
-            <path d="M258 230 L363 174 L432 83" stroke="#df7830" stroke-width="3"/>
-            <path d="M258 230 L349 287 L445 345" stroke="#3b9b64" stroke-width="3"/>
-            <path d="M258 230 L183 291 L97 377" stroke="#e0ae25" stroke-width="3"/>
-          </g>
-          <g stroke="#123e5a" stroke-width="4">
-            <rect x="205" y="186" width="106" height="88" rx="22" fill="#e8f2f6"/>
-            <rect x="76" y="60" width="88" height="72" rx="18" fill="#e7f2f7"/>
-            <rect x="388" y="47" width="88" height="72" rx="18" fill="#f8e8df"/>
-            <rect x="401" y="309" width="88" height="72" rx="18" fill="#e7f3e9"/>
-            <rect x="53" y="341" width="88" height="72" rx="18" fill="#fbf2d8"/>
-          </g>
-          <g fill="#123e5a" font-family="Arial, sans-serif" text-anchor="middle">
-            <text x="258" y="225" font-size="16" font-weight="700">SPACETIME</text>
-            <text x="258" y="247" font-size="13">AND GRAVITY</text>
-            <text x="120" y="91" font-size="13" font-weight="700">SYMMETRY</text>
-            <text x="120" y="111" font-size="12">11 concepts</text>
-            <text x="432" y="78" font-size="13" font-weight="700">CURVATURE</text>
-            <text x="432" y="98" font-size="12">7 concepts</text>
-            <text x="445" y="340" font-size="13" font-weight="700">FIELDS</text>
-            <text x="445" y="360" font-size="12">8 concepts</text>
-            <text x="97" y="372" font-size="13" font-weight="700">MANIFOLDS</text>
-            <text x="97" y="392" font-size="12">6 concepts</text>
-          </g>
-          <g fill="#ffffff" stroke="#123e5a" stroke-width="3">
-            <circle cx="190" cy="168" r="14"/>
-            <circle cx="363" cy="174" r="14"/>
-            <circle cx="349" cy="287" r="14"/>
-            <circle cx="183" cy="291" r="14"/>
-          </g>
-        </svg>
+      <ul class="hero-stats" aria-label="PhysicsKG at a glance">
+        <li><strong>114</strong> concepts</li>
+        <li><strong>306</strong> connections</li>
+        <li><strong>539</strong> study questions</li>
+      </ul>
+
+      <figure class="hero-capture">
+        <picture>
+          <source media="(max-width: 760px)" srcset="hero/time-dilation-phone.png" width="392" height="780">
+          <img src="hero/time-dilation.png" width="1317" height="821"
+               alt="PhysicsKG shows the six concepts behind time dilation and a light-clock diagram comparing the pulse’s shorter vertical path with its longer diagonal path in the lab.">
+        </picture>
       </figure>
     </section>
 
     <section id="new-in-v5" class="release-highlight site-shell" aria-labelledby="release-title">
       <div>
-        <p class="eyebrow">PhysicsKG 5.0.1</p>
+        <p class="eyebrow">PhysicsKG 5.1</p>
         <h2 id="release-title">Read connected ideas together</h2>
         <p>Open supporting explanations inside a reading tree, with the graph showing where you are. Version 5 brings expanded teaching content and illustrations across special relativity, general relativity and supporting mathematics.</p>
         <ul>
           <li><strong>Reading trees:</strong> follow a derivation or a detailed teaching route without leaving the page.</li>
+          <li><strong>Make your own tutorials.</strong> Record viewer actions and add voice narration card by card, then share the whole tutorial as one ZIP.</li>
           <li><strong>Clearer teaching:</strong> worked reasoning, physical intuition and local clarifications.</li>
           <li><strong>Illustrations in the text:</strong> recognise a folded block’s figure, then open it for the full picture and caption.</li>
         </ul>
         <div class="hero-actions">
           <a class="button" href="output/PhysicsKG.html?tutorial=using-physicskg">Take the guided tour</a>
           <a class="text-link" href="user-guide.html#reading-trees">Read about reading trees</a>
+          <a class="text-link" href="user-guide.html#create-a-tutorial">Create a tutorial</a>
         </div>
       </div>
       <figure>

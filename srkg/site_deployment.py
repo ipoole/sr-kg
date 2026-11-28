@@ -20,6 +20,7 @@ BASE_SITE_FILES = (
     'index.html', 'privacy.html', 'terms.html', 'site.css', 'favicon.svg',
     'favicon-32.png', 'favicon.ico', 'apple-touch-icon.png',
     'physicskg-logo-120.png', 'robots.txt', 'sitemap.xml', 'CNAME',
+    'hero/time-dilation.png', 'hero/time-dilation-phone.png',
 )
 GUIDE_FILES = (
     'user-guide.html', 'guide/overview.png', 'guide/module-details.png',
