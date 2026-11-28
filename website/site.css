@@ -85,12 +85,20 @@ a:focus-visible {
 }
 
 .hero {
-  align-items: center;
   display: grid;
-  gap: clamp(36px, 7vw, 92px);
-  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
-  min-height: 580px;
-  padding: 54px 0 92px;
+  gap: 24px clamp(24px, 4vw, 56px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "heading copy"
+    "heading actions"
+    "stats stats"
+    "capture capture";
+  padding-block: 48px 64px;
+}
+
+.hero-heading {
+  grid-area: heading;
+  align-self: center;
 }
 
 .eyebrow {
@@ -126,17 +134,54 @@ h1 {
 }
 
 .hero-copy {
+  grid-area: copy;
+  align-self: end;
   font-size: 1.08rem;
-  margin: 24px 0 0;
+  margin: 0;
   max-width: 590px;
 }
 
-.hero-actions {
+.hero-actions,
+.hero-followup {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
+}
+
+.hero-actions {
   margin-top: 32px;
+}
+
+.hero > .hero-actions {
+  grid-area: actions;
+  align-self: start;
+  margin-top: 0;
+}
+
+.hero-stats {
+  grid-area: stats;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  color: var(--muted);
+  font-size: clamp(0.75rem, 2.1vw, 1rem);
+  line-height: 1.25;
+  list-style: none;
+  margin: 0;
+  padding: 10px 0;
+  text-align: center;
+}
+
+.hero-stats li + li {
+  border-inline-start: 1px solid var(--line);
+}
+
+.hero-stats strong {
+  display: block;
+  color: var(--ink-deep);
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  font-variant-numeric: tabular-nums;
 }
 
 .button {
@@ -163,20 +208,19 @@ h1 {
   font-weight: 700;
 }
 
-.atlas-figure {
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid rgba(158, 181, 190, 0.65);
-  border-radius: 42% 58% 52% 48% / 43% 39% 61% 57%;
+.hero-capture {
+  grid-area: capture;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   box-shadow: var(--shadow);
   margin: 0;
-  padding: 9%;
-  transform: rotate(1.5deg);
+  overflow: hidden;
 }
 
-.atlas-figure svg {
+.hero-capture img {
   display: block;
   height: auto;
-  transform: rotate(-1.5deg);
   width: 100%;
 }
 
@@ -348,14 +392,27 @@ code {
   }
 
   .hero {
-    grid-template-columns: 1fr;
-    padding: 36px 0 68px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "primary" "stats" "capture" "followup" "copy";
+    padding-block: 36px 56px;
   }
 
-  .atlas-figure {
-    margin: 0 auto;
-    max-width: 430px;
-    order: -1;
+  .hero > .hero-actions {
+    display: contents;
+  }
+
+  .hero-primary {
+    grid-area: primary;
+    justify-self: start;
+  }
+
+  .hero-followup {
+    grid-area: followup;
+  }
+
+  .hero-capture {
+    justify-self: center;
+    width: min(100%, 392px);
   }
 
   h1 {
