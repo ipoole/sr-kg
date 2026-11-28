@@ -107,6 +107,8 @@ function kgCreateGraphCamera(options) {
     }
     if (Math.abs(deltaX) < 0.001 && Math.abs(deltaY) < 0.001) { return false; }
 
+    // A pan to the selection supersedes the camera saved before a pane resize.
+    cancelPendingRestore();
     var position = network.getViewPosition();
     moveCamera({
       position: {x: position.x + deltaX, y: position.y + deltaY},

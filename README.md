@@ -82,9 +82,10 @@ animation and eager content work on older or slower devices.
 
 Use **Quick start → Start guided tutorial** for an automatic orientation, or
 choose interface and physics routes under **Tools → Tutorials**.
-Physics routes include **Why mass has rest energy** and **Why moving clocks
-record less time**. Each introduction offers a direct launch link to bookmark
-or share; the time-dilation route uses `?tutorial=time-dilation`.
+**Using PhysicsKG (voiced)** and **Mass–energy equivalence (voiced)** include
+recorded narration. **Time dilation in ten cards** has written narration.
+Each introduction offers a direct launch link to bookmark or share. The time
+dilation route uses `?tutorial=time-dilation-short`.
 During playback PhysicsKG performs the actions; use **Back**, **Next step** and **Exit** to
 control playback. Details remains available for scrolling, text zoom, Contents
 and clarifications. **Explore from here** temporarily releases the viewer for

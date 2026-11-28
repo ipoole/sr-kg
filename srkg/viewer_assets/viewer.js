@@ -4926,16 +4926,24 @@
           return value;
         }
 
-        function openTutorialDetailsBlock(blockId, open) {
+        function openTutorialDetailsBlock(blockId, open, firstClarification) {
           var panel = document.getElementById("info_panel");
           var target = panel.querySelector(
             '[data-content-block-id="' + cssAttributeValueEscape(blockId) + '"]'
           );
           if (!target) { throw new Error("Unknown or unavailable details block: " + blockId); }
           if (!detailsAreVisible()) { setViewerView(viewerState.view === "graph" ? "both" : viewerState.view); }
-          if (open === false) { target.open = false; } else { openTargetForToc(target); }
+          var scrollTarget = target;
+          if (firstClarification === true) {
+            var clarification = target.querySelector("details.optional-detail");
+            if (!clarification) { throw new Error("No clarification in details block: " + blockId); }
+            openTargetForToc(target);
+            clarification.open = open !== false;
+            scrollTarget = clarification;
+          } else if (open === false) { target.open = false; }
+          else { openTargetForToc(target); }
           if (target.id) { setActiveConceptSection(target.id); }
-          scrollInfoPanelTargetBelowStickyToc(target, {immediate: true});
+          scrollInfoPanelTargetBelowStickyToc(scrollTarget, {immediate: true});
         }
 
         function expandContextModules() {
@@ -5100,7 +5108,7 @@
             } else if (name === "fit") {
               fitViewerTarget(commandEnumValue(
                 command, "value", ["reveal", "selection", "context", "displayed"]
-              ));
+              ), {animation: !options.replaying});
             } else if (name === "place-context-node") {
               contextLayout.placeNode(placementNodeId(command.target), placementNodeId(command.anchor), {x:command.x, y:command.y});
             } else if (name === "open-reading-tree") {
@@ -5120,7 +5128,8 @@
                 command.block === undefined ? null : commandTargetId(command.block, "block:", "block"), command.open);
               if (!command.synchronise) { scrollInfoPanelTargetBelowStickyToc(readingTarget, {immediate: true}); }
             } else if (name === "open-details-block") {
-              openTutorialDetailsBlock(commandTargetId(command.target, "block:", "block"), command.open);
+              openTutorialDetailsBlock(commandTargetId(command.target, "block:", "block"),
+                command.open, command.first_clarification);
             } else if (name === "open-study-questions") {
               var questions = document.querySelector("#info_panel .study-questions");
               if (!questions) { throw new Error("Study Questions are unavailable"); }
@@ -5402,7 +5411,12 @@
         async function replayTutorialCommands(baseline, commands) {
           await restoreTutorialPresentation(baseline);
           for (var index = 0; index < (commands || []).length; index += 1) {
-            await executeViewerCommand(commands[index], {origin: "tutorial"});
+            var previousView = viewerState.view;
+            await executeViewerCommand(commands[index], {origin: "tutorial", replaying: true});
+            if (viewerState.view !== previousView) {
+              // Let the canvas resize before the next command reads its geometry.
+              await nextAnimationFrames(2);
+            }
           }
           return captureTutorialPresentation();
         }

@@ -362,13 +362,19 @@ function kgCreateReadingTrees(options) {
       if (!target) { throw new Error('Reading block is unavailable: ' + blockId); }
     }
     if (open === false) { target.open = false; var closed = entryIds.get(target.id); if (closed) { closed.open = false; } }
-    else if (blockId) { target.open = true; var opened = entryIds.get(target.id); if (opened) { opened.open = true; } }
+    else if (blockId) {
+      target.open = true;
+      var opened = entryIds.get(target.id);
+      if (opened) { opened.open = true; }
+      if (!node) { visit(tree, root); }
+    }
     restored(document.getElementById("info_panel"));
     // Quiet programmatic toggles skip the ordinary toggle/typeset handler.
     // Finish the lazy statements before the tutorial measures or frames them.
     await options.typeset(card);
     if (sync === true) { await synchronise(tree); }
     else if (sync === false) { detach(); }
+    if (blockId && open !== false) { return target; }
     return node ? target.parentElement : card;
   }
   function commandFor(element, open) {

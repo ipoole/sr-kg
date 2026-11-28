@@ -17,10 +17,10 @@ def test_physics_routes_start_with_quiet_introduction():
     assert physics
     for route in physics:
         intro = route.steps[0]
-        assert intro.action == {"command": "wait", "milliseconds": 0}
-        assert not intro.actions
-        assert intro.prepare in ((), ({"command": "home"},))
-        assert not intro.pointer_target
+        assert not intro.demonstrate
+        assert [item["action"]["command"] for item in intro.actions][-3:] == [
+            "select", "set-module-representation", "fit",
+        ]
 
 
 def test_built_in_cards_use_explicit_whole_card_visibility():
