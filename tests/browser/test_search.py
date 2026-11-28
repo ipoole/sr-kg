@@ -72,6 +72,31 @@ def test_symbols_browse_search_and_open_definition(repo_browser_graph):
     assert page.locator('#info_panel [data-content-block-id="sr.lorentz_transformations.boost_formula"]').evaluate('el => el.open')
 
 
+def test_lorentz_factor_short_definition_renders_in_table_and_block_preview(shared_repo_browser_graph):
+    page = shared_repo_browser_graph.page
+    shared_repo_browser_graph.open_search()
+    page.get_by_role('button', name='Symbols', exact=True).click()
+    page.get_by_role('textbox', name='Search symbols').fill('Lorentz factor')
+    row = page.get_by_role('row').filter(
+        has=page.get_by_role('link', name='Lorentz factor', exact=True)
+    )
+
+    def check_formula(definition):
+        definition.locator('mjx-container').first.wait_for()
+        nodes = definition.locator('[data-mml-node]').evaluate_all(
+            "elements => elements.map(el => el.getAttribute('data-mml-node'))"
+        )
+        assert 'merror' not in nodes
+        assert 'mfrac' in nodes and 'msqrt' in nodes
+
+    check_formula(row.locator('td').nth(2))
+    row.get_by_role('link', name='Lorentz factor', exact=True).click()
+    block = page.locator('[data-content-block-id="sr.lorentz_transformations.boost_formula"]')
+    block.locator('.kg-block-symbols').get_by_role('link', name='Lorentz factor', exact=True).hover()
+    preview = page.locator('#kg_concept_preview [data-preview-symbol-id="sr.lorentz_factor"]')
+    check_formula(preview.locator('.concept-preview-excerpt'))
+
+
 def test_glossary_renders_indices_and_accepts_plain_text_search(repo_browser_graph):
     page = repo_browser_graph.page
     repo_browser_graph.open_search()

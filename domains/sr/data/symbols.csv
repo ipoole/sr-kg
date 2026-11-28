@@ -1,7 +1,7 @@
 symbol_id,symbol,name,definition_block_id,search_terms,subscript,superscript,suffix,definition
 sr.light_speed,c,Speed of light in vacuum,sr.constancy_of_speed_of_light.definition,vacuum light speed,,,,The invariant speed at which light propagates in vacuum.
 sr.beta,β,Signed boost velocity divided by c,sr.lorentz_transformations.boost_formula,beta v/c relative speed,,,,The signed relative velocity of the inertial frames divided by the vacuum light speed.
-sr.lorentz_factor,γ,Lorentz factor,sr.lorentz_transformations.boost_formula,gamma boost factor,,,,"The factor that scales time and length comparisons in a boost, \(\gamma=(1-eta^2)^{-1/2}\)."
+sr.lorentz_factor,γ,Lorentz factor,sr.lorentz_transformations.boost_formula,gamma boost factor,,,,"For a boost with relative velocity \(v\), \(\gamma=\frac{1}{\sqrt{1-\beta^2}}\), where \(\beta=v/c\) and \(c\) is the vacuum light speed."
 sr.lorentz_matrix,Λ,Lorentz transformation matrix,sr.lorentz_transformations.matrix_form,lambda lorentz matrix,,,,A matrix relating two inertial coordinate systems while preserving the Minkowski metric.
 sr.spacetime_interval_squared,Δs,Spacetime interval squared,sr.spacetime_interval.definition,delta s squared ds^2 invariant separation Δs²,,2,,The Minkowski metric applied twice to the separation vector between two events.
 sr.minkowski_metric,η,Minkowski metric,sr.metric_tensor.definition,eta mu nu flat metric signature η_μν eta_munu,μν,,,"The bilinear form that gives the spacetime interval in flat spacetime. In the atlas’s inertial coordinates its matrix is \(\mathrm{diag}(1,-1,-1,-1)\)."
