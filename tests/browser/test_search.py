@@ -49,7 +49,9 @@ def test_symbols_browse_search_and_open_definition(repo_browser_graph):
     query = page.get_by_role('textbox', name='Search symbols')
     for spelling in ('gamma', 'γ'):
         query.fill(spelling)
-        assert set(rows.locator('td:nth-child(2)').all_text_contents()) == {'Christoffel symbols', 'Lorentz factor', 'Worldline'}
+        assert set(rows.locator('td:nth-child(2)').all_text_contents()) == {
+            'Christoffel symbols', 'Connection coefficients', 'Lorentz factor', 'Worldline',
+        }
     worldline = rows.filter(has=page.get_by_role('link', name='Worldline', exact=True))
     assert 'through spacetime, labelled by a parameter' in worldline.locator('td').nth(2).inner_text()
     query.fill('omega')
