@@ -102,13 +102,14 @@ def test_glossary_renders_indices_and_accepts_plain_text_search(repo_browser_gra
     repo_browser_graph.open_search()
     page.get_by_role('button', name='Symbols', exact=True).click()
     query = page.get_by_role('textbox', name='Search symbols')
-    for spelling, tag, expected in [
-        ('x^mu', 'msup', ['x', 'μ']),
-        ('eta_munu', 'msub', ['η', 'μν']),
-        ('T_p^*M', 'msubsup', ['T', 'p', '∗']),
+    for spelling, symbol_id, tag, expected in [
+        ('x^mu', 'sr.position_four_vector_symbol', 'msup', ['x', 'μ']),
+        ('eta_munu', 'sr.minkowski_metric', 'msub', ['η', 'μν']),
+        ('T_p^*M', 'math.cotangent_space_symbol', 'msubsup', ['T', 'p', '∗']),
     ]:
         query.fill(spelling)
-        indexes = page.locator(f'#kg_symbol_list tr:not([hidden]) td:first-child math > {tag}')
+        row = page.locator(f'#kg_symbol_list tr:not([hidden]):has(a[data-symbol-id="{symbol_id}"])')
+        indexes = row.locator(f'td:first-child math > {tag}')
         assert indexes.is_visible()
         assert indexes.locator(':scope > *').all_text_contents() == expected
         assert indexes.evaluate('el => el.namespaceURI') == 'http://www.w3.org/1998/Math/MathML'
@@ -122,6 +123,29 @@ def test_glossary_renders_indices_and_accepts_plain_text_search(repo_browser_gra
             assert centres[-1] < centres[0]
         if tag == 'msubsup':
             assert page.locator('#kg_symbol_list tr:not([hidden]) td:first-child math > mi').text_content() == 'M'
+
+
+def test_glossary_uses_math_identifiers_for_unindexed_symbols(repo_browser_graph):
+    page = repo_browser_graph.page
+    graph = repo_browser_graph
+    graph.click_concept('sr.lorentz_transformations')
+    block = page.locator('#info_panel [data-content-block-id="sr.lorentz_transformations.boost_formula"]')
+    block.evaluate('el => el.open = true')
+    symbols = [('sr.light_speed', 'Speed of light in vacuum', 'c', '𝑐'),
+               ('sr.coordinate_time_symbol', 'Coordinate time', 't', '𝑡')]
+    for symbol_id, _, glyph, italic in symbols:
+        symbol = block.locator(f'a[data-symbol-id="{symbol_id}"]')
+        assert symbol.locator('math > mi').text_content() == glyph
+        assert symbol.inner_text() == italic
+
+    graph.open_search()
+    page.get_by_role('button', name='Symbols', exact=True).click()
+    for _, name, glyph, italic in symbols:
+        page.get_by_role('textbox', name='Search symbols').fill(name)
+        row = page.get_by_role('row').filter(has=page.get_by_role('link', name=name, exact=True))
+        symbol = row.locator('td:first-child')
+        assert symbol.locator('math > mi').text_content() == glyph
+        assert symbol.inner_text() == italic
 
 
 def test_exact_module_beats_partial_concept_title(browser_graph):

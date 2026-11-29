@@ -8,22 +8,22 @@ function kgCreateSymbolGlossary(options) {
   var searchRows;
 
   function mathTokens(value) {
-    var tokens = (value || "").match(/[0-9]+|./gu) || [];
+    var tokens = (value || "").match(/[0-9]+|[^\s]\p{M}*/gu) || [];
     var html = tokens.map(function(token) {
-      var tag = /^[0-9]+$/.test(token) ? "mn" : token === "∗" ? "mo" : "mi";
-      return "<" + tag + ">" + escapeHtml(token) + "</" + tag + ">";
+      var tag = /^[0-9]+$/.test(token) ? "mn" : /^\p{L}/u.test(token) ? "mi" : "mo";
+      var variant = /^[Α-Ω]$/u.test(token) ? ' mathvariant="normal"' : "";
+      return "<" + tag + variant + ">" + escapeHtml(token) + "</" + tag + ">";
     }).join("");
     return tokens.length > 1 ? "<mrow>" + html + "</mrow>" : html;
   }
 
   function renderSymbol(entry) {
-    if (!entry.subscript && !entry.superscript) { return escapeHtml(entry.symbol); }
     var base = mathTokens(entry.symbol);
     var sub = mathTokens(entry.subscript);
     var sup = mathTokens(entry.superscript);
-    var indexed = entry.subscript && entry.superscript ? "<msubsup>" + base + sub + sup + "</msubsup>"
-      : entry.subscript ? "<msub>" + base + sub + "</msub>" : "<msup>" + base + sup + "</msup>";
-    return "<math>" + indexed + mathTokens(entry.suffix) + "</math>";
+    var notation = entry.subscript && entry.superscript ? "<msubsup>" + base + sub + sup + "</msubsup>"
+      : entry.subscript ? "<msub>" + base + sub + "</msub>" : entry.superscript ? "<msup>" + base + sup + "</msup>" : base;
+    return "<math>" + notation + mathTokens(entry.suffix) + "</math>";
   }
 
   function renderDefinition(entry, className) {

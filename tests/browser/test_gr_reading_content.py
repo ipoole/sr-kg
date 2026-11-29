@@ -86,7 +86,8 @@ def test_gr_metric_determinant_symbol_has_its_own_definition(gr_reading_output, 
             'gr.invariant_four_volume', 'gr.coordinate_four_volume',
         ]
         determinant = row.get_by_role('link', name='Metric determinant', exact=True)
-        assert determinant.inner_text() == 'g'
+        assert determinant.locator('math > mi').text_content() == 'g'
+        assert determinant.inner_text() == '𝑔'
         assert row.get_by_role('link', name='Spacetime metric', exact=True).locator('msub').is_visible()
         if phone:
             determinant.tap()
