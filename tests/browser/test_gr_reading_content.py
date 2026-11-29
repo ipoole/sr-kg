@@ -114,3 +114,24 @@ def test_gr_metric_determinant_symbol_has_its_own_definition(gr_reading_output, 
         assert short_definition.inner_text() == preview_text
         assert short_definition.locator('[data-mml-node="merror"]').count() == 0
         assert not graph.page_errors
+
+
+@pytest.mark.browser
+@pytest.mark.browser_full
+def test_gr_glossary_short_definitions_render_without_math_errors(gr_reading_output, playwright_browser):
+    with (REPO_ROOT / 'domains/gr/data/symbols.csv').open() as source:
+        entries = list(csv.DictReader(source))
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, gr_reading_output) as graph:
+        page = graph.page
+        graph.open_search()
+        page.get_by_role('button', name='Symbols', exact=True).click()
+        page.wait_for_function('window.MathJax && typeof MathJax.typesetPromise === "function"')
+        page.evaluate('MathJax.startup.promise')
+        page.evaluate('MathJax.typesetPromise([document.getElementById("kg_symbol_list")])')
+        for entry in entries:
+            row = page.locator(f'#kg_symbol_list tr:has([data-symbol-id="{entry["symbol_id"]}"])')
+            short_definition = row.locator('td').nth(2)
+            assert short_definition.locator('mjx-container').count() == entry['definition'].count(r'\('), entry
+            assert short_definition.locator('[data-mml-node="merror"]').count() == 0, entry
+        assert not graph.page_errors
