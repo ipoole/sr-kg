@@ -49,12 +49,3 @@ gr.metric_signature.definition,sr.minkowski_metric sr.minkowski_signature
 gr.metric_signature.alternative,sr.time_coordinate_length sr.light_speed sr.coordinate_time_symbol gr.spacetime_metric gr.four_velocity_symbol
 gr.metric_signature.units,sr.minkowski_signature gr.spacetime_metric gr.christoffel_coefficients
 gr.metric_signature.warning,sr.minkowski_signature gr.riemann_curvature
-gr.equivalence_principle.graphic,sr.coordinate_acceleration gr.gravitational_acceleration
-gr.inverse_metric.graphic,gr.spacetime_metric gr.inverse_metric_symbol math.kronecker_delta
-gr.line_element.graphic,gr.line_element_squared
-gr.local_inertial_frame.graphic,gr.spacetime_coordinates sr.time_coordinate_length
-gr.metric_signature.graphic,sr.minkowski_signature
-gr.metric_tensor.graphic,gr.spacetime_metric
-gr.null_curve.graphic,gr.line_element_squared
-gr.proper_time.graphic,sr.proper_time_symbol
-gr.volume_element.graphic,gr.metric_determinant gr.invariant_four_volume

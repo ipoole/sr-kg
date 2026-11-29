@@ -1,5 +1,4 @@
 block_id,symbol_ids
-sr.wave_equation.graphic,sr.dalembertian sr.scalar_wave_field
 sr.wave_equation.overview,sr.dalembertian sr.light_speed
 sr.wave_equation.definition,sr.time_coordinate_length sr.light_speed sr.coordinate_time_symbol sr.minkowski_signature sr.dalembertian sr.coordinate_derivative sr.raised_coordinate_derivative sr.spatial_laplacian sr.scalar_wave_field
 sr.wave_equation.metric_structure,sr.minkowski_metric sr.minkowski_signature sr.dalembertian
@@ -90,16 +89,6 @@ sr.lorentz_invariance.tensor_equations,sr.lorentz_matrix
 sr.lorentz_invariance.examples,sr.spacetime_interval_squared
 sr.lorentz_invariance.maxwell,sr.electric_field_symbol sr.magnetic_field_symbol
 sr.lorentz_invariance.covariance_argument,sr.lorentz_matrix
-sr.constancy_of_speed_of_light.graphic,sr.light_speed
-sr.spacetime_event.graphic,sr.light_speed sr.time_coordinate_length
-sr.metric_tensor.graphic,sr.minkowski_metric
-sr.spacetime_interval.graphic,sr.minkowski_signature
-sr.lorentz_transformations.graphic,sr.lorentz_matrix sr.coordinate_time_symbol
-sr.time_dilation.graphic,sr.light_speed sr.proper_time_symbol
-sr.length_contraction.graphic,sr.rest_length sr.measured_length
-sr.light_cone.graphic,sr.light_speed
-sr.minkowski_diagram.graphic,sr.light_speed
-sr.lorentz_invariance.graphic,sr.lorentz_matrix
 sr.principle_of_locality.relay_picture,sr.light_speed
 sr.spacetime_interval.fixed_pair,sr.time_coordinate_length sr.light_speed sr.coordinate_time_symbol sr.spacetime_interval_squared
 sr.lorentz_transformations.clock_slices,sr.coordinate_time_symbol
@@ -166,12 +155,6 @@ sr.mass_energy_equivalence.historical_context,sr.light_speed
 sr.mass_energy_equivalence.summary,sr.invariant_mass sr.four_momentum
 sr.momentum_four_vector.energy_transformation,sr.particle_velocity sr.beta sr.light_speed sr.four_momentum sr.particle_energy sr.lorentz_factor
 sr.mass_energy_equivalence.trapped_light,sr.light_speed
-sr.four_vectors.graphic,sr.position_four_vector_symbol
-sr.mass_energy_equivalence.graphic,sr.light_speed sr.invariant_mass sr.rest_energy
-sr.momentum_four_vector.graphic,sr.four_momentum sr.four_velocity sr.particle_energy sr.spatial_momentum
-sr.position_four_vector.graphic,sr.position_four_vector_symbol sr.time_coordinate_length
-sr.proper_time.graphic,sr.proper_time_symbol
-sr.velocity_four_vector.graphic,sr.four_velocity sr.position_four_vector_symbol sr.proper_time_symbol
 sr.proper_time.two_clock_histories,sr.light_speed sr.proper_time_symbol sr.coordinate_time_symbol
 sr.relativistic_mechanics.overview,sr.proper_time_symbol sr.four_velocity sr.four_momentum sr.invariant_mass sr.rest_energy
 sr.action_principle.overview,sr.mechanical_action sr.mechanical_lagrangian
@@ -246,15 +229,6 @@ sr.field_equations.integration_by_parts,sr.field_action sr.spacetime_volume_elem
 sr.field_equations.local_pde,sr.coordinate_derivative
 sr.field_equations.wave_operator,sr.field_lagrangian_density sr.coordinate_derivative sr.scalar_field_symbol sr.raised_coordinate_derivative sr.minkowski_signature sr.light_speed sr.dalembertian sr.time_coordinate_length sr.coordinate_time_symbol sr.spatial_laplacian sr.scalar_potential_energy_density
 sr.field_equations.maxwell_bridge,sr.electromagnetic_four_potential sr.electromagnetic_field_tensor sr.raised_field_tensor
-sr.action_principle.graphic,sr.mechanical_action
-sr.canonical_momentum.graphic,sr.canonical_momentum_symbol sr.mechanical_lagrangian
-sr.euler_lagrange_equations.graphic,sr.mechanical_action
-sr.field_equations.graphic,sr.coordinate_derivative
-sr.field_lagrangian.graphic,sr.field_lagrangian_density sr.field_action
-sr.hamiltonian_formalism.graphic,sr.canonical_momentum_symbol sr.hamiltonian
-sr.lagrangian.graphic,sr.mechanical_action
-sr.scalar_field.graphic,sr.scalar_field_symbol
-sr.vector_field.graphic,sr.electromagnetic_four_potential
 sr.euler_lagrange_equations.local_pushes,sr.invariant_mass sr.potential_energy sr.mechanical_lagrangian
 sr.variational_and_field_theory.overview,sr.mechanical_action sr.mechanical_lagrangian sr.field_action sr.field_lagrangian_density
 sr.vector_potential.overview,sr.electromagnetic_four_potential
@@ -354,19 +328,6 @@ sr.gauge_fixing.representative,sr.electromagnetic_four_potential sr.electromagne
 sr.gauge_fixing.lorenz_example,sr.coordinate_derivative sr.raised_four_potential sr.dalembertian sr.gauge_function
 sr.gauge_fixing.residual_freedom,sr.dalembertian sr.gauge_function
 sr.lorenz_gauge.reaching_condition,sr.raised_four_potential sr.raised_coordinate_derivative sr.gauge_function sr.coordinate_derivative sr.dalembertian sr.light_speed sr.coordinate_time_symbol sr.spatial_laplacian
-sr.electric_field.graphic,sr.electric_field_symbol
-sr.electromagnetic_field.graphic,sr.electromagnetic_field_tensor
-sr.em_energy_density.graphic,sr.electric_field_symbol sr.magnetic_field_symbol
-sr.em_stress_energy.graphic,sr.em_stress_energy_symbol
-sr.field_tensor.graphic,sr.electromagnetic_field_tensor sr.electric_field_symbol sr.magnetic_field_symbol
-sr.gauge_fixing.graphic,sr.electromagnetic_field_tensor
-sr.gauge_invariance.graphic,sr.electromagnetic_four_potential
-sr.lorentz_force_law.graphic,sr.four_momentum sr.proper_time_symbol
-sr.lorenz_gauge.graphic,sr.raised_four_potential
-sr.magnetic_field.graphic,sr.magnetic_field_symbol
-sr.minimal_coupling.graphic,sr.electromagnetic_four_potential sr.canonical_momentum_symbol
-sr.poynting_vector.graphic,sr.electric_field_symbol sr.magnetic_field_symbol
-sr.vector_potential.graphic,sr.electromagnetic_four_potential sr.electromagnetic_field_tensor
 sr.electromagnetic_structure_gauge_and_stress_energy.overview,sr.electromagnetic_four_potential sr.electromagnetic_field_tensor sr.electric_charge sr.em_stress_energy_symbol
 sr.noether_theorem.overview,sr.noether_current sr.field_action
 sr.noether_theorem.definition,sr.noether_current sr.coordinate_derivative sr.coordinate_time_symbol sr.noether_charge
@@ -428,13 +389,6 @@ sr.radiation_reaction.pathologies,sr.invariant_mass sr.coordinate_acceleration s
 sr.radiation_reaction.effective_view,sr.invariant_mass sr.coordinate_acceleration sr.coordinate_time_symbol sr.force sr.radiation_reaction_timescale
 sr.radiation_reaction.summary,sr.radiated_power
 sr.four_current.boost_components,sr.particle_velocity sr.beta sr.light_speed sr.electric_four_current sr.charge_density sr.lorentz_factor
-sr.charge_conservation.graphic,sr.charge_density sr.electric_current_density
-sr.electromagnetic_waves.graphic,sr.electric_field_symbol sr.magnetic_field_symbol sr.light_speed
-sr.energy_momentum_tensor.graphic,sr.stress_energy
-sr.four_current.graphic,sr.electric_four_current
-sr.maxwells_equations.graphic,sr.electric_four_current
-sr.noether_theorem.graphic,sr.mechanical_action
-sr.radiation_reaction.graphic,sr.radiated_power
 sr.noether_theorem.sideways_symmetry,sr.invariant_mass sr.coordinate_time_symbol sr.noether_charge sr.spatial_momentum
 sr.maxwells_equations.constraints_and_evolution,sr.electric_field_symbol sr.magnetic_field_symbol sr.electric_four_current
 sr.field_dynamics_conservation_and_radiation.overview,sr.noether_current sr.electric_four_current sr.stress_energy sr.dalembertian

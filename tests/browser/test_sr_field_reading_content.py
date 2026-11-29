@@ -95,8 +95,9 @@ def test_wave_equation_symbol_rows_use_the_glossary(sr1_reading_output, playwrig
         page.locator('#kg_view_select').select_option('details')
         panel = page.locator('#info_panel')
         rows = panel.locator(':scope > details > .content-block-body > .kg-block-symbols')
-        assert rows.count() == 11
-        assert rows.locator(':scope > span').all_text_contents() == ['Symbols:'] * 11
+        assert rows.count() == 10
+        assert panel.locator('.content-block-graphic .kg-block-symbols').count() == 0
+        assert rows.locator(':scope > span').all_text_contents() == ['Symbols:'] * 10
         assert panel.locator('.concept-math-link').count() == 0
 
         plane_wave = panel.locator('[data-content-block-id="sr.wave_equation.plane_wave"]')

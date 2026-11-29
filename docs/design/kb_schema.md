@@ -266,6 +266,8 @@ displays \(\omega\), names it **Angular frequency**, provides the short
 definition and points to **Plane-wave test** for the full block. Other blocks
 using \(\omega\) with the same meaning can reuse that entry. The Symbols row
 shows the glossary entries available in the current build.
+Keep concept graphics free of Symbols rows. Put symbol explanations in the
+accompanying text block.
 
 ## modules.csv
 

@@ -1,11 +1,10 @@
 # Notation Glossary
 
-This draft glossary collects recurring notation and convention issues from the
-current concept-authoring pass. It is an authoring aid for now. The runtime KB
-does not yet have first-class glossary entries or glossary links.
-
-Use this document to keep future content consistent. When a convention is local
-or pedagogically important, still state it in the concept itself.
+Use this document for shared notation and conventions. Look up individual
+symbols and their defining blocks in the domains' `symbols.csv` tables. The
+[authoring guide](authoring_guide.md#references-and-block-glossaries) explains how
+to reference those entries from a block. State local or consequential conventions
+where the calculation uses them.
 
 ## Global Conventions
 
