@@ -146,10 +146,17 @@ when the reader needs a particular proof or qualification; use a concept target
 for a definition. Keep the surrounding argument understandable without opening
 the preview, and avoid self-links or links on every occurrence of a term.
 
-Use the **block glossary** for symbols whose meaning comes from outside the
-block, whether they first appear in prose or in an equation. Add a row to the
-owning domain's `block_symbols.csv` with the `block_id` and the space-separated
-`symbol_id`s in first-use order. The viewer renders these as the **Symbols:** row
+Build a **block glossary** from notation the reader can see in that block's
+title, statement, body or embedded figures. Include externally defined symbols
+in first-use order. Match both the notation and its meaning, checking overloaded
+glyphs, index positions and local labels. For example, \(A^\mu\) calls for the
+raised four-potential entry. For an external concept or result mentioned only in
+words, use `\cref` where the block depends on it. This applies to each block
+individually, including prose-only overviews and neighbouring blocks of the same
+concept.
+
+Add a row to the owning domain's `block_symbols.csv` with the `block_id` and the
+space-separated `symbol_id`s. The viewer renders these as the **Symbols:** row
 at the top of the block. Each entry previews its name and short definition and
 can expand the full definition in place. Keep equations free of symbol links and
 introduce one-off notation locally. Keep Symbols rows off concept graphics and

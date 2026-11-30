@@ -78,6 +78,10 @@ def test_gr_metric_determinant_symbol_has_its_own_definition(gr_reading_output, 
         page = graph.page
         page.locator('#kg_view_select').select_option('details')
         graph.click_concept('gr.volume_element')
+        overview = page.locator('[data-content-block-id="gr.volume_element.overview"]')
+        assert overview.locator('.kg-block-symbol').evaluate_all(
+            'links => links.map(link => link.dataset.symbolId)'
+        ) == ['gr.coordinate_four_volume', 'gr.metric_determinant']
         block = page.locator('#info_panel [data-content-block-id="gr.volume_element.definition"]')
         block.locator(':scope > summary').click()
         row = block.locator('.kg-block-symbols')
