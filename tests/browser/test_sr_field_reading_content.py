@@ -95,9 +95,9 @@ def test_wave_equation_symbol_rows_use_the_glossary(sr1_reading_output, playwrig
         page.locator('#kg_view_select').select_option('details')
         panel = page.locator('#info_panel')
         rows = panel.locator(':scope > details > .content-block-body > .kg-block-symbols')
-        assert rows.count() == 10
+        assert rows.count() == 7
         assert panel.locator('.content-block-graphic .kg-block-symbols').count() == 0
-        assert rows.locator(':scope > span').all_text_contents() == ['Symbols:'] * 10
+        assert rows.locator(':scope > span').all_text_contents() == ['Symbols:'] * 7
         assert panel.locator('.concept-math-link').count() == 0
 
         plane_wave = panel.locator('[data-content-block-id="sr.wave_equation.plane_wave"]')
@@ -118,9 +118,16 @@ def test_wave_equation_symbol_rows_use_the_glossary(sr1_reading_output, playwrig
         assert panel.get_attribute('data-concept-id') == 'sr.wave_equation'
         preview.get_by_role('button', name='Close preview').click()
 
-        metric_block = panel.locator('[data-content-block-id="sr.wave_equation.metric_structure"]')
+        metric_structure = panel.locator('[data-content-block-id="sr.wave_equation.metric_structure"]')
+        assert metric_structure.locator('.kg-block-symbol').evaluate_all(
+            'links => links.map(link => link.dataset.symbolId)'
+        ) == ['sr.minkowski_signature']
+        assert panel.locator('[data-content-block-id="sr.wave_equation.sources"] .kg-block-symbols').count() == 0
+
+        graph.click_concept('sr.metric_tensor')
+        metric_block = panel.locator('[data-content-block-id="sr.metric_tensor.definition"]')
         metric_block.locator(':scope > summary').click()
-        metric = metric_block.get_by_role('link', name='Minkowski metric', exact=True)
+        metric = metric_block.locator('.kg-block-symbols').get_by_role('link', name='Minkowski metric', exact=True)
         if phone:
             metric.tap()
         else:
