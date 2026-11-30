@@ -1,4 +1,5 @@
 [
+  {"version": "5.1.1", "date": "2026-11-30", "summary": "Personal data backups include tutorial recordings. Tutorial pointers are clearer, Context only hides floating collapse buttons, and the homepage image is sharper on phones."},
   {"version": "5.1.0", "date": "2026-11-28", "summary": "Create and share personal tutorials with voice narration and optional Google Drive sync. Try three shorter built-in tutorials and more compact controls on phones."},
   {"version": "5.0.1", "date": "2026-11-16", "summary": "Minor fixes and fuller acknowledgements"},
   {"version": "5.0.0", "date": "2026-11-15", "summary": "Explore connected explanations through reading trees, with substantially revised teaching content, richer intuition and illustrations throughout SR, GR and supporting mathematics."},
