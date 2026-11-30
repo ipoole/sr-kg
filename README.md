@@ -117,9 +117,10 @@ personal notes. The **Study** tools keep the latest question results, with
 links back to each answered question and controls to reset progress. Teaching
 blocks also have a persistent blue read tick. Notes, personal layout, study
 results, reading marks and personal tutorials remain local by default; **Tools → Personal data**
-downloads or imports a portable ZIP of readable CSV/JSON files. The personal-data
-export requires a text-only tutorial library. Use **Export tutorial** to back up
-a voiced tutorial with its recordings. See the
+downloads or imports a portable ZIP of readable CSV and JSON files with any
+recorded narration. If the complete backup fails, **Export study data only**
+saves notes, layouts and progress. Use **Export tutorial** to share an individual
+tutorial. See the
 [Viewer quick start](docs/design/viewer_quick_start.md) for a short introduction.
 Use the speech-bubble `+` in a block heading, then choose a paragraph, to add a
 note without leaving permanent insertion controls throughout the text. A filled

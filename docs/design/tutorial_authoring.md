@@ -1,8 +1,8 @@
 # Personal tutorial authoring and voice narration
 
 Status: design accepted; stages 1–6 and voiced playback from stage 7 implemented.
-Personal-data backups are available for text-only libraries. Tutorial sync,
-standalone tutorial ZIPs and built-in installation support recordings.
+Personal-data backups, tutorial sync, standalone tutorial ZIPs and built-in
+installation support recordings.
 Compact cards remain planned.
 Agreed direction: write and refine the whole tutorial first, then optionally
 record its written narration card by card. Ian's recordings should be exportable
@@ -519,9 +519,9 @@ the unsaved take remains in the dialogue for retry. Removal detaches only
 that card's reference. Assets are retained conservatively; garbage collection is
 deferred until backup/conflict/transfer lifetimes are implemented.
 
-Tutorial ZIP export and import, and Google Drive sync, carry recordings.
-Full personal-data backups still report when the library contains recordings.
-Use Export tutorial to back up a voiced tutorial independently.
+Full personal-data backups, tutorial ZIP export and import, and Google Drive
+sync carry recordings. Use Export tutorial to back up a voiced tutorial
+independently.
 
 ## Voiced tutorial sync (issue #34)
 

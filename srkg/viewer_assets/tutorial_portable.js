@@ -210,13 +210,11 @@ function kgCreateTutorialPortable(options) {
   async function recordingMatches(bytes, id) {
     return Boolean(bytes && bytes.byteLength && bytes.byteLength <= clipLimit && await sha256(bytes) === id);
   }
-  async function exportBundle(source, getAudio) {
-    var checked = record(source,false), cards = voiceCards(checked.route);
-    if (!cards.length) { return {bytes:exportSingle(checked,false), count:0}; }
-    var files = {}, inventory = [], seen = new Set(), size = 0;
+  async function exportRecordings(cards, getAudio) {
+    var files = {}, inventory = [], size = 0;
     for (var step of cards) {
       var id = step.audio.assetId;
-      if (seen.has(id)) { continue; }
+      if (files[assetPath(id)]) { continue; }
       var asset = await getAudio(id);
       if (!asset || !asset.blob || !asset.blob.size) { throw new Error('Recording is missing for “' + step.title + '”.'); }
       var blob = asset.blob;
@@ -225,11 +223,17 @@ function kgCreateTutorialPortable(options) {
       if (size > bundleLimit) { throw new Error('Tutorial package exceeds 200 MB.'); }
       var bytes = new Uint8Array(await blob.arrayBuffer());
       if (await sha256(bytes) !== id) { throw new Error('Recording checksum failed for “' + step.title + '”.'); }
-      seen.add(id); files[assetPath(id)] = bytes;
+      files[assetPath(id)] = bytes;
       inventory.push({id:id, mimeType:blob.type, byteLength:blob.size});
     }
+    return {files:files, inventory:inventory};
+  }
+  async function exportBundle(source, getAudio) {
+    var checked = record(source,false), cards = voiceCards(checked.route);
+    if (!cards.length) { return {bytes:exportSingle(checked,false), count:0}; }
+    var recordings = await exportRecordings(cards, getAudio), files = recordings.files;
     var header = {format:'physicskg-tutorial', schema_version:2, route_schema_version:2};
-    files['manifest.json'] = json(Object.assign({},header,{assets:inventory}));
+    files['manifest.json'] = json(Object.assign({},header,{assets:recordings.inventory}));
     files['tutorial.json'] = json(Object.assign({},header,{tutorial:checked}));
     return {bytes:kgTextZip.encode(files,bundleLimit),count:cards.length};
   }
@@ -249,12 +253,19 @@ function kgCreateTutorialPortable(options) {
     var definition = parse(decoder.decode(files['tutorial.json']));
     if (!current(definition)) { throw new Error('Unsupported voiced tutorial definition.'); }
     var source = record(definition.tutorial,false);
-    var required = new Set(voiceCards(source.route).map(function(step) { return step.audio.assetId; }));
-    if (Object.keys(files).length !== required.size + 2 || header.assets.length !== required.size) {
+    if (Object.keys(files).length !== header.assets.length + 2) {
+      throw new Error('Tutorial audio inventory does not match its cards.');
+    }
+    return {source:source,assets:await importRecordings(voiceCards(source.route), header.assets, files)};
+  }
+  async function importRecordings(cards, inventory, files) {
+    var required = new Set(cards.map(function(step) { return step.audio.assetId; }));
+    var audioFiles = Object.keys(files).filter(function(name) { return name.startsWith('audio/'); });
+    if (!Array.isArray(inventory) || inventory.length !== required.size || audioFiles.length !== required.size) {
       throw new Error('Tutorial audio inventory does not match its cards.');
     }
     var assets = [];
-    for (var entry of header.assets) {
+    for (var entry of inventory) {
       keys(entry,['id','mimeType','byteLength'],'audio asset');
       if (!required.delete(entry.id) || !audioType(entry.mimeType)) { throw new Error('Invalid tutorial audio inventory.'); }
       var data = files[assetPath(entry.id)];
@@ -263,7 +274,26 @@ function kgCreateTutorialPortable(options) {
       }
       assets.push({id:entry.id,mimeType:entry.mimeType,byteLength:data.length,blob:new Blob([data],{type:entry.mimeType})});
     }
-    return {source:source,assets:assets};
+    return assets;
+  }
+  function backupCards(records) {
+    return records.flatMap(function(item) { return voiceCards(item.route); });
+  }
+  async function exportBackupLibrary(records, getAudio) {
+    var document = {format:'physicskg-tutorial-library',schema_version:1,records:records};
+    document.records = collection(document);
+    var cards = backupCards(document.records);
+    if (!cards.length) { return {files:{'tutorials.json':json(document)}, count:0}; }
+    var recordings = await exportRecordings(cards, getAudio);
+    document.schema_version = 2;
+    document.assets = recordings.inventory;
+    recordings.files['tutorials.json'] = json(document);
+    return {files:recordings.files,count:recordings.inventory.length};
+  }
+  async function importBackupLibrary(document, files) {
+    keys(document,['format','schema_version','records','assets'],'voiced tutorial library');
+    var records = collection({format:document.format,schema_version:1,records:document.records});
+    return {tutorials:records,assets:await importRecordings(backupCards(records), document.assets, files)};
   }
   function exportCollection(records) {
     var value = collectionDocument(records); collection(value);
@@ -312,5 +342,6 @@ function kgCreateTutorialPortable(options) {
     exportCollection:exportCollection, importCollection:importCollection,
     exportCloudCollection:exportCloudCollection, importCloudCollection:importCloudCollection,
     syncRecord:function(value) { return record(value,true,true); },
+    exportBackupLibrary:exportBackupLibrary, importBackupLibrary:importBackupLibrary,
     validateAudio:validateAudio, fingerprint:fingerprint, clone:clone};
 }
