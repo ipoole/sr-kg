@@ -79,7 +79,7 @@ def test_expanded_modules_show_faint_outlines_matching_folded_geometry(browser_g
 
 
 @pytest.mark.browser
-def test_context_only_scope_suppresses_expanded_module_outlines_but_keeps_controls(
+def test_context_only_scope_hides_expanded_module_outlines_and_controls_for_a_concept(
     browser_graph,
 ):
     page = browser_graph.page
@@ -87,7 +87,7 @@ def test_context_only_scope_suppresses_expanded_module_outlines_but_keeps_contro
     page.locator("#kg_display_scope_select").select_option("context")
 
     assert page.evaluate("() => kgExpandedModuleOutlineSnapshot()") == []
-    assert page.locator(
+    assert not page.locator(
         '.kg-module-corner-control[data-module-id="test.m02_applications"]'
     ).is_visible()
 
