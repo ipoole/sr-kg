@@ -6370,18 +6370,29 @@
         document.getElementById("kg_personal_data_export").addEventListener("click", function() {
           exportPersonalData();
         });
+        document.getElementById("kg_personal_data_export_study").addEventListener("click", function() {
+          exportPersonalData(true);
+        });
         document.getElementById("kg_personal_data_import_button").addEventListener("click", function() {
           document.getElementById("kg_personal_data_import_input").click();
         });
         document.getElementById("kg_personal_data_import_input").addEventListener("change", function(e) {
           var file = e.target.files && e.target.files[0];
           if (!file) { return; }
+          if (file.size > kgTutorialPortable.bundleLimit) {
+            setPersonalDataStatus("Personal-data archive exceeds 200 MB.");
+            e.target.value = "";
+            return;
+          }
+          var button = document.getElementById("kg_personal_data_import_button");
+          e.target.disabled = button.disabled = true;
           file.arrayBuffer().then(function(buffer) {
-            showPersonalDataImport(window.kgPersonalDataArchive.unpack(buffer));
-          }).catch(function() {
-            setPersonalDataStatus("Could not import this personal-data archive.");
+            return window.kgPersonalDataArchive.unpackBackup(buffer);
+          }).then(showPersonalDataImport).catch(function(error) {
+            setPersonalDataStatus("Could not import this personal-data archive. " + error.message);
           }).finally(function() {
             e.target.value = "";
+            e.target.disabled = button.disabled = false;
           });
         });
         document.getElementById("kg_personal_data_import_cancel").addEventListener(

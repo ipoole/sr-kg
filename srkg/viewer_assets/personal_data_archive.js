@@ -187,6 +187,14 @@
     };
   }
 
+  function unpackTextTables(files) {
+    var profile = profileFromTables(files);
+    var tutorials = files['tutorials.json'] === undefined ? null :
+      kgTutorialPortable.collection(kgTutorialPortable.parse(files['tutorials.json']));
+    if (tutorials) { kgTutorialPortable.requireTextOnly(tutorials); }
+    return {profile:profile,tutorials:tutorials};
+  }
+
   global.kgPersonalDataArchive = {
     exportBytes: function(profile, tutorials) {
       var files = tablesFor(profile);
@@ -196,12 +204,34 @@
       }
       return kgTextZip.encode(files);
     },
+    exportBackup: async function(profile, tutorials, getAudio) {
+      var library = await kgTutorialPortable.exportBackupLibrary(tutorials, getAudio);
+      var files = Object.assign(tablesFor(profile), library.files);
+      return kgTextZip.encode(files, library.count ? kgTutorialPortable.bundleLimit : undefined);
+    },
     unpack: function(buffer) {
-      var files = kgTextZip.decode(buffer), profile = profileFromTables(files);
-      var tutorials = files['tutorials.json'] === undefined ? null :
-        kgTutorialPortable.collection(kgTutorialPortable.parse(files['tutorials.json']));
-      if (tutorials) { kgTutorialPortable.requireTextOnly(tutorials); }
-      return {profile:profile,tutorials:tutorials};
+      return unpackTextTables(kgTextZip.decode(buffer));
+    },
+    unpackBackup: async function(buffer) {
+      var files = kgTextZip.decode(buffer, true, kgTutorialPortable.bundleLimit);
+      var decoder = new TextDecoder('utf-8',{fatal:true}), tables = {};
+      FILES.concat('study_results.csv', 'tutorials.json').forEach(function(name) {
+        if (files[name]) { tables[name] = decoder.decode(files[name]); }
+      });
+      var library = tables['tutorials.json'] === undefined ? null : kgTutorialPortable.parse(tables['tutorials.json']);
+      if (!library || library.schema_version !== 2) {
+        if (buffer.byteLength > 20 * 1024 * 1024) { throw new Error('Archive exceeds the size limit'); }
+        if (Object.keys(files).some(function(name) { return name.startsWith('audio/'); })) {
+          throw new Error('Personal-data recordings require a voiced tutorial inventory.');
+        }
+        return unpackTextTables(tables);
+      }
+      if (Object.keys(files).some(function(name) {
+        return !Object.prototype.hasOwnProperty.call(tables, name) && !name.startsWith('audio/');
+      })) { throw new Error('Unexpected file in personal-data backup.'); }
+      var profile = profileFromTables(tables);
+      var restored = await kgTutorialPortable.importBackupLibrary(library, files);
+      return {profile:profile,tutorials:restored.tutorials,assets:restored.assets};
     },
     importBytes: function(buffer) { return global.kgPersonalDataArchive.unpack(buffer).profile; },
     summarize: summary,

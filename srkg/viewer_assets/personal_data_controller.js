@@ -177,18 +177,37 @@ function kgCreatePersonalDataController(options) {
     ].join(", ");
   }
 
-  async function exportPersonalData() {
+  async function exportPersonalData(studyOnly) {
+    var fullExport = document.getElementById('kg_personal_data_export');
+    var studyExport = document.getElementById('kg_personal_data_export_study');
+    if (fullExport.disabled) { return; }
+    fullExport.disabled = studyExport.disabled = true;
     try {
-      writePersonalLayoutNow(); await options.prepareTutorials();
-      var records, warning = '';
-      try { records = (await personalDataStore.tutorials.snapshot()).records; }
-      catch (error) { warning = 'Notes, layouts and progress exported; tutorial storage was unavailable, so tutorials are not included.'; }
-      var bytes = window.kgPersonalDataArchive.exportBytes(personalDataStore.getSnapshot(),records);
+      writePersonalLayoutNow();
+      setPersonalDataStatus(studyOnly ? 'Preparing study-data backup…' : 'Preparing personal-data backup…');
+      var archive = window.kgPersonalDataArchive, bytes;
+      if (studyOnly) { bytes = archive.exportBytes(personalDataStore.getSnapshot()); }
+      else {
+        await options.prepareTutorials();
+        var tutorials = personalDataStore.tutorials;
+        var snapshot = await tutorials.snapshot();
+        bytes = await archive.exportBackup(personalDataStore.getSnapshot(), snapshot.records, tutorials.getAudio);
+      }
       var url = URL.createObjectURL(new Blob([bytes],{type:'application/zip'})), link = document.createElement('a');
-      link.href = url; link.download = 'srkg-personal-data.zip'; document.body.appendChild(link); link.click(); link.remove();
+      link.href = url; link.download = studyOnly ? 'srkg-study-data.zip' : 'srkg-personal-data.zip';
+      document.body.appendChild(link); link.click(); link.remove();
       setTimeout(function() { URL.revokeObjectURL(url); },1000);
-      setPersonalDataStatus(warning || 'Personal data, including tutorials, exported.');
-    } catch (error) { setPersonalDataStatus('Could not export personal data: ' + error.message); }
+      if (!studyOnly) { studyExport.hidden = true; }
+      setPersonalDataStatus(studyOnly
+        ? 'Study data exported. Tutorials and recordings were omitted.'
+        : 'Personal data, including tutorials and any recordings, exported.');
+    } catch (error) {
+      if (!studyOnly) { studyExport.hidden = false; }
+      setPersonalDataStatus((studyOnly ? 'Could not export study data: ' : 'Could not export personal data: ') +
+        error.message + (studyOnly ? '' : ' Use Export study data only to save notes, layouts and progress.'));
+    } finally {
+      fullExport.disabled = studyExport.disabled = false;
+    }
   }
 
   function showPersonalDataImport(bundle) {
@@ -200,7 +219,9 @@ function kgCreatePersonalDataController(options) {
     document.getElementById("kg_personal_data_import_summary").textContent =
       "This archive contains " + personalDataSummaryText(summary) +
       (bundle.tutorials === null ? '. Tutorials are not included; existing tutorials will be retained.' :
-        ', ' + bundle.tutorials.filter(function(record) { return !record.deletedAt; }).length + ' tutorials.');
+        ', ' + bundle.tutorials.filter(function(record) { return !record.deletedAt; }).length + ' tutorials' +
+        (bundle.assets && bundle.assets.length ? ' and ' + bundle.assets.length + ' recording' +
+          (bundle.assets.length === 1 ? '' : 's') : '') + '.');
     var merge = document.querySelector(
       'input[name="kg_personal_import_mode"][value="merge"]'
     );
@@ -251,7 +272,7 @@ function kgCreatePersonalDataController(options) {
       var success = mode === 'replace' ? personalDataStore.replaceSnapshot(bundle.profile) : personalDataStore.mergeSnapshot(bundle.profile);
       if (!success) { throw new Error('Could not save the imported personal data.'); }
       writtenProfile = personalDataStore.getSnapshot();
-      if (merged) { await personalDataStore.tutorials.commitSnapshot(merged.records,null,beforeTutorials.records,'import'); }
+      if (merged) { await personalDataStore.tutorials.commitSnapshot(merged.records,null,beforeTutorials.records,'import',bundle.assets); }
       try { sessionStorage.setItem('srkg.personalData.importStatus','Personal data ' + (mode === 'replace' ? 'replaced' : 'merged') + '.'); }
       catch (error) { /* The data has already been saved. */ }
       window.location.reload();

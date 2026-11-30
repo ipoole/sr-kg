@@ -284,6 +284,86 @@ def test_tutorial_import_review_cancel_replace_and_stale_revision(tutorial_graph
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("mode", ["merge", "replace"])
+def test_personal_backup_restores_shared_recording_in_fresh_browser(tutorial_graph, playwright_browser, mode):
+    import io
+    import json
+    import zipfile
+    from conftest import _open_browser_graph
+    from playwright.sync_api import expect
+    from test_tutorial_voice_playback import voice_route
+
+    page, tutorial_id = voice_route(tutorial_graph, fake=False)
+    page.evaluate("kgPersonalData.setRead('2.1.definition', true)")
+    tutorial_graph.open_control_section("kg_personal_data_section")
+    with page.expect_download(timeout=5000) as downloaded:
+        page.locator("#kg_personal_data_export").click()
+    path = downloaded.value.path()
+    damaged = io.BytesIO()
+    with zipfile.ZipFile(path) as archive, zipfile.ZipFile(damaged, "w") as replacement:
+        document = json.loads(archive.read("tutorials.json"))
+        assert document["schema_version"] == 2
+        asset, = document["assets"]
+        recording = f"audio/{asset['id']}"
+        for name in archive.namelist():
+            data = archive.read(name)
+            replacement.writestr(name, data[:-1] + bytes([data[-1] ^ 1]) if name == recording else data)
+
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, tutorial_graph.output_path) as fresh:
+        restored = fresh.page
+        fresh.open_control_section("kg_personal_data_section")
+        before = restored.evaluate("kgPersonalData.getSnapshot()")
+        restored.locator("#kg_personal_data_import_input").set_input_files(
+            {"name": "damaged.zip", "mimeType": "application/zip", "buffer": damaged.getvalue()}
+        )
+        expect(restored.locator("#kg_personal_data_status")).to_contain_text("Missing or damaged")
+        expect(restored.locator("#kg_personal_data_import_dialog")).to_be_hidden()
+        assert restored.evaluate("kgPersonalData.getSnapshot()") == before
+        assert restored.evaluate("kgPersonalData.tutorials.list()") == []
+        restored.locator("#kg_personal_data_import_input").set_input_files(str(path))
+        expect(restored.locator("#kg_personal_data_import_summary")).to_contain_text("1 recording")
+        restored.locator(f'input[name="kg_personal_import_mode"][value="{mode}"]').check()
+        if mode == "replace":
+            restored.once("dialog", lambda dialog: dialog.accept())
+        with restored.expect_navigation(wait_until="domcontentloaded"):
+            restored.locator("#kg_personal_data_import_apply").click()
+        _library(fresh)
+        assert restored.evaluate("kgPersonalData.getSnapshot().readingProgress['2.1.definition'].isRead")
+        restored.locator(f'[data-tutorial-id="{tutorial_id}"]').click()
+        restored.locator("#kg_tutorial_start_voice").click()
+        expect(restored.locator("#kg_tutorial_listen_status")).to_have_text("Playing voice.")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("failure,message", [
+    ("missing", "Recording is missing"),
+    ("oversized", "Archive exceeds the size limit"),
+])
+def test_personal_backup_offers_study_data_when_full_export_fails(tutorial_graph, failure, message):
+    import zipfile
+    from playwright.sync_api import expect
+    from test_tutorial_voice_playback import voice_route
+
+    page, _ = voice_route(tutorial_graph, fake=False)
+    if failure == "missing":
+        page.evaluate("kgPersonalData.tutorials.getAudio = async () => null")
+    else:
+        page.evaluate("kgTutorialPortable.bundleLimit = 1000")
+    tutorial_graph.open_control_section("kg_personal_data_section")
+    page.locator("#kg_personal_data_export").click()
+    fallback = page.get_by_role("button", name="Export study data only")
+    expect(fallback).to_be_visible(timeout=5000)
+    expect(page.locator("#kg_personal_data_status")).to_contain_text(message)
+    with page.expect_download() as downloaded:
+        fallback.click()
+    with zipfile.ZipFile(downloaded.value.path()) as archive:
+        assert "notes.csv" in archive.namelist()
+        assert "tutorials.json" not in archive.namelist()
+    expect(page.locator("#kg_personal_data_status")).to_contain_text("Tutorials and recordings were omitted")
+
+
+@pytest.mark.browser
 def test_full_backup_rejects_bad_tutorial_and_rolls_back_on_tutorial_write_failure(tutorial_graph):
     from playwright.sync_api import expect
     page = _library(tutorial_graph)
