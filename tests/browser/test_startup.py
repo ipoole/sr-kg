@@ -744,6 +744,35 @@ def test_folded_module_corner_control_expands_it(browser_graph):
 
 
 @pytest.mark.browser
+def test_context_only_hides_collapse_control_for_concept_selection(browser_graph):
+    page = browser_graph.page
+    display_scope = page.locator("#kg_display_scope_select")
+    module_item = page.locator('.kg-module-item[data-module-id="test.m02_applications"]')
+    corner = page.locator('.kg-module-corner-control[data-module-id="test.m02_applications"]')
+    collapse = corner.and_(page.get_by_role("button", name="Collapse Applications module"))
+    expand = corner.and_(page.get_by_role("button", name="Expand Applications module"))
+
+    browser_graph.click_concept("2.1")
+    for scope in ("overview", "full"):
+        display_scope.select_option(scope)
+        assert collapse.is_visible()
+
+    display_scope.select_option("context")
+    assert not corner.is_visible()
+    display_scope.select_option("full")
+    assert collapse.is_visible()
+
+    display_scope.select_option("context")
+    browser_graph.open_control_section("kg_modules_section")
+    module_item.click()
+    assert collapse.is_visible()
+
+    set_selected_module_representation(page, "folded")
+    browser_graph.click_concept("2.1")
+    assert expand.is_visible()
+
+
+@pytest.mark.browser
 def test_module_corner_control_preserves_selected_concept(browser_graph):
     page = browser_graph.page
     module_node_id = "module::test.m02_applications"

@@ -36,6 +36,8 @@ page remains accessible; expanding reveals concepts in place. Internal edges
 are hidden while folded, and boundary edges retain the underlying concept links.
 A native `+` control at a folded module's top-right corner expands it; a `−`
 control at the corresponding corner of its expanded boundary folds it again.
+In Context only with a concept selected, the `−` controls are hidden with the
+expanded boundaries. Visible folded modules still offer their `+` controls.
 These controls work consistently with mouse, touch and keyboard. Global
 expand/collapse controls provide the same operations in bulk.
 
