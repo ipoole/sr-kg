@@ -5469,7 +5469,10 @@
           var bytes = await response.arrayBuffer();
           return {id:id,mimeType:mimeType,byteLength:bytes.byteLength,blob:new Blob([bytes],{type:mimeType})};
         }
+        var tutorialEditorModel = kgCreateTutorialEditorModel({contract:kgViewerConfig.tutorialAuthoring,
+          concepts:conceptData, modules:moduleData, edges:allEdges, relation:edgeRelation});
         var guidedTutorial = kgCreateGuidedTutorial({
+          suggestPointer: tutorialEditorModel.pointer,
           getAudio: getTutorialAudio,
           personalRouteById: function(id) { return tutorialLibrary ? tutorialLibrary.routeById(id) : null; },
           canStart: function(route) {
@@ -5499,8 +5502,6 @@
 
         window.kgTutorialPlaybackSnapshot = tutorialPlaybackSnapshot;
         window.kgStartTutorial = startTutorialById;
-        var tutorialEditorModel = kgCreateTutorialEditorModel({contract:kgViewerConfig.tutorialAuthoring,
-          concepts:conceptData, modules:moduleData, edges:allEdges, relation:edgeRelation});
         tutorialRecorder = kgCreateTutorialRecorder({model:tutorialEditorModel,
           presentation:{capture:captureTutorialPresentation, restore:restoreTutorialPresentation, replay:replayTutorialCommands},
           execute:applyViewerCommand,

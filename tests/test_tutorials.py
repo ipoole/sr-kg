@@ -32,7 +32,8 @@ def test_built_in_cards_use_explicit_whole_card_visibility():
             if step.prepare:
                 assert index == 0 and step.prepare == ({"command": "home"},), (route.tutorial_id, step.step_id)
         if route.category == "physics":
-            assert all(step.demonstrate is False for step in route.steps)
+            assert [step.demonstrate for step in route.steps[:2]] == [False, False]
+            assert all(step.demonstrate is True for step in route.steps[2:])
 
 
 def test_built_in_reading_cards_target_the_selected_concept():

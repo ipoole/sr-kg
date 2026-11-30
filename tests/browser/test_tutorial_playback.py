@@ -610,10 +610,17 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
                     assert restored[key] == presentation[key], key
             if step_id == "try-study-questions":
                 assert page.locator("#info_panel .study-questions").evaluate("el => el.open")
-        pointer = (step.get("actions") or [step])[-1].get("pointer", {}).get("target", "narration")
+        pointer = (step.get("actions") or [step])[-1].get("pointer", {}).get("target")
         if step.get("demonstrate", True):
-            assert page.evaluate("kgTutorialPointerSnapshot().target") == pointer, step["step_id"]
-            _assert_block_pointer_matches(page, pointer, step["step_id"])
+            if pointer:
+                assert page.evaluate("kgTutorialPointerSnapshot().target") == pointer, step["step_id"]
+                _assert_block_pointer_matches(page, pointer, step["step_id"])
+            elif short_route and index == 2:
+                assert page.evaluate("kgTutorialPointerSnapshot().target") == f"graph:concept:{root}"
+                assert page.evaluate("kgTutorialPointerSnapshot().visible")
+            elif short_route and "block" in step.get("action", {}):
+                assert page.evaluate("kgTutorialPointerSnapshot().target") == f"details:reading-block:teaching:{block_id}"
+                assert page.locator("#kg_tutorial_pointer").is_visible()
         else:
             assert not page.evaluate("kgTutorialPointerSnapshot().visible"), step["step_id"]
         if index + 1 < len(steps):
@@ -625,6 +632,38 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
     restored = page.evaluate("kgCaptureTutorialPresentation()")
     for key in ("selection", "contextRule", "displayScope", "view", "moduleRepresentation", "details"):
         assert restored[key] == baseline[key], key
+
+
+@pytest.mark.browser_full
+@pytest.mark.parametrize("width", [390, 1280])
+def test_show_on_copy_points_to_selection_without_an_explicit_target(repo_browser_graph, width):
+    page = repo_browser_graph.page
+    page.set_viewport_size({"width": width, "height": 900})
+    page.emulate_media(reduced_motion="reduce")
+    page.evaluate("""() => {
+        const card = tutorialData.find(route => route.tutorial_id === 'time-dilation-short').steps[2];
+        card.demonstrate = false;
+        delete card.pointer;
+    }""")
+    _open_tutorial(repo_browser_graph, "time-dilation-short")
+    page.locator("#kg_tutorial_intro_copy").click()
+    page.locator("#kg_tutorial_editor_card").select_option("2")
+    assert page.locator("#kg_tutorial_editor_demonstrate").input_value() == "hide"
+    page.locator("#kg_tutorial_editor_demonstrate").select_option("show")
+    page.locator("#kg_tutorial_editor_from").click()
+    page.wait_for_function(
+        "kgTutorialPlaybackSnapshot().stepIndex === 2 && !kgTutorialPlaybackSnapshot().transitioning",
+        timeout=30000,
+    )
+    assert page.locator("#kg_tutorial_error").is_hidden()
+    pointer = page.evaluate("kgTutorialPointerSnapshot()")
+    assert pointer["target"] == "graph:concept:sr.time_dilation"
+    assert pointer["visible"]
+    page.locator("#kg_tutorial_next").click()
+    page.wait_for_function("kgTutorialPlaybackSnapshot().stepIndex === 3 && !kgTutorialPlaybackSnapshot().transitioning")
+    page.locator("#kg_tutorial_back").click()
+    page.wait_for_function("kgTutorialPlaybackSnapshot().stepIndex === 2 && !kgTutorialPlaybackSnapshot().transitioning")
+    assert page.evaluate("kgTutorialPointerSnapshot().target") == "graph:concept:sr.time_dilation"
 
 
 @pytest.mark.browser_full

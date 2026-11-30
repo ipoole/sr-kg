@@ -251,13 +251,19 @@ function kgCreateTutorialTargets(options) {
         "Search result " + ((getModule(searchModuleId) || {}).title || searchModuleId)
       );
     }
-    if (/^details:reading-(tree|sync|concept):/.test(target)) {
+    if (/^details:reading-(tree|sync|concept|block):/.test(target)) {
       var readingParts = target.split(":"), recipeName = readingParts[2];
       var readingCard = document.querySelector('.kg-reading-tree[data-reading-recipe="' + cssAttributeValueEscape(recipeName) + '"]');
       if (!readingCard) { return null; }
       var readingElement;
       if (readingParts[1] === "reading-tree") { readingElement = readingCard.querySelector(":scope > summary"); }
       else if (readingParts[1] === "reading-sync") { readingElement = readingCard.querySelector(".kg-reading-sync").closest("label"); }
+      else if (readingParts[1] === "reading-block") {
+        var blockId = readingParts.slice(3).join(":");
+        var readingBlock = readingCard.querySelector('[data-content-block-id="' + cssAttributeValueEscape(blockId) + '"]');
+        return tutorialElementTarget(readingBlock && (readingBlock.querySelector(":scope > summary") || readingBlock),
+          "Reading block " + blockId);
+      }
       else {
         var support = readingCard.querySelector('[data-reading-concept="' + cssAttributeValueEscape(readingParts.slice(3).join(":")) + '"]');
         readingElement = support && support.querySelector(":scope > .kg-reading-concept-title");
