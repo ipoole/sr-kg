@@ -477,17 +477,38 @@ function kgCreateGuidedTutorial(options) {
     }
   }
 
+  function actionPointerTarget(item) {
+    if (item.pointer) { return kgTutorialSequence.pointerTarget(item); }
+    var action = item.action;
+    if (action.command === "open-reading-tree" && action.block) {
+      return "details:reading-block:" + action.recipe + ":" + action.block.replace(/^block:/, "");
+    }
+    return options.suggestPointer(action);
+  }
+
+  function canPointAtAction(item, target) {
+    return Boolean(item.pointer || (target !== "narration" && resolveTutorialPointerTarget(target)));
+  }
+
   async function playActions(actions, demonstrate) {
     for (var actionIndex = 0; actionIndex < actions.length; actionIndex += 1) {
       var item = actions[actionIndex];
       var point = demonstrate && !kgTutorialSequence.isPause(item);
-      var target = kgTutorialSequence.pointerTarget(item);
-      if (point) {
-        clearTutorialEmphasis(); await moveTutorialPointer(target); await pulseTutorialPointer();
+      var target = actionPointerTarget(item);
+      var pointBefore = point && (item.pointer ||
+        (tutorialPointerIsTransientAction(target) && canPointAtAction(item, target)));
+      if (point) { clearTutorialEmphasis(); }
+      if (pointBefore) {
+        await moveTutorialPointer(target); await pulseTutorialPointer();
       }
       await executeViewerCommand(item.action, {origin:'tutorial'});
       await nextAnimationFrames(2);
-      if (point) { settleTutorialPointer(target); }
+      // Inferred targets such as selected nodes and reading blocks can appear
+      // only after the command has opened or framed them.
+      if (point && !pointBefore && canPointAtAction(item, target)) {
+        await moveTutorialPointer(target); await pulseTutorialPointer();
+      }
+      if (point && tutorialPointerState.visible) { settleTutorialPointer(target); }
       if (demonstrate && actionIndex < actions.length - 1 && item.pause_ms) {
         await new Promise(function(resolve) { setTimeout(resolve,item.pause_ms); });
       }
@@ -496,10 +517,11 @@ function kgCreateGuidedTutorial(options) {
   async function restoreFinalEmphasis(step) {
     var item = kgTutorialSequence.finalAction(step);
     if (!item) { return; }
-    var target = kgTutorialSequence.pointerTarget(item);
-    if (step.demonstrate !== false) { await moveTutorialPointer(target); }
+    var target = actionPointerTarget(item);
+    var point = step.demonstrate !== false && canPointAtAction(item, target);
+    if (point) { await moveTutorialPointer(target); }
     if (tutorialActionIsHover(item.action)) { await executeViewerCommand(item.action,{origin:'tutorial'}); }
-    if (step.demonstrate !== false) { settleTutorialPointer(target); }
+    if (point) { settleTutorialPointer(target); }
   }
 
   async function runTutorialStep(stepIndex, replay) {

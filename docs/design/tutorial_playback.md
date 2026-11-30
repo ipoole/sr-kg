@@ -118,14 +118,19 @@ then shows how the reading marker follows a supporting concept in Both.
 The temporary Fit++ arrangement notice is suppressed during guided playback,
 when manual dragging is unavailable. It reappears during Explore.
 
-A card may contain a sequence of visible semantic actions. Each action has its
-own pointer target and a pause before the next action (500 ms by default,
+A card may contain a sequence of visible semantic actions. Each action can set
+a pointer target and a pause before the next action (500 ms by default,
 up to 5 seconds when the result needs longer inspection).
 The card's teaching point and commentary remain fixed throughout. Navigation
 and Explore stay unavailable until all its actions finish. Existing single-action
 cards retain their behaviour. Back replays the entire sequence without its
 authored pauses; Explore/Resume restores its completed checkpoint, including
 Full-tree choices and the temporary Fit++ coordinates.
+
+With **Action visibility** set to **Show**, actions without a recorded target
+use the command's suggested target. Selections and reading blocks are
+highlighted after the action brings them into view. An unavailable suggested
+target leaves the action playable, and an explicit target takes precedence.
 
 For example:
 
