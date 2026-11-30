@@ -699,9 +699,13 @@
           var canvasRect = canvasEl.getBoundingClientRect();
           var layerRect = moduleFoldControlLayer.getBoundingClientRect();
           var expandedOutlines = {};
-          expandedModuleGeometrySnapshot().forEach(function(outline) {
-            expandedOutlines[String(outline.moduleId)] = outline;
-          });
+          var hideCollapseControls = viewerState.displayScope === DisplayScope.CONTEXT &&
+            viewerSelectionSnapshot().type === "concept";
+          if (!hideCollapseControls) {
+            expandedModuleGeometrySnapshot().forEach(function(outline) {
+              expandedOutlines[String(outline.moduleId)] = outline;
+            });
+          }
           moduleIdsWithMembers().forEach(function(moduleId) {
             var button = moduleFoldControlEls[String(moduleId)];
             if (!button) { return; }
