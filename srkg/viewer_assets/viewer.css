@@ -3568,7 +3568,7 @@
         overflow-wrap: anywhere;
       }
       #kg_symbol_list thead { position: sticky; top: 0; z-index: 1; background: white; }
-      #kg_symbol_list th:first-child { width: 18%; }
+      #kg_symbol_list th:first-child { width: max(18%, 3.7em); }
       #kg_symbol_list th:nth-child(2) { width: 29%; }
       #kg_symbol_list .kg-symbol-name { font-weight: 700; }
       #kg_symbol_list td:first-child { white-space: nowrap; font: 1.2em Georgia, serif; }

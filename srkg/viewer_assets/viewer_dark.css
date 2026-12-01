@@ -153,6 +153,30 @@ html[data-kg-theme="dark"] .kg-node-label-transient .kg-node-label-id {
     color: var(--kg-dark-link);
 }
 
+/* Symbols search, notation rows and linked MathJax glyphs. */
+html[data-kg-theme="dark"] #kg_symbol_list thead {
+    background-color: var(--kg-dark-panel);
+}
+html[data-kg-theme="dark"] #kg_symbol_list :is(th, td),
+html[data-kg-theme="dark"] #info_panel .kg-block-symbols {
+    border-color: var(--kg-dark-border);
+}
+html[data-kg-theme="dark"] #kg_search_symbols[aria-pressed="true"] {
+    background-color: var(--kg-dark-hover);
+    color: var(--kg-dark-text);
+}
+html[data-kg-theme="dark"] #info_panel .kg-block-symbols > span {
+    color: var(--kg-dark-muted);
+}
+html[data-kg-theme="dark"] :is(
+    #kg_symbol_list .kg-symbol-name, #info_panel .kg-block-symbols .kg-block-symbol,
+    #info_panel a.concept-math-link, #kg_concept_preview a.concept-math-link
+) { color: var(--kg-dark-link); }
+html[data-kg-theme="dark"] :is(
+    #kg_search_toggle, #kg_search_section button, #kg_symbol_list a,
+    #info_panel .kg-block-symbol, a.concept-math-link
+):focus-visible { outline-color: var(--kg-dark-focus); }
+
 html[data-kg-theme="dark"] #info_panel .kg-content-framed {
     --block-bg: color-mix(in srgb, var(--kg-dark-panel) 86%, var(--block-accent));
     --block-border: var(--kg-dark-border);
