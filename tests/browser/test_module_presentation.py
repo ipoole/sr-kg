@@ -71,7 +71,11 @@ def test_authored_module_detail_graphic_is_optional_and_captioned(shared_repo_br
     figure = page.locator('#info_panel .module-figure')
     assert figure.count() == 1
     assert figure.locator('svg[viewBox="0 0 768 480"]').count() == 1
-    assert figure.locator('summary .kg-noteable-title').inner_text().strip() == "Module graphic"
+    graphic_title = "SR-1 Spacetime and Lorentz Symmetry"
+    graphic_anchor = "kg-toc-sr-spacetime-foundations-graphic"
+    assert figure.locator('summary .kg-noteable-title').inner_text().strip() == graphic_title
+    assert figure.get_attribute("id") == graphic_anchor
+    assert figure.locator(".kg-note-block-action").get_attribute("data-anchor-section-key") == "graphic"
     caption = figure.locator("figcaption")
     assert "light cone" in caption.inner_text().lower()
     svg_box = figure.locator('svg[viewBox="0 0 768 480"]').bounding_box()
@@ -84,13 +88,14 @@ def test_authored_module_detail_graphic_is_optional_and_captioned(shared_repo_br
         svg_box = figure.locator('.module-graphic > svg').bounding_box()
         caption_box = caption.bounding_box()
         assert caption_box['y'] >= svg_box['y'] + svg_box['height'] + 4
-    assert page.locator('#info_panel .concept-toc a').filter(has_text="Module graphic").count() == 1
+    graphic_link = page.locator(f'#info_panel .concept-toc a[href="#{graphic_anchor}"]')
+    assert graphic_link.text_content().strip() == graphic_title
 
     page.locator(
         '.kg-module-item[data-module-id="math.m01_manifolds_and_coordinates"]'
     ).click()
     assert page.locator('#info_panel .module-figure').count() == 0
-    assert page.locator('#info_panel .concept-toc a').filter(has_text="Module graphic").count() == 0
+    assert page.locator('#info_panel .concept-toc a[href$="-graphic"]').count() == 0
 
 
 @pytest.mark.browser

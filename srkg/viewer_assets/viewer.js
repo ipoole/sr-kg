@@ -2829,7 +2829,7 @@
           if ((module.svg_detail || module.svg_icon) && !sharedExplanations.hasGraphicBlock(module)) {
             items.push({
               id: contentAnchorId(moduleId, "Graphic"),
-              title: "Module graphic"
+              title: module.title || moduleId
             });
           }
           moduleContentBlocks(module).forEach(function(block) {
@@ -2958,7 +2958,7 @@
             className: "concept-figure module-figure",
             open: true,
             summaryHtml: renderNoteableHeading(
-              "module", moduleId, "Module graphic", "graphic"
+              "module", moduleId, module.title || moduleId, "graphic"
             ),
             bodyTag: "figure",
             bodyClass: "concept-figure-body module-figure-body",
