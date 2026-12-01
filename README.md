@@ -82,63 +82,60 @@ animation and eager content work on older or slower devices.
 
 Use **Quick start → Start guided tutorial** for an automatic orientation, or
 choose interface and physics routes under **Tools → Tutorials**.
-Physics routes include **Why mass has rest energy** and **Why moving clocks
-record less time**. Each introduction offers a direct launch link to bookmark
-or share; the time-dilation route uses `?tutorial=time-dilation`.
-During playback PhysicsKG performs the actions; use **Back**, **Next step** and **Exit** to
+**Using PhysicsKG (voiced)** and **Mass–energy equivalence (voiced)** include
+recorded narration. **Time dilation in ten cards** has written narration.
+Each introduction offers a direct launch link to bookmark or share. The time
+dilation route uses `?tutorial=time-dilation-short`.
+During playback PhysicsKG performs the actions. Use **Back**, **Next** and **Exit** to
 control playback. Details remains available for scrolling, text zoom, Contents
-and clarifications. **Explore from here** temporarily releases the viewer for
-free investigation with only a small return button; **Continue with tutorial** restores the saved tutorial view
-without undoing notes or study progress.
+and clarifications. **Explore** hands control to you, and **Resume** restores
+the tutorial view. Choose **Start with voice** for a voiced tutorial. On a
+recorded card, the **Voice** checkbox controls playback alongside the actions.
 
-**Tools → Tutorials** also creates personal tutorials or editable built-in copies.
-Write narration and use **Record card actions** to replace a card's sequence, with
-Undo/Redo while recording. Existing actions start in Redo, so redo to the end to
-append, or record a new action to replace the remaining tail. After Fit++, node
-drags are recorded too: each drop adds one temporary placement, replayable on
-other screen sizes and reversible with Undo/Redo. **Pause +1s** adds
-explicit waits; Undo removes them one at a time. **Action visibility** (Show/Hide, default Show) can be changed later to switch
-between pointer demonstrations and quick scene-setting;
-the title and any supplied narration remain visible in both modes. **Finish recording** accepts the replacement; **Cancel**
-keeps the saved sequence. **Continue tutorial** runs the current card and continues; select the first card
-to review from the start. Playback Exit leaves the editor closed. **Done editing**
-saves and returns to the tutorial library without playback, including incomplete
-drafts. Summary and narration are optional; title-only cards can be played. Recording/playback controls stay visible while the editor scrolls.
-Metadata, card ordering, manual commands and exports are under **Advanced**, below
-the main actions. Older silent
-setup is preserved without an editing panel. Editor drafts save automatically; recordings are accepted only
-on Finish.
-**Edit card** during personal playback opens the current card for revision;
-**Continue tutorial** demonstrates the changes and continues. Built-in playback
-keeps its existing controls; first make an editable copy to revise it. Personal
-introductions offer Start for playable routes, or Edit draft when repairs are needed.
-Export a tutorial as ZIP/JSON; Import defaults to a new copy and retains missing
-references for repair. Personal
-backups include tutorials, and optional Google sync keeps independent edits as
-conflict copies. Text-only exports can become built-ins with
-`tools/install_tutorial.py`; see [Tutorial authoring](docs/design/tutorial_authoring.md).
-Voice recording is not yet implemented.
+Under **Tools → Tutorials**, choose **New tutorial** or **Make editable copy**.
+Give each card a title and add written narration if useful. Use **Record card
+actions** to capture viewer actions, pauses and temporary node placements after
+Fit++. **Undo** and **Redo** step through the sequence. To append actions,
+redo to the end first. Recording a new action replaces the remaining redo
+sequence. **Action visibility** controls whether playback demonstrates the
+actions or applies them quietly. **Finish recording** saves the take.
+
+Use **Record voice narration** to record and review a take, or **Advanced → Import
+audio file** to attach one. If the card changes after recording, **Voice needs
+review** prompts you to check the take. Use **Continue tutorial** to play from
+the selected card or **Done** to return to the library. During personal tutorial
+playback, **Edit card** opens the current card.
+
+**Export tutorial**, on the tutorial's introduction, downloads one ZIP with all
+its cards and recordings. **Import tutorial** defaults to an independent copy
+and flags missing references for repair. The repository's
+`tools/install_tutorial.py` can install these exports as built-in tutorials.
+See [Tutorial authoring](docs/design/tutorial_authoring.md).
 
 See [Viewer behaviour](docs/design/viewer.md) for details presentation, navigation and
 personal notes. The **Study** tools keep the latest question results, with
 links back to each answered question and controls to reset progress. Teaching
 blocks also have a persistent blue read tick. Notes, personal layout, study
 results, reading marks and personal tutorials remain local by default; **Tools → Personal data**
-downloads or imports them together as a portable ZIP of readable CSV/JSON files. See the
+downloads or imports a portable ZIP of readable CSV and JSON files with any
+recorded narration. If the complete backup fails, **Export study data only**
+saves notes, layouts and progress. Use **Export tutorial** to share an individual
+tutorial. See the
 [Viewer quick start](docs/design/viewer_quick_start.md) for a short introduction.
 Use the speech-bubble `+` in a block heading, then choose a paragraph, to add a
 note without leaving permanent insertion controls throughout the text. A filled
-bubble means that block already has notes. The bubble beside a concept/module
-heading adds personal content after its authored exposition. Notes unfold into a
+bubble means that block already has notes. Each concept and module has a
+starter **User notes** block after the teaching content. Notes unfold into a
 reading view; use **Edit**, then **Done** to return to reading. Mathematics uses
 MathJax notation, with **Insert maths** supplying an editable example. Personal
 notes do not affect completion ticks. See [Notes and authored content](docs/design/notes_content_unification.md).
 
-An optional Google Drive connection synchronises the same visible
-`PhysicsKG personal data.zip` file between browsers; personal tutorials use the
-separate companion `PhysicsKG tutorials.zip` through the same controls. It syncs immediately on
-connection and automatically after changes while connected, while retaining a
-manual **Sync now** action. Local storage remains the working copy and the viewer
+An optional Google Drive connection synchronises study data in
+`PhysicsKG personal data.zip`. Personal tutorials sync through
+`PhysicsKG tutorial library snapshot.json` files, with voice recordings stored
+as separate `PhysicsKG audio` attachments. PhysicsKG syncs when you connect,
+automatically after changes while connected, and when you choose **Sync now**.
+Local storage remains the working copy and the viewer
 remains usable without connecting. The project's
 public Google OAuth web-client ID is used by default and authorises the
 `https://physicskg.org` origin. A different deployment can override it at

@@ -116,6 +116,7 @@
         <summary>Personal data</summary>
         <p id="kg_personal_data_status" aria-live="polite">Stored in this browser.</p>
         <button id="kg_personal_data_export" type="button">Export personal data</button>
+        <button id="kg_personal_data_export_study" type="button" hidden>Export study data only</button>
         <button id="kg_personal_data_import_button" type="button">Import personal data</button>
         <input id="kg_personal_data_import_input" type="file"
                accept=".zip,application/zip" hidden>
@@ -311,6 +312,7 @@
         <section>
           <h3>Keep your work</h3>
           <p>Notes, reading marks, question progress and personal layouts save in this browser. Tools → Personal data offers export/import and optional Google Drive synchronisation across devices.</p>
+          <p>In Tools → Tutorials, create or copy a tutorial and record its actions and voice narration card by card.</p>
           <p><a href="https://physicskg.org/privacy.html" target="_blank" rel="noopener noreferrer">Privacy and Google Drive data use</a></p>
         </section>
       </div>
@@ -376,10 +378,6 @@
   <section id="kg_tutorial_editor_action_section"><h3>Viewer actions</h3>
     <div id="kg_tutorial_editor_actions"></div>
   </section>
-  <div class="kg-tutorial-editor-actions" role="group" aria-label="Export tutorial">
-    <button id="kg_tutorial_editor_export" type="button">Export ZIP</button>
-    <button id="kg_tutorial_editor_json" type="button">Export JSON</button>
-  </div>
   </fieldset>
   </details>
   <button id="kg_tutorial_editor_close" type="button">Done</button>
@@ -424,5 +422,5 @@
     <button id="kg_tutorial_voice_cancel" type="button">Cancel</button>
   </div>
   <p id="kg_tutorial_voice_microphone_note" class="kg-muted-label"></p>
-  <p class="kg-muted-label">Voice currently stays in this browser. Download saved recordings from Advanced in the tutorial editor.</p>
+  <p class="kg-muted-label">Export tutorial saves all the tutorial’s recordings together. Download an individual recording from Advanced in the tutorial editor.</p>
 </dialog>

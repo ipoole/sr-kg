@@ -47,6 +47,8 @@ def test_details_masthead_does_not_inherit_content_zoom(browser_graph, view):
     contents = masthead.locator(".concept-toc > summary")
     font_size = "el => getComputedStyle(el).fontSize"
     header_sizes = [item.evaluate(font_size) for item in (title, contents)]
+    assert title.evaluate("el => getComputedStyle(el).fontWeight") == "700"
+    assert header_sizes[1] == masthead.evaluate(font_size)
     heights = []
     for size in (6, 40):
         page.locator("#info_panel").evaluate(

@@ -86,8 +86,8 @@ tutorial label to distinguish its instructions from teaching content. Every
 route's first card explains Next, Explore, Resume and Exit, including
 when playback starts through a direct URL. A demonstrated hover tooltip can
 move the card to the upper edge to keep the preview readable.
-Physics routes begin with a quiet introductory card; their graph demonstrations
-start only after the user presses Next.
+The short physics routes frame their subject module on the first card.
+Longer physics routes begin with a quiet introduction.
 
 It contains:
 
@@ -110,22 +110,27 @@ tutorial expands and fits its module within one card. When the graph is hidden,
 desktop narration is anchored to the workspace rather than the absent pane.
 
 Author graph demonstrations in Graph only view so the canvas remains useful on
-phones. Use Details for reading; Both can briefly explain the connection between
-the panes, then return to Graph before framing or contracting the result. The
-interface route demonstrates Overview with SR and Maths expanded and GR folded,
-using Derivation links before zooming into an individual module.
+phones. The thirteen-card interface tour begins at Home, then fits an expanded
+module in Graph. One card compares Both, Graph and Details with two seconds
+between changes. The tour uses Details to show a graphic and a clarification,
+then shows how the reading marker follows a supporting concept in Both.
 
 The temporary Fit++ arrangement notice is suppressed during guided playback,
 when manual dragging is unavailable. It reappears during Explore.
 
-A card may contain a sequence of visible semantic actions. Each action has its
-own pointer target and a pause before the next action (500 ms by default,
+A card may contain a sequence of visible semantic actions. Each action can set
+a pointer target and a pause before the next action (500 ms by default,
 up to 5 seconds when the result needs longer inspection).
 The card's teaching point and commentary remain fixed throughout. Navigation
 and Explore stay unavailable until all its actions finish. Existing single-action
 cards retain their behaviour. Back replays the entire sequence without its
 authored pauses; Explore/Resume restores its completed checkpoint, including
 Full-tree choices and the temporary Fit++ coordinates.
+
+With **Action visibility** set to **Show**, actions without a recorded target
+use the command's suggested target. Selections and reading blocks are
+highlighted after the action brings them into view. An unavailable suggested
+target leaves the action playable, and an explicit target takes precedence.
 
 For example:
 
@@ -158,6 +163,8 @@ the action are separate: the pointer explains; the viewer command performs.
 **Back** reconstructs the previous tutorial checkpoint by restoring the route's
 initial snapshot and replaying commands silently up to that step. This is safer
 than trying to define an inverse for every command.
+Replay applies camera fits immediately and lets pane changes settle before the
+next command uses the graph's dimensions.
 
 **Exit** restores the pre-tutorial snapshot, including:
 
@@ -270,7 +277,7 @@ The first implementation should deliberately expose a small, stable vocabulary:
 | `set-all-module-representations` | `folded`/`expanded` | fold or expand all non-empty modules |
 | `expand-context-modules` | none | expand only folded modules representing the current context |
 | `fit` | `reveal`, `selection`, `context`, `displayed` | existing Fit operation |
-| `open-details-block` | stable block ID; optional `open` boolean | open/close and scroll to authored block |
+| `open-details-block` | stable block ID; optional `open` and `first_clarification` booleans | open or close and scroll to the block, or its first clarification |
 | `open-reading-tree` | recipe; optional concept target, block ID, depth, synchronise and open flags | open/close a tree, support or borrowed block; optionally synchronise its graph |
 | `open-study-questions` | optional `open` boolean | open/close and scroll to the selected concept's questions without attempting them |
 | `open-details-graphic` | optional `open` boolean | open/close and scroll to the selected concept's graphic |

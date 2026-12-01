@@ -1,711 +1,332 @@
 schema_version: 1
 tutorials:
-- tutorial_id: rest-energy-to-sr-foundations
-  title: Why mass has rest energy
+- tutorial_id: mass-energy-short
+  title: Mass–energy equivalence (voiced)
   category: physics
-  summary: Why does a resting body have energy? Use Lorentz symmetry and the light-emission argument, then test the result with
-    a heated box.
-  sequence: 20
+  summary: Start in SR-2 and use the teaching tree to find out why a resting body
+    has energy and how heating it changes its mass.
+  sequence: 21
   domains:
   - sr
   steps:
-  - step_id: introduction
-    demonstrate: false
-    title: Why does mass have rest energy?
-    commentary: We will investigate a heated box, use light emission to explain its inertia change, then connect rest energy
-      to four-momentum. Lorentz transformations are assumed. Press Next to move to each reading scene, then read at your own pace.
-      Explore lets you take control; Resume returns to the tutorial.
-    action:
-      command: wait
-      milliseconds: 0
-  - step_id: begin-with-rest-energy
-    title: Map the argument
-    commentary: This route assumes Lorentz transformations. The graph shows the nearby derivation links; we will focus
-      on why energy contributes inertia, rather than retracing the SR postulates.
-    demonstrate: false
+  - step_id: frame-sr2
+    title: Find SR-2
+    commentary: Start with Relativistic Particle Mechanics. Keep the graph and Details
+      open as we follow the argument.
     actions:
-    - action:
-        command: select
-        target: concept:sr.mass_energy_equivalence
-      pointer:
-        target: narration
-      pause_ms: 0
-    - action:
-        command: set-all-module-representations
-        value: folded
-      pointer:
-        target: narration
-      pause_ms: 0
-    - action:
-        command: set-display-scope
-        value: context
-      pointer:
-        target: control:display-scope
-      pause_ms: 0
-    - action:
-        command: set-context
-        preset: derivation
-        depth: two-hops
-      pointer:
-        target: control:context
-      pause_ms: 0
-    - action:
-        command: set-view
-        value: graph
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: expand-context-modules
-      pointer:
-        target: control:expand-context
-    - action:
-        command: fit
-        value: context
-      pointer:
-        target: control:fit
-    - action:
-        command: fit
-        value: context
-      pointer:
-        target: control:fit
-  - step_id: read-opening-question
-    title: Begin with rest energy
-    commentary: A resting body has no kinetic energy as a whole. What, then, does its rest energy mean? Read this opening puzzle;
-      we will investigate a concrete example before tracing the argument.
-    demonstrate: false
-    actions:
-    - action:
-        command: set-view
-        value: details
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: open-details-block
-        target: block:sr.mass_energy_equivalence.overview
-      pointer:
-        target: details:block:sr.mass_energy_equivalence.overview
-  - step_id: preview-heated-box
-    demonstrate: false
-    title: Same box, more mass?
-    commentary: Read the heated-box example. Identify the system boundary and what enters it. Keep its predicted
-      inertia change as a question. Why should retained energy make it harder to accelerate? The formula alone cannot answer that.
-    action:
-      command: open-details-block
-      target: block:sr.mass_energy_equivalence.heated_box
-    pointer:
-      target: details:block:sr.mass_energy_equivalence.heated_box
-  - step_id: emit-light-without-recoiling
-    title: Lose energy without slowing down
-    commentary: Read Light leaves without a kick. Compare the same emission in the body's rest frame and a moving frame.
-      Why do the two pulses carry different total energies in those frames, although neither description changes the experiment?
-    demonstrate: false
-    actions:
-    - action:
-        command: set-view
-        value: details
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: open-details-block
-        target: block:sr.mass_energy_equivalence.light_emission
-      pointer:
-        target: details:block:sr.mass_energy_equivalence.light_emission
-  - step_id: infer-the-inertia-change
-    demonstrate: false
-    title: Energy conservation requires an inertia change
-    commentary: Work through the two energy balances and their subtraction. Notice how the low-speed kinetic-energy coefficient
-      measures inertia. This argument obtains the mass change without assuming the rest-energy formula.
-    action:
-      command: open-details-block
-      target: block:sr.mass_energy_equivalence.light_inertia
-    pointer:
-      target: details:block:sr.mass_energy_equivalence.light_inertia
-  - step_id: distinguish-the-energies
-    demonstrate: false
-    title: Three quantities, three meanings
-    commentary: Read Rest energy is not kinetic energy. Which quantity vanishes at rest? Which quantities change
-      when we change observer?
-    action:
-      command: open-details-block
-      target: block:sr.mass_energy_equivalence.three_energies
-    pointer:
-      target: details:block:sr.mass_energy_equivalence.three_energies
-  - step_id: the-famous-equation
-    demonstrate: false
-    title: State the result carefully
-    commentary: Read the definition. Take particular note of the subscript on E₀ and of the more general energy–momentum
-      relation.
-    action:
-      command: open-details-block
-      target: block:sr.mass_energy_equivalence.definition
-    pointer:
-      target: details:block:sr.mass_energy_equivalence.definition
-  - step_id: show-derived-from-in-graph
-    demonstrate: false
-    title: What each link contributes
-    commentary: Read the immediate derivation links. Each edge note explains what the next concept supplies; the next card shows the graph.
-      Notice the physical qualification on the first link to four-momentum.
-    action:
-      command: open-details-relationship
-      value: derived-from
-  - step_id: expose-the-foundations
-    title: Frame the nearby derivation
-    commentary: The graph follows Derivation for two hops. Lorentz transformations are assumed; the light argument
-      has supplied the physical intuition. Inspect these nearby connections; Explore if you want to inspect a branch or edge.
-    demonstrate: false
-    actions:
-    - action:
-        command: set-view
-        value: graph
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: set-context
-        preset: derivation
-        depth: two-hops
-      pointer:
-        target: control:context
-      pause_ms: 0
-    - action:
-        command: set-display-scope
-        value: context
-      pointer:
-        target: control:display-scope
-      pause_ms: 0
-    - action:
-        command: fit
-        value: context
-      pointer:
-        target: control:fit
-  - step_id: select-four-momentum
-    demonstrate: false
-    title: Follow the route to four-momentum
-    commentary: Select SR-2.5 Momentum four-vector as the next concept in the foundation chain.
-    action:
-      command: select
-      target: concept:sr.momentum_four_vector
-    pointer:
-      target: graph:concept:sr.momentum_four_vector
-  - step_id: energy-and-momentum
-    title: Energy and momentum belong together
-    commentary: Read the four-momentum overview. Identify which quantities become components of one object and which
-      aspects can remain invariant.
-    demonstrate: false
-    actions:
-    - action:
-        command: set-view
-        value: details
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: open-details-block
-        target: block:sr.momentum_four_vector.overview
-      pointer:
-        target: details:block:sr.momentum_four_vector.overview
-  - step_id: the-mass-shell
-    demonstrate: false
-    title: Where the argument must end up
-    commentary: Preview this invariant relation as our destination. We still need to explain why its E is physical
-      energy; keep that gap in mind as we trace the geometry back to its foundations.
-    action:
-      command: open-details-block
-      target: block:sr.momentum_four_vector.invariant_norm
-    pointer:
-      target: details:block:sr.momentum_four_vector.invariant_norm
-  - step_id: four-velocity
-    title: Momentum comes from four-velocity
-    commentary: Read the four-velocity overview. Note what it is tangent to and which time parameter its definition
-      must use.
-    demonstrate: false
-    actions:
-    - action:
-        command: select
-        target: concept:sr.velocity_four_vector
-      pointer:
-        target: narration
-      pause_ms: 0
-    - action:
-        command: open-details-block
-        target: block:sr.velocity_four_vector.overview
-      pointer:
-        target: details:block:sr.velocity_four_vector.overview
-  - step_id: rebuild-four-velocity
-    title: A Lorentz-invariant norm
-    commentary: Read four-velocity's fixed-norm calculation. Use the assumed Lorentz invariance of the interval;
-      keep the distinction between coordinate time and proper time in view.
-    demonstrate: false
-    actions:
-    - action:
-        command: select
-        target: concept:sr.velocity_four_vector
-      pointer:
-        target: narration
-      pause_ms: 0
-    - action:
-        command: open-details-block
-        target: block:sr.velocity_four_vector.fixed_norm
-      pointer:
-        target: details:block:sr.velocity_four_vector.fixed_norm
-  - step_id: rebuild-four-momentum
-    title: From motion to momentum
-    commentary: Read the component construction from four-velocity. Notice the momentum law and the distinction
-      between a time component with energy units and its physical identification as energy.
-    demonstrate: false
-    actions:
-    - action:
-        command: select
-        target: concept:sr.momentum_four_vector
-      pointer:
-        target: narration
-      pause_ms: 0
-    - action:
-        command: open-details-block
-        target: block:sr.momentum_four_vector.components
-      pointer:
-        target: details:block:sr.momentum_four_vector.components
-  - step_id: identify-physical-energy
-    demonstrate: false
-    title: The link to measured work
-    commentary: Follow the work-rate calculation. Identify the physical assumptions and the quantity whose change
-      equals energy transferred by work.
-    action:
-      command: open-details-block
-      target: block:sr.momentum_four_vector.work_energy
-    pointer:
-      target: details:block:sr.momentum_four_vector.work_energy
-  - step_id: check-the-slow-limit
-    demonstrate: false
-    title: Recover familiar kinetic energy
-    commentary: Read the slow-speed check. See how kinetic energy approaches the Newtonian expression, then note
-      why subtracting the energy at rest leaves its additive constant undetermined.
-    action:
-      command: open-details-block
-      target: block:sr.momentum_four_vector.kinetic_limit
-    pointer:
-      target: details:block:sr.momentum_four_vector.kinetic_limit
-  - step_id: state-the-physical-input
-    demonstrate: false
-    title: What geometry and work do not prove
-    commentary: Read this qualification carefully. What does mechanical work leave undetermined, and what additional
-      conservation statement does relativistic dynamics use?
-    action:
-      command: open-details-block
-      target: block:sr.momentum_four_vector.energy_physical_input
-    pointer:
-      target: details:block:sr.momentum_four_vector.energy_physical_input
-  - step_id: reconstruct-the-invariant
-    demonstrate: false
-    title: Put the physical energy into the invariant
-    commentary: Revisit the invariant-norm block. The time component now has a physical interpretation; distinguish
-      the metric calculation from the massive-particle momentum law.
-    action:
-      command: open-details-block
-      target: block:sr.momentum_four_vector.invariant_norm
-    pointer:
-      target: details:block:sr.momentum_four_vector.invariant_norm
-  - step_id: return-to-rest-energy
-    title: Return to rest energy
-    commentary: Return to the wider map and select SR-2.6 Mass-energy equivalence.
-    demonstrate: false
-    actions:
-    - action:
-        command: set-view
-        value: graph
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: set-display-scope
-        value: full
-      pointer:
-        target: control:display-scope
-      pause_ms: 0
-    - action:
-        command: select
-        target: concept:sr.mass_energy_equivalence
-      pointer:
-        target: graph:concept:sr.mass_energy_equivalence
-  - step_id: frame-rest-energy
-    title: Frame the complete argument
-    commentary: Show and fit the nearby Derivation links of mass-energy equivalence.
-    demonstrate: false
-    actions:
-    - action:
-        command: set-display-scope
-        value: context
-      pointer:
-        target: control:display-scope
-      pause_ms: 0
-    - action:
-        command: fit
-        value: context
-      pointer:
-        target: control:fit
-  - step_id: contract-rest-energy
-    demonstrate: false
-    title: Bring the argument together
-    commentary: Fit++ temporarily contracts the same Context around the selection. Its layout can be refined later
-      without changing the knowledge route.
-    action:
-      command: fit
-      value: context
-    pointer:
-      target: control:fit
-  - step_id: rest-frame-derivation
-    title: Reconstruct the argument
-    commentary: Read the rest-frame calculation, then reconstruct the chain forward in your own words. Explore from
-      here if any link still feels abrupt.
-    demonstrate: false
-    actions:
-    - action:
-        command: set-view
-        value: details
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: open-details-block
-        target: block:sr.mass_energy_equivalence.rest_frame
-      pointer:
-        target: details:block:sr.mass_energy_equivalence.rest_frame
-  - step_id: interpret-with-care
-    demonstrate: false
-    title: Apply it to the whole box
-    commentary: Read The mass belongs to the whole system. Explain why cancelling internal momenta does not cancel
-      internal energy.
-    action:
-      command: open-details-block
-      target: block:sr.mass_energy_equivalence.systems
-    pointer:
-      target: details:block:sr.mass_energy_equivalence.systems
-  - step_id: explain-the-heated-box
-    demonstrate: false
-    title: Return to the opening puzzle
-    commentary: Re-read the box setup. Reverse the light-emission argument to explain why retained radiation increases its inertia.
-      Contrast this internal change with simply boosting the entire box; the numerical application comes next.
-    action:
-      command: open-details-block
-      target: block:sr.mass_energy_equivalence.heated_box
-    pointer:
-      target: details:block:sr.mass_energy_equivalence.heated_box
-  - step_id: calculate-the-mass-change
-    demonstrate: false
-    title: Put a number on it
-    commentary: Work through the stored-energy calculation. Check the units and scale; then say what happens if
-      the energy leaves the box again.
-    action:
-      command: open-details-block
-      target: block:sr.mass_energy_equivalence.heating_calculation
-    pointer:
-      target: details:block:sr.mass_energy_equivalence.heating_calculation
-  - step_id: avoid-the-substance-picture
-    demonstrate: false
-    title: Mass is not a separate substance
-    commentary: Finish with the misconception block. Compare its careful statement with the familiar phrase “mass
-      is converted into energy”.
-    action:
-      command: open-details-block
-      target: block:sr.mass_energy_equivalence.not_substance_conversion
-    pointer:
-      target: details:block:sr.mass_energy_equivalence.not_substance_conversion
-  - step_id: check-your-understanding
-    demonstrate: false
-    title: Can you explain it yourself?
-    commentary: Use Explore to try the energy-loss calculation and the heated-box question in Study Questions.
-      Explain why a boost and heating affect mass differently. Answers stay hidden until you attempt a question
-      or choose I don't know.
-    action:
-      command: open-study-questions
-    pointer:
-      target: details:study-questions
-- tutorial_id: time-dilation
-  title: Why moving clocks record less time
-  category: physics
-  summary: Follow a light pulse, compare the same two clock events and resolve the reciprocal-clock puzzle.
-  sequence: 30
-  domains:
-  - sr
-  steps:
-  - step_id: introduction
-    demonstrate: false
-    title: Why do moving clocks record less time?
-    commentary: We will follow a light pulse, compare two ticks of the same clock and connect the result to Lorentz
-      transformations and proper time. Press Next to move to each reading scene, then read at your own pace.
-      Explore lets you take control; Resume returns to the tutorial.
-    action:
-      command: wait
-      milliseconds: 0
-  - step_id: begin-with-two-ticks
-    title: Map the argument
-    commentary: First look over the derivation route in Graph view. Fit++ brings its concepts together.
-      The following cards give the reading the full screen; Explore lets you inspect a branch.
-    demonstrate: false
-    actions:
-    - action:
-        command: select
-        target: module:sr.spacetime_foundations
-      pointer:
-        target: narration
-      pause_ms: 0
-    - action:
-        command: set-all-module-representations
-        value: folded
-      pointer:
-        target: narration
-      pause_ms: 0
-    - action:
-        command: set-display-scope
-        value: context
-      pointer:
-        target: control:display-scope
-      pause_ms: 0
     - action:
         command: set-view
         value: both
-      pointer:
-        target: control:view
-      pause_ms: 0
+      pause_ms: 500
+    - action:
+        command: set-display-scope
+        value: overview
+      pause_ms: 500
     - action:
         command: select
-        target: concept:sr.time_dilation
-      pointer:
-        target: graph:module:sr.spacetime_foundations
+        target: module:sr.relativistic_mechanics
+      pause_ms: 500
     - action:
-        command: open-details-relationship
-        value: derived-from
-      pointer:
-        target: details:heading
+        command: set-module-representation
+        target: module:sr.relativistic_mechanics
+        value: folded
+      pause_ms: 500
     - action:
-        command: set-relationship-full-tree
-        value: derived-from
-        full_tree: true
-      pointer:
-        target: details:derived-from-full-tree
+        command: fit
+        value: selection
+      pause_ms: 500
+    demonstrate: false
+    audio:
+      assetId: a7cd1881e25e5394753551c0b2a1f2cbfd5fea262d291104f36555dc25945b75
+      duration: 9.579099999994039
+      commentaryHash: 26bfd02e70fcadff5609d0d4d89c834f647cb4ee4938fa8284abec2b62676fa5
+      actionsHash: fc5d68cd6ff5b343cff23e9d516bc21b77b0888f82d10961a663878952dec751
+      mimeType: audio/webm;codecs=opus
+  - step_id: expand-sr2
+    title: Open up the module
+    commentary: Find Mass–energy equivalence and Momentum four-vector in the expanded
+      module. We’ll use both concepts.
+    actions:
     - action:
-        command: show-relationship-in-graph
-        preset: derivation
-        full_tree: true
-      pointer:
-        target: details:derived-from-show-graph
+        command: set-module-representation
+        target: module:sr.relativistic_mechanics
+        value: expanded
+      pause_ms: 500
     - action:
-        command: set-view
-        value: graph
-      pointer:
-        target: control:view
+        command: fit
+        value: selection
+      pause_ms: 500
+    demonstrate: false
+    audio:
+      assetId: 7e9baef218b7348feabe395d3ae3982b86cf7495cebf9e29e71eebbb554a0076
+      duration: 8.2075
+      commentaryHash: 50c46c5e0a992dc98e14afe46d96fbe162b97dea840a5c888650b43307eb637b
+      actionsHash: 5e8dcf55cfc8e38a739365ed7d0fe668e8dd2f7fae24346ac87a859fb3b8cb99
+      mimeType: audio/webm;codecs=opus
+  - step_id: select-mass-energy
+    title: Pick Mass–energy equivalence
+    commentary: A body at rest has no bulk kinetic energy. What energy can it still
+      have?
+    action:
+      command: select
+      target: concept:sr.mass_energy_equivalence
+    demonstrate: true
+    audio:
+      assetId: 66c55c0f9d5b1583ac3aea1bc3fdaea51e2e2a02b266673f4278f77ff1ea2cd6
+      duration: 7.12120000000298
+      commentaryHash: c378f788151e4746c9a0c850ada31c0e82d210597c331a83a71c82e177beec58
+      actionsHash: 540b2128d998302c52774b2024922177d6c6757642051ea02197132431ad7629
+      mimeType: audio/webm;codecs=opus
+  - step_id: synchronise-teaching-tree
+    title: Read with the graph
+    commentary: The Detailed teaching tree follows supporting concepts up to three
+      links away. Fit++ brings them together in the graph.
+    actions:
     - action:
-        command: expand-context-modules
-      pointer:
-        target: control:expand-context
+        command: open-reading-tree
+        recipe: teaching
+        depth: three-hops
+        synchronise: true
+        open: true
+      pause_ms: 500
     - action:
         command: fit
         value: context
-      pointer:
-        target: control:fit
-    - action:
-        command: fit
-        value: context
-      pointer:
-        target: control:fit
-  - step_id: read-opening-question
-    title: One clock, two ticks
-    commentary: Read the opening question. Keep the same two tick events in mind throughout the explanation.
+      pause_ms: 500
+    demonstrate: true
+    audio:
+      assetId: b032aeed4b719e51947df25d59d1ceb5bb36268c6342209703149ac366c7866a
+      duration: 9.43190000000596
+      commentaryHash: 89051460698677e35adab5187ddd4a2377157fafa3f5e030bdf2f0e75f0fe57f
+      actionsHash: d77142d831c474c7d6e0e805e8d3de3517bda9b0bdc41775500e6788a86f647c
+      mimeType: audio/webm;codecs=opus
+  - step_id: consider-the-box
+    title: Heat a box without moving it
+    commentary: Imagine heating a box without adding matter. It stays at rest. Would
+      the warmer box be harder to accelerate?
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      block: block:sr.mass_energy_equivalence.heated_box
+    demonstrate: true
+    audio:
+      assetId: 6d85026d96d1b91b9605d0f8845c8e003f371b7a962560a1081e85126e3ef94a
+      duration: 12.91269999998808
+      commentaryHash: 48c8803af4b68016068492965469c9cc0de97e1cb795b1dde28c790dc0dc328d
+      actionsHash: 33afe33398f9fe2c456f87df38931ba1f3d2650899a455a2cda8bac571d57118
+      mimeType: audio/webm;codecs=opus
+  - step_id: distinguish-energies
+    title: Which energy are we comparing?
+    commentary: Compare warming the box with setting it in motion. Only warming it
+      changes how much energy it has in its own rest frame.
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      block: block:sr.mass_energy_equivalence.three_energies
+    demonstrate: true
+    audio:
+      assetId: d6ca720d38ce4ea95c903906693a5326b0139f0a907f319ea8bbaa3e2ffcf2b2
+      duration: 10.44779999999702
+      commentaryHash: 9832f8ed8dba4b455cb9ef14eaef8de8501d3783a6444e38d210504fafdd9fa8
+      actionsHash: 7406fdf9f7d1d7541c5e9c17cfe4787bbad0374df4472e2cc98a6623093d4e54
+      mimeType: audio/webm;codecs=opus
+  - step_id: follow-opposite-pulses
+    title: Lose energy without a kick
+    commentary: Equal, opposite light pulses carry energy away but leave the emitter
+      at the same speed. A moving observer finds its kinetic energy falls. What must
+      have changed?
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      block: block:sr.mass_energy_equivalence.light_emission
+    demonstrate: true
+    audio:
+      assetId: 628d1886818c49c21ebd1374206463128db4fb6cf38a5a8c5f67bbf3aea055e0
+      duration: 16.80879999999702
+      commentaryHash: 9d6f9db14e2f24029ddd134031fc349576906d9f32f649732b14f094c56f7521
+      actionsHash: 39e626e7778b5857f631a3911fe5a4815a089eec6e90516183e384510e077ed5
+      mimeType: audio/webm;codecs=opus
+  - step_id: read-four-momentum
+    title: Put energy and momentum together
+    commentary: Notice the gold reading marker move to SR-2.5. In this block, find
+      energy divided by the speed of light alongside the three momentum components.
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      target: concept:sr.momentum_four_vector
+      block: block:sr.momentum_four_vector.definition
+    demonstrate: true
+    audio:
+      assetId: e1a08ea008f5e0f0bff68ee880d3f6961e9e167091058c88416fd2bca22ca460
+      duration: 16.23220000000298
+      commentaryHash: 8a30a590649d33b5ac20a37d9c5c42bce02fc2d85d67f68d2c625cfe6817ef63
+      actionsHash: 5b83c416b72f4242e961842d8ff6f11b967038f1f7ef20800ab7e00db8bff329
+      mimeType: audio/webm;codecs=opus
+  - step_id: connect-to-physical-energy
+    title: What does work tell us?
+    commentary: Work tells us how energy changes. Conservation and the transformation
+      of four-momentum tell us which energy goes with the momentum.
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      target: concept:sr.momentum_four_vector
+      block: block:sr.momentum_four_vector.energy_physical_input
+    demonstrate: true
+    audio:
+      assetId: cd32fc65dabaf1f6d960b64a0fc45442fd9d803ab90f0fa43b50d74c438a62e5
+      duration: 10.897800000011921
+      commentaryHash: 1103c63c0eba37f838a2be2ef45f7bc29ca1d0c89e1fb0baa33aa43baaf97be3
+      actionsHash: 78e6b7a331bc97f787b86aa864f0eef4989eca1137650e3a4a259685b81ca10d
+      mimeType: audio/webm;codecs=opus
+  - step_id: find-the-invariant
+    title: What stays the same between frames?
+    commentary: Energy and momentum each depend on the observer. Combine them as shown
+      in the equation and every inertial observer finds the same mass.
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      target: concept:sr.momentum_four_vector
+      block: block:sr.momentum_four_vector.energy_momentum_relation
+    demonstrate: true
+    audio:
+      assetId: bf90ba8ec6fd1645686ef07f28c0f0070f5ccdefcb43e32e68349c469c34bb7e
+      duration: 14.27520000000298
+      commentaryHash: 47503b99c4968917828821be66c74ac7e285d64487cae44f99f2585a8c91c965
+      actionsHash: 373319a5ee656812806938fb011d98fb6ee8b0ee7974a530ca1bfa8d048e6a5c
+      mimeType: audio/webm;codecs=opus
+  - step_id: find-rest-energy
+    title: Set total momentum to zero
+    commentary: In the body’s rest frame the momentum term vanishes. Take the positive
+      root to get the rest energy, \(E_0=Mc^2\).
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      block: block:sr.mass_energy_equivalence.rest_frame
+    demonstrate: true
+    audio:
+      assetId: 7b563c08992fbc76c8f77b8d19e0a2e358a1fdee6b72d882b894d7d4570aaab7
+      duration: 12.16829999999702
+      commentaryHash: e0f9636622fa22c9112a10eaeec53f6ccfc0c21fdf99928280064766ed777533
+      actionsHash: 36a3ac687dfa58b7021e98085198ebe6bf45a22b43b10db83b7b6d6920eab009
+      mimeType: audio/webm;codecs=opus
+  - step_id: choose-the-system
+    title: Where do we draw the boundary?
+    commentary: For the box, include its walls and contents. Internal motion, fields
+      and binding energy all enter the total.
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      block: block:sr.mass_energy_equivalence.systems
+    demonstrate: true
+    audio:
+      assetId: c746b3e2aaa012420cfdb9b9d35599b697df4e195f992cb2eb947958ca36cccf
+      duration: 12.39310000000894
+      commentaryHash: 392594b7f9e980655b25ce98ff36c1512d815c21528cf379272d043bfda791cb
+      actionsHash: d4c6f784cc5609bcd82469285884558103f808f6b5061f2f2285ddf037e4384e
+      mimeType: audio/webm;codecs=opus
+  - step_id: weigh-trapped-light
+    title: Can light add mass to a box?
+    commentary: Two equal light pulses moving in opposite directions have zero total
+      momentum. Their energies add, so together they have invariant mass.
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      block: block:sr.mass_energy_equivalence.trapped_light
+    demonstrate: true
+    audio:
+      assetId: 531f9164db906340ed28da5fa494b535f51d6270151b7db7fe3b13fd857a4e2c
+      duration: 11.808
+      commentaryHash: 2b69066be2ff92817e83b718adbd9a152e9f98a113e3d047b6c37bdb2fecf9f0
+      actionsHash: c5018a8b297b1743bb589188d80aaba8c999d400faedd01a6238919f460c5a5c
+      mimeType: audio/webm;codecs=opus
+  - step_id: calculate-the-mass-gain
+    title: Back to the heated box
+    commentary: The box retains 90 kJ. Divide that energy by \(c^2\) to find the gain
+      in mass. What happens if the box radiates the heat away?
+    action:
+      command: open-reading-tree
+      recipe: teaching
+      block: block:sr.mass_energy_equivalence.heating_calculation
+    demonstrate: true
+    audio:
+      assetId: 7b3fc608fffd92f346ca568bb376358cd62a4129c8f4f9d51fa1790fc2e03c51
+      duration: 14.73740000000596
+      commentaryHash: d59233688c4d78fe297b68f694ca7dbf7dc893dda5cd46f5c466b057d58c0ce4
+      actionsHash: 7a476986892d686dd32cdecb0f1f05f037f7585f13a6f86658997ba2b3589622
+      mimeType: audio/webm;codecs=opus
+  author: ''
+- tutorial_id: time-dilation-short
+  title: Time dilation in ten cards
+  category: physics
+  summary: Start in SR-1 and follow the teaching tree to compare a travelling
+    clock with the lab clocks that time its ticks.
+  sequence: 31
+  domains: [sr]
+  steps:
+  - step_id: frame-sr1
+    title: Find SR-1
+    commentary: SR-1 is where we’ll look for Time dilation. Keep the graph and
+      Details open as we follow the argument.
     demonstrate: false
     actions:
-    - action:
-        command: set-view
-        value: details
-      pointer:
-        target: control:view
-      pause_ms: 0
-    - action:
-        command: open-details-block
-        target: block:sr.time_dilation.overview
-      pointer:
-        target: details:block:sr.time_dilation.overview
-  - step_id: define-the-comparison
+    - action: {command: set-view, value: both}
+    - action: {command: set-display-scope, value: overview}
+    - action: {command: select, target: 'module:sr.spacetime_foundations'}
+    - action: {command: set-module-representation, target: 'module:sr.spacetime_foundations', value: folded}
+    - action: {command: fit, value: selection}
+  - step_id: expand-sr1
+    title: Open up the module
+    commentary: The expanded module shows Time dilation alongside Lorentz
+      transformations and Spacetime interval.
     demonstrate: false
-    title: How does the lab assign time?
-    commentary: Read One travelling clock and a lab clock network. Identify A and B, the clock that visits both,
-      and the separate lab clocks that record them. Which frame synchronises those lab clocks?
-    action:
-      command: open-details-block
-      target: block:sr.time_dilation.measurement
-    pointer:
-      target: details:block:sr.time_dilation.measurement
-  - step_id: build-a-light-clock
-    demonstrate: false
-    title: Count returning light pulses
-    commentary: Read the light-clock setup. Locate A and B on the lower mirror, and check why its own round-trip
-      time is proper time.
-    action:
-      command: open-details-block
-      target: block:sr.time_dilation.light_clock_setup
-    pointer:
-      target: details:block:sr.time_dilation.light_clock_setup
-  - step_id: compare-the-paths
-    demonstrate: false
-    title: The same pulse in two frames
-    commentary: Trace the graphic's vertical path in the clock frame and diagonal path in the lab. These are spatial
-      paths inside the apparatus, not rays travelling to a distant observer. Find L and s.
-    action:
-      command: open-details-graphic
-    pointer:
-      target: details:graphic
-  - step_id: explain-the-diagonal
-    demonstrate: false
-    title: Longer path, unchanged light speed
-    commentary: Read A diagonal path at the same speed. Explain why the mirror moves during the flight, and why
-      the lab cannot compensate by assigning a larger speed to the light.
-    action:
-      command: open-details-block
-      target: block:sr.time_dilation.light_clock_triangle
-    pointer:
-      target: details:block:sr.time_dilation.light_clock_triangle
-  - step_id: derive-the-factor
-    demonstrate: false
-    title: Let the triangle do the algebra
-    commentary: Work through the right-triangle derivation. Identify the three sides before substituting for L,
-      then check the result at zero speed.
-    action:
-      command: open-details-block
-      target: block:sr.time_dilation.light_clock_derivation
-    pointer:
-      target: details:block:sr.time_dilation.light_clock_derivation
-  - step_id: interpret-the-clock-law
-    demonstrate: false
-    title: Which interval is longer?
-    commentary: Compare the definition with the derivation. Say which clock or frame each time symbol belongs to,
-      and which interval is longer.
-    action:
-      command: open-details-block
-      target: block:sr.time_dilation.definition
-    pointer:
-      target: details:block:sr.time_dilation.definition
-  - step_id: generalise-the-clock
-    demonstrate: false
-    title: Does this only work for light clocks?
-    commentary: Read why the comparison applies to ideal clocks generally. Distinguish a physical clock error from
-      the effect of comparing measurements in different inertial frames.
-    action:
-      command: open-details-block
-      target: block:sr.time_dilation.ideal_clocks
-    pointer:
-      target: details:block:sr.time_dilation.ideal_clocks
-  - step_id: put-numbers-on-it
-    demonstrate: false
-    title: Ten seconds versus eight
-    commentary: Work through the numerical example. Check both directions of the calculation, and distinguish a
-      local second from the comparison of elapsed readings in two frames.
-    action:
-      command: open-details-block
-      target: block:sr.time_dilation.worked_comparison
-    pointer:
-      target: details:block:sr.time_dilation.worked_comparison
-  - step_id: connect-the-lorentz-boost
-    demonstrate: false
-    title: Find the same rule in Lorentz transformations
-    commentary: Read the time part of the standard boost and the sentence about its inverse. Our clock is stationary
-      in the primed frame; which displacement between its two ticks is zero there?
     actions:
-    - action:
-        command: select
-        target: concept:sr.lorentz_transformations
-      pointer:
-        target: details:heading
-    - action:
-        command: open-details-block
-        target: block:sr.lorentz_transformations.boost_formula
-      pointer:
-        target: details:block:sr.lorentz_transformations.boost_formula
-  - step_id: apply-the-boost
-    demonstrate: false
-    title: Keep the clock's two events fixed
-    commentary: Read Derivation from a boost. Follow the zero-displacement substitution and identify why primed
-      coordinate time equals this clock's proper time.
-    actions:
-    - action:
-        command: select
-        target: concept:sr.time_dilation
-      pointer:
-        target: details:heading
-    - action:
-        command: open-details-block
-        target: block:sr.time_dilation.lorentz_derivation
-      pointer:
-        target: details:block:sr.time_dilation.lorentz_derivation
-  - step_id: connect-proper-time
-    demonstrate: false
-    title: Clock time belongs to a worldline
-    commentary: Read Coordinate time versus clock time in Proper time. This generalises the distinction we used
-      for two ticks of a coasting clock.
-    actions:
-    - action:
-        command: select
-        target: concept:sr.proper_time
-      pointer:
-        target: details:heading
-    - action:
-        command: open-details-block
-        target: block:sr.proper_time.coordinate_time
-      pointer:
-        target: details:block:sr.proper_time.coordinate_time
-  - step_id: read-the-invariant-rate
-    demonstrate: false
-    title: Recover the clock rate from the interval
-    commentary: Follow the interval calculation. Identify where the clock's speed enters, and why the positive root
-      gives a smaller elapsed proper time.
-    action:
-      command: open-details-block
-      target: block:sr.proper_time.rate
-    pointer:
-      target: details:block:sr.proper_time.rate
-  - step_id: reunite-the-explanations
-    demonstrate: false
-    title: Triangle, boost and interval agree
-    commentary: Read The same result from proper time. Compare it with the light-clock triangle, and note the limit
-      on applying a finite constant-speed formula to a changing journey.
-    actions:
-    - action:
-        command: select
-        target: concept:sr.time_dilation
-      pointer:
-        target: details:heading
-    - action:
-        command: open-details-block
-        target: block:sr.time_dilation.interval_derivation
-      pointer:
-        target: details:block:sr.time_dilation.interval_derivation
-  - step_id: resolve-reciprocity
-    demonstrate: false
-    title: Can both frames call the other slow?
-    commentary: Read the reciprocal comparison. Identify the clocks and synchronisation convention in each experiment.
-      Use the final equation to explain why the claims do not contradict one another.
-    action:
-      command: open-details-block
-      target: block:sr.time_dilation.reciprocal
-    pointer:
-      target: details:block:sr.time_dilation.reciprocal
-  - step_id: separate-signals-from-readings
-    demonstrate: false
-    title: What a camera sees is another question
-    commentary: Read the signal-delay warning. Distinguish event times from signal arrival times, then explain why
-      a reunion comparison needs the proper time along each actual worldline.
-    action:
-      command: open-details-block
-      target: block:sr.time_dilation.not_signal_delay
-    pointer:
-      target: details:block:sr.time_dilation.not_signal_delay
-  - step_id: check-the-comparison-yourself
-    demonstrate: false
-    title: Test your clock reasoning
-    commentary: Use Explore to try the moving-clock and light-clock calculations. Then explain the reciprocal-frame
-      comparison in your own words. Resume returns to this step and keeps your study work.
-    action:
-      command: open-study-questions
-    pointer:
-      target: details:study-questions
+    - action: {command: set-module-representation, target: 'module:sr.spacetime_foundations', value: expanded}
+    - action: {command: fit, value: selection}
+  - step_id: select-time-dilation
+    title: Pick Time dilation
+    commentary: Two ticks on a travelling clock set the question. How much time
+      does that clock record, and how much does the lab assign?
+    demonstrate: true
+    action: {command: select, target: 'concept:sr.time_dilation'}
+  - step_id: synchronise-teaching-tree
+    title: Read with the graph
+    commentary: The Detailed teaching tree follows the concepts behind Time
+      dilation. Synchronising it shows those connections in the graph.
+    demonstrate: true
+    action: {command: open-reading-tree, recipe: teaching, depth: two-hops, synchronise: true, open: true}
+  - step_id: compare-the-clocks
+    title: One clock, two lab readings
+    commentary: Follow ticks A and B on the same travelling clock. Why does the
+      lab need two synchronised clocks to time them locally?
+    demonstrate: true
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.time_dilation.measurement'}
+  - step_id: follow-the-diagonal
+    title: A longer path for light
+    commentary: In the clock’s own frame the pulse travels straight up and back.
+      In the lab it takes a longer diagonal path at the same speed.
+    demonstrate: true
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.time_dilation.light_clock_triangle'}
+  - step_id: read-the-clock-rule
+    title: Which time is longer?
+    commentary: The lab interval is the travelling clock’s reading multiplied
+      by the Lorentz factor. At zero relative speed, the readings agree.
+    demonstrate: true
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.time_dilation.definition'}
+  - step_id: try-a-speed
+    title: Ten seconds or eight?
+    commentary: At 0.6c, the factor is 1.25. Which reading is eight seconds,
+      and which is ten?
+    demonstrate: true
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.time_dilation.worked_comparison'}
+  - step_id: follow-the-boost-branch
+    title: Check the Lorentz connection
+    commentary: The standard boost mixes time and position. In the travelling
+      clock’s rest frame, both ticks occur at the same position.
+    demonstrate: true
+    action: {command: open-reading-tree, recipe: teaching, target: 'concept:sr.lorentz_transformations', block: 'block:sr.lorentz_transformations.boost_formula'}
+  - step_id: reverse-the-comparison
+    title: Can each call the other slow?
+    commentary: Reverse the comparison and you pick ticks on a different clock.
+      Each frame uses its own synchronised network to time them.
+    demonstrate: true
+    action: {command: open-reading-tree, recipe: teaching, block: 'block:sr.time_dilation.reciprocal'}

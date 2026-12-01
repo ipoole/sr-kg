@@ -415,14 +415,15 @@ function kgCreateContextLayout(options) {
     return true;
   }
 
-  function fitViewerTarget(target) {
+  function fitViewerTarget(target, fitOptions) {
     var lastGraphRender = options.renderedGraph();
     // An explicit fit supersedes any pending pane-resize restoration.
     graphCamera.cancelPendingRestore();
+    var animate = !(fitOptions && fitOptions.animation === false) && cameraAnimationEnabled();
     var selection = viewerSelectionSnapshot();
     var ids = [];
     if (target === "reveal") {
-      revealViewerSelection({animation: cameraAnimationEnabled()});
+      revealViewerSelection({animation: animate});
       return;
     } else if (target === "selection") {
       ids = selectionRepresentationNodeIds(selection);
@@ -442,11 +443,11 @@ function kgCreateContextLayout(options) {
       if (contractCurrentContext(contractionCandidate)) {
         ids = contractionCandidate.nodeIds;
       }
-      fitNodesToAvailableRect(ids, {maxScale: 0.85});
+      fitNodesToAvailableRect(ids, {maxScale: 0.85, animation: animate});
       return;
     }
     clearContextFitPriming();
-    fitNodesToAvailableRect(ids, {maxScale: target === "selection" ? 0.75 : 0.85});
+    fitNodesToAvailableRect(ids, {maxScale: target === "selection" ? 0.75 : 0.85, animation: animate});
     if (contractionCandidate) {
       contextFitPrimedKey = contractionCandidate.key;
       updateFitApplyButton();

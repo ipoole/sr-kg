@@ -114,18 +114,17 @@ def test_tutorial_sync_retries_local_edits_during_upload_and_skips_unchanged_wri
 
 @pytest.mark.browser
 def test_tutorial_export_import_ui_makes_independent_copy_and_retains_unsaved_text(tutorial_graph):
-    import json
     from test_personal_tutorials import _fill_draft
     from playwright.sync_api import expect
     page = _library(tutorial_graph)
     page.locator('#kg_tutorial_new').click()
     _fill_draft(page)
     original_id = page.locator('#kg_tutorial_editor').get_attribute('data-tutorial-id')
+    assert not page.locator('#kg_tutorial_editor_export, #kg_tutorial_editor_json').count()
+    page.locator('#kg_tutorial_editor_close').click()
     with page.expect_download() as captured:
-        page.locator('#kg_tutorial_editor_advanced').evaluate('e=>e.open=true')
-        page.locator('#kg_tutorial_editor_export').click()
+        page.locator('#kg_tutorial_intro_export').click()
     path = captured.value.path()
-    page.keyboard.press('Escape')
     page.locator('#kg_tutorial_import_file').set_input_files(path)
     page.locator('#kg_tutorial_import_apply').click()
     expect(page.locator('#kg_tutorial_editor')).to_have_attribute('open','')
@@ -135,12 +134,9 @@ def test_tutorial_export_import_ui_makes_independent_copy_and_retains_unsaved_te
     page.evaluate("()=>{kgPersonalData.tutorials.save=()=>Promise.reject(new Error('Storage full'));}")
     page.locator('#kg_tutorial_editor_title').fill('My unsaved title')
     expect(page.locator('#kg_tutorial_editor_status')).to_have_attribute('data-state','error')
-    with page.expect_download() as captured:
-        page.locator('#kg_tutorial_editor_advanced').evaluate('e=>e.open=true')
-        page.locator('#kg_tutorial_editor_json').click()
-    from pathlib import Path
-    exported = json.loads(Path(captured.value.path()).read_text())
-    assert exported['tutorial']['route']['title'] == 'My unsaved title'
+    page.locator('#kg_tutorial_editor_close').click()
+    expect(page.locator('#kg_tutorial_editor')).to_be_visible()
+    assert page.locator('#kg_tutorial_editor_title').input_value() == 'My unsaved title'
     assert page.evaluate('(id)=>kgPersonalData.tutorials.get(id)',imported_id)['route']['title'] != 'My unsaved title'
     assert page.locator('#kg_tutorial_editor_retry').is_visible()
 
@@ -178,12 +174,17 @@ def test_tutorial_sync_preserves_open_editor_text_focus_and_selection(tutorial_g
       const helper=kgCreateTutorialSync({portable:p});
       await store.commitSnapshot(snapshot.records,await helper.stamps(snapshot.records),snapshot.records);
       const remote=JSON.parse(JSON.stringify(snapshot.records));remote[0].route.title='Phone revision';remote[0].revisionId='revision:phone';
-      let bytes=p.exportCollection(remote),revision='remote-v1';
+      const legacyBytes=p.exportCollection(remote);
+      let cloud=null;
       kgCloudSyncConfig.googleDriveClientId='test-client';
       window.kgCreateGoogleDriveAuthorizer=()=>({connect:async()=>{},token:()=> 'test-token',disconnect:()=>{}});
-      window.kgCreateGoogleDrivePersonalDataProvider=options=>options.fileName ? {
-        read:async()=>({bytes,revision}),write:async value=>{bytes=value;revision='remote-v2';return {revision};}
-      } : {};
+      window.kgCreateGoogleDrivePersonalDataProvider=options=>{
+        if (options.fileName==='PhysicsKG tutorials.zip') return {read:async()=>({bytes:legacyBytes})};
+        return {
+          read:async()=>cloud,
+          write:async bytes=>{cloud={bytes,revision:'remote-v2'};return {revision:cloud.revision};}
+        };
+      };
       window.kgCreatePersonalDataSyncEngine=()=>({synchronize:async()=>({})});
       kgInitialiseGoogleDriveSync();
     }''',tutorial_id)
@@ -280,6 +281,86 @@ def test_tutorial_import_review_cancel_replace_and_stale_revision(tutorial_graph
     assert len(records)==2
     assert next(r for r in records if r['id']==original['id'])['route']['title']=='Imported revision'
     assert any(r['route']['title'].startswith('New local revision') for r in records)
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("mode", ["merge", "replace"])
+def test_personal_backup_restores_shared_recording_in_fresh_browser(tutorial_graph, playwright_browser, mode):
+    import io
+    import json
+    import zipfile
+    from conftest import _open_browser_graph
+    from playwright.sync_api import expect
+    from test_tutorial_voice_playback import voice_route
+
+    page, tutorial_id = voice_route(tutorial_graph, fake=False)
+    page.evaluate("kgPersonalData.setRead('2.1.definition', true)")
+    tutorial_graph.open_control_section("kg_personal_data_section")
+    with page.expect_download(timeout=5000) as downloaded:
+        page.locator("#kg_personal_data_export").click()
+    path = downloaded.value.path()
+    damaged = io.BytesIO()
+    with zipfile.ZipFile(path) as archive, zipfile.ZipFile(damaged, "w") as replacement:
+        document = json.loads(archive.read("tutorials.json"))
+        assert document["schema_version"] == 2
+        asset, = document["assets"]
+        recording = f"audio/{asset['id']}"
+        for name in archive.namelist():
+            data = archive.read(name)
+            replacement.writestr(name, data[:-1] + bytes([data[-1] ^ 1]) if name == recording else data)
+
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, tutorial_graph.output_path) as fresh:
+        restored = fresh.page
+        fresh.open_control_section("kg_personal_data_section")
+        before = restored.evaluate("kgPersonalData.getSnapshot()")
+        restored.locator("#kg_personal_data_import_input").set_input_files(
+            {"name": "damaged.zip", "mimeType": "application/zip", "buffer": damaged.getvalue()}
+        )
+        expect(restored.locator("#kg_personal_data_status")).to_contain_text("Missing or damaged")
+        expect(restored.locator("#kg_personal_data_import_dialog")).to_be_hidden()
+        assert restored.evaluate("kgPersonalData.getSnapshot()") == before
+        assert restored.evaluate("kgPersonalData.tutorials.list()") == []
+        restored.locator("#kg_personal_data_import_input").set_input_files(str(path))
+        expect(restored.locator("#kg_personal_data_import_summary")).to_contain_text("1 recording")
+        restored.locator(f'input[name="kg_personal_import_mode"][value="{mode}"]').check()
+        if mode == "replace":
+            restored.once("dialog", lambda dialog: dialog.accept())
+        with restored.expect_navigation(wait_until="domcontentloaded"):
+            restored.locator("#kg_personal_data_import_apply").click()
+        _library(fresh)
+        assert restored.evaluate("kgPersonalData.getSnapshot().readingProgress['2.1.definition'].isRead")
+        restored.locator(f'[data-tutorial-id="{tutorial_id}"]').click()
+        restored.locator("#kg_tutorial_start_voice").click()
+        expect(restored.locator("#kg_tutorial_listen_status")).to_have_text("Playing voice.")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("failure,message", [
+    ("missing", "Recording is missing"),
+    ("oversized", "Archive exceeds the size limit"),
+])
+def test_personal_backup_offers_study_data_when_full_export_fails(tutorial_graph, failure, message):
+    import zipfile
+    from playwright.sync_api import expect
+    from test_tutorial_voice_playback import voice_route
+
+    page, _ = voice_route(tutorial_graph, fake=False)
+    if failure == "missing":
+        page.evaluate("kgPersonalData.tutorials.getAudio = async () => null")
+    else:
+        page.evaluate("kgTutorialPortable.bundleLimit = 1000")
+    tutorial_graph.open_control_section("kg_personal_data_section")
+    page.locator("#kg_personal_data_export").click()
+    fallback = page.get_by_role("button", name="Export study data only")
+    expect(fallback).to_be_visible(timeout=5000)
+    expect(page.locator("#kg_personal_data_status")).to_contain_text(message)
+    with page.expect_download() as downloaded:
+        fallback.click()
+    with zipfile.ZipFile(downloaded.value.path()) as archive:
+        assert "notes.csv" in archive.namelist()
+        assert "tutorials.json" not in archive.namelist()
+    expect(page.locator("#kg_personal_data_status")).to_contain_text("Tutorials and recordings were omitted")
 
 
 @pytest.mark.browser
@@ -380,3 +461,266 @@ def test_full_import_reports_failure_in_dialog_and_cannot_cancel_in_flight(tutor
     expect(page.locator('#kg_personal_data_import_status')).to_be_visible()
     expect(page.locator('#kg_personal_data_import_status')).to_contain_text('Import did not complete')
     assert page.evaluate('kgPersonalData.getSnapshot().readingProgress') == page.evaluate('__beforeImport.readingProgress')
+
+
+@pytest.mark.browser
+def test_voiced_tutorial_export_import_round_trip(tutorial_graph, playwright_browser, tmp_path):
+    import functools
+    import shutil
+    import threading
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    import yaml
+    from srkg.pipeline import generate_viewer_from_root
+    from srkg.tutorial_packages import install_tutorial
+    from test_tutorial_voice_playback import voice_route
+    from test_personal_tutorials import _library
+    from conftest import REPO_ROOT, _open_browser_graph
+    from playwright.sync_api import expect
+
+    original, tutorial_id = voice_route(tutorial_graph)
+    assert not original.locator('#kg_tutorial_editor_export, #kg_tutorial_editor_json').count()
+    with original.expect_download() as exported:
+        original.locator('#kg_tutorial_intro_export').click()
+    package = tmp_path / "voiced.zip"
+    exported.value.save_as(package)
+    expect(original.locator('#kg_tutorial_intro_status')).to_contain_text('2 recorded cards')
+
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, tutorial_graph.output_path) as fresh:
+        page = _library(fresh)
+        page.locator('#kg_tutorial_import_file').set_input_files(package)
+        page.locator('#kg_tutorial_import_apply').click()
+        expect(page.locator('#kg_tutorial_editor')).to_be_visible()
+        imported = page.locator('#kg_tutorial_editor').get_attribute('data-tutorial-id')
+        assert imported != tutorial_id
+        assert page.evaluate('''async id=>{
+          const store=kgPersonalData.tutorials, record=await store.get(id);
+          const steps=record.route.steps;
+          const clip=await store.getAudio(steps[0].audio.assetId);
+          return [Boolean(steps[0].audio),Boolean(steps[1].audio),Boolean(steps[2].audio),clip.blob.type];
+        }''', imported) == [True, True, False, 'audio/wav']
+        page.locator('#kg_tutorial_editor_close').click()
+        page.locator('#kg_tutorial_start_voice').click()
+        expect(page.locator('#kg_tutorial_listen_status')).to_have_text('Playing voice.')
+
+
+    data = tmp_path / "data"
+    shutil.copytree(REPO_ROOT / "data", data)
+    manifest = yaml.safe_load((data / "manifest.yaml").read_text())
+    manifest["domains_root"] = str(REPO_ROOT / "domains")
+    (data / "manifest.yaml").write_text(yaml.safe_dump(manifest))
+    install_tutorial(package, data, "voiced-export-test")
+    viewer = tmp_path / "output" / "PhysicsKG.html"
+    generate_viewer_from_root(data_root=str(data), out_path=str(viewer), height="100vh", width="100vw", title="Test")
+    handler = functools.partial(SimpleHTTPRequestHandler, directory=viewer.parent)
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        context = browser.new_context()
+        try:
+            page = context.new_page()
+            page.goto(f"http://127.0.0.1:{server.server_port}/{viewer.name}", wait_until="domcontentloaded")
+            page.locator("#kg_splash_dismiss").click()
+            if not page.locator("#kg_controls").is_visible():
+                page.locator("#kg_controls_toggle").click()
+            page.locator("#kg_tutorials_section").evaluate("e=>e.open=true")
+            page.locator('[data-tutorial-id="voiced-export-test"]').click()
+            with page.expect_response(lambda response: "/tutorial-audio/" in response.url) as loaded:
+                page.locator("#kg_tutorial_start_voice").click()
+            assert loaded.value.ok
+            expect(page.locator("#kg_tutorial_listen_status")).to_have_text("Playing voice.")
+        finally:
+            context.close()
+            server.shutdown()
+            thread.join()
+
+
+@pytest.mark.browser
+def test_voiced_drive_sync_migrates_and_transfers_only_missing_audio(tutorial_graph):
+    page = _library(tutorial_graph)
+    result = page.evaluate('''async () => {
+      const portable = kgTutorialPortable;
+      const first = kgCreateTutorialStore({databaseName:'voiced-sync-first'});
+      const second = kgCreateTutorialStore({databaseName:'voiced-sync-second'});
+      const record = await first.create(tutorialData[0]);
+      const card = record.route.steps[0].step_id;
+      await first.commitSnapshot([record],{[record.id]:await portable.fingerprint(record)},[record]);
+      let legacy = {bytes:portable.exportCollection([record])}, remote = null, failWrite = true;
+      let writes = 0;
+      const clips = new Map(), uploaded = [], downloaded = [];
+      const provider = {
+        read: async () => remote,
+        write: async bytes => {
+          if (failWrite) { failWrite = false; throw new Error('Interrupted upload'); }
+          remote = {bytes,revision:'v' + (++writes)};
+        },
+        audioInventory: async () => new Map(Array.from(clips, ([id]) => [id,[id]])),
+        uploadAudio: async asset => { clips.set(asset.id,asset.blob); uploaded.push(asset.id); },
+        downloadAudio: async id => { downloaded.push(id); return clips.get(id); }
+      };
+      const sync = store => kgCreateTutorialSync({portable,store,provider,legacyProvider:{read:async () => legacy}});
+      const source = sync(first), destination = sync(second);
+      const voice = (tutorial, value) => first.saveVoice(tutorial,card,
+        new Blob([value],{type:'audio/webm'}),1,portable.fingerprint);
+      const voiced = await voice(record,'first take');
+      const step = voiced.route.steps[0];
+      const firstAction = step.actions ? step.actions[0] : step;
+      firstAction.pointer = {target:'control:older-toolbar'};
+      await first.save(voiced);
+      const unsafe = portable.clone(voiced);
+      const unsafeStep = unsafe.route.steps[0];
+      (unsafeStep.actions ? unsafeStep.actions[0] : unsafeStep).pointer.target = 'control:#arbitrary-selector';
+      let unsafeRejected = false;
+      try { portable.exportCloudCollection([unsafe],{}); } catch (error) {
+        unsafeRejected = error.message.includes('card 1, action 1') && error.message.includes('#arbitrary-selector');
+      }
+      let interrupted = false;
+      try { await source.synchronize(); } catch (error) {
+        interrupted = error.message === 'Interrupted upload' && remote === null;
+      }
+      await source.synchronize();
+      const originalId = (await first.get(record.id)).route.steps[0].audio.assetId;
+      const original = clips.get(originalId);
+      clips.set(originalId,new Blob(['bad bytes'],{type:'audio/webm'}));
+      let rejected = false;
+      try { await destination.synchronize(); } catch (error) {
+        rejected = error.message.includes('missing or damaged') && !(await second.get(record.id));
+      }
+      clips.set(originalId,original);
+      await destination.synchronize();
+      const received = await (await second.getAudio(originalId)).blob.text();
+      const restoredStep = (await second.get(record.id)).route.steps[0];
+      const pointer = (restoredStep.actions ? restoredStep.actions[0] : restoredStep).pointer.target;
+      const beforeText = [uploaded.length,downloaded.length,writes];
+      const edited = await first.get(record.id);
+      edited.route.title = 'New title';
+      await first.save(edited);
+      await source.synchronize();
+      await destination.synchronize();
+      const afterText = [uploaded.length,downloaded.length,writes];
+      const newTake = await voice(await first.get(record.id),'replacement take');
+      const replacementId = newTake.route.steps[0].audio.assetId;
+      await source.synchronize();
+      await destination.synchronize();
+      await source.synchronize();
+      const oldEdit = portable.clone(record);
+      oldEdit.route.title = 'Edit from an older viewer';
+      oldEdit.revisionId = 'revision:legacy-edit';
+      legacy = {bytes:portable.exportCollection([oldEdit])};
+      const migrated = await source.synchronize();
+      await destination.synchronize();
+      const final = await second.snapshot();
+      return {interrupted,rejected,received,pointer,unsafeRejected,beforeText,afterText,uploaded,downloaded,
+        originalId,replacementId,migrated,final:final.records,legacy:portable.importCollection(legacy.bytes),
+        replacement:await (await second.getAudio(replacementId)).blob.text()};
+    }''')
+    assert result['interrupted'] and result['rejected']
+    assert result['received'] == 'first take'
+    assert result['pointer'] == 'control:older-toolbar'
+    assert result['unsafeRejected']
+    assert result['replacement'] == 'replacement take'
+    assert result['beforeText'] == [1, 2, 1]
+    assert result['afterText'] == [1, 2, 2]
+    assert result['uploaded'] == [result['originalId'], result['replacementId']]
+    assert result['downloaded'] == [result['originalId'], result['originalId'], result['replacementId']]
+    assert result['migrated']['legacyChanged']
+    assert result['migrated']['conflicts'] == 1
+    assert {item['route']['title'] for item in result['final']} == {'New title', 'Edit from an older viewer'}
+    assert len(result['legacy']) == 1
+    assert 'audio' not in result['legacy'][0]['route']['steps'][0]
+
+
+@pytest.mark.browser
+def test_drive_audio_provider_lists_tagged_assets_and_preserves_mime_type(tutorial_graph):
+    page = _library(tutorial_graph)
+    result = page.evaluate('''async () => {
+      const portable = kgTutorialPortable;
+      const clip = new Blob(['take'],{type:'audio/mp4'});
+      const id = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await clip.arrayBuffer())),
+        byte => byte.toString(16).padStart(2,'0')).join('');
+      const file = {id:'file/id',mimeType:clip.type,size:String(clip.size),appProperties:{sha256:id}};
+      let searches = 0, upload = '';
+      const provider = kgCreateGoogleDrivePersonalDataProvider({
+        accessToken:'test',fetch:async (url,options) => {
+          if (options.method === 'POST') {
+            upload = await options.body.text();
+            return Response.json({id:'uploaded'});
+          }
+          const target = new URL(url);
+          if (target.searchParams.get('alt') === 'media') {
+            if (!target.pathname.endsWith('/file%2Fid')) throw new Error('File ID was not escaped.');
+            return new Response(clip,{headers:{'Content-Type':'application/octet-stream'}});
+          }
+          if (!target.searchParams.get('q').includes('tutorial-audio-v1')) throw new Error('Missing Drive tag.');
+          searches++;
+          return Response.json(target.searchParams.has('pageToken') ? {files:[file]} : {nextPageToken:'next'});
+        }
+      });
+      const inventory = await provider.audioInventory();
+      const restored = await portable.validateAudio(await provider.downloadAudio(inventory.get(id)[0]),id);
+      await provider.uploadAudio(restored);
+      return {searches,upload,id,type:restored.mimeType,text:await restored.blob.text()};
+    }''')
+    assert result['searches'] == 2
+    assert result['type'] == 'audio/mp4'
+    assert result['text'] == 'take'
+    assert '"physicskgAsset":"tutorial-audio-v1"' in result['upload']
+    assert f'"sha256":"{result["id"]}"' in result['upload']
+
+
+@pytest.mark.browser
+def test_voiced_drive_writes_without_etag_and_preserves_concurrent_heads(tutorial_graph):
+    page = _library(tutorial_graph)
+    result = page.evaluate('''async () => {
+      const p = kgTutorialPortable;
+      const initial = await kgCreateTutorialStore({databaseName:'revisionless-source'}).create(tutorialData[0]);
+      const files = new Map([['root',{id:'root',name:'PhysicsKG tutorial library v2.json',
+        version:'1',bytes:p.exportCloudCollection([initial],{})}]]);
+      const methods = [];
+      const fetch = async (url, options) => {
+        const target = new URL(url), method = options.method || 'GET';
+        methods.push(method);
+        if (method === 'POST') {
+          const body = await options.body.text();
+          const metadata = JSON.parse(body.split('\\r\\n')[3]);
+          const bytes = new TextEncoder().encode(body.split('\\r\\n\\r\\n')[2].split('\\r\\n--')[0]);
+          const id = 'file-' + files.size;
+          files.set(id,{...metadata,id,version:'1',bytes});
+          return Response.json({id,version:'1'});
+        }
+        if (target.searchParams.get('alt') === 'media') {
+          return new Response(files.get(target.pathname.split('/').pop()).bytes);
+        }
+        return Response.json({files:Array.from(files.values(),({bytes,...file})=>file)});
+      };
+      const model = () => kgCreateGoogleDrivePersonalDataProvider({
+        fileName:'PhysicsKG tutorial library v2.json',mimeType:'application/json',appendOnly:true,fetch
+      });
+      const a = model(), b = model(), options = {legacyProvider:{read:async()=>null}};
+      const left = kgCreateTutorialStore({databaseName:'revisionless-left'});
+      const right = kgCreateTutorialStore({databaseName:'revisionless-right'});
+      const sync = (store,provider) => kgCreateTutorialSync({portable:p,store,provider,...options});
+      await sync(left,a).synchronize();
+      await sync(right,b).synchronize();
+      const [beforeA,beforeB] = await Promise.all([a.read(),b.read()]);
+      const leftEdit = await left.get(initial.id), rightEdit = await right.get(initial.id);
+      leftEdit.route.title = 'Desktop edit';
+      rightEdit.route.title = 'Phone edit';
+      const [savedA,savedB] = await Promise.all([left.save(leftEdit),right.save(rightEdit)]);
+      await Promise.all([
+        a.write(p.exportCloudCollection([savedA],{}),{remote:beforeA}),
+        b.write(p.exportCloudCollection([savedB],{}),{remote:beforeB})
+      ]);
+      await left.commitSnapshot([savedA],{[savedA.id]:await p.fingerprint(savedA)},[savedA]);
+      const result = await sync(left,a).synchronize();
+      const current = await a.read();
+      await sync(left,a).synchronize();
+      return {result,methods,heads:1+current.copies.length,files:files.size,
+        titles:p.importCloudCollection(current.bytes).records.map(record=>record.route.title)};
+    }''')
+    assert result['result']['conflicts'] == 1
+    assert result['heads'] == 1
+    assert result['files'] == 4
+    assert 'PATCH' not in result['methods']
+    assert set(result['titles']) == {'Desktop edit', 'Phone edit'}

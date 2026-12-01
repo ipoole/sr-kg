@@ -14,8 +14,8 @@ content and transient viewer state. It currently comprises:
 The first four collections retain their existing profile and cloud format.
 Tutorials use a separate IndexedDB store through the same facade,
 `kgPersonalData.tutorials`, so older viewers cannot erase them. Full backups include
-them as `tutorials.json`; Google sync uses a separate visible companion file.
-Voice attachments are a later stage. See [Tutorial authoring](tutorial_authoring.md).
+them as `tutorials.json` with recordings under `audio/`. Google sync uses a
+separate tutorial library and audio attachments. See [Tutorial authoring](tutorial_authoring.md).
 
 Selection, context, camera, folded modules, open details, temporary Fit++ adjustments
 and control preferences are not personal data. They are not exported or merged.
@@ -123,7 +123,7 @@ tie-break rather than depending on import order.
 ## Portable archive
 
 **Export personal data** downloads one `srkg-personal-data.zip`. It is a
-standard, unencrypted ZIP containing readable UTF-8 files:
+standard, unencrypted ZIP containing readable UTF-8 tables and optional audio:
 
 | File | Purpose |
 | --- | --- |
@@ -134,10 +134,15 @@ standard, unencrypted ZIP containing readable UTF-8 files:
 | `study_resets.csv` | per-question and global reset events |
 | `reading_progress.csv` | checked and unchecked read records |
 | `tutorials.json` | personal tutorial definitions, provenance and deletion tombstones |
+| `audio/<asset-id>` | original recording bytes, stored once for each SHA-256 asset ID |
 
 CSV uses RFC 4180-style quoting and a header row. Empty collections still have
 a file containing their header. The manifest identifies archive schema version
-`1`; import rejects unsupported versions rather than guessing.
+`1`. Voiced backups use version `2` in `tutorials.json`, with an inventory of
+recording IDs, MIME types and byte lengths. Import verifies the inventory and
+hashes before opening the review dialogue. Legacy text backups retain their
+20 MiB limit. Voiced backups allow up to 200 MiB in total and 50 MiB per clip.
+If a full export fails, **Export study data only** saves the CSV profile.
 
 Import first validates the complete archive and reports counts. The user then
 chooses:
@@ -145,7 +150,8 @@ chooses:
 - **Merge** (default): combine records using the rules above;
 - **Replace**: replace the current profile after explicit confirmation.
 
-Malformed input changes nothing. Profile and tutorial stores have separate
+Malformed input changes nothing. Tutorial records and audio share an IndexedDB
+transaction. Profile and tutorial stores have separate
 transactions: if tutorial writing fails, restore the previous profile when it has
 not changed meanwhile; otherwise report partial completion explicitly. An older
 backup without `tutorials.json` retains existing tutorials, even in Replace mode.
@@ -182,20 +188,21 @@ also checks every five minutes and when it becomes active after being away.
 time. Disconnecting removes authorization from the current page but does not
 delete either copy of the data.
 
-Tutorials share the same connection and Sync now action, but use a second visible
-file, **PhysicsKG tutorials.zip**. The original cloud archive remains exactly the
-legacy CSV format, so old viewers can continue syncing safely. The companion
-contains `manifest.json` and `tutorials.json` (versioned readable JSON). No file is
-created until there is tutorial data to sync.
+Tutorials share the same connection and Sync now action. They use
+**PhysicsKG tutorial library snapshot.json** files and separate **PhysicsKG audio**
+attachments. The notes and progress archive retains its original CSV format.
+The new viewer reads the older **PhysicsKG tutorials.zip** and brings in
+later edits to it. A new library is created when there are tutorial records
+to sync. See [Voiced tutorial sync](tutorial_authoring.md#voiced-tutorial-sync-issue-34)
+for attachment transfers and compatibility.
 
 A durable baseline supports three-way whole-tutorial merges. Independent edits
 keep both versions as visibly marked conflict copies, with deterministic IDs so
 repeated syncing does not multiply copies. Deletions use tombstones; an independent
 edit survives as a conflict copy. Card order is never merged automatically.
-Updates require the cloud revision and retry a bounded number of times on a
-concurrent change. Duplicate companion files from simultaneous first connections
-are read together, merged into a stable canonical file and retained, not deleted.
-Unchanged Drive versions reuse their downloaded content.
+Each update creates a snapshot that points to the versions it supersedes.
+Concurrent current snapshots are read together and merged. Previous snapshots
+are retained. Unchanged Drive versions reuse their downloaded content.
 
 Sync does not rebuild an open tutorial editor or interrupt playback. A playing
 route remains a frozen snapshot; an open editor keeps its text, focus and caret.

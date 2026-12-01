@@ -1192,6 +1192,7 @@
 
     #info_panel .concept-title {
         font-size: 1.25em;
+        font-weight: 700;
         line-height: 1.2;
         margin: 0;
         min-width: 0;
@@ -1295,7 +1296,7 @@
     #info_panel .concept-toc-title {
         color: #465b6b;
         cursor: pointer;
-        font-size: 0.9em;
+        font-size: 1em;
         font-weight: 700;
         padding: 0.26em 0.2em;
         white-space: nowrap;

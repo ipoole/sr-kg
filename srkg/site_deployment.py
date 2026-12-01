@@ -21,13 +21,14 @@ BASE_SITE_FILES = (
     'favicon-32.png', 'favicon.ico', 'apple-touch-icon.png',
     'physicskg-logo-120.png', 'robots.txt', 'sitemap.xml', 'CNAME',
 )
+HERO_FILES = ('hero/time-dilation.png', 'hero/time-dilation-phone.png')
 GUIDE_FILES = (
     'user-guide.html', 'guide/overview.png', 'guide/module-details.png',
     'guide/clarifications-notes.png', 'guide/phone-both.png', 'guide/reading-tree.png',
 )
 # Optional in older archives; include them in every newly assembled channel.
 ACKNOWLEDGMENT_FILES = ('acknowledgments.html', 'third-party-notices.txt')
-SITE_FILES = BASE_SITE_FILES + GUIDE_FILES + ACKNOWLEDGMENT_FILES
+SITE_FILES = BASE_SITE_FILES + HERO_FILES + GUIDE_FILES + ACKNOWLEDGMENT_FILES
 PREVIEW_SITE_FILES = GUIDE_FILES + ACKNOWLEDGMENT_FILES + (
     'site.css', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png',
     'physicskg-logo-120.png',
@@ -66,6 +67,8 @@ def validate_site(files: dict[str, bytes]) -> None:
     # packages must remain readable as the base for preview updates and rollbacks.
     required = {*BASE_SITE_FILES, 'output/PhysicsKG.html',
                 'output/interactive_graph.html', 'output/lib/bindings/utils.js'}
+    if any(name in files for name in HERO_FILES):
+        required.update(HERO_FILES)
     missing = required - files.keys()
     if missing:
         raise ValueError(f'Missing site files: {sorted(missing)}')
@@ -120,6 +123,13 @@ def assemble(root: Path, viewer: Path, channel: str, previous=None) -> dict[str,
                       for name in PREVIEW_SITE_FILES})
         directory = 'preview'
     files[f'{directory}/PhysicsKG.html'] = viewer.read_bytes()
+    for asset in sorted((viewer.parent / 'tutorial-audio').glob('*')):
+        if asset.is_symlink() or not asset.is_file() or not re.fullmatch(r'[a-f0-9]{64}',asset.name):
+            raise ValueError(f'Invalid built-in tutorial audio path: {asset}')
+        payload = asset.read_bytes()
+        if digest(payload) != asset.name:
+            raise ValueError(f'Built-in tutorial audio checksum mismatch: {asset}')
+        files[f'{directory}/tutorial-audio/{asset.name}'] = payload
     for path in sorted((root / 'lib').rglob('*')):
         if path.is_symlink():
             raise ValueError(f'Library symlink is not allowed: {path}')

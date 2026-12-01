@@ -711,9 +711,13 @@
           var canvasRect = canvasEl.getBoundingClientRect();
           var layerRect = moduleFoldControlLayer.getBoundingClientRect();
           var expandedOutlines = {};
-          expandedModuleGeometrySnapshot().forEach(function(outline) {
-            expandedOutlines[String(outline.moduleId)] = outline;
-          });
+          var hideCollapseControls = viewerState.displayScope === DisplayScope.CONTEXT &&
+            viewerSelectionSnapshot().type === "concept";
+          if (!hideCollapseControls) {
+            expandedModuleGeometrySnapshot().forEach(function(outline) {
+              expandedOutlines[String(outline.moduleId)] = outline;
+            });
+          }
           moduleIdsWithMembers().forEach(function(moduleId) {
             var button = moduleFoldControlEls[String(moduleId)];
             if (!button) { return; }
@@ -2838,7 +2842,7 @@
           if ((module.svg_detail || module.svg_icon) && !sharedExplanations.hasGraphicBlock(module)) {
             items.push({
               id: contentAnchorId(moduleId, "Graphic"),
-              title: "Module graphic"
+              title: module.title || moduleId
             });
           }
           moduleContentBlocks(module).forEach(function(block) {
@@ -2967,7 +2971,7 @@
             className: "concept-figure module-figure",
             open: true,
             summaryHtml: renderNoteableHeading(
-              "module", moduleId, "Module graphic", "graphic"
+              "module", moduleId, module.title || moduleId, "graphic"
             ),
             bodyTag: "figure",
             bodyClass: "concept-figure-body module-figure-body",
@@ -4946,16 +4950,24 @@
           return value;
         }
 
-        function openTutorialDetailsBlock(blockId, open) {
+        function openTutorialDetailsBlock(blockId, open, firstClarification) {
           var panel = document.getElementById("info_panel");
           var target = panel.querySelector(
             '[data-content-block-id="' + cssAttributeValueEscape(blockId) + '"]'
           );
           if (!target) { throw new Error("Unknown or unavailable details block: " + blockId); }
           if (!detailsAreVisible()) { setViewerView(viewerState.view === "graph" ? "both" : viewerState.view); }
-          if (open === false) { target.open = false; } else { openTargetForToc(target); }
+          var scrollTarget = target;
+          if (firstClarification === true) {
+            var clarification = target.querySelector("details.optional-detail");
+            if (!clarification) { throw new Error("No clarification in details block: " + blockId); }
+            openTargetForToc(target);
+            clarification.open = open !== false;
+            scrollTarget = clarification;
+          } else if (open === false) { target.open = false; }
+          else { openTargetForToc(target); }
           if (target.id) { setActiveConceptSection(target.id); }
-          scrollInfoPanelTargetBelowStickyToc(target, {immediate: true});
+          scrollInfoPanelTargetBelowStickyToc(scrollTarget, {immediate: true});
         }
 
         function expandContextModules() {
@@ -5120,7 +5132,7 @@
             } else if (name === "fit") {
               fitViewerTarget(commandEnumValue(
                 command, "value", ["reveal", "selection", "context", "displayed"]
-              ));
+              ), {animation: !options.replaying});
             } else if (name === "place-context-node") {
               contextLayout.placeNode(placementNodeId(command.target), placementNodeId(command.anchor), {x:command.x, y:command.y});
             } else if (name === "open-reading-tree") {
@@ -5140,7 +5152,8 @@
                 command.block === undefined ? null : commandTargetId(command.block, "block:", "block"), command.open);
               if (!command.synchronise) { scrollInfoPanelTargetBelowStickyToc(readingTarget, {immediate: true}); }
             } else if (name === "open-details-block") {
-              openTutorialDetailsBlock(commandTargetId(command.target, "block:", "block"), command.open);
+              openTutorialDetailsBlock(commandTargetId(command.target, "block:", "block"),
+                command.open, command.first_clarification);
             } else if (name === "open-study-questions") {
               var questions = document.querySelector("#info_panel .study-questions");
               if (!questions) { throw new Error("Study Questions are unavailable"); }
@@ -5423,7 +5436,12 @@
         async function replayTutorialCommands(baseline, commands) {
           await restoreTutorialPresentation(baseline);
           for (var index = 0; index < (commands || []).length; index += 1) {
-            await executeViewerCommand(commands[index], {origin: "tutorial"});
+            var previousView = viewerState.view;
+            await executeViewerCommand(commands[index], {origin: "tutorial", replaying: true});
+            if (viewerState.view !== previousView) {
+              // Let the canvas resize before the next command reads its geometry.
+              await nextAnimationFrames(2);
+            }
           }
           return captureTutorialPresentation();
         }
@@ -5457,8 +5475,30 @@
         var showTutorialConceptHover = tutorialTargets.showTutorialConceptHover;
         var showTutorialEdgeHover = tutorialTargets.showTutorialEdgeHover;
         var tutorialLibrary;
+        var tutorialAudioTypes = new Map();
+        tutorialData.forEach(function(route) {
+          route.steps.forEach(function(step) {
+            if (step.audio && step.audio.mimeType) { tutorialAudioTypes.set(step.audio.assetId,step.audio.mimeType); }
+          });
+        });
+        async function getTutorialAudio(id) {
+          var mimeType = tutorialAudioTypes.get(id);
+          try {
+            var asset = await personalDataStore.tutorials.getAudio(id);
+            if (asset || !mimeType) { return asset; }
+          } catch (error) {
+            if (!mimeType) { throw error; }
+          }
+          var response = await fetch('tutorial-audio/' + id);
+          if (!response.ok) { throw new Error('Built-in recording could not be loaded.'); }
+          var bytes = await response.arrayBuffer();
+          return {id:id,mimeType:mimeType,byteLength:bytes.byteLength,blob:new Blob([bytes],{type:mimeType})};
+        }
+        var tutorialEditorModel = kgCreateTutorialEditorModel({contract:kgViewerConfig.tutorialAuthoring,
+          concepts:conceptData, modules:moduleData, edges:allEdges, relation:edgeRelation});
         var guidedTutorial = kgCreateGuidedTutorial({
-          getAudio: function(id) { return personalDataStore.tutorials.getAudio(id); },
+          suggestPointer: tutorialEditorModel.pointer,
+          getAudio: getTutorialAudio,
           personalRouteById: function(id) { return tutorialLibrary ? tutorialLibrary.routeById(id) : null; },
           canStart: function(route) {
             return !(tutorialRecorder && tutorialRecorder.active()) &&
@@ -5487,8 +5527,6 @@
 
         window.kgTutorialPlaybackSnapshot = tutorialPlaybackSnapshot;
         window.kgStartTutorial = startTutorialById;
-        var tutorialEditorModel = kgCreateTutorialEditorModel({contract:kgViewerConfig.tutorialAuthoring,
-          concepts:conceptData, modules:moduleData, edges:allEdges, relation:edgeRelation});
         tutorialRecorder = kgCreateTutorialRecorder({model:tutorialEditorModel,
           presentation:{capture:captureTutorialPresentation, restore:restoreTutorialPresentation, replay:replayTutorialCommands},
           execute:applyViewerCommand,
@@ -5505,7 +5543,7 @@
           stopped:function(items) { return tutorialLibrary.recordingStopped(items); }
         });
         tutorialLibrary = kgCreateTutorialLibrary({
-          store: personalDataStore.tutorials, markup: contentMarkup,
+          store: personalDataStore.tutorials, getAudio:getTutorialAudio, markup: contentMarkup,
           model:tutorialEditorModel, recorder:tutorialRecorder, portable:window.kgTutorialPortable,
           canRecord:function() { return !tutorialPlaybackSnapshot().tutorialId; },
           version: document.querySelector('meta[name="application-version"]').content,
@@ -6408,18 +6446,29 @@
         document.getElementById("kg_personal_data_export").addEventListener("click", function() {
           exportPersonalData();
         });
+        document.getElementById("kg_personal_data_export_study").addEventListener("click", function() {
+          exportPersonalData(true);
+        });
         document.getElementById("kg_personal_data_import_button").addEventListener("click", function() {
           document.getElementById("kg_personal_data_import_input").click();
         });
         document.getElementById("kg_personal_data_import_input").addEventListener("change", function(e) {
           var file = e.target.files && e.target.files[0];
           if (!file) { return; }
+          if (file.size > kgTutorialPortable.bundleLimit) {
+            setPersonalDataStatus("Personal-data archive exceeds 200 MB.");
+            e.target.value = "";
+            return;
+          }
+          var button = document.getElementById("kg_personal_data_import_button");
+          e.target.disabled = button.disabled = true;
           file.arrayBuffer().then(function(buffer) {
-            showPersonalDataImport(window.kgPersonalDataArchive.unpack(buffer));
-          }).catch(function() {
-            setPersonalDataStatus("Could not import this personal-data archive.");
+            return window.kgPersonalDataArchive.unpackBackup(buffer);
+          }).then(showPersonalDataImport).catch(function(error) {
+            setPersonalDataStatus("Could not import this personal-data archive. " + error.message);
           }).finally(function() {
             e.target.value = "";
+            e.target.disabled = button.disabled = false;
           });
         });
         document.getElementById("kg_personal_data_import_cancel").addEventListener(

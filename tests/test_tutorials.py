@@ -17,21 +17,23 @@ def test_physics_routes_start_with_quiet_introduction():
     assert physics
     for route in physics:
         intro = route.steps[0]
-        assert intro.action == {"command": "wait", "milliseconds": 0}
-        assert not intro.actions
-        assert not intro.prepare
-        assert not intro.pointer_target
+        assert not intro.demonstrate
+        assert [item["action"]["command"] for item in intro.actions][-3:] == [
+            "select", "set-module-representation", "fit",
+        ]
 
 
 def test_built_in_cards_use_explicit_whole_card_visibility():
     from srkg.kb import load_knowledge_base
     routes = load_knowledge_base(Path(__file__).parents[1] / "data", include_graphics=False).tutorials
     for route in routes:
-        for step in route.steps:
+        for index, step in enumerate(route.steps):
             assert isinstance(step.demonstrate, bool), (route.tutorial_id, step.step_id)
-            assert not step.prepare, (route.tutorial_id, step.step_id)
+            if step.prepare:
+                assert index == 0 and step.prepare == ({"command": "home"},), (route.tutorial_id, step.step_id)
         if route.category == "physics":
-            assert all(step.demonstrate is False for step in route.steps)
+            assert [step.demonstrate for step in route.steps[:2]] == [False, False]
+            assert all(step.demonstrate is True for step in route.steps[2:])
 
 
 def test_built_in_reading_cards_target_the_selected_concept():

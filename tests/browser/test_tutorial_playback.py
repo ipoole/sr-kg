@@ -106,9 +106,12 @@ def test_tutorial_query_parameter_starts_playback_directly(browser_graph):
 
 
 def test_named_tutorial_exposes_a_direct_launch_link(repo_browser_graph):
-    page = _open_tutorial(repo_browser_graph, "rest-energy-to-sr-foundations")
+    page = _open_tutorial(repo_browser_graph, "time-dilation-short")
+    assert page.locator("#kg_tutorial_list [data-tutorial-id]").evaluate_all(
+        "buttons => buttons.map(button => button.dataset.tutorialId)"
+    ) == ["using-physicskg", "mass-energy-short", "time-dilation-short"]
     url = page.locator("#kg_tutorial_launch_link").get_attribute("href")
-    assert "tutorial=rest-energy-to-sr-foundations" in url
+    assert "tutorial=time-dilation-short" in url
     assert "#" not in url
     page.goto(url, wait_until="domcontentloaded")
     page.wait_for_function(
@@ -116,7 +119,7 @@ def test_named_tutorial_exposes_a_direct_launch_link(repo_browser_graph):
         "!kgTutorialPlaybackSnapshot().transitioning && kgTutorialPlaybackSnapshot().stepIndex === 0",
         timeout=30000,
     )
-    assert page.evaluate("kgTutorialPlaybackSnapshot().tutorialId") == "rest-energy-to-sr-foundations"
+    assert page.evaluate("kgTutorialPlaybackSnapshot().tutorialId") == "time-dilation-short"
 
 
 def test_phone_expanded_tutorial_module_stays_above_narration(mobile_repo_browser_graph):
@@ -282,34 +285,26 @@ def test_tutorial_hides_the_previous_pointer_during_step_preparation(browser_gra
 
 
 def test_completed_fit_pointer_does_not_linger_over_fit_plus(repo_browser_graph):
-    page = _open_tutorial(repo_browser_graph, "rest-energy-to-sr-foundations")
-    # Exercise demonstrated camera actions independently of the authored Hide recipe.
-    page.evaluate("""() => tutorialData
-      .find(t => t.tutorial_id === 'rest-energy-to-sr-foundations')
-      .steps.forEach(s => { s.demonstrate = true; })""")
-    frame_index = page.evaluate("""() => tutorialData
-      .find(t => t.tutorial_id === 'rest-energy-to-sr-foundations')
-      .steps.findIndex(s => s.step_id === 'expose-the-foundations')""")
-    page.locator("#kg_tutorial_start").click()
-    page.wait_for_function("() => !kgTutorialPlaybackSnapshot().transitioning")
-    page.locator("#kg_tutorial_next").click()
+    page = repo_browser_graph.page
+    steps = page.evaluate("tutorialData.find(t => t.tutorial_id === 'using-physicskg').steps")
+    preview_index = next(index for index, step in enumerate(steps)
+                         if step["step_id"] == "preview-a-relationship")
+    frame_index = preview_index + 1
+    page.evaluate("index => { void kgStartTutorial('using-physicskg', {startIndex: index}); }", preview_index)
     page.wait_for_function(
-        "() => kgTutorialPointerSnapshot().target === 'control:expand-context'",
+        "() => kgTutorialPointerSnapshot().target === 'control:expand-context' && "
+        "kgTutorialPointerSnapshot().visible",
         timeout=30000,
     )
-    assert page.evaluate("kgTutorialPlaybackSnapshot().stepIndex") == 1
+    assert page.evaluate("kgTutorialPlaybackSnapshot().stepIndex") == preview_index
     assert page.locator("#kg_tutorial_next").is_disabled()
-    page.wait_for_function(
-        "() => !kgTutorialPlaybackSnapshot().transitioning && kgTutorialPlaybackSnapshot().stepIndex === 1",
-        timeout=30000,
+    wait_for_card = (
+        "index => !kgTutorialPlaybackSnapshot().transitioning && "
+        "kgTutorialPlaybackSnapshot().stepIndex === index"
     )
-    for step_index in range(2, frame_index + 1):
-        page.locator("#kg_tutorial_next").click()
-        page.wait_for_function(
-            "index => !kgTutorialPlaybackSnapshot().transitioning && "
-            "kgTutorialPlaybackSnapshot().stepIndex === index",
-            arg=step_index,
-        )
+    page.wait_for_function(wait_for_card, arg=preview_index, timeout=30000)
+    page.locator("#kg_tutorial_next").click()
+    page.wait_for_function(wait_for_card, arg=frame_index, timeout=30000)
 
     pointer = page.evaluate("kgTutorialPointerSnapshot()")
     assert pointer["target"] == "control:fit"
@@ -319,15 +314,10 @@ def test_completed_fit_pointer_does_not_linger_over_fit_plus(repo_browser_graph)
     )
 
     page.locator("#kg_tutorial_next").click()
-    page.wait_for_function(
-        "index => !kgTutorialPlaybackSnapshot().transitioning && "
-        "kgTutorialPlaybackSnapshot().stepIndex === index",
-        arg=frame_index + 1,
-    )
+    page.wait_for_function(wait_for_card, arg=frame_index + 1, timeout=30000)
     pointer = page.evaluate("kgTutorialPointerSnapshot()")
-    assert pointer["target"] == "graph:concept:sr.momentum_four_vector"
+    assert pointer["target"] == "details:graphic"
     assert pointer["visible"] is True
-    assert page.evaluate("kgViewerStateSnapshot().selection.id") == "sr.momentum_four_vector"
 
 
 def test_tutorial_pointer_halo_tracks_a_resolved_target(browser_graph):
@@ -505,82 +495,134 @@ def test_revised_physics_equations_render_with_real_mathjax(repo_browser_graph, 
 
 @pytest.mark.browser_full  # Dynamic fixture lookup bypasses automatic fixture classification.
 @pytest.mark.parametrize("graph_fixture", ["repo_browser_graph", "mobile_repo_browser_graph"])
-@pytest.mark.parametrize("tutorial_id", ["using-physicskg", "rest-energy-to-sr-foundations", "time-dilation"])
+@pytest.mark.parametrize(
+    "tutorial_id", [
+        "using-physicskg", "time-dilation-short", "mass-energy-short",
+    ]
+)
 def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
     graph = request.getfixturevalue(graph_fixture)
     page = _open_tutorial(graph, tutorial_id)
     baseline = page.evaluate("kgCaptureTutorialPresentation()")
     personal = page.evaluate("kgPersonalData.getSnapshot()")
     steps = page.evaluate("id => tutorialData.find(t => t.tutorial_id === id).steps", tutorial_id)
-    previous_selection = baseline["selection"]
+    short_routes = {
+        "time-dilation-short": (10, "sr.spacetime_foundations", "sr.time_dilation", "two-hops"),
+        "mass-energy-short": (14, "sr.relativistic_mechanics", "sr.mass_energy_equivalence", "three-hops"),
+    }
+    short_route = short_routes.get(tutorial_id)
+    if short_route:
+        card_count, module, root, depth = short_route
+        assert len(steps) == card_count
+    interface_tour = tutorial_id == "using-physicskg"
+    if interface_tour:
+        assert len(steps) == 13
     page.locator("#kg_tutorial_start").click()
     for index, step in enumerate(steps):
+        step_id = step["step_id"]
+        if interface_tour and step_id == "choose-the-pane":
+            actions = step["actions"]
+            assert [item["action"]["value"] for item in actions] == ["both", "graph", "details"]
+            assert [item["pause_ms"] for item in actions[:2]] == [2000, 2000]
+            for view in ("both", "graph", "details"):
+                page.wait_for_function("mode => kgViewerStateSnapshot().view === mode", arg=view)
+        if interface_tour and step_id == "preview-a-concept":
+            page.locator("#kg_node_tooltip").wait_for(state="visible")
+            assert page.evaluate("kgViewerStateSnapshot().selection.type") == "module"
         page.wait_for_function("i => !kgTutorialPlaybackSnapshot().transitioning && kgTutorialPlaybackSnapshot().stepIndex === i", arg=index, timeout=30000)
         assert page.locator("#kg_tutorial_error").is_hidden(), (step["step_id"], page.locator("#kg_tutorial_error").inner_text())
         assert page.evaluate("kgViewerStateSnapshot().selection.type") != "none"
         selection = page.evaluate("kgViewerStateSnapshot().selection")
-        if tutorial_id != "using-physicskg":
-            final_action = (step.get("actions") or [step])[-1]["action"]
-            if final_action["command"] in {
-                "open-details-block", "open-details-graphic", "open-details-relationship", "open-study-questions"
-            }:
-                assert page.evaluate("kgCaptureTutorialPresentation().view") == "details", step["step_id"]
-            elif final_action["command"] in {"fit", "select"}:
-                assert page.evaluate("kgCaptureTutorialPresentation().view") == "graph", step["step_id"]
-        if tutorial_id == "using-physicskg":
-            graph_steps = {
-                "see-the-whole-map", "overview-across-subjects", "return-to-one-module", "select-a-module",
-                "choose-the-pane", "choose-graph-emphasis", "reveal-the-concepts",
-                "preview-a-concept", "select-a-concept", "choose-connections",
-                "show-the-context", "frame-the-result", "preview-a-relationship",
-                "return-to-the-map", "show-the-derivation-in-graph", "show-a-derivation-tree",
-                "locate-your-reading-on-the-graph",
-            }
-            if step["step_id"] in graph_steps:
-                assert page.evaluate("kgCaptureTutorialPresentation().view") == "graph", step["step_id"]
-            if step["step_id"] == "overview-across-subjects":
-                presentation = page.evaluate("kgCaptureTutorialPresentation()")
+        if short_route:
+            presentation = page.evaluate("kgCaptureTutorialPresentation()")
+            assert presentation["view"] == "both"
+            if index < 2:
+                assert selection == {"type": "module", "id": module}
+                assert presentation["moduleRepresentation"][module] == ("folded" if index == 0 else "expanded")
+            else:
+                assert selection == {"type": "concept", "id": root}
+            if index >= 3:
+                assert presentation["reading"]["synchronised"] == "teaching"
+                assert presentation["contextRule"]["preset"] == "foundations"
+                assert presentation["contextRule"]["depth"] == depth
+                if tutorial_id == "mass-energy-short":
+                    assert page.evaluate("kgContextContractionSnapshot().active")
+            action = step.get("action", {})
+            if "block" in action:
+                block_id = action["block"].removeprefix("block:")
+                block = page.locator(f'.kg-reading-teaching [data-content-block-id="{block_id}"]').first
+                assert block.evaluate("el => el.open"), block_id
+                assert block.evaluate("""el => {
+                    const panel = document.getElementById('info_panel');
+                    const y = el.getBoundingClientRect().top;
+                    return y >= panel.getBoundingClientRect().top && y < panel.getBoundingClientRect().bottom;
+                }"""), block_id
+                expected_position = action.get("target", f"concept:{root}").removeprefix("concept:")
+                assert presentation["reading"]["position"] == expected_position
+                assert page.evaluate("kgReadingMarkerSnapshot().conceptId") == expected_position
+        if interface_tour:
+            presentation = page.evaluate("kgCaptureTutorialPresentation()")
+            if step_id == "see-the-whole-map":
                 assert presentation["displayScope"] == "overview"
-                assert presentation["contextRule"]["preset"] == "derivation"
-                for module_id, representation in presentation["moduleRepresentation"].items():
-                    assert representation == ("expanded" if module_id.startswith(("sr.", "math.")) else "folded")
-            if step["step_id"] in {"inspect-details", "inspect-a-derivation-tree", "open-a-reading-tree", "open-a-reading-support"}:
-                assert page.evaluate("kgCaptureTutorialPresentation().view") == "details"
-            if step["step_id"] == "locate-your-reading-on-the-graph":
-                assert selection['id'] == 'sr.mass_energy_equivalence'
-                assert page.evaluate('kgReadingMarkerSnapshot().conceptId') == 'sr.momentum_four_vector'
-            if step['step_id'] == 'open-a-reading-support':
-                checkpoint = page.evaluate('kgCaptureTutorialPresentation()')
-                page.locator('#kg_tutorial_explore').click()
+                assert presentation["view"] == "both"
+            if step_id == "reveal-the-concepts":
+                module = "sr.relativistic_mechanics"
+                assert selection == {"type": "module", "id": module}
+                assert presentation["moduleRepresentation"][module] == "expanded"
+            if step_id == "preview-a-relationship":
+                assert page.locator("#kg_node_tooltip").is_visible()
+                assert selection["id"] == "sr.momentum_four_vector"
+            if step_id == "find-by-search":
+                assert selection["id"] == "sr.mass_energy_equivalence"
+            if step_id in {"preview-a-relationship", "find-by-search"}:
+                assert presentation["contextRule"]["preset"] == "foundations"
+                depth = "one-hop" if step_id == "preview-a-relationship" else "two-hops"
+                assert presentation["contextRule"]["depth"] == depth
+                fit = page.evaluate("kgContextContractionSnapshot()")
+                assert fit["active"]
+                assert len(fit["depthByNode"]) > 2
+                page.wait_for_function("network.getScale() >= 0.3", timeout=2000)
+            if step_id == "inspect-details":
+                graphic = page.locator("#info_panel > .content-block-graphic, #info_panel > .concept-figure").first
+                assert graphic.evaluate("el => el.open")
+                assert graphic.locator("svg, img").first.is_visible()
+            if step_id == "open-a-clarification":
+                clarification = page.locator(
+                    '[data-content-block-id="sr.mass_energy_equivalence.light_emission"] details.optional-detail'
+                ).first
+                assert clarification.evaluate("el => el.open")
+                assert clarification.locator("summary").first.is_visible()
+            if step_id in {"open-a-reading-tree", "open-a-reading-support"}:
+                assert presentation["view"] == "both"
+                assert presentation["reading"]["synchronised"] == "teaching"
+                assert presentation["contextRule"]["depth"] == "three-hops"
+                assert page.evaluate("kgContextContractionSnapshot().active")
+            if step_id == "open-a-reading-support":
+                assert selection["id"] == "sr.mass_energy_equivalence"
+                assert page.evaluate("kgReadingMarkerSnapshot().conceptId") == "sr.momentum_four_vector"
+                page.locator("#kg_tutorial_explore").click()
                 page.evaluate("kgExecuteViewerCommand({command:'select',target:'concept:sr.proper_time'})")
-                page.locator('#kg_tutorial_explore').click()
-                page.wait_for_function('!kgTutorialPlaybackSnapshot().transitioning')
-                assert page.evaluate('kgCaptureTutorialPresentation().reading') == checkpoint['reading']
-        if tutorial_id == "using-physicskg" and step["step_id"] == "select-a-module":
-            assert selection != previous_selection
-        if tutorial_id == "using-physicskg" and step["step_id"] == "show-a-derivation-tree":
-            assert selection == {"type": "concept", "id": "sr.mass_energy_equivalence"}
-            assert page.evaluate("kgViewerStateSnapshot().contextRule.preset") == "derivation"
-            assert page.evaluate("kgViewerStateSnapshot().contextRule.depth") == "transitive"
-            assert page.evaluate("kgViewerStateSnapshot().displayScope") == "context"
-            assert page.evaluate("kgContextContractionSnapshot().active")
-        previous_selection = selection
-        pointer = (step.get("actions") or [step])[-1].get("pointer", {}).get("target", "narration")
+                page.locator("#kg_tutorial_explore").click()
+                page.wait_for_function("!kgTutorialPlaybackSnapshot().transitioning")
+                restored = page.evaluate("kgCaptureTutorialPresentation()")
+                for key in ("selection", "contextRule", "view", "displayScope",
+                            "contextFit", "moduleRepresentation", "reading"):
+                    assert restored[key] == presentation[key], key
+            if step_id == "try-study-questions":
+                assert page.locator("#info_panel .study-questions").evaluate("el => el.open")
+        pointer = (step.get("actions") or [step])[-1].get("pointer", {}).get("target")
         if step.get("demonstrate", True):
-            assert page.evaluate("kgTutorialPointerSnapshot().target") == pointer, step["step_id"]
-            _assert_block_pointer_matches(page, pointer, step["step_id"])
+            if pointer:
+                assert page.evaluate("kgTutorialPointerSnapshot().target") == pointer, step["step_id"]
+                _assert_block_pointer_matches(page, pointer, step["step_id"])
+            elif short_route and index == 2:
+                assert page.evaluate("kgTutorialPointerSnapshot().target") == f"graph:concept:{root}"
+                assert page.evaluate("kgTutorialPointerSnapshot().visible")
+            elif short_route and "block" in step.get("action", {}):
+                assert page.evaluate("kgTutorialPointerSnapshot().target") == f"details:reading-block:teaching:{block_id}"
+                assert page.locator("#kg_tutorial_pointer").is_visible()
         else:
             assert not page.evaluate("kgTutorialPointerSnapshot().visible"), step["step_id"]
-        if step["step_id"] in {"begin-with-rest-energy", "begin-with-two-ticks"}:
-            assert page.evaluate("kgContextContractionSnapshot().active")
-            checkpoint = page.evaluate("kgCaptureTutorialPresentation()")
-            page.locator("#kg_tutorial_explore").click()
-            page.evaluate("kgExecuteViewerCommand({command:'set-view',value:'graph'})")
-            page.locator("#kg_tutorial_explore").click()
-            page.wait_for_function("!kgTutorialPlaybackSnapshot().transitioning")
-            restored = page.evaluate("kgCaptureTutorialPresentation()")
-            for key in ("selection", "contextRule", "view", "displayScope", "contextFit", "moduleRepresentation"):
-                assert restored[key] == checkpoint[key], key
         if index + 1 < len(steps):
             page.locator("#kg_tutorial_next").click()
     assert page.locator("#kg_tutorial_next").is_disabled()
@@ -590,6 +632,68 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
     restored = page.evaluate("kgCaptureTutorialPresentation()")
     for key in ("selection", "contextRule", "displayScope", "view", "moduleRepresentation", "details"):
         assert restored[key] == baseline[key], key
+
+
+@pytest.mark.browser_full
+@pytest.mark.parametrize("width", [390, 1280])
+def test_show_on_copy_points_to_selection_without_an_explicit_target(repo_browser_graph, width):
+    page = repo_browser_graph.page
+    page.set_viewport_size({"width": width, "height": 900})
+    page.emulate_media(reduced_motion="reduce")
+    page.evaluate("""() => {
+        const card = tutorialData.find(route => route.tutorial_id === 'time-dilation-short').steps[2];
+        card.demonstrate = false;
+        delete card.pointer;
+    }""")
+    _open_tutorial(repo_browser_graph, "time-dilation-short")
+    page.locator("#kg_tutorial_intro_copy").click()
+    page.locator("#kg_tutorial_editor_card").select_option("2")
+    assert page.locator("#kg_tutorial_editor_demonstrate").input_value() == "hide"
+    page.locator("#kg_tutorial_editor_demonstrate").select_option("show")
+    page.locator("#kg_tutorial_editor_from").click()
+    page.wait_for_function(
+        "kgTutorialPlaybackSnapshot().stepIndex === 2 && !kgTutorialPlaybackSnapshot().transitioning",
+        timeout=30000,
+    )
+    assert page.locator("#kg_tutorial_error").is_hidden()
+    pointer = page.evaluate("kgTutorialPointerSnapshot()")
+    assert pointer["target"] == "graph:concept:sr.time_dilation"
+    assert pointer["visible"]
+    page.locator("#kg_tutorial_next").click()
+    page.wait_for_function("kgTutorialPlaybackSnapshot().stepIndex === 3 && !kgTutorialPlaybackSnapshot().transitioning")
+    page.locator("#kg_tutorial_back").click()
+    page.wait_for_function("kgTutorialPlaybackSnapshot().stepIndex === 2 && !kgTutorialPlaybackSnapshot().transitioning")
+    assert page.evaluate("kgTutorialPointerSnapshot().target") == "graph:concept:sr.time_dilation"
+
+
+@pytest.mark.browser_full
+@pytest.mark.parametrize("graph_fixture", ["repo_browser_graph", "mobile_repo_browser_graph"])
+def test_tour_back_from_search_keeps_foundations_on_canvas(request, graph_fixture):
+    page = _open_tutorial(request.getfixturevalue(graph_fixture), "using-physicskg")
+    wait_for_card = """index => !kgTutorialPlaybackSnapshot().transitioning
+        && kgTutorialPlaybackSnapshot().stepIndex === index"""
+    page.locator("#kg_tutorial_start").click()
+    for index in range(7):
+        page.wait_for_function(wait_for_card, arg=index, timeout=30000)
+        if index < 6:
+            page.locator("#kg_tutorial_next").click()
+    for index in (5, 4):
+        page.locator("#kg_tutorial_back").click()
+        page.wait_for_function(wait_for_card, arg=index, timeout=30000)
+    assert page.locator("#kg_tutorial_error").is_hidden()
+    # A deferred camera restore can still run after the card has settled.
+    page.wait_for_timeout(350)
+    state = page.evaluate("""() => {
+        const id = 'sr.momentum_four_vector';
+        const canvas = document.querySelector('#mynetwork canvas').getBoundingClientRect();
+        const point = network.canvasToDOM(network.getPositions([id])[id]);
+        return {view:kgViewerStateSnapshot().view, camera:kgCaptureTutorialPresentation().camera,
+            visible:!nodes.get(id).hidden && point.x >= 0 && point.y >= 0 &&
+                point.x < canvas.width && point.y < canvas.height,
+            point, viewport:{width:canvas.width,height:canvas.height}};
+    }""")
+    assert state["view"] == "graph"
+    assert state["visible"], state
 
 
 @pytest.mark.parametrize('width', [1280, 390])

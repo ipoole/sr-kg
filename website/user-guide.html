@@ -172,11 +172,11 @@
 
 <h2 id="keep-work-across-devices">9. Keep work across devices</h2>
 
-<p>Your personal data comprises notes, personal layouts, reading ticks and latest study-question results. It stays in this browser unless you export or synchronise it. Another browser or device starts with its own local data. Typed free-text question responses are not retained as part of the saved study record.</p>
+<p>Your personal data comprises notes, personal layouts, reading ticks, latest study-question results and personal tutorials. It stays in this browser unless you export or synchronise it. Another browser or device starts with its own local data. Typed free-text question responses are not retained as part of the saved study record.</p>
 
-<p>Under <strong>Tools → Personal data</strong>, <strong>Export personal data</strong> downloads a ZIP of readable CSV files. Import it elsewhere and choose <strong>Merge</strong> to combine work or <strong>Replace</strong> to restore the exported snapshot. Export before replacing data you may want to keep, and before clearing browser storage.</p>
+<p>Under <strong>Tools → Personal data</strong>, <strong>Export personal data</strong> downloads one ZIP with your study data, personal tutorials and their recordings. Import it elsewhere and choose <strong>Merge</strong> to combine work or <strong>Replace</strong> to restore the exported snapshot. If a recording is missing or the full backup is too large, choose <strong>Export study data only</strong> to save notes, layouts and progress separately. Use <a href="#share-a-tutorial">Export tutorial</a> to share or back up a single tutorial. Export before replacing data you may want to keep, and before clearing browser storage.</p>
 
-<p>For automatic synchronisation, choose <strong>Connect Google Drive</strong> and authorise your Google account. PhysicsKG uses a visible personal-data ZIP in your Drive. Connect the same account in each browser or device. Connection performs a sync; subsequent personal changes synchronise automatically while connected. Check the last successful sync time, or use <strong>Sync now</strong> before changing devices.</p>
+<p>For automatic synchronisation, choose <strong>Connect Google Drive</strong> and authorise your Google account. PhysicsKG stores study data in a personal-data ZIP and syncs personal tutorials and their recordings separately. Connect the same account in each browser or device. Connection performs a sync; subsequent personal changes synchronise automatically while connected. Check the last successful sync time, or use <strong>Sync now</strong> before changing devices.</p>
 
 <p>If authorisation expires, <strong>Sync paused</strong> opens the connection controls. <strong>Reconnect</strong> restores synchronisation. <strong>Disconnect</strong> dismisses the notice and lets you continue offline; local work remains available and merges when you reconnect. Export/import is also available without a Google connection.</p>
 
@@ -185,6 +185,25 @@
 <p>Hover over a text reference, or tap it on a phone, to inspect its source without leaving your reading. A reference can point to a whole concept or a particular block. Block previews offer <strong>Read full block</strong>; <strong>Go to block</strong> opens that block in its owning concept or module. Close the preview to carry on where you were.</p>
 
 <p>Under <strong>Tools → Tutorials</strong>, choose a route and press <strong>Start</strong>, then <strong>Next</strong>. PhysicsKG operates the controls during guided playback. You can scroll and zoom Details, select text, use Contents and open clarifications. Other navigation, hover previews and study actions stay locked. <strong>Explore</strong> hides the tutorial card and hands control to you; <strong>Resume</strong> restores the tutorial checkpoint while retaining your notes and study activity. <strong>Exit</strong> returns to ordinary browsing. Each introduction provides a direct tutorial link.</p>
+
+<p>Choose <strong>Start with voice</strong> to hear narration alongside the card actions. On cards with a recording, untick <strong>Voice</strong> to stop it and tick it again to hear the clip from the start.</p>
+
+<h3 id="create-a-tutorial">Create or edit a tutorial</h3>
+
+<ol>
+<li>In <strong>Tools → Tutorials</strong>, choose <strong>New tutorial</strong> or select a built-in tutorial and choose <strong>Make editable copy</strong>.</li>
+<li>Use <strong>This Card</strong> to select a card, or choose <strong>Add card</strong>. Give the card a title and add written narration if useful.</li>
+<li>Choose <strong>Record card actions</strong> and use the viewer controls you want the card to replay. <strong>Pause +1s</strong> adds a pause. Use <strong>Undo</strong> and <strong>Redo</strong> to step through the actions. Existing actions start in Redo. Redo to the end to append, or record a new action to replace the remaining sequence.</li>
+<li>Choose <strong>Finish recording</strong> to save the sequence. Use <strong>Action visibility</strong> to choose whether the viewer demonstrates the actions or applies them quietly. <strong>Continue tutorial</strong> plays from the selected card. <strong>Done</strong> returns to the library. During personal playback, use <strong>Edit card</strong> to revise the current card.</li>
+</ol>
+
+<h3>Add voice narration</h3>
+
+<p>Select the card and choose <strong>Record voice narration</strong>. The dialogue shows the card’s written narration. Choose <strong>Record</strong> and allow microphone access if prompted. When you finish speaking, choose <strong>Stop</strong>, then <strong>Play</strong> to check the take. Record again if needed, then choose <strong>Finish recording</strong> to save it. Use <strong>Advanced → Import audio file</strong> to attach an existing recording. If you later change the written narration or actions, <strong>Voice needs review</strong> signals that the recording may need another listen.</p>
+
+<h3 id="share-a-tutorial">Share a tutorial</h3>
+
+<p>Choose <strong>Done</strong>, then <strong>Export tutorial</strong> on the tutorial’s introduction. One ZIP holds the entire tutorial and all its recordings. In the receiving browser, choose <strong>Tools → Tutorials → Import tutorial</strong> and select the ZIP.</p>
 
 <p>The browser address identifies the selected concept or module. Copy that address to share a starting point; it does not transfer your personal data or complete view configuration. The URL&#x27;s concept/module identifier is stable even if a display number changes. Automated assistants can use these links and the same named controls described here.</p>
 
