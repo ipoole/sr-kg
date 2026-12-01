@@ -117,6 +117,7 @@ def inject_controls(
         "global_layout.js",
         "graph_camera.js",
         "graph_palette.js",
+        "svg_dark_paint.js",
         "graph_presentation.js",
         "content_markup.js",
         "shared_explanations.js",

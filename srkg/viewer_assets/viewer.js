@@ -7079,6 +7079,7 @@
         // authored edge set; rendering applies the selected display policy.
         renderGraphFromViewerState();
         initialGraphProjectionReady = true;
+        kgThemeInlineGraphics();
         network.redraw();
         document.addEventListener("kg-appearance-change", function() {
           graphPalette = kgCreateGraphPalette(document.documentElement.dataset.kgTheme === "dark");

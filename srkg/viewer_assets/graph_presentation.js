@@ -210,7 +210,9 @@ function kgCreateGraphPresentation(options) {
   }
 
   function getSvgNodeImage(nodeId, svgText) {
-    var cached = svgImageCache[nodeId];
+    var dark = palette().dark;
+    var cacheKey = (dark ? "dark:" : "light:") + nodeId;
+    var cached = svgImageCache[cacheKey];
     if (cached === null) {
       return null;
     }
@@ -225,10 +227,11 @@ function kgCreateGraphPresentation(options) {
       }
     };
     image.onerror = function() {
-      svgImageCache[nodeId] = null;
+      svgImageCache[cacheKey] = null;
     };
-    svgImageCache[nodeId] = image;
-    image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
+    svgImageCache[cacheKey] = image;
+    image.src = "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(dark ? kgDarkenSvgArtwork(svgText) : svgText);
     return image;
   }
 
