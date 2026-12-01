@@ -1,6 +1,7 @@
       /* Runtime data injected by srkg.html_injection. */
       var conceptData = __CONCEPT_DATA__;
       var figureData = __FIGURE_DATA__;
+      var symbolData = __SYMBOL_DATA__;
       var moduleData = __MODULE_DATA__;
       var publishedLayout = __PUBLISHED_LAYOUT__;
       var tutorialData = __TUTORIAL_DATA__;
@@ -166,6 +167,17 @@
               block.title, block.block_id, source.sectionKey || "", block.body, context, capabilities);
           },
           typeset: function(element) { typesetInfoPanel({element: element}); }
+        });
+        var symbolGlossary = kgCreateSymbolGlossary({
+          entries: symbolData, markup: contentMarkup, source: sharedExplanations.source,
+          conceptHash: conceptHash, table: document.querySelector("#kg_symbol_list table"),
+          typeset: function(body) {
+            if (window.MathJax && MathJax.typesetPromise) {
+              typesetInfoPanel({element: body});
+            } else if (document.readyState !== "complete") {
+              window.addEventListener("load", function() { typesetInfoPanel({element: body}); }, {once: true});
+            }
+          }
         });
         readingTrees = kgCreateReadingTrees({
           markup: contentMarkup, shared: sharedExplanations, concepts: conceptData,
@@ -1909,7 +1921,8 @@
                 title: String(block.title || ""),
                 body: String(block.body || ""),
                 statement: String(block.statement || ""),
-                graphic: String(block.graphic || "")
+                graphic: String(block.graphic || ""),
+                symbol_ids: Array.isArray(block.symbol_ids) ? block.symbol_ids : []
               };
             })
             .filter(function(block) {
@@ -1961,7 +1974,7 @@
               escapeHtml(contentBlockKindLabel(block.kind)) + '"></span>',
             actions: sharedExplanations.actions(block.block_id, capabilities),
             bodyClass: "content-block-body",
-            bodyHtml: sharedExplanations.body(block.block_id, context, capabilities)
+            bodyHtml: symbolGlossary.renderBlock(block) + sharedExplanations.body(block.block_id, context, capabilities)
           });
         }
 
@@ -3267,21 +3280,24 @@
           return cut.replace(/[.,;:]*$/, "") + "...";
         }
 
-        function blockPreviewHtml(source) {
+        function blockPreviewHtml(source, glossaryEntry) {
           var block = source.block;
           var ownerTitle = source.ownerType === "module" ? source.owner.title : conceptTitleText(source.ownerId);
-          return '<div data-preview-block-id="' + escapeHtml(block.block_id) + '">' +
+          return '<div data-preview-block-id="' + escapeHtml(block.block_id) + '"' +
+            (glossaryEntry ? ' data-preview-symbol-id="' + escapeHtml(glossaryEntry.symbol_id) + '"' : '') + '>' +
             '<div class="concept-preview-header"><div class="concept-preview-title">' +
-            renderTooltipText(block.title) + '</div>' +
+            (glossaryEntry ? escapeHtml(glossaryEntry.name) : renderTooltipText(block.title)) + '</div>' +
             '<button type="button" class="concept-preview-close" aria-label="Close preview">Close</button></div>' +
-            '<div class="concept-preview-module">' + renderTooltipText(ownerTitle) +
-            ' · ' + escapeHtml(contentBlockKindLabel(block.kind)) + '</div>' +
-            sharedExplanations.nativeStatement(block.block_id) +
+            (glossaryEntry ? '' : '<div class="concept-preview-module">' + renderTooltipText(ownerTitle) +
+              ' · ' + escapeHtml(contentBlockKindLabel(block.kind)) + '</div>') +
+            (glossaryEntry
+              ? symbolGlossary.renderDefinition(glossaryEntry, "concept-preview-excerpt")
+              : sharedExplanations.nativeStatement(block.block_id)) +
             contentMarkup.renderContentUnit({level: "inline", origin: "authored",
               className: "kg-block-preview-body", title: "Read full block",
               capabilities: {}, bodyHtml: ""}) +
-            '<div class="concept-preview-actions"><button type="button" class="concept-preview-go" data-block-id="' +
-            escapeHtml(block.block_id) + '">Go to block</button></div></div>';
+            (glossaryEntry ? '' : '<div class="concept-preview-actions"><button type="button" class="concept-preview-go" data-block-id="' +
+              escapeHtml(block.block_id) + '">Go to block</button></div>') + '</div>';
         }
 
         function conceptPreviewHtml(nodeId, blockId) {
@@ -3318,6 +3334,7 @@
           MathJax.typesetPromise([conceptPreview]).catch(function(err) {
             console.warn("MathJax concept preview typesetting failed:", err);
           }).then(function() {
+            contentMarkup.decorateMathReferences(conceptPreview);
             if (conceptPreviewAnchor && conceptPreview.style.display !== "none") {
               positionConceptPreview(conceptPreviewAnchor);
             }
@@ -3391,6 +3408,7 @@
           if (!link) { return; }
           var id = link.getAttribute("data-concept-id");
           var blockId = link.getAttribute("data-block-id");
+          var glossaryEntry = symbolGlossary.get(link.getAttribute("data-symbol-id"));
           var source = blockId && sharedExplanations.source(blockId);
           if (!getConcept(id) && !source) { return; }
 
@@ -3399,9 +3417,11 @@
           // Following another reference inside the preview replaces this one
           // popup; retain its original, still-connected page anchor.
           if (!conceptPreview.contains(link)) { conceptPreviewAnchor = link; }
-          replaceTypesetContent(conceptPreview, conceptPreviewHtml(id, blockId));
+          replaceTypesetContent(conceptPreview, glossaryEntry && source
+            ? blockPreviewHtml(source, glossaryEntry) : conceptPreviewHtml(id, blockId));
           conceptPreview.classList.toggle("concept-preview-pinned", conceptPreviewPinned);
-          conceptPreview.setAttribute("aria-label", source ? "Block preview: " + source.block.title : "Concept preview: " + conceptTitleText(id));
+          conceptPreview.setAttribute("aria-label", glossaryEntry ? glossaryEntry.name :
+            source ? "Block preview: " + source.block.title : "Concept preview: " + conceptTitleText(id));
           positionConceptPreview(conceptPreviewAnchor);
           applyTransientConceptHighlight(source ? source.ownerId : id);
           if (conceptPreviewPinned) {
@@ -5028,7 +5048,7 @@
           query = String(query || "");
           var input = document.getElementById("kg_search");
           input.value = query;
-          buildConceptList(query);
+          setSymbolSearch(false);
           setSearchOpen(true);
         }
 
@@ -5258,7 +5278,8 @@
         function tutorialSearchSnapshot() {
           return {
             open: Boolean(document.getElementById("kg_search_section").open),
-            query: document.getElementById("kg_search").value
+            query: document.getElementById("kg_search").value,
+            symbols: !symbolList.hidden
           };
         }
 
@@ -5367,7 +5388,7 @@
           var search = snapshot.search || {};
           var searchInput = document.getElementById("kg_search");
           searchInput.value = String(search.query || "");
-          buildConceptList(searchInput.value);
+          setSymbolSearch(Boolean(search.symbols) && symbolData.length > 0);
           setSearchOpen(Boolean(search.open));
 
           applyWorkspaceSplit(snapshot.workspaceSplitPercent);
@@ -6235,10 +6256,60 @@
         });
 
         function setSearchOpen(open) {
+          if (!open) { hideSymbolPreview(); }
           document.getElementById("kg_search_section").open = open;
           document.getElementById("kg_search_toggle").setAttribute("aria-expanded", String(open));
           document.getElementById(open ? "kg_search" : "kg_search_toggle").focus();
         }
+
+        var symbolSearchButton = document.getElementById("kg_search_symbols");
+        var symbolList = document.getElementById("kg_symbol_list");
+        var searchStatus = document.getElementById("kg_search_status");
+        var searchInput = document.getElementById("kg_search");
+        symbolSearchButton.hidden = !symbolData.length;
+
+        function buildSymbolList(query) {
+          hideSymbolPreview();
+          var count = symbolGlossary.filter(query);
+          searchStatus.textContent = count ? count + (count === 1 ? " entry" : " entries") : "No matching symbols.";
+          symbolList.scrollTop = 0;
+        }
+
+        function setSymbolSearch(showSymbols) {
+          symbolList.hidden = !showSymbols;
+          document.getElementById("kg_search_section").classList.toggle("kg-symbol-search", showSymbols);
+          document.getElementById("kg_concept_list").hidden = showSymbols;
+          document.getElementById("kg_search_find").hidden = showSymbols;
+          symbolSearchButton.setAttribute("aria-pressed", String(showSymbols));
+          searchInput.setAttribute("aria-label", showSymbols ? "Search symbols" : "Search concepts and modules");
+          searchInput.placeholder = showSymbols ? "Search symbol or name" : "Search ID, title, or concept text";
+          if (showSymbols) { buildSymbolList(searchInput.value); }
+          else {
+            hideSymbolPreview();
+            buildConceptList(searchInput.value);
+          }
+        }
+
+        symbolSearchButton.addEventListener("click", function() {
+          setSymbolSearch(symbolList.hidden);
+        });
+
+        function hideSymbolPreview() {
+          if (conceptPreviewAnchor && symbolList.contains(conceptPreviewAnchor)) { hideConceptPreview(true); }
+        }
+
+        symbolList.addEventListener("scroll", hideSymbolPreview);
+
+        symbolList.addEventListener("click", function(e) {
+          var link = e.target.closest("a[data-block-id]");
+          if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
+          var source = sharedExplanations.source(link.dataset.blockId);
+          if (!source) { return; }
+          e.preventDefault();
+          setSearchOpen(false);
+          navigateToConcept(source.ownerId, "Selected");
+          openTutorialDetailsBlock(source.block.block_id);
+        });
 
         document.getElementById("kg_search_toggle").addEventListener("click", function() {
           setSearchOpen(!document.getElementById("kg_search_section").open);
@@ -6253,16 +6324,17 @@
           if (e.key === "Escape") { e.preventDefault(); setSearchOpen(false); }
         });
 
-        document.getElementById("kg_search").addEventListener("keydown", function(e) {
-          if (e.key === "Enter") { kgSearch(); }
+        searchInput.addEventListener("keydown", function(e) {
+          if (e.key === "Enter" && symbolList.hidden) { kgSearch(); }
           if (e.key === "ArrowDown") {
-            var first = document.querySelector("#kg_concept_list button");
+            var first = document.querySelector(symbolList.hidden ? "#kg_concept_list button" : "#kg_symbol_list tr:not([hidden]) .kg-symbol-name");
             if (first) { e.preventDefault(); first.focus(); }
           }
         });
 
-        document.getElementById("kg_search").addEventListener("input", function(e) {
-          buildConceptList(e.target.value);
+        searchInput.addEventListener("input", function(e) {
+          if (symbolList.hidden) { buildConceptList(e.target.value); }
+          else { buildSymbolList(e.target.value); }
         });
 
         document.getElementById("kg_display_scope_select").addEventListener("change", function(e) {
@@ -6598,37 +6670,27 @@
           } else { navigateToConcept(id, "Selected"); }
         });
 
-        document.getElementById("info_panel").addEventListener("pointerover", function(e) {
-          var link = conceptPreviewTriggerFromEventTarget(e.target);
-          if (!link || e.pointerType === "touch") { return; }
-          showConceptPreview(link, {pinned: false});
-        });
-
-        document.getElementById("info_panel").addEventListener("pointerout", function(e) {
-          var link = conceptPreviewTriggerFromEventTarget(e.target);
-          if (!link || conceptPreviewPinned) { return; }
-          var related = e.relatedTarget;
-          if (related && (link.contains(related) || conceptPreview.contains(related))) {
-            return;
+        function bindPreviewTriggers(container) {
+          function enter(e) {
+            var link = conceptPreviewTriggerFromEventTarget(e.target);
+            if (link && e.pointerType !== "touch") { showConceptPreview(link, {pinned: false}); }
           }
-          scheduleConceptPreviewHide();
-        });
 
-        document.getElementById("info_panel").addEventListener("focusin", function(e) {
-          var link = conceptPreviewTriggerFromEventTarget(e.target);
-          if (!link) { return; }
-          showConceptPreview(link, {pinned: false});
-        });
-
-        document.getElementById("info_panel").addEventListener("focusout", function(e) {
-          var link = conceptPreviewTriggerFromEventTarget(e.target);
-          if (!link || conceptPreviewPinned) { return; }
-          var related = e.relatedTarget;
-          if (related && (link.contains(related) || conceptPreview.contains(related))) {
-            return;
+          function leave(e) {
+            var link = conceptPreviewTriggerFromEventTarget(e.target);
+            if (!link || conceptPreviewPinned) { return; }
+            var related = e.relatedTarget;
+            if (related && (link.contains(related) || conceptPreview.contains(related))) { return; }
+            scheduleConceptPreviewHide();
           }
-          scheduleConceptPreviewHide();
-        });
+
+          container.addEventListener("pointerover", enter);
+          container.addEventListener("pointerout", leave);
+          container.addEventListener("focusin", enter);
+          container.addEventListener("focusout", leave);
+        }
+        bindPreviewTriggers(document.getElementById("info_panel"));
+        bindPreviewTriggers(symbolList);
 
         document.addEventListener("click", function(e) {
           if (!conceptPreview || conceptPreview.style.display === "none") { return; }

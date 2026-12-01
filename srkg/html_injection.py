@@ -46,7 +46,9 @@ VIEWPORT_META = '<meta name="viewport" content="width=device-width, initial-scal
 MATHJAX_ASSET = """
 <script>
   window.MathJax = {
+    loader: {load: ['[tex]/html']},
     tex: {
+      packages: {'[+]': ['html']},
       inlineMath: [['\\\\(', '\\\\)']],
       displayMath: [['\\\\[', '\\\\]']],
       processEscapes: true,
@@ -86,6 +88,7 @@ def inject_controls(
     google_drive_client_id: str = "",
     domain_data: list[dict[str, object]] | None = None,
     figure_data: dict | None = None,
+    symbol_data: tuple[dict[str, str], ...] = (),
 ) -> str:
     """Inject the viewer shell, assets, and serialized data into PyVis HTML."""
     for marker in ("<head>", "</head>", "<body>", "</body>"):
@@ -120,6 +123,7 @@ def inject_controls(
         "svg_dark_paint.js",
         "graph_presentation.js",
         "content_markup.js",
+        "symbol_glossary.js",
         "shared_explanations.js",
         "reading_trees.js",
         "details_view.js",
@@ -155,6 +159,7 @@ def inject_controls(
             {
                 "__CONCEPT_DATA__": _json_for_script(concept_data),
                 "__FIGURE_DATA__": _json_for_script(figure_data or {}),
+                "__SYMBOL_DATA__": _json_for_script(symbol_data),
                 "__MODULE_DATA__": _json_for_script(module_data or {}),
                 "__PUBLISHED_LAYOUT__": _json_for_script(published_layout or {
                     "schema_version": 1,
