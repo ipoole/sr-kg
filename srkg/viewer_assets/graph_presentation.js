@@ -13,6 +13,7 @@ function kgCreateGraphPresentation(options) {
   var detailedConceptRenderMinRadiusPx = options.detailThreshold;
   var svgImageCache = {}, fittedModuleLabelCache = {};
   var expandedLabelCache = {}, textContext = null;
+  var palette = options.palette;
 
   function moduleTextContext() {
     if (!textContext) { textContext = document.createElement("canvas").getContext("2d"); }
@@ -78,8 +79,8 @@ function kgCreateGraphPresentation(options) {
       ctx.font = label.font;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillStyle = label.selected ? "#1f2937" : "#5b6471";
-      ctx.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx.fillStyle = label.selected ? (palette().dark ? palette().text : "#1f2937") : palette().mutedText;
+      ctx.strokeStyle = palette().dark ? palette().labelHalo : "rgba(255,255,255,0.9)";
       ctx.lineWidth = 3;
       label.lines.forEach(function(line, index) {
         var y = label.top + index * label.lineHeight;
@@ -111,7 +112,7 @@ function kgCreateGraphPresentation(options) {
       ctx.globalAlpha = Number.isFinite(opacity) ? opacity : 1;
       ctx.beginPath();
       ctx.arc(pos.x, pos.y, radius, 0, 2 * Math.PI, false);
-      ctx.fillStyle = svgImage ? tintHexColour(fill, 0.86) : fill;
+      ctx.fillStyle = palette().dark ? palette().surface(fill) : (svgImage ? tintHexColour(fill, 0.86) : fill);
       ctx.fill();
 
       if (svgImage && svgImage.complete && svgImage.naturalWidth > 0) {
@@ -138,14 +139,14 @@ function kgCreateGraphPresentation(options) {
       }
 
       ctx.lineWidth = isActive ? activeNodeBorderWidth : (svgImage ? 4 : 1.5);
-      ctx.strokeStyle = isActive ? "#000000" : (svgImage ? fill : border);
+      ctx.strokeStyle = isActive ? palette().selection : palette().ink(svgImage ? fill : border);
       ctx.stroke();
 
       if (isTransient) {
         ctx.beginPath();
         ctx.arc(pos.x, pos.y, radius + 6, 0, 2 * Math.PI, false);
         ctx.lineWidth = 4;
-        ctx.strokeStyle = "#174ea6";
+        ctx.strokeStyle = palette().accent;
         ctx.stroke();
       }
       ctx.restore();
@@ -180,8 +181,8 @@ function kgCreateGraphPresentation(options) {
   function drawGraphCompletionTick(ctx, x, y, radius, colour, opacity) {
     ctx.save();
     ctx.globalAlpha = (Number.isFinite(opacity) ? opacity : 1) * 0.94;
-    ctx.fillStyle = colour;
-    ctx.strokeStyle = "rgba(255,255,255,0.78)";
+    ctx.fillStyle = palette().ink(colour);
+    ctx.strokeStyle = palette().dark ? palette().labelHalo : "rgba(255,255,255,0.78)";
     ctx.lineWidth = Math.max(0.8, radius * 0.09);
     ctx.font = "bold " + String(radius * 2.5) + "px Arial, sans-serif";
     ctx.textAlign = "center";
@@ -337,7 +338,7 @@ function kgCreateGraphPresentation(options) {
     (outlines || expandedModuleOutlineSnapshot()).forEach(function(outline) {
       ctx.save();
       ctx.globalAlpha = outline.opacity;
-      ctx.strokeStyle = outline.colour;
+      ctx.strokeStyle = palette().ink(outline.colour);
       ctx.lineWidth = outline.lineWidth / scale;
       roundedRectPath(
         ctx,
@@ -355,7 +356,7 @@ function kgCreateGraphPresentation(options) {
   function drawExpandedModuleBackgrounds(ctx, outlines) {
     (outlines || expandedModuleOutlineSnapshot()).forEach(function(outline) {
       ctx.save();
-      ctx.fillStyle = "rgba(248, 250, 252, 0.90)";
+      ctx.fillStyle = palette().moduleBackground;
       roundedRectPath(ctx, outline.left, outline.top, outline.width, outline.height, outline.radius);
       ctx.fill();
       ctx.restore();
@@ -367,7 +368,7 @@ function kgCreateGraphPresentation(options) {
       ctx.save();
       roundedRectPath(ctx, outline.left, outline.top, outline.width, outline.height, outline.radius);
       ctx.clip();
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = palette().moduleFooter;
       ctx.fillRect(outline.left, outline.contentBottom, outline.width, outline.footerHeight);
       ctx.restore();
     });
@@ -456,7 +457,7 @@ function kgCreateGraphPresentation(options) {
       ctx.save();
       roundedRectPath(ctx, x, y, width, height, radius);
       ctx.clip();
-      ctx.fillStyle = "#fbfcff";
+      ctx.fillStyle = palette().graphicBacking;
       ctx.fillRect(x, y, width, height);
       ctx.drawImage(image, x, y, width, height);
       ctx.restore();

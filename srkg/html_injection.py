@@ -96,7 +96,7 @@ def inject_controls(
     # pure startup cost. Keep the small CSS dependency used by PyVis markup.
     html_text = _BOOTSTRAP_JAVASCRIPT.sub("", html_text)
 
-    css = _style_tag(_render_template("viewer.css", _css_replacements()))
+    css = _style_tag(_render_template("viewer.css", _css_replacements()) + _asset_text("viewer_dark.css"))
     product_logo_uri = "data:image/svg+xml;base64," + base64.b64encode(
         _asset_text("favicon.svg").encode("utf-8")
     ).decode("ascii")
@@ -116,6 +116,7 @@ def inject_controls(
         "layout_geometry.js",
         "global_layout.js",
         "graph_camera.js",
+        "graph_palette.js",
         "graph_presentation.js",
         "content_markup.js",
         "shared_explanations.js",
