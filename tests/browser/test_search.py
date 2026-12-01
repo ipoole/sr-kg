@@ -27,6 +27,129 @@ def test_exact_title_search_opens_real_concept_first(shared_repo_browser_graph):
     assert page.url.endswith('#concept-sr.lorentz_transformations')
 
 
+def test_symbols_browse_search_and_open_definition(repo_browser_graph):
+    page = repo_browser_graph.page
+    repo_browser_graph.open_search()
+    page.get_by_role('button', name='Symbols', exact=True).click()
+    table = page.get_by_role('table', name='Symbols glossary')
+    assert table.get_by_role('columnheader').all_text_contents() == ['Symbol', 'Name', 'Short definition']
+    assert page.locator('#kg_search_section').bounding_box()['width'] > 420
+    rows = table.locator('tbody tr:not([hidden])')
+    assert rows.count() > 8
+    assert table.evaluate('''async table => {
+        const heading = table.tHead;
+        const scroll = table.parentElement;
+        const initialTop = heading.getBoundingClientRect().top;
+        scroll.scrollTop = 75;
+        await new Promise(requestAnimationFrame);
+        const bounds = heading.getBoundingClientRect();
+        const hit = document.elementFromPoint(bounds.right - 20, bounds.top + bounds.height / 2);
+        return scroll.scrollTop > 0 && Math.abs(bounds.top - initialTop) <= 1 && heading.contains(hit);
+    }''')
+    query = page.get_by_role('textbox', name='Search symbols')
+    for spelling in ('gamma', 'γ'):
+        query.fill(spelling)
+        assert set(rows.locator('td:nth-child(2)').all_text_contents()) == {
+            'Christoffel symbols', 'Connection coefficients', 'Lorentz factor', 'Worldline',
+        }
+    worldline = rows.filter(has=page.get_by_role('link', name='Worldline', exact=True))
+    assert 'through spacetime, labelled by a parameter' in worldline.locator('td').nth(2).inner_text()
+    query.fill('omega')
+    frequency = rows.filter(has=page.get_by_role('link', name='Angular frequency', exact=True))
+    assert 'radians per second' in frequency.locator('td').nth(2).inner_text()
+    name = frequency.get_by_role('link', name='Angular frequency', exact=True)
+    assert name.evaluate('link => getComputedStyle(link).textDecorationLine') == 'none'
+    name.hover()
+    preview = page.locator('#kg_concept_preview [data-preview-symbol-id="sr.angular_frequency"]')
+    assert preview.locator('.concept-preview-title').inner_text() == 'Angular frequency'
+    assert 'radians per second' in preview.locator('.concept-preview-excerpt').inner_text()
+    query.fill('no matching notation')
+    assert not preview.is_visible()
+    assert page.locator('#kg_search_status').inner_text() == 'No matching symbols.'
+    query.fill('Lorentz factor')
+    query.press('ArrowDown')
+    assert rows.first.get_by_role('link', name='Lorentz factor').evaluate('link => link === document.activeElement')
+    page.keyboard.press('Enter')
+    assert not page.locator('#kg_search_section').is_visible()
+    assert page.locator('#info_panel [data-content-block-id="sr.lorentz_transformations.boost_formula"]').evaluate('el => el.open')
+
+
+def test_lorentz_factor_short_definition_renders_in_table_and_block_preview(shared_repo_browser_graph):
+    page = shared_repo_browser_graph.page
+    shared_repo_browser_graph.open_search()
+    page.get_by_role('button', name='Symbols', exact=True).click()
+    page.get_by_role('textbox', name='Search symbols').fill('Lorentz factor')
+    row = page.get_by_role('row').filter(
+        has=page.get_by_role('link', name='Lorentz factor', exact=True)
+    )
+
+    def check_formula(definition):
+        definition.locator('mjx-container').first.wait_for()
+        nodes = definition.locator('[data-mml-node]').evaluate_all(
+            "elements => elements.map(el => el.getAttribute('data-mml-node'))"
+        )
+        assert 'merror' not in nodes
+        assert 'mfrac' in nodes and 'msqrt' in nodes
+
+    check_formula(row.locator('td').nth(2))
+    row.get_by_role('link', name='Lorentz factor', exact=True).click()
+    block = page.locator('[data-content-block-id="sr.lorentz_transformations.boost_formula"]')
+    block.locator('.kg-block-symbols').get_by_role('link', name='Lorentz factor', exact=True).hover()
+    preview = page.locator('#kg_concept_preview [data-preview-symbol-id="sr.lorentz_factor"]')
+    check_formula(preview.locator('.concept-preview-excerpt'))
+
+
+def test_glossary_renders_indices_and_accepts_plain_text_search(repo_browser_graph):
+    page = repo_browser_graph.page
+    repo_browser_graph.open_search()
+    page.get_by_role('button', name='Symbols', exact=True).click()
+    query = page.get_by_role('textbox', name='Search symbols')
+    for spelling, symbol_id, tag, expected in [
+        ('x^mu', 'sr.position_four_vector_symbol', 'msup', ['x', 'μ']),
+        ('eta_munu', 'sr.minkowski_metric', 'msub', ['η', 'μν']),
+        ('T_p^*M', 'math.cotangent_space_symbol', 'msubsup', ['T', 'p', '∗']),
+    ]:
+        query.fill(spelling)
+        row = page.locator(f'#kg_symbol_list tr:not([hidden]):has(a[data-symbol-id="{symbol_id}"])')
+        indexes = row.locator(f'td:first-child math > {tag}')
+        assert indexes.is_visible()
+        assert indexes.locator(':scope > *').all_text_contents() == expected
+        assert indexes.evaluate('el => el.namespaceURI') == 'http://www.w3.org/1998/Math/MathML'
+        centres = indexes.evaluate('''el => Array.from(el.children, child => {
+            const box = child.getBoundingClientRect();
+            return box.top + box.height / 2;
+        })''')
+        if tag in {'msub', 'msubsup'}:
+            assert centres[1] > centres[0]
+        if tag in {'msup', 'msubsup'}:
+            assert centres[-1] < centres[0]
+        if tag == 'msubsup':
+            assert page.locator('#kg_symbol_list tr:not([hidden]) td:first-child math > mi').text_content() == 'M'
+
+
+def test_glossary_uses_math_identifiers_for_unindexed_symbols(repo_browser_graph):
+    page = repo_browser_graph.page
+    graph = repo_browser_graph
+    graph.click_concept('sr.lorentz_transformations')
+    block = page.locator('#info_panel [data-content-block-id="sr.lorentz_transformations.boost_formula"]')
+    block.evaluate('el => el.open = true')
+    symbols = [('sr.light_speed', 'Speed of light in vacuum', 'c', '𝑐'),
+               ('sr.coordinate_time_symbol', 'Coordinate time', 't', '𝑡')]
+    for symbol_id, _, glyph, italic in symbols:
+        symbol = block.locator(f'a[data-symbol-id="{symbol_id}"]')
+        assert symbol.locator('math > mi').text_content() == glyph
+        assert symbol.inner_text() == italic
+
+    graph.open_search()
+    page.get_by_role('button', name='Symbols', exact=True).click()
+    for _, name, glyph, italic in symbols:
+        page.get_by_role('textbox', name='Search symbols').fill(name)
+        row = page.get_by_role('row').filter(has=page.get_by_role('link', name=name, exact=True))
+        symbol = row.locator('td:first-child')
+        assert symbol.locator('math > mi').text_content() == glyph
+        assert symbol.inner_text() == italic
+
+
 def test_exact_module_beats_partial_concept_title(browser_graph):
     page = browser_graph.page
     page.evaluate("conceptData['1.1'].label = 'Applications overview'")

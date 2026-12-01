@@ -63,3 +63,79 @@ def test_gr_reading_routes_follow_registered_dependencies(gr_reading_output, pla
             assert not card.locator('.kg-reading-block[open]').count()
             card.evaluate('e=>e.open=false')
         assert not graph.page_errors
+
+
+@pytest.mark.browser
+@pytest.mark.browser_full
+@pytest.mark.parametrize('phone', [False, True], ids=['desktop', 'phone'])
+def test_gr_metric_determinant_symbol_has_its_own_definition(gr_reading_output, playwright_browser, phone):
+    api, browser = playwright_browser
+    with _open_browser_graph(
+        api, browser, gr_reading_output,
+        {'viewport': {'width': 390 if phone else 1280, 'height': 900},
+         'has_touch': phone, 'is_mobile': phone},
+    ) as graph:
+        page = graph.page
+        page.locator('#kg_view_select').select_option('details')
+        graph.click_concept('gr.volume_element')
+        overview = page.locator('[data-content-block-id="gr.volume_element.overview"]')
+        assert overview.locator('.kg-block-symbol').evaluate_all(
+            'links => links.map(link => link.dataset.symbolId)'
+        ) == ['gr.coordinate_four_volume', 'gr.metric_determinant']
+        block = page.locator('#info_panel [data-content-block-id="gr.volume_element.definition"]')
+        block.locator(':scope > summary').click()
+        row = block.locator('.kg-block-symbols')
+        assert row.locator('a').evaluate_all('links => links.map(link => link.dataset.symbolId)') == [
+            'gr.metric_determinant', 'gr.spacetime_metric',
+            'gr.invariant_four_volume', 'gr.coordinate_four_volume',
+        ]
+        determinant = row.get_by_role('link', name='Metric determinant', exact=True)
+        assert determinant.locator('math > mi').text_content() == 'g'
+        assert determinant.inner_text() == '𝑔'
+        assert row.get_by_role('link', name='Spacetime metric', exact=True).locator('msub').is_visible()
+        if phone:
+            determinant.tap()
+        else:
+            determinant.hover()
+        preview = page.locator('#kg_concept_preview [data-preview-symbol-id="gr.metric_determinant"]')
+        assert preview.locator('.concept-preview-title').inner_text() == 'Metric determinant'
+        excerpt = preview.locator('.concept-preview-excerpt')
+        excerpt.locator('mjx-container').wait_for()
+        assert excerpt.locator('[data-mml-node="merror"]').count() == 0
+        preview_text = excerpt.inner_text()
+        preview.locator('.kg-block-preview-body > summary').click()
+        assert preview.locator('.kg-block-preview-body').get_attribute('open') is not None
+        preview.get_by_role('button', name='Close preview').click()
+
+        graph.open_search()
+        page.get_by_role('button', name='Symbols', exact=True).click()
+        page.get_by_role('textbox', name='Search symbols').fill('det(g)')
+        result = page.get_by_role('row').filter(
+            has=page.get_by_role('link', name='Metric determinant', exact=True)
+        )
+        short_definition = result.locator('td').nth(2)
+        short_definition.locator('mjx-container').wait_for()
+        assert short_definition.inner_text() == preview_text
+        assert short_definition.locator('[data-mml-node="merror"]').count() == 0
+        assert not graph.page_errors
+
+
+@pytest.mark.browser
+@pytest.mark.browser_full
+def test_gr_glossary_short_definitions_render_without_math_errors(gr_reading_output, playwright_browser):
+    with (REPO_ROOT / 'domains/gr/data/symbols.csv').open() as source:
+        entries = list(csv.DictReader(source))
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, gr_reading_output) as graph:
+        page = graph.page
+        graph.open_search()
+        page.get_by_role('button', name='Symbols', exact=True).click()
+        page.wait_for_function('window.MathJax && typeof MathJax.typesetPromise === "function"')
+        page.evaluate('MathJax.startup.promise')
+        page.evaluate('MathJax.typesetPromise([document.getElementById("kg_symbol_list")])')
+        for entry in entries:
+            row = page.locator(f'#kg_symbol_list tr:has([data-symbol-id="{entry["symbol_id"]}"])')
+            short_definition = row.locator('td').nth(2)
+            assert short_definition.locator('mjx-container').count() == entry['definition'].count(r'\('), entry
+            assert short_definition.locator('[data-mml-node="merror"]').count() == 0, entry
+        assert not graph.page_errors

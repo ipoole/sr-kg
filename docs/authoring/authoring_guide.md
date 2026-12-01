@@ -59,9 +59,17 @@ rather than merely paraphrase its statement. Definitions can be short.
 
 Aim for bite-sized blocks a learner can digest and mark read in a few minutes,
 without imposing a word limit. Split long arguments at meaningful results. Each
-part should state its starting result, introduce the notation it needs and reach
-an identifiable conclusion. It may assume a stated input; it need not reproduce
-the proof of that input. Prefer “Given [result], …” to “As shown above, …”.
+part should state its starting result, introduce local notation and reach an
+identifiable conclusion.
+
+Treat each block as a **closure**. It should be readable on its own, with
+every external dependency explicitly linked, including dependencies on other
+blocks in the same concept. State the premises and the form of any result the
+argument needs. Link external concepts or results at first use with `\cref` and
+list external notation in the block glossary. For example, write
+“Given `\cref{the invariant norm}{sr.momentum_four_vector.invariant_norm}`, …”
+and state the form of the norm the calculation uses. The linked block can supply
+the proof.
 
 For example, a variational argument might have separate Derivation blocks for
 forming the first variation, integrating by parts, and using arbitrary variations.
@@ -108,7 +116,7 @@ Do not relabel blocks just to make them appear in a recipe.
 
 ## Local clarifications and reading trees
 
-Blocks do not call other owned blocks, even within their own concept. Use local
+Each block owns its body. Refer to other blocks by ID and use local
 clarifications for optional algebra, reminders or “Why exactly?” details:
 `\explanation{stable-slot}{Title}{Body}`. They may nest, but have title/body only,
 not formal statements or independent read ticks. Keep the main argument readable
@@ -120,6 +128,8 @@ include every block of each selected kind, preserving authored sequence within
 that kind; recipes currently group kinds in their specified order. Thus local
 sequential order and recipe presentation need not be identical. Check both.
 Never rely on an omitted block to supply an unstated premise.
+
+## References and block glossaries
 
 Use `\cref{label}{concept.id}` for terminology or excursions; it previews the
 canonical Definition. To point to a particular argument, use its stable block ID,
@@ -135,6 +145,33 @@ the exact `block_id` from the content table. Link the needed result by name
 when the reader needs a particular proof or qualification; use a concept target
 for a definition. Keep the surrounding argument understandable without opening
 the preview, and avoid self-links or links on every occurrence of a term.
+
+Build a **block glossary** from notation the reader can see in that block's
+title, statement, body or embedded figures. Include externally defined symbols
+in first-use order. Match both the notation and its meaning, checking overloaded
+glyphs, index positions and local labels. For example, \(A^\mu\) calls for the
+raised four-potential entry. For an external concept or result mentioned only in
+words, use `\cref` where the block depends on it. This applies to each block
+individually, including prose-only overviews and neighbouring blocks of the same
+concept.
+
+Add a row to the owning domain's `block_symbols.csv` with the `block_id` and the
+space-separated `symbol_id`s. The viewer renders these as the **Symbols:** row
+at the top of the block. Each entry previews its name and short definition and
+can expand the full definition in place. Keep equations free of symbol links and
+introduce one-off notation locally. Keep Symbols rows off concept graphics and
+put their symbol references in the accompanying text blocks.
+
+Consult the domains' `symbols.csv` tables while drafting or revising equations.
+Use the established notation for the meaning you intend and reuse the existing
+symbol ID, including across domains. If a meaning needs a new entry, add it to
+the domain that owns its defining block. Give it a stable ID, a short name, a
+succinct definition and a link to that block. Where a glyph has several meanings,
+each meaning has its own ID. For example, `gr.metric_determinant` and
+`gr.spacetime_metric` distinguish the determinant from the metric. Put the ID
+that matches the block's use in its Symbols row.
+
+See the [schema for symbol and block glossary tables](../design/kb_schema.md#symbolscsv).
 
 ## Edges and arguments
 

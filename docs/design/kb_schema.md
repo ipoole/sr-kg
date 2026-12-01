@@ -228,6 +228,47 @@ validates these additions; the [shared reader](folded_reading_trees_renderer.md)
 implements them on a synthetic fixture before production-content conversion.
 Existing tables/content need no conversion to load or render.
 
+## symbols.csv
+
+An optional `files.symbols` entry in `domain.yaml` points to the domain’s
+glossary table. Each row describes one meaning. If a glyph has multiple
+meanings, give each meaning its own `symbol_id`.
+
+| Column | Required | Meaning |
+| --- | --- | --- |
+| `symbol_id` | Yes | Stable, unique, domain-prefixed ID for the meaning. |
+| `symbol` | Yes | Symbol in plain Unicode, or the base glyph for indexed notation. |
+| `name` | Yes | Short name shown in Search and as the symbol preview heading. |
+| `definition` | No | Succinct definition shown in the glossary table and symbol preview. |
+| `definition_block_id` | Yes | Concept content block that gives the full definition. The defining domain owns both the glossary entry and this block. |
+| `search_terms` | Yes, may be blank | Plain-text aliases such as `gamma` or `T_pM`. |
+| `subscript`, `superscript`, `suffix` | No | Optional parts of the displayed notation. A base `T`, subscript `p`, superscript `∗` and suffix `M` render as \(T_p^*M\). |
+
+**Search → Symbols** combines entries from the selected domains. The table
+and symbol preview show the same short definition, using the defining
+block’s statement when `definition` is empty. The name in the table opens
+the defining block. The preview can expand the full block in place.
+
+## block_symbols.csv
+
+An optional `files.block_symbols` entry in `domain.yaml` points to the domain’s
+block symbol lists. A **block glossary** is the **Symbols:** row rendered at
+the top of a block from its list of glossary IDs.
+
+| Column | Required | Meaning |
+| --- | --- | --- |
+| `block_id` | Yes | ID of an owned concept or module content block. Use at most one row per block. |
+| `symbol_ids` | Yes | Space-separated, distinct glossary IDs in the order they appear in the block’s **Symbols:** row. |
+
+The block chooses which meaning to use. For example,
+`sr.wave_equation.plane_wave` lists `sr.angular_frequency`. The glossary entry
+displays \(\omega\), names it **Angular frequency**, provides the short
+definition and points to **Plane-wave test** for the full block. Other blocks
+using \(\omega\) with the same meaning can reuse that entry. The Symbols row
+shows the glossary entries available in the current build.
+Keep concept graphics free of Symbols rows. Put symbol explanations in the
+accompanying text block.
+
 ## modules.csv
 
 `modules.csv` registers authored flat modules. Modules are the semantic unit of graph folding and have their own detail pages.
