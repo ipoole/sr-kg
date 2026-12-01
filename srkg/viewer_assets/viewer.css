@@ -2736,7 +2736,7 @@
         line-height: 1.55;
     }
     #info_panel .kg-block-symbols > span { color: #53616c; }
-    #info_panel .kg-block-symbols .kg-block-symbol { color: inherit; white-space: nowrap; }
+    #info_panel .kg-block-symbols .kg-block-symbol { white-space: nowrap; }
     #info_panel .kg-block-symbol:focus-visible { outline: 2px solid #184779; outline-offset: 2px; }
 
     #kg_concept_preview {

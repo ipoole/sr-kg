@@ -124,6 +124,7 @@ def test_dark_symbols_glossary_and_block_links_use_the_viewer_palette(repo_brows
 
 def test_lorentz_factor_short_definition_renders_in_table_and_block_preview(shared_repo_browser_graph):
     page = shared_repo_browser_graph.page
+    page.emulate_media(color_scheme="light")
     shared_repo_browser_graph.open_search()
     page.get_by_role('button', name='Symbols', exact=True).click()
     page.get_by_role('textbox', name='Search symbols').fill('Lorentz factor')
@@ -142,7 +143,9 @@ def test_lorentz_factor_short_definition_renders_in_table_and_block_preview(shar
     check_formula(row.locator('td').nth(2))
     row.get_by_role('link', name='Lorentz factor', exact=True).click()
     block = page.locator('[data-content-block-id="sr.lorentz_transformations.boost_formula"]')
-    block.locator('.kg-block-symbols').get_by_role('link', name='Lorentz factor', exact=True).hover()
+    symbol = block.locator('.kg-block-symbols').get_by_role('link', name='Lorentz factor', exact=True)
+    assert symbol.evaluate("el => getComputedStyle(el).color") == "rgb(23, 78, 166)"
+    symbol.hover()
     preview = page.locator('#kg_concept_preview [data-preview-symbol-id="sr.lorentz_factor"]')
     check_formula(preview.locator('.concept-preview-excerpt'))
 

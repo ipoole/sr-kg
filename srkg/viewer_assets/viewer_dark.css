@@ -196,10 +196,12 @@ html[data-kg-theme="dark"] #info_panel :is(.module-members, .module-supports, .m
 }
 html[data-kg-theme="dark"] #info_panel .edge-key-table :is(th, td) { border-color: var(--kg-dark-border); }
 html[data-kg-theme="dark"] #info_panel .kg-reading-tree {
+    --kg-reading-tree-edge: #344d6c;
     background: linear-gradient(120deg, #263a59, var(--kg-dark-panel));
-    box-shadow: 0 4px 0 #19273b;
+    box-shadow: 0 4px 0 var(--kg-reading-tree-edge), 0 9px 16px #080e1799;
 }
 html[data-kg-theme="dark"] #info_panel .kg-reading-tree.kg-reading-teaching {
+    --kg-reading-tree-edge: #366958;
     background: linear-gradient(120deg, #244538, var(--kg-dark-panel));
 }
 html[data-kg-theme="dark"] #info_panel .kg-reading-tree > summary { color: var(--kg-dark-link); }

@@ -53,6 +53,19 @@ def _open_concept(element):
 
 
 @pytest.mark.browser
+def test_dark_reading_trees_keep_distinct_raised_edges(reading_graph):
+    page = reading_graph.page
+    page.emulate_media(color_scheme="dark")
+    page.wait_for_function("document.documentElement.dataset.kgTheme === 'dark'")
+    shadows = page.locator(".kg-reading-tree").evaluate_all(
+        "cards => cards.map(card => getComputedStyle(card).boxShadow)"
+    )
+    assert len(shadows) == 2
+    assert len(set(shadows)) == 2
+    assert all("0px 4px 0px" in shadow and "0px 9px 16px" in shadow for shadow in shadows)
+
+
+@pytest.mark.browser
 def test_initial_depth_and_session_recipe_choice(reading_graph):
     page = reading_graph.page
     card = page.locator('[data-reading-recipe="teaching"].kg-reading-tree')
