@@ -179,7 +179,8 @@ def inject_controls(
     # Keep encoding inside the browser's initial sniffing window, ahead of the
     # embedded local-file icons (which are much larger than that window).
     html_text = html_text.replace('<meta charset="utf-8">', "", 1)
-    html_text = html_text.replace("<head>", '<head>\n<meta charset="utf-8">\n' + identity, 1)
+    appearance = _script_tag(_asset_text("appearance.js"))
+    html_text = html_text.replace("<head>", '<head>\n<meta charset="utf-8">\n' + appearance + identity, 1)
     head_assets = MATHJAX_ASSET + "\n" + css
     html_text = html_text.replace("</head>", head_assets + "\n</head>")
     html_text = html_text.replace("<body>", "<body>\n" + controls)
