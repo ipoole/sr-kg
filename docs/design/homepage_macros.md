@@ -9,7 +9,9 @@ Press **Home** as the first action, then choose the concept, graph scope,
 context, and detail block. Finish with a fit that adapts to the viewer's
 viewport. Rehearse the card on desktop and phone. Export the draft and copy
 the ordered `action` objects into `data/homepage_macros.yaml` as illustrated
-below. The card's pointers, narration and pauses are for tutorial playback.
+below. A recorded selection already identifies its concept. Omit the search
+commands that led to it and keep a single Home command at the start. The
+card's pointers, narration and pauses are for tutorial playback.
 
 ```yaml
 schema_version: 1

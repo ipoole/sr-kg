@@ -1,2 +1,46 @@
 schema_version: 1
-macros: {}
+macros:
+  time-dilation:
+    domains: [sr]
+    commands:
+      - {command: home}
+      - {command: select, target: 'concept:sr.time_dilation'}
+      - {command: expand-context-modules}
+      - {command: fit, value: context}
+      - {command: set-display-scope, value: context}
+      - {command: fit, value: context}
+      - {command: fit, value: context}
+      - command: place-context-node
+        target: 'concept:sr.lorentz_transformations'
+        anchor: 'concept:sr.time_dilation'
+        x: -69.52926802054253
+        y: 347.1707063146423
+      - command: place-context-node
+        target: 'concept:sr.principle_of_relativity'
+        anchor: 'concept:sr.time_dilation'
+        x: -92.3892643340132
+        y: 799.0405243642908
+      - command: place-context-node
+        target: 'concept:sr.time_dilation'
+        anchor: 'concept:sr.time_dilation'
+        x: 290.51745738595537
+        y: 10.27081920051387
+      - command: place-context-node
+        target: 'concept:sr.metric_tensor'
+        anchor: 'concept:sr.time_dilation'
+        x: 479.46802877287064
+        y: 915.0998448465707
+      - {command: fit, value: context}
+  mass-energy-equivalence:
+    domains: [sr]
+    commands:
+      - {command: home}
+      - {command: select, target: 'module:sr.relativistic_mechanics'}
+      - {command: fit, value: context}
+      - {command: select, target: 'concept:sr.mass_energy_equivalence'}
+      - {command: expand-context-modules}
+      - {command: set-context, preset: derivation, depth: three-hops, customTraversals: []}
+      - {command: expand-context-modules}
+      - {command: set-display-scope, value: context}
+      - {command: fit, value: context}
+      - {command: fit, value: context}
