@@ -30,8 +30,8 @@ current browser-entry marker independently of the restored selection.
 On phone-sized touch screens in landscape, a full-screen notice asks the user
 to rotate to portrait. Returning to portrait restores the current view.
 
-The first visit opens the Quick start; dismissal is remembered locally and
-**Tools → Quick start** reopens it. Startup selects SR-5 Field Dynamics and Radiation (or the first available
+The first visit opens the atlas. **Tools → Quick start** opens the guide.
+Startup selects SR-5 Field Dynamics and Radiation (or the first available
 module/concept), with 2-hop Derivation, Context + background, Both, Frame Context, authored
 module defaults, layout editing off, and one initial fit. Valid URL selections
 override that default; missing/invalid URLs and history entries use the fallback.
@@ -162,4 +162,3 @@ If Google authorization expires, local work continues safely and a persistent
 Choose **Reconnect**, or **Disconnect** to dismiss the notice and stop automatic
 attempts while working offline. Both copies remain intact; reconnecting later
 merges local changes with Drive.
-Quick start dismissal remains a browser-local preference and is not synchronised.

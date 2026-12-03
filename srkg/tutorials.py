@@ -24,6 +24,52 @@ class TutorialLoadError(ValueError):
     """Raised when authored tutorial data is not safe to load."""
 
 
+def load_homepage_macros(
+    path: Path, *, concept_ids: set[str], module_ids: set[str],
+    block_ids: set[str], domain_ids: set[str],
+) -> dict[str, list[dict[str, object]]]:
+    """Validate named startup sequences against the viewer's tutorial commands."""
+    if not path.exists():
+        return {}
+    try:
+        document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise TutorialLoadError(f"Could not read homepage macros {path}: {exc}") from exc
+    document = _mapping(document, str(path))
+    if document.get("schema_version") != 1:
+        raise TutorialLoadError(f"{path} requires homepage macro schema_version 1")
+    macros = {}
+    allowed = {
+        "home", "select", "set-view", "set-display-scope", "set-context",
+        "set-module-representation", "expand-context-modules", "fit",
+        "place-context-node", "open-details-block", "open-details-graphic",
+        "open-reading-tree",
+    }
+    for name, row in _mapping(document.get("macros"), f"{path}: macros").items():
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+            raise TutorialLoadError(f"{path}: invalid homepage macro ID {name!r}")
+        context = f"{path}: macros.{name}"
+        row = _mapping(row, context)
+        commands = row.get("commands")
+        if not isinstance(commands, list) or not 1 <= len(commands) <= 20:
+            raise TutorialLoadError(f"{context} requires 1 to 20 commands")
+        if not set(_text_list(row.get("domains", []), f"{context}.domains")).issubset(domain_ids):
+            continue
+        validated = []
+        for index, command in enumerate(commands):
+            location = f"{context}.commands[{index}]"
+            command = _mapping(command, location)
+            action = _required_text(command, "command", location)
+            if action not in allowed or (action == "home") != (index == 0):
+                raise TutorialLoadError(f"{location}: Home must be first and other commands must be presentation actions")
+            validated.append(_validate_command(
+                {**command, "command": action}, context=location, concept_ids=concept_ids,
+                module_ids=module_ids, block_ids=block_ids,
+            ))
+        macros[name] = validated
+    return macros
+
+
 AUDIO_ID = re.compile(r"[a-f0-9]{64}")
 AUDIO_TYPE = re.compile(r"audio/[a-z0-9.+-]+(?:;[a-z0-9=., +_-]+)?", re.I)
 

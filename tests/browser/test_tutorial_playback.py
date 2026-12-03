@@ -89,7 +89,6 @@ def test_quick_start_can_launch_the_guided_tutorial(browser_graph):
 
 def test_tutorial_query_parameter_starts_playback_directly(browser_graph):
     page = browser_graph.page
-    page.evaluate("localStorage.removeItem('srkg.splash.dismissed.v1')")
     page.goto(
         browser_graph.output_path.as_uri() + "?tutorial=viewer-tour",
         wait_until="domcontentloaded",
