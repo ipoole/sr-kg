@@ -31,5 +31,12 @@ from the built-in catalogue. The viewer fits after the layout settles and
 adds no playback pauses or intermediate history entries. A subsequent
 selection creates an ordinary concept or module link.
 
+A concept link can also opt into the standard view with
+`output/PhysicsKG.html?focus=derivation#concept-sr.magnetic_field`.
+This starts at Home, shows Both with a three-hop Derivation context, expands
+the context modules and fits the graph. It applies Fit++ when the current
+graph offers it. A concept with no Derivation neighbours gets a centred
+single-node graph. A named macro takes precedence when a URL supplies both.
+
 Quick start is available from **Tools → Quick start**. Explicit tutorial
 links retain their own startup flow.

@@ -68,7 +68,7 @@ def test_public_homepage_identifies_physicskg_and_links_required_pages():
     assert "Launch guided tutorial" in homepage
     assert homepage.count('href="output/PhysicsKG.html?macro=time-dilation#concept-sr.time_dilation"') == 2
     assert 'href="output/PhysicsKG.html?macro=mass-energy-equivalence#concept-sr.mass_energy_equivalence"' in homepage
-    assert 'href="output/PhysicsKG.html#concept-gr.metric_tensor"' in homepage
+    assert 'href="output/PhysicsKG.html?focus=derivation#concept-sr.magnetic_field"' in homepage
     assert 'href="privacy.html"' in homepage
     assert 'href="terms.html"' in homepage
     assert "Google Drive" in homepage

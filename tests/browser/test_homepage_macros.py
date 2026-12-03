@@ -76,3 +76,38 @@ def test_homepage_macro_failure_opens_the_fragment_fallback(macro_viewer, playwr
         assert page.locator("#kg_history_back").is_disabled()
         assert not page.locator("#kg_splash_dialog").is_visible()
         assert not graph.page_errors
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(
+    ("concept", "fit_plus_plus"),
+    [("sr.magnetic_field", True), ("gr.metric_tensor", False)],
+)
+def test_generic_derivation_focus_uses_fit_plus_plus_only_for_a_neighbourhood(
+    repo_browser_graph, concept, fit_plus_plus,
+):
+    page = repo_browser_graph.page
+    repo_browser_graph.click_concept(concept)
+    profile = page.evaluate("kgPersonalData.getSnapshot()")
+    page.goto(repo_browser_graph.output_path.as_uri() + f"?focus=derivation#concept-{concept}")
+    page.wait_for_function("""id => typeof kgViewerStateSnapshot === 'function' &&
+      !document.body.inert && kgViewerStateSnapshot().selection.id === id &&
+      kgViewerStateSnapshot().displayScope === 'context'""", arg=concept)
+    view = page.evaluate("kgViewerStateSnapshot()")
+    assert view["view"] == "both"
+    assert view["contextRule"]["preset"] == "derivation"
+    assert view["contextRule"]["depth"] == "three-hops"
+    assert page.evaluate("kgContextContractionSnapshot().active") is fit_plus_plus
+    if not fit_plus_plus:
+        assert page.evaluate("kgDisplayedGraphSnapshot().fitIds") == [concept]
+    assert page.evaluate("""id => {
+      const point = network.canvasToDOM(network.getPosition(id));
+      const canvas = document.querySelector('#mynetwork canvas');
+      return !nodes.get(id).hidden && point.x > 0 && point.x < canvas.clientWidth &&
+        point.y > 0 && point.y < canvas.clientHeight;
+    }""", concept)
+    assert page.locator(f'#info_panel > [data-content-block-id="{concept}.graphic"]').evaluate("el => el.open")
+    assert page.evaluate("kgPersonalData.getSnapshot()") == profile
+    repo_browser_graph.click_concept("sr.time_dilation")
+    assert page.url.endswith("viewer-fast.html#concept-sr.time_dilation")
+    assert not repo_browser_graph.page_errors

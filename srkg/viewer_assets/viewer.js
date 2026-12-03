@@ -1597,10 +1597,17 @@
         function pushSelectionHistory(state, url) {
           navigationIndex += 1;
           navigationEnd = navigationIndex;
+          window.history.pushState(navigationHistoryState(state), "", selectionNavigationUrl(url));
+          updateHistoryControls();
+        }
+
+        function selectionNavigationUrl(url) {
           var target = new URL(url, window.location.href);
           if (target.searchParams.has("macro")) { target.searchParams.delete("macro"); }
-          window.history.pushState(navigationHistoryState(state), "", target);
-          updateHistoryControls();
+          if (target.searchParams.get("focus") === ContextPreset.DERIVATION) {
+            target.searchParams.delete("focus");
+          }
+          return target;
         }
 
         function navigateSelectionHistory(direction) {
@@ -5706,9 +5713,8 @@
           applyDefaultModuleFoldState();
           selectDefaultViewerObject(origin); initialiseSelectionHistory();
           if (origin === "user") {
-            var url = new URL(window.location.href);
-            if (url.searchParams.has("macro")) {
-              url.searchParams.delete("macro");
+            var url = selectionNavigationUrl(window.location.href);
+            if (url.href !== window.location.href) {
               window.history.replaceState(window.history.state, "", url);
             }
           }
@@ -7135,10 +7141,26 @@
         network.redraw();
 
         var directTutorialId = requestedTutorialId();
-        var macroName = new URLSearchParams(window.location.search).get("macro");
-        startupMacroActive = !directTutorialId && Object.prototype.hasOwnProperty.call(homepageMacros, macroName);
+        var startupParams = new URLSearchParams(window.location.search);
+        var macroName = startupParams.get("macro");
         var initialModuleId = moduleIdFromHash(window.location.hash);
         var initialNodeId = conceptIdFromHash(window.location.hash);
+        var startupCommands = Object.prototype.hasOwnProperty.call(homepageMacros, macroName)
+          ? homepageMacros[macroName] : null;
+        var focusDerivation = !startupCommands && startupParams.get("focus") === ContextPreset.DERIVATION &&
+          Boolean(initialNodeId && getConcept(initialNodeId));
+        if (focusDerivation) {
+          startupCommands = [
+            {command: "home"},
+            {command: "select", target: "concept:" + initialNodeId},
+            {command: "set-view", value: "both"},
+            {command: "set-context", preset: ContextPreset.DERIVATION, depth: ContextDepth.THREE_HOPS},
+            {command: "set-display-scope", value: DisplayScope.CONTEXT},
+            {command: "expand-context-modules"},
+            {command: "fit", value: "context"}
+          ];
+        }
+        startupMacroActive = !directTutorialId && Boolean(startupCommands);
         if (initialModuleId && getModule(initialModuleId)) {
           window.history.replaceState(
             {
@@ -7195,6 +7217,9 @@
             var fallback = captureTutorialPresentation();
             try {
               await replayPresentationCommands(commands, "macro");
+              if (focusDerivation && contextLayout.snapshot().primed) {
+                await replayPresentationCommands([{command: "fit", value: "context"}], "macro");
+              }
               var selected = viewerSelectionSnapshot();
               var isModule = selected.type === "module";
               var state = isModule ? {objectType: "module", moduleId: selected.id}
@@ -7213,7 +7238,7 @@
         }
 
         if (startupMacroActive) {
-          launchHomepageMacro(homepageMacros[macroName]);
+          launchHomepageMacro(startupCommands);
         } else if (directTutorialId && directTutorialId.indexOf("personal:") === 0) {
           tutorialLibrary.ready.then(launchRequestedTutorial);
         } else { launchRequestedTutorial(); }
