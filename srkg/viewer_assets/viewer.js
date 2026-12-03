@@ -5,6 +5,7 @@
       var moduleData = __MODULE_DATA__;
       var publishedLayout = __PUBLISHED_LAYOUT__;
       var tutorialData = __TUTORIAL_DATA__;
+      var homepageMacros = __HOMEPAGE_MACROS__;
       var edgeKey = __EDGE_KEY__;
       var kgViewerConfig = __VIEWER_CONFIG__;
       var kgNodeLabelConfig = kgViewerConfig.nodeLabels || {};
@@ -67,6 +68,7 @@
         var activeNodeId = null;
         var activeModuleId = null;
         var tutorialSelectedDetails = false;
+        var startupMacroActive = false;
         function defaultViewerState() {
           return {
             contextRule: createContextRule(ContextPreset.DERIVATION, ContextDepth.TWO_HOPS),
@@ -106,7 +108,6 @@
         var transientConceptHighlight = null;
         var transientEdgeSnapshots = {};
         var userNotesStorageKey = kgStorageKeys.userNotes;
-        var splashDismissedStorageKey = kgStorageKeys.splashDismissed;
         var studyProgressStorageKey = kgStorageKeys.studyProgress || "srkg.studyProgress.v1";
         var contentReadProgressStorageKey = kgStorageKeys.contentReadProgress ||
           "srkg.contentReadProgress.v1";
@@ -1072,12 +1073,7 @@
         window.kgGraphCompletionMarkersSnapshot = graphCompletionMarkersSnapshot;
         window.kgSetGraphCompletionMarkersEnabled = setGraphCompletionMarkersEnabled;
 
-        function splashDismissed() {
-          return safeLocalStorageGet(splashDismissedStorageKey) === "true";
-        }
-
         function dismissSplash() {
-          safeLocalStorageSet(splashDismissedStorageKey, "true");
           var dialog = document.getElementById("kg_splash_dialog");
           if (!dialog) { return; }
           if (dialog.close) {
@@ -1096,12 +1092,6 @@
             dialog.setAttribute("open", "open");
           }
         };
-
-        function showSplashOnFirstLoad() {
-          if (!splashDismissed()) {
-            window.kgShowSplash();
-          }
-        }
 
         function openScorecardQuestion(questionId) {
           var indexed = studyController.indexedQuestion(questionId);
@@ -1133,7 +1123,7 @@
         }
 
         function canSeedOwnerNote() {
-          return !tutorialSelectedDetails &&
+          return !startupMacroActive && !tutorialSelectedDetails &&
             !(guidedTutorial && guidedTutorial.tutorialPlaybackSnapshot().active) &&
             !(tutorialRecorder && tutorialRecorder.active());
         }
@@ -1607,7 +1597,9 @@
         function pushSelectionHistory(state, url) {
           navigationIndex += 1;
           navigationEnd = navigationIndex;
-          window.history.pushState(navigationHistoryState(state), "", url);
+          var target = new URL(url, window.location.href);
+          if (target.searchParams.has("macro")) { target.searchParams.delete("macro"); }
+          window.history.pushState(navigationHistoryState(state), "", target);
           updateHistoryControls();
         }
 
@@ -5088,8 +5080,8 @@
                 throw new Error("Select requires a concept: or module: target");
               }
               var selectionOptions = Object.assign({}, options.selectionOptions || {});
-              if (options.origin === "tutorial") {
-                selectionOptions.origin = "tutorial";
+              if (options.origin === "tutorial" || options.origin === "macro") {
+                selectionOptions.origin = options.origin;
                 selectionOptions.skipHistory = true;
               }
               selectViewerObject(type, id, options.statusPrefix || null, selectionOptions);
@@ -5435,15 +5427,22 @@
 
         async function replayTutorialCommands(baseline, commands) {
           await restoreTutorialPresentation(baseline);
+          await replayPresentationCommands(commands, "tutorial");
+          return captureTutorialPresentation();
+        }
+
+        async function replayPresentationCommands(commands, origin) {
           for (var index = 0; index < (commands || []).length; index += 1) {
             var previousView = viewerState.view;
-            await executeViewerCommand(commands[index], {origin: "tutorial", replaying: true});
+            if (origin === "macro" && commands[index].command === "fit") {
+              await nextAnimationFrames(2);
+            }
+            await executeViewerCommand(commands[index], {origin: origin, replaying: true});
             if (viewerState.view !== previousView) {
               // Let the canvas resize before the next command reads its geometry.
               await nextAnimationFrames(2);
             }
           }
-          return captureTutorialPresentation();
         }
 
         window.kgCaptureTutorialPresentation = captureTutorialPresentation;
@@ -5706,6 +5705,13 @@
           });
           applyDefaultModuleFoldState();
           selectDefaultViewerObject(origin); initialiseSelectionHistory();
+          if (origin === "user") {
+            var url = new URL(window.location.href);
+            if (url.searchParams.has("macro")) {
+              url.searchParams.delete("macro");
+              window.history.replaceState(window.history.state, "", url);
+            }
+          }
           var homeSelection = JSON.stringify(viewerSelectionSnapshot());
 
           await nextAnimationFrames(2);
@@ -7128,6 +7134,9 @@
         initialGraphProjectionReady = true;
         network.redraw();
 
+        var directTutorialId = requestedTutorialId();
+        var macroName = new URLSearchParams(window.location.search).get("macro");
+        startupMacroActive = !directTutorialId && Object.prototype.hasOwnProperty.call(homepageMacros, macroName);
         var initialModuleId = moduleIdFromHash(window.location.hash);
         var initialNodeId = conceptIdFromHash(window.location.hash);
         if (initialModuleId && getModule(initialModuleId)) {
@@ -7164,7 +7173,6 @@
             }
           });
         });
-        var directTutorialId = requestedTutorialId();
         function launchRequestedTutorial() {
           var requestedRoute = directTutorialId && tutorialRouteById(directTutorialId);
           if (requestedRoute && tutorialLibrary.problems(requestedRoute).length) {
@@ -7177,11 +7185,36 @@
                 setTimeout(function() { startTutorialById(directTutorialId); }, 0);
               });
             });
-          } else {
-            showSplashOnFirstLoad();
           }
         }
-        if (directTutorialId && directTutorialId.indexOf("personal:") === 0) {
+        async function launchHomepageMacro(commands) {
+          document.body.inert = true;
+          try {
+            // The ordinary startup fit gives the concept link a usable fallback.
+            await nextAnimationFrames(2);
+            var fallback = captureTutorialPresentation();
+            try {
+              await replayPresentationCommands(commands, "macro");
+              var selected = viewerSelectionSnapshot();
+              var isModule = selected.type === "module";
+              var state = isModule ? {objectType: "module", moduleId: selected.id}
+                : {objectType: "concept", nodeId: selected.id};
+              window.history.replaceState(navigationHistoryState(state), "",
+                isModule ? moduleHash(selected.id) : conceptHash(selected.id));
+            } catch (error) {
+              await restoreTutorialPresentation(fallback);
+              tutorialSelectedDetails = false;
+              console.warn("Could not open the homepage macro:", error);
+            }
+          } finally {
+            startupMacroActive = false;
+            document.body.inert = false;
+          }
+        }
+
+        if (startupMacroActive) {
+          launchHomepageMacro(homepageMacros[macroName]);
+        } else if (directTutorialId && directTutorialId.indexOf("personal:") === 0) {
           tutorialLibrary.ready.then(launchRequestedTutorial);
         } else { launchRequestedTutorial(); }
       }

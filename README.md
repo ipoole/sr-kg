@@ -80,7 +80,7 @@ compact arrangement is available.
 The responsive viewer is tuned for phones and reduces costly rendering,
 animation and eager content work on older or slower devices.
 
-Use **Quick start → Start guided tutorial** for an automatic orientation, or
+Use **Tools → Quick start → Start guided tutorial** for an automatic orientation, or
 choose interface and physics routes under **Tools → Tutorials**.
 **Using PhysicsKG (voiced)** and **Mass–energy equivalence (voiced)** include
 recorded narration. **Time dilation in ten cards** has written narration.

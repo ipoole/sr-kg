@@ -36,7 +36,6 @@ from srkg.config import (
     NODE_LABEL_WIDTH,
     PERSONAL_DATA_DEVICE_STORAGE_KEY,
     PERSONAL_DATA_STORAGE_KEY,
-    SPLASH_DISMISSED_STORAGE_KEY,
     STUDY_PROGRESS_STORAGE_KEY,
     USER_NOTES_STORAGE_KEY,
 )
@@ -89,6 +88,7 @@ def inject_controls(
     domain_data: list[dict[str, object]] | None = None,
     figure_data: dict | None = None,
     symbol_data: tuple[dict[str, str], ...] = (),
+    homepage_macros: dict[str, list[dict[str, object]]] | None = None,
 ) -> str:
     """Inject the viewer shell, assets, and serialized data into PyVis HTML."""
     for marker in ("<head>", "</head>", "<body>", "</body>"):
@@ -166,6 +166,7 @@ def inject_controls(
                     "modules": {},
                 }),
                 "__TUTORIAL_DATA__": _json_for_script(tutorial_data or []),
+                "__HOMEPAGE_MACROS__": _json_for_script(homepage_macros or {}),
                 "__EDGE_KEY__": _json_for_script(edge_key),
                 "__VIEWER_CONFIG__": _json_for_script(
                     _viewer_runtime_config(google_drive_client_id, domain_data=domain_data)
@@ -311,7 +312,6 @@ def _viewer_runtime_config(google_drive_client_id: str = "", *, domain_data=None
         },
         "storageKeys": {
             "userNotes": USER_NOTES_STORAGE_KEY,
-            "splashDismissed": SPLASH_DISMISSED_STORAGE_KEY,
             "globalLayout": GLOBAL_LAYOUT_STORAGE_KEY,
             "studyProgress": STUDY_PROGRESS_STORAGE_KEY,
             "contentReadProgress": CONTENT_READ_PROGRESS_STORAGE_KEY,
