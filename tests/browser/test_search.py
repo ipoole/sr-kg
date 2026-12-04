@@ -74,8 +74,57 @@ def test_symbols_browse_search_and_open_definition(repo_browser_graph):
     assert page.locator('#info_panel [data-content-block-id="sr.lorentz_transformations.boost_formula"]').evaluate('el => el.open')
 
 
+@pytest.mark.parametrize("width", [390, 1280], ids=["phone", "desktop"])
+def test_dark_symbols_glossary_and_block_links_use_the_viewer_palette(repo_browser_graph, width):
+    page = repo_browser_graph.page
+    page.set_viewport_size({"width": width, "height": 900})
+    page.emulate_media(color_scheme="dark")
+    page.wait_for_function("document.documentElement.dataset.kgTheme === 'dark'")
+
+    repo_browser_graph.open_search()
+    symbols = page.get_by_role("button", name="Symbols", exact=True)
+    symbols.click()
+    query = page.get_by_role("textbox", name="Search symbols")
+    query.fill("Lorentz factor")
+    search = page.locator("#kg_search_section")
+    table_header = search.locator("thead")
+    result = search.get_by_role("link", name="Lorentz factor", exact=True)
+    palette = """(element, [property, token]) => {
+      const probe = document.createElement('span');
+      probe.style[property] = 'var(' + token + ')';
+      element.append(probe);
+      const expected = getComputedStyle(probe)[property];
+      probe.remove();
+      return getComputedStyle(element)[property] === expected;
+    }"""
+    assert table_header.evaluate(palette, ["backgroundColor", "--kg-dark-panel"])
+    assert symbols.evaluate(palette, ["backgroundColor", "--kg-dark-hover"])
+    assert result.evaluate(palette, ["color", "--kg-dark-link"])
+    assert table_header.get_by_role("columnheader", name="Symbol", exact=True).evaluate("""cell => {
+      const label = document.createRange();
+      label.selectNodeContents(cell);
+      return label.getClientRects().length === 1;
+    }""")
+    assert search.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+
+    query.press("ArrowDown")
+    assert result.evaluate(palette, ["outlineColor", "--kg-dark-focus"])
+    page.keyboard.press("Enter")
+    page.locator("#kg_view_select").select_option("details")
+    block = page.locator('#info_panel [data-content-block-id="sr.lorentz_transformations.boost_formula"]')
+    row = block.locator(".kg-block-symbols")
+    link = row.get_by_role("link", name="Lorentz factor", exact=True)
+    assert row.locator(":scope > span").evaluate(palette, ["color", "--kg-dark-muted"])
+    assert link.evaluate(palette, ["color", "--kg-dark-link"])
+    link.hover()
+    preview = page.locator('#kg_concept_preview [data-preview-symbol-id="sr.lorentz_factor"]')
+    preview.wait_for(state="visible")
+    assert page.locator("#kg_concept_preview").evaluate(palette, ["backgroundColor", "--kg-dark-panel"])
+
+
 def test_lorentz_factor_short_definition_renders_in_table_and_block_preview(shared_repo_browser_graph):
     page = shared_repo_browser_graph.page
+    page.emulate_media(color_scheme="light")
     shared_repo_browser_graph.open_search()
     page.get_by_role('button', name='Symbols', exact=True).click()
     page.get_by_role('textbox', name='Search symbols').fill('Lorentz factor')
@@ -94,7 +143,9 @@ def test_lorentz_factor_short_definition_renders_in_table_and_block_preview(shar
     check_formula(row.locator('td').nth(2))
     row.get_by_role('link', name='Lorentz factor', exact=True).click()
     block = page.locator('[data-content-block-id="sr.lorentz_transformations.boost_formula"]')
-    block.locator('.kg-block-symbols').get_by_role('link', name='Lorentz factor', exact=True).hover()
+    symbol = block.locator('.kg-block-symbols').get_by_role('link', name='Lorentz factor', exact=True)
+    assert symbol.evaluate("el => getComputedStyle(el).color") == "rgb(23, 78, 166)"
+    symbol.hover()
     preview = page.locator('#kg_concept_preview [data-preview-symbol-id="sr.lorentz_factor"]')
     check_formula(preview.locator('.concept-preview-excerpt'))
 

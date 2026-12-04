@@ -40,6 +40,14 @@
       <button onclick="kgShowEdgeKey()">Edge key</button>
       <button id="kg_features_button" type="button" onclick="kgShowSplash()">Quick start</button>
       <div id="kg_status" role="status"></div>
+      <details id="kg_appearance_section" class="kg-fold">
+        <summary>Appearance</summary>
+        <select id="kg_appearance_select" aria-label="Appearance">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </details>
       <details id="kg_version_history" class="kg-fold">
         <summary>Version history</summary>
         __RELEASE_HISTORY_HTML__

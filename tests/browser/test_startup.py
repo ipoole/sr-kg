@@ -1742,14 +1742,15 @@ def test_concept_masthead_shares_one_row_until_contents_open(repo_browser_graph,
 
 
 @pytest.mark.browser
-def test_phone_module_masthead_places_contents_to_right_until_open(repo_browser_graph):
-    page = repo_browser_graph.page
+def test_phone_module_masthead_places_contents_to_right_until_open(mobile_repo_browser_graph):
+    page = mobile_repo_browser_graph.page
     page.set_viewport_size({"width": 390, "height": 800})
     page.goto(
-        repo_browser_graph.output_path.as_uri() + "#module-sr.spacetime_foundations",
+        mobile_repo_browser_graph.output_path.as_uri() + "#module-sr.spacetime_foundations",
         wait_until="domcontentloaded",
     )
     page.wait_for_selector("#info_panel .module-sticky-header .module-title")
+    assert page.locator("#kg_controls").is_hidden()
 
     masthead = page.locator("#info_panel .module-sticky-header")
     title = masthead.locator(".module-title")

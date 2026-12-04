@@ -28,6 +28,7 @@
 
       function kgAfterReady() {
         var visAdapter = kgCreateVisNetworkAdapter(network);
+        var graphPalette = kgCreateGraphPalette(document.documentElement.dataset.kgTheme === "dark");
         var allNodes = nodes.get();
         var allEdges = edges.get();
         var graphContainer = document.getElementById("mynetwork");
@@ -410,6 +411,7 @@
         var graphPresentation = kgCreateGraphPresentation({
           network: network, nodes: nodes, adapter: visAdapter, concept: getConcept, module: getModule,
           completionMarkers: graphCompletionMarkersSnapshot, expandedOutlines: expandedModuleOutlineSnapshot,
+          palette: function() { return graphPalette; },
           moduleBoundary: function(nodeId) {
             var moduleId = moduleIdFromGraphNodeId(nodeId);
             if (!moduleId) { return null; }
@@ -2509,7 +2511,11 @@
               lineHeightFactor: 1.06
             }
           );
-          var visualColor = moduleVisualColor(moduleId);
+          var authoredColour = moduleVisualColor(moduleId);
+          var visualColor = {
+            background: graphPalette.surface(authoredColour.background),
+            border: graphPalette.ink(authoredColour.border)
+          };
           return Object.assign(moduleBoxShape(footprint), {
             id: moduleGraphNodeId(moduleId),
             isModuleNode: true,
@@ -2548,13 +2554,13 @@
               }
             },
             font: {
-              color: "#111827",
+              color: graphPalette.text,
               size: fittedLabel.countSize,
               vadjust: fittedLabel.countOffset,
               face: "Arial",
               multi: "html",
               bold: {
-                color: "#111827",
+                color: graphPalette.text,
                 size: fittedLabel.size,
                 vadjust: fittedLabel.titleOffset,
                 face: "Arial"
@@ -2591,9 +2597,9 @@
           var relations = Object.keys(group.relationCounts).sort(compareRelations);
           var contextEdge = group.contextEdge === true;
           var overviewEdge = group.overviewEdge === true;
-          var colour = contextEdge || overviewEdge
+          var colour = graphPalette.ink(contextEdge || overviewEdge
             ? moduleEdgeColourForRelations(relations)
-            : "#9ca3af";
+            : "#9ca3af");
           var directed = relations.some(function(relation) {
             return relationIsDirected(relation);
           });
@@ -2631,11 +2637,11 @@
                 ? Math.min(3.5, 1.5 + Math.max(0, group.edgeIds.length - 1) * 0.3)
                 : Math.min(3, 1.2 + Math.max(0, group.edgeIds.length - 1) * 0.25),
             font: {
-              color: "#334155",
+              color: graphPalette.dark ? graphPalette.text : "#334155",
               size: 16,
               face: "Arial",
               strokeWidth: 3,
-              strokeColor: "#ffffff"
+              strokeColor: graphPalette.labelHalo
             }
           };
         }
@@ -3231,7 +3237,7 @@
           var phrase = relationshipPhrase(edge);
           var colour = relationColour(relation);
           var title = renderTooltipText(relationshipConceptNameText(edge.from)) +
-            ' <span class="kg-tooltip-relation" style="color:' +
+            ' <span class="kg-tooltip-relation" style="--edge-color:' +
             escapeHtml(colour) + '">' + escapeHtml(phrase) + "</span> " +
             renderTooltipText(relationshipConceptNameText(edge.to));
           var html = '<div class="kg-tooltip-title kg-edge-tooltip-title">' + title + "</div>";
@@ -3836,9 +3842,9 @@
             edges.update(Object.assign({}, edge, {
               width: Math.max(currentWidth, edgeHoverWidth),
               color: Object.assign({}, edge.color || {}, {
-                color: "#174ea6",
-                highlight: "#174ea6",
-                hover: "#174ea6",
+                color: graphPalette.accent,
+                highlight: graphPalette.accent,
+                hover: graphPalette.accent,
                 opacity: 1.0
               })
             }));
@@ -4211,7 +4217,7 @@
           var relation = edgeRelation(edge);
           var phrase = relationshipPhrase(edge);
           return renderTooltipText(relationshipConceptText(edge.from)) +
-            ' <span class="kg-tooltip-relation" style="color:' +
+            ' <span class="kg-tooltip-relation" style="--edge-color:' +
             escapeHtml(relationColour(relation)) + '">' + escapeHtml(phrase) + "</span> " +
             renderTooltipText(relationshipConceptText(edge.to)) + ".";
         }
@@ -4223,7 +4229,7 @@
           return '<div class="edge-detail-statement" aria-label="' +
             escapeHtml(sentence) + '">' +
             relationshipConceptHtml(edge.from) +
-            ' <span class="edge-detail-phrase" style="color:' +
+            ' <span class="edge-detail-phrase" style="--edge-color:' +
             escapeHtml(relationColour(relation)) + '">' + escapeHtml(phrase) + "</span> " +
             relationshipConceptHtml(edge.to) +
             ".</div>";
@@ -4773,7 +4779,7 @@
             var item = edgeKey[relation] || {};
             var colour = item.colour || "#999999";
             html += "<tr>" +
-              '<td><strong class="edge-key-relation" style="color:' + escapeHtml(colour) + '">' +
+              '<td><strong class="edge-key-relation" style="--edge-color:' + escapeHtml(colour) + '">' +
               escapeHtml(relation) + "</strong></td>" +
               "<td>" + (item.directed ? "directed" : "undirected") + "</td>" +
               "<td>" + escapeHtml(item.meaning || "") + "</td>" +
@@ -5825,6 +5831,14 @@
 
           edges.update(allEdges.map(function(edge) {
             var rendered = Object.assign({}, originalEdges[edge.id]);
+            if (graphPalette.dark) {
+              var authored = rendered.color || {};
+              rendered.color = Object.assign({}, authored, {
+                color: graphPalette.ink(authored.color),
+                highlight: graphPalette.ink(authored.highlight || authored.color),
+                hover: graphPalette.ink(authored.hover || authored.color)
+              });
+            }
             var inContext = context.edgeKeep[String(edge.id)] === true;
             var endpointsIncluded = included[String(edge.from)] && included[String(edge.to)];
             var overview = scope === DisplayScope.OVERVIEW;
@@ -5844,11 +5858,12 @@
                 rendered.width = Math.max(Number(rendered.width) || 0, 1.5);
                 return setEdgeHidden(rendered, false);
               }
+              var backgroundEdge = graphPalette.dark ? "#91a3b7" : "#aeb5bf";
               rendered.color = {
-                color: "#aeb5bf",
-                highlight: "#aeb5bf",
-                hover: "#aeb5bf",
-                opacity: 0.16
+                color: backgroundEdge,
+                highlight: backgroundEdge,
+                hover: backgroundEdge,
+                opacity: graphPalette.dark ? 0.24 : 0.16
               };
               rendered.width = 0.5;
               rendered = setEdgeHidden(rendered, false);
@@ -7138,7 +7153,17 @@
         // authored edge set; rendering applies the selected display policy.
         renderGraphFromViewerState();
         initialGraphProjectionReady = true;
+        kgThemeInlineGraphics();
         network.redraw();
+        document.addEventListener("kg-appearance-change", function() {
+          graphPalette = kgCreateGraphPalette(document.documentElement.dataset.kgTheme === "dark");
+          var highlightedConcept = transientConceptHighlight && transientConceptHighlight.nodeId;
+          restoreHoveredEdge();
+          clearTransientConceptHighlight({skipEdgeRestore: true});
+          renderGraphFromViewerState();
+          if (highlightedConcept) { applyTransientConceptHighlight(highlightedConcept); }
+          network.redraw();
+        });
 
         var directTutorialId = requestedTutorialId();
         var startupParams = new URLSearchParams(window.location.search);

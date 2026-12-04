@@ -99,7 +99,7 @@ def inject_controls(
     # pure startup cost. Keep the small CSS dependency used by PyVis markup.
     html_text = _BOOTSTRAP_JAVASCRIPT.sub("", html_text)
 
-    css = _style_tag(_render_template("viewer.css", _css_replacements()))
+    css = _style_tag(_render_template("viewer.css", _css_replacements()) + _asset_text("viewer_dark.css"))
     product_logo_uri = "data:image/svg+xml;base64," + base64.b64encode(
         _asset_text("favicon.svg").encode("utf-8")
     ).decode("ascii")
@@ -119,6 +119,8 @@ def inject_controls(
         "layout_geometry.js",
         "global_layout.js",
         "graph_camera.js",
+        "graph_palette.js",
+        "svg_dark_paint.js",
         "graph_presentation.js",
         "content_markup.js",
         "symbol_glossary.js",
@@ -185,7 +187,8 @@ def inject_controls(
     # Keep encoding inside the browser's initial sniffing window, ahead of the
     # embedded local-file icons (which are much larger than that window).
     html_text = html_text.replace('<meta charset="utf-8">', "", 1)
-    html_text = html_text.replace("<head>", '<head>\n<meta charset="utf-8">\n' + identity, 1)
+    appearance = _script_tag(_asset_text("appearance.js"))
+    html_text = html_text.replace("<head>", '<head>\n<meta charset="utf-8">\n' + appearance + identity, 1)
     head_assets = MATHJAX_ASSET + "\n" + css
     html_text = html_text.replace("</head>", head_assets + "\n</head>")
     html_text = html_text.replace("<body>", "<body>\n" + controls)

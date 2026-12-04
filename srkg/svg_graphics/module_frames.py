@@ -20,9 +20,9 @@ def landscape_svg(module_id: str, module_title: str, source: str, variant: str) 
     title = f"{module_title} {variant} graphic"
     frame = (
         '<rect x="2" y="2" width="764" height="476" rx="54" '
-        'fill="#fbfcff" stroke="#dbe3f3" stroke-width="4"/>'
+        'fill="#fbfcff" stroke="#dbe3f3" stroke-width="4" data-dark-paint="surface"/>'
         if variant == "detail"
-        else '<rect width="768" height="480" fill="#fbfcff"/>'
+        else '<rect width="768" height="480" fill="#fbfcff" data-dark-paint="surface"/>'
     )
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="768" height="480" '

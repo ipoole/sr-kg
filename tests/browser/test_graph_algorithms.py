@@ -117,6 +117,7 @@ def test_vis_adapter_preserves_precise_positions_and_draw_only_widths(algorithms
 @pytest.mark.browser
 def test_overview_edges_clip_both_endpoints_and_fade_beneath_expanded_modules(algorithms_page):
     page = algorithms_page
+    page.add_script_tag(path=str(ASSETS / 'graph_palette.js'))
     page.add_script_tag(path=str(ASSETS / 'graph_presentation.js'))
     result = page.evaluate("""() => {
       const canvas = document.createElement('canvas');
@@ -131,9 +132,11 @@ def test_overview_edges_clip_both_endpoints_and_fade_beneath_expanded_modules(al
       const originalDraw = edge.draw;
       const network = {body:{edges:{e:edge}},getScale:()=>1,DOMtoCanvas:p=>p};
       const adapter = kgCreateVisNetworkAdapter(network);
+      const palette = kgCreateGraphPalette(false);
       const presentation = kgCreateGraphPresentation({network,
         moduleBoundary:id=>bounds[id],
-        expandedOutlines:()=>[box(200)]});
+        expandedOutlines:()=>[box(200)],
+        palette:()=>palette});
       adapter.setLayeredEdges(['e']);
       adapter.drawLayeredEdges(ctx,presentation.clipModuleEdgeEndpoints);
       const pixel = x => [...ctx.getImageData(x,100,1,1).data];
