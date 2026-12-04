@@ -1,6 +1,7 @@
 import csv
 
 import pytest
+from playwright.sync_api import expect
 
 
 def _reveal_note_parents(page):
@@ -470,10 +471,10 @@ def test_module_overview_and_concept_graphic_have_note_hooks(browser_graph):
 
     browser_graph.click_concept("1.1")
     module_item.click()
-    assert page.locator("#info_panel").get_attribute("data-module-id") == "test.m01_foundations"
-    assert page.locator("#info_panel details.user-note:not(.kg-owner-notes *) summary").inner_text() == (
-        "Review module overview"
-    )
+    expect(page.locator("#info_panel")).to_have_attribute("data-module-id", "test.m01_foundations")
+    summary = page.locator("#info_panel details.user-note:not(.kg-owner-notes *) summary")
+    expect(summary).to_be_visible()
+    expect(summary).to_have_text("Review module overview")
 
 
 @pytest.mark.browser
