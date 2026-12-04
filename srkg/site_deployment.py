@@ -28,7 +28,7 @@ GUIDE_FILES = (
 )
 # Optional in older archives; include them in every newly assembled channel.
 ACKNOWLEDGMENT_FILES = ('acknowledgments.html', 'third-party-notices.txt')
-RELEASE_IMAGES = ('releases/symbols-glossary.png',)
+RELEASE_IMAGES = ('releases/symbols-glossary.png', 'releases/dark-view.png')
 SITE_FILES = BASE_SITE_FILES + HERO_FILES + GUIDE_FILES + ACKNOWLEDGMENT_FILES + RELEASE_IMAGES
 PREVIEW_SITE_FILES = GUIDE_FILES + ACKNOWLEDGMENT_FILES + (
     'site.css', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png',
