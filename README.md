@@ -157,24 +157,40 @@ the viewer.
 
 ```bash
 conda run -n sr-kg python tools/generate_pyvis.py --data-root data --validate-only
-conda run -n sr-kg pytest -q
+conda run --no-capture-output -n sr-kg python tools/run_tests.py unit
 ```
 
 Validation errors fail the command; warnings are editorial review prompts.
-Browser integration tests are opt-in and require Chromium. Run the fast
-synthetic-data lane during routine viewer work:
+The test runner saves a separate log under `.test-runs/` with the commit,
+command, pytest output, and elapsed time. It reports the result and the
+slowest cases when it finishes.
+
+Use `homepage` for public website checks. For focused viewer work, pass
+the affected files or node IDs to `focused`:
+
+```bash
+conda run --no-capture-output -n sr-kg python tools/run_tests.py homepage
+conda run --no-capture-output -n sr-kg python tools/run_tests.py focused tests/browser/test_homepage_macros.py
+```
+
+Browser integration tests require Chromium. The synthetic-data lane is also
+available during routine viewer work:
 
 ```bash
 conda run -n sr-kg python -m playwright install chromium
 conda run -n sr-kg pytest -q tests/browser -m "not browser_full"
 ```
 
-Before merging viewer changes, run the full lane; it adds repository-data,
-mobile-emulation and real-MathJax coverage:
+Before merging viewer changes, run the full browser lane in addition to the
+Python unit checks. It adds repository-data, mobile-emulation and real-MathJax
+coverage:
 
 ```bash
-conda run -n sr-kg pytest -q tests/browser
+conda run --no-capture-output -n sr-kg python tools/run_tests.py browser
 ```
+
+The full browser lane uses three workers. Add `--serial` to run on a machine
+with fewer resources or to diagnose timing-sensitive failures.
 
 ## Sources and acknowledgements
 
