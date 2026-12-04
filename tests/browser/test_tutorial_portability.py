@@ -521,7 +521,6 @@ def test_voiced_tutorial_export_import_round_trip(tutorial_graph, playwright_bro
         try:
             page = context.new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/{viewer.name}", wait_until="domcontentloaded")
-            page.locator("#kg_splash_dismiss").click()
             if not page.locator("#kg_controls").is_visible():
                 page.locator("#kg_controls_toggle").click()
             page.locator("#kg_tutorials_section").evaluate("e=>e.open=true")

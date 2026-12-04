@@ -1,5 +1,6 @@
 [
-  {"version": "5.1.2", "date": "2026-12-01", "summary": "Preview: Light, Dark and System appearance options, with themed diagrams and symbols glossaries."},
+  {"version": "5.2.1", "date": "2026-12-03", "summary": "Open focused graph views from the homepage. Quick Start is available from Tools."},
+  {"version": "5.2.0", "date": "2026-12-02", "summary": "Searchable symbols glossary covering all content (Maths, SR, GR) with definitions in place as you read."},
   {"version": "5.1.1", "date": "2026-11-30", "summary": "Fixes to personal data backups including voice recordings and minor UI improvements"},
   {"version": "5.1.0", "date": "2026-11-28", "summary": "Create and share personal tutorials with voice narration and optional Google Drive sync. Try three shorter built-in tutorials and more compact controls on phones."},
   {"version": "5.0.1", "date": "2026-11-16", "summary": "Minor fixes and fuller acknowledgements"},

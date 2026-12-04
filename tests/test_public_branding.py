@@ -60,11 +60,15 @@ def test_public_homepage_identifies_physicskg_and_links_required_pages():
     homepage = _page("index.html")
 
     assert "PhysicsKG" in homepage
-    assert "An Atlas of Physics Knowledge" in homepage
+    assert "<title>PhysicsKG — Interactive Physics Knowledge Graph</title>" in homepage
+    assert '<p class="hero-tagline">An interactive physics knowledge graph</p>' in homepage
     assert "Study physics through visually connected concepts" in homepage
     assert 'href="output/PhysicsKG.html"' in homepage
     assert 'href="output/PhysicsKG.html?tutorial=using-physicskg"' in homepage
     assert "Launch guided tutorial" in homepage
+    assert homepage.count('href="output/PhysicsKG.html?macro=time-dilation#concept-sr.time_dilation"') == 3
+    assert 'href="output/PhysicsKG.html?macro=mass-energy-equivalence#concept-sr.mass_energy_equivalence"' in homepage
+    assert 'href="output/PhysicsKG.html?focus=derivation#concept-sr.magnetic_field"' in homepage
     assert 'href="privacy.html"' in homepage
     assert 'href="terms.html"' in homepage
     assert "Google Drive" in homepage
