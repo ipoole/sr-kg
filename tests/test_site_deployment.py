@@ -10,6 +10,7 @@ from srkg.site_deployment import (
     ACKNOWLEDGMENT_FILES, GUIDE_FILES, HERO_FILES, SITE_FILES, assemble, digest, extract_verified, make_package, read_package, safe_path,
     validate_site,
 )
+from tools import package_site, publish_site
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = 'a' * 40
@@ -77,6 +78,95 @@ def test_alternating_release_and_preview_updates_preserve_other_channel(source, 
     assert {k: v for k, v in release.items() if k.startswith('preview/')} == {
         k: v for k, v in preview.items() if k.startswith('preview/')
     }
+
+
+def test_homepage_uses_only_index_from_checkout(source):
+    root, viewer = source
+    live = assemble(root, viewer, 'preview', assemble(root, viewer, 'release'))
+    (root / 'website/index.html').write_bytes(b'<html>New homepage</html>')
+    (root / 'website/site.css').write_bytes(b'Other changes must stay local')
+    viewer.unlink()
+
+    update = assemble(root, None, 'homepage', live)
+    assert update == {**live, 'index.html': b'<html>New homepage</html>'}
+    with pytest.raises(ValueError, match='previous package'):
+        assemble(root, None, 'homepage')
+    with pytest.raises(ValueError, match='no viewer input'):
+        assemble(root, viewer, 'homepage', live)
+
+
+@pytest.mark.parametrize('deploy', [False, True])
+def test_publish_homepage_tracks_run_and_checks_live_bytes(source, tmp_path, monkeypatch, deploy):
+    root, viewer = source
+    original = assemble(root, viewer, 'preview', assemble(root, viewer, 'release'))
+    previous, previous_checksum = package(tmp_path, original)
+    _, base = read_package(previous, previous_checksum)
+    homepage = b'<html>New homepage</html>'
+    (root / 'website/index.html').write_bytes(homepage)
+    events = []
+    uploaded = {}
+
+    def upload(archive):
+        files, manifest = read_package(archive)
+        assert files == {**original, 'index.html': homepage}
+        assert manifest['channel'] == 'release'
+        assert manifest['base'] == base['tag']
+        uploaded.update(manifest)
+        events.append('upload')
+        return digest(archive.read_bytes()), manifest
+
+    def dispatch(tag, checksum, publish):
+        assert tag == uploaded['tag']
+        assert publish is deploy
+        events.append('workflow')
+        return 'https://github.com/ipoole/sr-kg/actions/runs/123'
+
+    def live_manifest():
+        return uploaded if 'workflow' in events else base
+
+    def fetch(request, timeout):
+        events.append(request.full_url.split('?')[0].removeprefix(publish_site.SITE))
+        path = events[-1] or 'index.html'
+        return io.BytesIO(homepage if path == 'index.html' else original[path])
+
+    monkeypatch.setattr(package_site, 'ROOT', root)
+    monkeypatch.setattr(publish_site, 'source_commit', lambda: SHA)
+    monkeypatch.setattr(publish_site, 'gh', lambda *args, **kwargs: 'identical')
+    monkeypatch.setattr(publish_site, 'live_manifest', live_manifest)
+    monkeypatch.setattr(publish_site, 'download', lambda *_: (previous, previous_checksum, base, original))
+    monkeypatch.setattr(publish_site, 'upload', upload)
+    monkeypatch.setattr(publish_site, 'dispatch_and_wait', dispatch)
+    monkeypatch.setattr(publish_site, 'urlopen', fetch)
+
+    publish_site.publish('homepage', None, deploy)
+
+    assert events == ['upload', 'workflow'] + (
+        ['', 'output/PhysicsKG.html', 'preview/PhysicsKG.html'] if deploy else []
+    )
+
+
+def test_dispatch_watches_the_returned_run(monkeypatch):
+    calls = []
+
+    def gh(*args, **kwargs):
+        calls.append((args, kwargs))
+        return '{"workflow_run_id": 123}' if args[0] == 'api' else ''
+
+    monkeypatch.setattr(publish_site, 'gh', gh)
+    url = publish_site.dispatch_and_wait('site-example', 'f' * 64, False)
+    assert url == 'https://github.com/ipoole/sr-kg/actions/runs/123'
+    assert json.loads(calls[0][1]['input']) == {
+        'ref': 'main', 'inputs': {'tag': 'site-example', 'sha256': 'f' * 64, 'deploy': False}
+    }
+    assert calls[1][0][:3] == ('run', 'watch', '123')
+    assert '--exit-status' in calls[1][0]
+
+
+def test_live_verification_rejects_a_wrong_homepage(monkeypatch):
+    manifest = {'tag': 'site-test', 'files': {'index.html': digest(b'Expected')}}
+    monkeypatch.setattr(publish_site, 'urlopen', lambda *args, **kwargs: io.BytesIO(b'Unexpected'))
+    with pytest.raises(ValueError, match='index.html'):
+        publish_site.verify_live_files(manifest, manifest)
 
 
 def test_preview_cannot_accidentally_bootstrap_empty_release(source):

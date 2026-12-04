@@ -118,9 +118,11 @@ packaging places them at the public site root.
 
 Publish the exact locally built and tested HTML through the artifact workflow;
 GitHub does not run the generator. Pushing source to main does not deploy.
-After committing/pushing source, retrieve the live package, package the release
-or preview, upload it and explicitly request deployment. See
-`docs/design/artefact_deployment.md` for commands and rollback.
+After committing and pushing source, use `tools/publish_site.py publish` with
+`--channel release`, `--channel preview`, or `--channel homepage`. Supply
+`--deploy` for publication. The command waits for GitHub Actions and checks
+the live site. See `docs/design/artefact_deployment.md` for the full commands,
+validation-only runs, and rollback.
 
 Before each new preview publication, increment the product patch version in
 `srkg/branding.py`, add a dated Version history entry labelled Preview, and build/test
