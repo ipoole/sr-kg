@@ -32,7 +32,7 @@ def main():
 
     test_args = {
         "homepage": ["tests/test_public_branding.py", "tests/test_site_deployment.py"],
-        "unit": ["tests", "--ignore=tests/browser"],
+        "unit": ["--ignore=tests/browser"],
         "focused": getattr(args, "tests", []),
         "browser": ["tests/browser"],
     }[args.lane]
