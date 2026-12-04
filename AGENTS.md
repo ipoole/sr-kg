@@ -60,11 +60,22 @@ a link to the tested local build or, if requested, the hosted preview. Say
 which checks passed and which are still pending. Continue the remaining checks
 in the same task and report their results. A review build is not a sign-off.
 
-Before marking viewer work ready to merge or release, run the full Chromium suite:
+Before marking viewer work ready to merge or release, run the full Chromium
+suite. On the project laptop, use three workers to run it in parallel:
+
+```bash
+conda run -n sr-kg pytest -q tests/browser -n 3 --dist=loadfile
+```
+
+Use the serial command for diagnosing a timing failure or running on a machine
+with fewer resources:
 
 ```bash
 conda run -n sr-kg pytest -q tests/browser
 ```
+
+See the [worker benchmark](docs/design/browser_test_parallelism.md) for the
+measured time and memory costs.
 
 Browser tests require Playwright and browser binaries in the `sr-kg`
 environment. In managed Codex sessions, Chromium may require command escalation.
