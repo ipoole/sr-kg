@@ -45,6 +45,14 @@ var kgGraphModel = (function() {
     };
   }
 
+  function relationContextRole(relation, definition) {
+    if (!definition) { return ""; }
+    if (definition.context_role !== undefined) { return definition.context_role; }
+    // Older single-root data and fixtures predate authored context roles.
+    return {REQUIRES: "prerequisite", DERIVES_FROM: "derivation",
+      CONSTRUCTED_FROM: "derivation", RELATED: "related"}[relation] || "";
+  }
+
   function contextPresetTraversals(rule, relationDefinitions) {
     rule = createContextRule(rule && rule.preset, rule && rule.depth, rule && rule.customTraversals);
     relationDefinitions = relationDefinitions || {};
@@ -61,6 +69,13 @@ var kgGraphModel = (function() {
       add(relation, "incoming");
       add(relation, "outgoing");
     }
+    function addRole(role, direction) {
+      Object.keys(relationDefinitions).forEach(function(relation) {
+        if (relationContextRole(relation, relationDefinitions[relation]) === role) {
+          add(relation, direction);
+        }
+      });
+    }
 
     if (rule.preset === ContextPreset.CONNECTIONS) {
       Object.keys(relationDefinitions).sort().forEach(function(relation) {
@@ -71,20 +86,17 @@ var kgGraphModel = (function() {
         }
       });
     } else if (rule.preset === ContextPreset.PREREQUISITES) {
-      add("REQUIRES", "outgoing");
+      addRole("prerequisite", "outgoing");
     } else if (rule.preset === ContextPreset.DERIVATION) {
-      add("DERIVES_FROM", "outgoing");
-      add("CONSTRUCTED_FROM", "outgoing");
+      addRole("derivation", "outgoing");
     } else if (rule.preset === ContextPreset.FOUNDATIONS) {
-      ["DERIVES_FROM", "CONSTRUCTED_FROM", "REQUIRES"].forEach(function(relation) {
-        add(relation, "outgoing");
-      });
+      addRole("derivation", "outgoing");
+      addRole("prerequisite", "outgoing");
     } else if (rule.preset === ContextPreset.USES) {
-      ["REQUIRES", "DERIVES_FROM", "CONSTRUCTED_FROM"].forEach(function(relation) {
-        add(relation, "incoming");
-      });
+      addRole("prerequisite", "incoming");
+      addRole("derivation", "incoming");
     } else if (rule.preset === ContextPreset.RELATED) {
-      add("RELATED", "undirected");
+      addRole("related", "undirected");
     }
     return specs;
   }
@@ -216,6 +228,7 @@ var kgGraphModel = (function() {
     ContextPreset: ContextPreset, ContextDepth: ContextDepth,
     createContextRule: createContextRule,
     contextPresetTraversals: contextPresetTraversals,
+    relationContextRole: relationContextRole,
     computeContextSubgraph: computeContextSubgraph,
     contractionGraphPlan: contractionGraphPlan,
     groupBoundaryEdges: groupBoundaryEdges

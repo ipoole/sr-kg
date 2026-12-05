@@ -171,7 +171,7 @@ def inject_controls(
                 "__HOMEPAGE_MACROS__": _json_for_script(homepage_macros or {}),
                 "__EDGE_KEY__": _json_for_script(edge_key),
                 "__VIEWER_CONFIG__": _json_for_script(
-                    _viewer_runtime_config(google_drive_client_id, domain_data=domain_data)
+                    _viewer_runtime_config(google_drive_client_id, domain_data=domain_data, relations=edge_key)
                 ),
             },
         )
@@ -293,11 +293,11 @@ def _css_replacements() -> dict[str, object]:
     }
 
 
-def _viewer_runtime_config(google_drive_client_id: str = "", *, domain_data=None) -> dict[str, object]:
+def _viewer_runtime_config(google_drive_client_id: str = "", *, domain_data=None, relations=()) -> dict[str, object]:
     """Return browser-side constants that are injected with generated data."""
     return {
         "applicationVersion": PRODUCT_VERSION,
-        "tutorialAuthoring": authoring_contract(),
+        "tutorialAuthoring": authoring_contract(relations),
         "domains": domain_data or [],
         "edgeHoverWidth": EDGE_HOVER_WIDTH,
         "nodeLabels": {

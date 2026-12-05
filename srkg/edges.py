@@ -29,11 +29,13 @@ def build_edge_colour_map(edge_key: dict[str, dict[str, str | bool]]) -> dict[st
     )
 
     for index, relation in enumerate(directed_relations):
-        colour_map[relation] = EDGE_COLOURS[index % len(EDGE_COLOURS)]
+        colour_map[relation] = edge_key[relation].get("colour") or (
+            stable_edge_colour(relation) if "." in relation else EDGE_COLOURS[index % len(EDGE_COLOURS)]
+        )
 
     for relation, metadata in edge_key.items():
         if not bool(metadata.get("directed", True)):
-            colour_map[relation] = UNDIRECTED_EDGE_COLOUR
+            colour_map[relation] = metadata.get("colour") or UNDIRECTED_EDGE_COLOUR
 
     return colour_map
 

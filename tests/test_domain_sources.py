@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from srkg.kb import KnowledgeBaseLoadError, load_knowledge_base
+from srkg.edges import build_edge_colour_map
 
 
 COLUMNS = {
@@ -55,6 +56,46 @@ def test_independent_subset_build_and_unavailable_edge_target(tmp_path):
     assert subset.build_warnings[0].kind == "edge"
     assert "edges.csv" in subset.build_warnings[0].location
     assert directory.exists()
+
+
+def test_selected_domains_publish_only_their_declared_edge_types():
+    root = Path(__file__).resolve().parents[1] / "data"
+    combined = load_knowledge_base(root, include_graphics=False)
+    maths = load_knowledge_base(root, domains=["math"], include_graphics=False)
+    assert set(combined.edge_key) == {
+        "REQUIRES", "DERIVES_FROM", "CONSTRUCTED_FROM", "COMPONENT_OF", "INSTANCE_OF", "RELATED",
+    }
+    assert set(maths.edge_key) == {"REQUIRES", "CONSTRUCTED_FROM", "RELATED"}
+    full_colours = build_edge_colour_map(combined.edge_key)
+    assert build_edge_colour_map(maths.edge_key) == {key: full_colours[key] for key in maths.edge_key}
+
+
+def test_domain_can_declare_its_own_relations_and_use_them_across_domains(tmp_path):
+    history = write_domain(tmp_path, "history")
+    other = write_domain(tmp_path, "other")
+    (history / "edges_key.csv").write_text(
+        "relation,directed,category,meaning,example,context_role\n"
+        "history.INFLUENCED,true,history,A influenced B,,\n"
+    )
+    pd.DataFrame([
+        ["history.alpha", "other.alpha", "history.INFLUENCED", ""],
+    ], columns=COLUMNS["edges"]).to_csv(history / "edges.csv", index=False)
+    (other / "edges_key.csv").write_text(
+        "relation,directed,category,meaning,example,context_role\n"
+        "other.ASSUMES,true,knowledge,A assumes B,,prerequisite\n"
+    )
+    combined = load_knowledge_base(tmp_path, include_graphics=False)
+    assert set(combined.edge_key) == {"history.INFLUENCED", "other.ASSUMES"}
+    assert combined.neighbours("history.alpha") == ("other.alpha",)
+    alone = load_knowledge_base(tmp_path, domains=["history"], include_graphics=False)
+    assert set(alone.edge_key) == {"history.INFLUENCED"}
+    assert alone.edges_df.empty
+
+    pd.DataFrame([
+        ["other.alpha", "history.alpha", "history.INFLUENCED", ""],
+    ], columns=COLUMNS["edges"]).to_csv(other / "edges.csv", index=False)
+    with pytest.raises(KnowledgeBaseLoadError, match=r"other[/\\]edges.csv.*history.INFLUENCED"):
+        load_knowledge_base(tmp_path, include_graphics=False)
 
 
 def test_unavailable_prose_target_warns_and_preserves_the_authored_body(tmp_path):

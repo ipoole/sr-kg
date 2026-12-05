@@ -145,7 +145,7 @@ def install_tutorial(package: Path, data_root: Path, tutorial_id: str, *, replac
         load_tutorials(temporary, concept_ids=(concept.id for concept in kb.concepts),
                        module_ids=(module.module_id for module in kb.modules),
                        block_ids=(block.block_id for owner in (*kb.concepts, *kb.modules) for block in owner.content_blocks),
-                       domain_ids={concept.domain for concept in kb.concepts})
+                       domain_ids={concept.domain for concept in kb.concepts}, relation_ids=kb.edge_key or None)
         if report is not None:
             report(f"{'Replace' if existing else 'Install'} {tutorial_id} in {target}")
             for index, step in enumerate(route["steps"], start=1):

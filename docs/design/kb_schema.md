@@ -13,12 +13,12 @@ manifest which discovers independently owned domain packages:
 ```text
 data/
   manifest.yaml           # domains_root: ../domains
-  edges_key.csv
+  edges_key.csv           # definitions available for explicit reuse
   tutorials.yaml          # general interface routes
 
 domains/<domain-id>/
   domain.yaml
-  data/*.csv              # all table roles listed below, except shared edge key
+  data/*.csv              # domain-owned tables, including optional local edge definitions
   graphics/               # creators, registry and optional module assets
   layout.json
   tutorials.yaml          # subject routes
@@ -26,7 +26,7 @@ domains/<domain-id>/
   tests/
 ```
 
-The collection manifest declares `domains_root`, shared `files.edge_key`,
+The collection manifest declares `domains_root`, shared catalogue `files.edge_key`,
 optional shared `files.tutorials` and a migration `layout_revision`. Each
 `domain.yaml` declares stable `id`, `title`, integer `sequence`, optional
 `display_name` (default: uppercase ID), optional owned `initial_selection`
@@ -57,7 +57,8 @@ the source file is required, not that its manifest entry must be written.
 | `files` | No | Mapping from logical source names to file paths. Defaults to the conventional filenames below. |
 | `files.nodes` | Yes | Concept metadata file. |
 | `files.edges` | Yes | Concept relationship file. |
-| `files.edge_key` | No | Relation metadata file. |
+| `shared_edge_types` | No | Space-separated shared relation IDs the domain uses. Use `""` to declare none explicitly. |
+| `files.edge_key` | No | Catalogue in the collection manifest, or owned relation definitions in a domain manifest. |
 | `files.content_blocks` | Yes | Ordered canonical concept-content file. |
 | `files.study_questions` | Yes | Ordered canonical study-question file. |
 | `files.study_question_options` | Yes | Ordered alternatives for automatically marked study questions. May be header-only. |
@@ -507,17 +508,38 @@ Current relation types are:
 
 ## edges_key.csv
 
-`edges_key.csv` describes relation types.
+`edges_key.csv` describes relation types. The source concept's domain must
+declare each relation it uses, including for edges into another domain.
+The collection viewer uses the union of the selected domains' declarations.
+A shared ID has one definition in the collection catalogue. A domain opts
+into shared IDs with `shared_edge_types` and can define additional IDs in
+its own `files.edge_key`. Use the owning namespace, for example
+`history.INFLUENCED`. The loader rejects attempts to redefine a shared ID
+or declare another domain's ID locally.
+
+Older domain manifests with neither declaration nor a local edge key use the
+shared catalogue as before. Single-root datasets keep their existing edge key.
 
 | Column | Required | Meaning |
 | --- | --- | --- |
 | `relation` | Yes | Relation name used in `edges.csv`. |
-| `directed` | Yes | Boolean-like value controlling arrows and DAG diagnostics. |
+| `directed` | Yes | Boolean-like value controlling arrow direction. |
 | `category` | No | Broad relation category. |
 | `meaning` | No | Human-readable explanation shown in the edge key. |
 | `example` | No | Example edge shown in the edge key. |
+| `label` | No | Reader-facing label, especially for a namespaced relation. |
+| `phrase` | No | Verb phrase for a relationship sentence, such as “influenced”. |
+| `context_role` | No | `derivation` or `prerequisite` for directed dependencies, or `related` for an undirected relation. |
+| `colour` | No | Six-digit hex colour. Shared types pin their original colours. |
 
 Boolean values such as `true`, `false`, `yes`, `no`, `1`, and `0` are accepted.
+
+All loaded relations appear in the Edge key, Connections, and Custom Context.
+Derivation follows `derivation` outwards. Prerequisites follows `prerequisite`
+outwards. Foundations combines both, and Uses follows both inwards. Related
+follows `related` edges. The derivation and teaching reading trees use the same
+dependency roles. The build checks domain-owned dependencies for cycles. Other
+domain-owned directed relations can have cycles.
 
 ## concept_graphic_designs.csv
 

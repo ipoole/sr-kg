@@ -8,8 +8,11 @@ Every domain, including future subjects, owns one directory under `domains/`.
 provider. Optional `display_name` and owned `initial_selection` supply browser
 labels and startup preferences. Sequence controls reading order. An optional
 `module_palette` points to domain-owned JSON colour pairs; absent palettes use
-the shared neutral fallback. The collection manifest declares the domains directory, common relation
-vocabulary and general interface tutorials. Discovery reads only directories with
+the shared neutral fallback. The collection manifest declares the domains directory,
+shared relation catalogue and general interface tutorials. Each domain chooses its
+shared relation IDs and can define its own edge types. The viewer combines the
+selected domains' vocabularies. See the [edge key contract](kb_schema.md#edges_keycsv).
+Discovery reads only directories with
 an explicit domain manifest, sorted by `(sequence, id)`; no central domain list.
 Directory name, manifest ID and semantic-ID namespace must agree. Explicit
 selection locates those directories directly and reads no other package metadata,
