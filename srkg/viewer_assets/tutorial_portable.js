@@ -16,6 +16,10 @@ function kgCreateTutorialPortable(options) {
     return value;
   }
   function identifier(value) { return typeof value === 'string' && /^[A-Za-z0-9_.:-]{1,300}$/.test(value); }
+  function relationIdentifier(value) {
+    return contract.relations.indexOf(value) >= 0 ||
+      (identifier(value) && /^[a-z][a-z0-9_]*\.[A-Za-z][A-Za-z0-9_-]*$/.test(value));
+  }
   function date(value, label) {
     if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT/.test(value) || Number.isNaN(Date.parse(value))) { throw new Error('Invalid ' + label + '.'); }
     return new Date(value).toISOString();
@@ -30,7 +34,7 @@ function kgCreateTutorialPortable(options) {
   function edge(value) {
     if (value === '' || value === null) { return; }
     var parts = typeof value === 'string' && value.indexOf('edge:') === 0 ? value.slice(5).split('|') : [];
-    if (parts.length !== 3 || !identifier(parts[0]) || !identifier(parts[2]) || contract.relations.indexOf(parts[1]) < 0) { throw new Error('Invalid edge target.'); }
+    if (parts.length !== 3 || !identifier(parts[0]) || !identifier(parts[2]) || !relationIdentifier(parts[1])) { throw new Error('Invalid edge target.'); }
   }
   function pointer(value, sync) {
     if (value === '' || value === null) { return; }
@@ -80,7 +84,7 @@ function kgCreateTutorialPortable(options) {
       if (!Array.isArray(value.customTraversals) || value.customTraversals.length > 20) { throw new Error('Invalid custom context.'); }
       value.customTraversals.forEach(function(item) {
         keys(item,['relation','direction'],'context traversal');
-        if (contract.relations.indexOf(item.relation) < 0 || ['incoming','outgoing','undirected'].indexOf(item.direction) < 0) { throw new Error('Invalid context traversal.'); }
+        if (!relationIdentifier(item.relation) || ['incoming','outgoing','undirected'].indexOf(item.direction) < 0) { throw new Error('Invalid context traversal.'); }
       });
     }
   }

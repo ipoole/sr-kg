@@ -1,4 +1,5 @@
 id: gr
+shared_edge_types: REQUIRES DERIVES_FROM CONSTRUCTED_FROM COMPONENT_OF INSTANCE_OF RELATED
 title: General Relativity
 display_name: GR
 sequence: 30

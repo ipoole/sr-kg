@@ -183,6 +183,10 @@
         readingTrees = kgCreateReadingTrees({
           markup: contentMarkup, shared: sharedExplanations, concepts: conceptData,
           edges: allEdges, relation: edgeRelation, blocks: conceptContentBlocks,
+          traversals: function(rule) { return contextPresetTraversals(rule, edgeKey); },
+          phrase: function(edge) {
+            return edgeRelationPolicyFor(edgeRelation(edge)).tracePhrase || relationshipPhrase(edge);
+          },
           label: conceptTitleText,
           context: function(id, rule) {
             return computeViewerContext({type: "concept", id: id},
@@ -1836,7 +1840,6 @@
             abbreviation: "DF",
             sortOrder: 10,
             backlinkTitle: "Derived from this",
-            derivationTree: true,
             tracePhrase: "derives from"
           },
           REQUIRES: {
@@ -1852,7 +1855,6 @@
             abbreviation: "CF",
             sortOrder: 30,
             backlinkTitle: "Built from this",
-            derivationTree: true,
             tracePhrase: "is constructed from"
           },
           COMPONENT_OF: {
@@ -1890,7 +1892,7 @@
         }
 
         function relationHasDerivationTreeSemantics(relation) {
-          return edgeRelationPolicyFor(relation).derivationTree === true;
+          return kgGraphModel.relationContextRole(relation, edgeKey[relation]) === "derivation";
         }
 
         function conceptGraphicSvg(concept) {
@@ -3188,7 +3190,7 @@
         function relationshipPhrase(edge) {
           var relation = edgeRelation(edge);
           var policy = edgeRelationPolicyFor(relation);
-          return policy.phrase ||
+          return policy.phrase || (edgeKey[relation] || {}).phrase ||
             (edgeRelationDirected(edge) ? relationDisplayLabel(relation).toLowerCase() : "is related to");
         }
 
@@ -3865,7 +3867,8 @@
           relation = String(relation || "");
           var policy = edgeRelationPolicyFor(relation);
           if (policy.label) { return policy.label; }
-          return contentBlockKindLabel(relation.toLowerCase());
+          return (edgeKey[relation] || {}).label ||
+            contentBlockKindLabel(relation.slice(relation.indexOf(".") + 1).toLowerCase());
         }
 
         function relationSortOrder(relation) {

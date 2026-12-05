@@ -82,6 +82,31 @@ def test_folded_boundary_groups_preserve_directions_counts_and_flags(algorithms_
 
 
 @pytest.mark.browser
+def test_declared_local_relation_roles_control_context_presets(algorithms_page):
+    result = algorithms_page.evaluate("""() => {
+      const definitions = {
+        'history.INFLUENCED': {directed: true},
+        'history.ASSUMES': {directed: true, context_role: 'prerequisite'},
+        'history.BUILDS_ON': {directed: true, context_role: 'derivation'},
+      };
+      return Object.fromEntries(['connections', 'foundations', 'derivation', 'uses'].map(preset => [
+        preset, kgGraphModel.contextPresetTraversals({preset}, definitions)
+          .map(({relation, direction}) => relation + ':' + direction)
+      ]));
+    }""")
+    assert result == {
+        "connections": [
+            f"history.{relation}:{direction}"
+            for relation in ("ASSUMES", "BUILDS_ON", "INFLUENCED")
+            for direction in ("incoming", "outgoing")
+        ],
+        "foundations": ["history.BUILDS_ON:outgoing", "history.ASSUMES:outgoing"],
+        "derivation": ["history.BUILDS_ON:outgoing"],
+        "uses": ["history.ASSUMES:incoming", "history.BUILDS_ON:incoming"],
+    }
+
+
+@pytest.mark.browser
 def test_contraction_hops_keep_all_shortest_parent_candidates(algorithms_page):
     result = algorithms_page.evaluate("""() => kgGraphModel.contractionGraphPlan({
       anchorId:'a',adjacency:{a:['c','b'],b:['a','d'],c:['a','d'],d:['b','c'],z:[]}

@@ -1,4 +1,5 @@
 id: sr
+shared_edge_types: REQUIRES DERIVES_FROM CONSTRUCTED_FROM COMPONENT_OF INSTANCE_OF RELATED
 title: Special Relativity and Classical Fields
 display_name: SR
 sequence: 10

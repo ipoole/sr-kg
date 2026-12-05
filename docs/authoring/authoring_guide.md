@@ -175,6 +175,11 @@ See the [schema for symbol and block glossary tables](../design/kb_schema.md#sym
 
 ## Edges and arguments
 
+Use the edge types declared by the edge's source domain. For a new domain,
+declare the shared types it uses and describe any new types in its own
+[edge key](../design/kb_schema.md#edges_keycsv). Use a Context role only when
+the type answers the same question as the corresponding preset.
+
 | Relation | Meaning |
 | --- | --- |
 | `DERIVES_FROM` | Genuine derivation dependency. |

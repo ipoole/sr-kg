@@ -103,7 +103,8 @@ POINTER_BASE_TARGETS = dict([('narration', 'Narration only'), ('details:heading'
     ('details:derived-from-full-tree', 'Derived from: Full tree'), ('details:where-used-full-tree', 'Where used: Full tree')])
 
 
-def authoring_contract():
+def authoring_contract(relations=()):
     return dict(commands=COMMANDS, max_actions=20, max_pause_ms=5000,
         pointer_base=POINTER_BASE_TARGETS, controls=sorted(CONTROL_TARGETS),
-        recipes=sorted(READING_TREE_RECIPES), tools=sorted(TOOLS_SECTIONS), relations=sorted(TUTORIAL_EDGE_RELATIONS))
+        recipes=sorted(READING_TREE_RECIPES), tools=sorted(TOOLS_SECTIONS),
+        relations=sorted(TUTORIAL_EDGE_RELATIONS.union(relations)))

@@ -376,6 +376,7 @@ def _validate_dag(
         relation
         for relation in dict.fromkeys(edges_df["relation"].astype(str).str.strip())
         if relation_is_directed(relation, edge_key)
+        and ("." not in relation or edge_key.get(relation, {}).get("context_role") in {"prerequisite", "derivation"})
     )
     if not directed_relations:
         return []

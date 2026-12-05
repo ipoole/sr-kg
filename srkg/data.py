@@ -11,6 +11,7 @@ text-only callers do not load the SVG generators. Captions remain authored data.
 """
 
 from pathlib import Path
+import re
 
 import pandas as pd
 
@@ -586,11 +587,24 @@ def load_edge_key(path: Path | None) -> dict[str, dict[str, str | bool]]:
         relation = str(row.get("relation", "")).strip()
         if not relation:
             continue
-        edge_key[relation] = {
+        if relation in edge_key:
+            raise ValueError(f"{path}: duplicate edge relation {relation!r}")
+        metadata = {
             "relation": relation,
             "directed": parse_bool(row.get("directed", ""), default=True),
             "category": str(row.get("category", "")).strip(),
             "meaning": str(row.get("meaning", "")).strip(),
             "example": str(row.get("example", "")).strip(),
         }
+        for field in ("label", "phrase", "context_role", "colour"):
+            value = str(row.get(field, "")).strip()
+            if value:
+                metadata[field] = value
+        role = metadata.get("context_role")
+        if role and (role not in {"prerequisite", "derivation", "related"}
+                     or metadata["directed"] != (role != "related")):
+            raise ValueError(f"{path}: incompatible context_role {role!r} for {relation!r}")
+        if "colour" in metadata and not re.fullmatch(r"#[0-9a-fA-F]{6}", metadata["colour"]):
+            raise ValueError(f"{path}: {relation!r} colour must be a six-digit hex colour")
+        edge_key[relation] = metadata
     return edge_key

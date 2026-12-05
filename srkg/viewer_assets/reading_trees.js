@@ -6,11 +6,10 @@ function kgCreateReadingTrees(options) {
   var recipes = {
     derivation: {title: "Derivation tree", preset: "derivation",
       statement: "Trace the derivation of {concept} through its supporting concepts, recursively.",
-      kinds: ["definition", "derivation"], relations: ["DERIVES_FROM", "CONSTRUCTED_FROM"]},
+      kinds: ["definition", "derivation"]},
     teaching: {title: "Detailed teaching tree", preset: "foundations",
       statement: "Explore {concept} through definitions, explanations, intuition and examples, following its foundational dependencies.",
-      kinds: ["definition", "explanation", "intuition", "example"],
-      relations: ["DERIVES_FROM", "CONSTRUCTED_FROM", "REQUIRES"]}
+      kinds: ["definition", "explanation", "intuition", "example"]}
   };
   var root = null, entries = new Map(), entryIds = new Map(), quietToggles = new WeakMap(), serial = 0, trees = {};
   var synchronised = null, position = null, activeRecipe = null;
@@ -116,12 +115,12 @@ function kgCreateReadingTrees(options) {
   }
   function justification(edge) {
     var source = String(edge.from);
-    var verb = {DERIVES_FROM: "derives from", CONSTRUCTED_FROM: "is constructed from", REQUIRES: "requires"}[options.relation(edge)];
+    var verb = options.phrase(edge);
     return tag("div", {"class": "justification"},
       tag("div", {"class": "kg-reading-edge-intro"},
         escape(options.concepts[source].display_id || source) +
         tag("span", {"class": "kg-reading-wide-name"}, " " + options.markup.renderConceptText(options.concepts[source].label || "")) +
-        " " + verb + " this concept because:") +
+        " " + escape(verb) + " this concept because:") +
       (edge.note ? options.markup.renderConceptText(edge.note) :
         tag("span", {"class": "kg-reading-gap"}, "No justification has been authored yet.")));
   }
@@ -151,8 +150,11 @@ function kgCreateReadingTrees(options) {
     var blocks = matchingBlocks(id, tree);
     var html = blocks.map(function(block) { return ownedBlock(id, block, tree, path, depth); }).join("");
     if (!blocks.length) { html += tag("p", {"class": "kg-reading-gap"}, "No matching blocks are available; dependencies remain below."); }
+    var relations = new Set(options.traversals(treeRule(tree)).map(function(traversal) {
+      return traversal.relation;
+    }));
     var eligible = options.edges.filter(function(edge) {
-      return String(edge.from) === id && recipes[tree.recipe].relations.indexOf(options.relation(edge)) >= 0;
+      return String(edge.from) === id && relations.has(options.relation(edge));
     });
     var allowedIds = plan(tree).edgeIds;
     var allowed = eligible.filter(function(edge) { return allowedIds.indexOf(String(edge.id)) >= 0; });

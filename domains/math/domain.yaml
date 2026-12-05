@@ -1,4 +1,5 @@
 id: math
+shared_edge_types: REQUIRES CONSTRUCTED_FROM RELATED
 title: Mathematics
 display_name: MATHS
 sequence: 20

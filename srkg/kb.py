@@ -329,6 +329,7 @@ def read_source_tables(paths: KnowledgeBasePaths) -> dict[str, pd.DataFrame | No
 def _assemble_knowledge_base(
     paths, tables, *, include_graphics=True, reference_scopes=None,
     tutorial_paths=None, published_layout=None, domain_packages=(), reference_warnings=None, figures=None,
+    edge_key=None,
 ):
     """Apply common table contracts and construct one runtime model."""
     nodes_df = tables.get("nodes")
@@ -345,7 +346,8 @@ def _assemble_knowledge_base(
     module_supports_df = tables.get("module_supports")
     module_content_blocks_df = tables.get("module_content_blocks")
     edges_df = normalise_edges(edges_df)
-    edge_key = load_edge_key(paths.edge_key)
+    if edge_key is None:
+        edge_key = load_edge_key(paths.edge_key)
 
     validate_unique_concept_ids(nodes_df)
     nodes_df["id"] = nodes_df["id"].astype(str).str.strip()
@@ -459,6 +461,7 @@ def _assemble_knowledge_base(
                 module_ids=(module.module_id for module in modules),
                 block_ids=content_block_ids,
                 domain_ids=known_domains,
+                relation_ids=edge_key or None,
                 skip_unavailable_domains=optional,
                 build_warnings=reference_warnings,
             ))
