@@ -940,7 +940,7 @@
         opacity: 0.82;
       }
       body.kg-tutorial-active #mynetwork,
-      body.kg-tutorial-active #kg_module_fold_controls,
+      body.kg-tutorial-active #kg_module_fold_controls .kg-module-corner-control,
       body.kg-tutorial-active #kg_pane_splitter {
         pointer-events: none;
       }

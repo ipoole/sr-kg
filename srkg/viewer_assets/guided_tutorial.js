@@ -37,6 +37,8 @@ function kgCreateGuidedTutorial(options) {
   function canInspect() {
     return isGuiding() && !tutorialPlayback.transitioning && !options.inspection.authoredHoverVisible();
   }
+  var inspectionLinkSelector = "a.concept-link[data-concept-id]:not([data-symbol-id]), a.kg-block-symbol[data-symbol-id]";
+  var inspectionTap = null;
   var readingControlAttributes = new WeakMap();
   var readingPanelActive = false, readingPanelTabIndex = null, readingPointerFrame = null;
 
@@ -209,6 +211,7 @@ function kgCreateGuidedTutorial(options) {
   }
 
   function clearTutorialEmphasis(options) {
+    inspectionTap = null;
     hideTutorialPointer(options);
     hideNodeTooltip();
     restoreHoveredEdge();
@@ -261,6 +264,27 @@ function kgCreateGuidedTutorial(options) {
     refreshReadingControls();
   }
 
+  function trackInspectionTap(event) {
+    if (event.pointerType !== "touch") { return; }
+    if (event.type === "pointerdown") {
+      inspectionTap = event.isPrimary && canInspect()
+        ? {id: event.pointerId, x: event.clientX, y: event.clientY} : null;
+      return;
+    }
+    if (!inspectionTap || inspectionTap.id !== event.pointerId) { return; }
+    if (event.type === "pointercancel" ||
+        Math.hypot(event.clientX - inspectionTap.x, event.clientY - inspectionTap.y) > 10) {
+      inspectionTap = null;
+    } else if (event.type === "pointerup") {
+      inspectionTap = null;
+      var target = document.elementFromPoint(event.clientX, event.clientY);
+      if (target && canInspect() && !target.closest(".kg-tutorial-narration")) {
+        var link = target.closest("#info_panel") && target.closest(inspectionLinkSelector);
+        options.inspection.tap(event, target, link);
+      }
+    }
+  }
+
   function blockInteractionDuringGuidedTutorial(event) {
     if (!tutorialPlayback.activeRoute || tutorialPlayback.exploring) { return; }
     var target = event.target && event.target.closest
@@ -271,7 +295,7 @@ function kgCreateGuidedTutorial(options) {
     var details = element && element.closest("#info_panel");
     if (details && !tutorialPlayback.transitioning) {
       if (event.pointerType === "mouse" && (event.type === "pointerover" || event.type === "pointerout") &&
-          element.closest("a.concept-link[data-concept-id]:not([data-symbol-id]), a.kg-block-symbol[data-symbol-id]") &&
+          element.closest(inspectionLinkSelector) &&
           canInspect()) { return; }
       if (["wheel", "touchstart", "touchmove", "pointerdown", "pointerup"].indexOf(event.type) !== -1) { return; }
       var interactive = element.closest('a, button, input, textarea, select, label, [contenteditable="true"], [role="button"]');
@@ -759,6 +783,9 @@ function kgCreateGuidedTutorial(options) {
     });
   }
 
+  ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function(eventName) {
+    document.addEventListener(eventName, trackInspectionTap, {capture: true, passive: true});
+  });
   [
     "click", "dblclick", "pointerdown", "pointerup", "touchstart",
     "touchmove", "wheel", "keydown", "input", "change", "submit",

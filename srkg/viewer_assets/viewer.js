@@ -798,6 +798,13 @@
           }, 180);
         }
 
+        function inspectionViewportBottom(inspection) {
+          if (inspection && document.body.classList.contains("kg-tutorial-phone-docked")) {
+            return document.getElementById("kg_workspace").getBoundingClientRect().bottom;
+          }
+          return window.innerHeight;
+        }
+
         function positionNodeTooltip(pointer) {
           if (!nodeTooltip || !pointer || !pointer.DOM) { return; }
           var containerRect = graphContainer.getBoundingClientRect();
@@ -806,7 +813,7 @@
           var y = containerRect.top + pointer.DOM.y + 14;
           var rect = nodeTooltip.getBoundingClientRect();
           var maxX = window.innerWidth - rect.width - margin;
-          var maxY = window.innerHeight - rect.height - margin;
+          var maxY = inspectionViewportBottom(tutorialInspectionTarget !== null) - rect.height - margin;
           nodeTooltip.style.left = Math.max(margin, Math.min(x, maxX)) + "px";
           nodeTooltip.style.top = Math.max(margin, Math.min(y, maxY)) + "px";
         }
@@ -3375,7 +3382,7 @@
           if (x + previewRect.width > window.innerWidth - margin) {
             x = window.innerWidth - previewRect.width - margin;
           }
-          if (y + previewRect.height > window.innerHeight - margin) {
+          if (y + previewRect.height > inspectionViewportBottom(conceptPreviewInspection) - margin) {
             y = anchorRect.top - previewRect.height - gap;
           }
           conceptPreview.style.left = Math.max(margin, x) + "px";
@@ -5548,7 +5555,8 @@
           settle: nextAnimationFrames, hover: {hide: hideNodeTooltip, restore: restoreHoveredEdge},
           inspection: {
             authoredHoverVisible: function() { return nodeTooltip.style.display === "block" && tutorialInspectionTarget === null; },
-            clearReference: function() { if (conceptPreviewInspection) { hideConceptPreview(true); } }
+            clearReference: clearTutorialReferenceInspection,
+            tap: inspectTutorialTap
           },
           workspace: {dismissSplash: dismissSplash, setControlsVisible: setControlsVisible,
             refreshReadControls: updateContentReadCompletionIndicators},
@@ -6225,12 +6233,7 @@
         function clearTutorialGraphInspection() {
           if (tutorialInspectionTarget !== null) { hideNodeTooltip(); }
         }
-        graphInspectionSurface.addEventListener("pointermove", function(e) {
-          if (e.target !== graphInspectionSurface || e.pointerType !== "mouse" || e.buttons ||
-              viewerState.view === "details" || !guidedTutorial.canInspect()) {
-            clearTutorialGraphInspection();
-            return;
-          }
+        function inspectTutorialGraph(e, toggle) {
           var point = pointerOffset(e, graphCanvas || graphContainer);
           var nodeId = network.getNodeAt(point);
           var nodeInspectable = nodeId != null && visibleGraphNode(nodeId) &&
@@ -6244,15 +6247,43 @@
           var target = nodeInspectable ? "node:" + nodeId : "edge:" + edgeId;
           var pointer = {DOM: pointerOffset(e, graphContainer)};
           if (tutorialInspectionTarget === target) {
-            positionNodeTooltip(pointer);
+            if (toggle) { clearTutorialGraphInspection(); }
+            else { positionNodeTooltip(pointer); }
             return;
           }
           tutorialInspectionTarget = target;
           graphInspectionSurface.classList.add("kg-tutorial-inspect-graph");
           if (nodeInspectable) { showNodeTooltip(nodeId, pointer); }
           else { showEdgeTooltip(edgeId, pointer, true); }
+        }
+        function clearTutorialReferenceInspection() {
+          if (conceptPreviewInspection) { hideConceptPreview(true); }
+        }
+        function inspectTutorialTap(event, target, link) {
+          if (target === graphInspectionSurface && viewerState.view !== "details") {
+            clearTutorialReferenceInspection();
+            inspectTutorialGraph(event, true);
+            return;
+          }
+          clearTutorialGraphInspection();
+          if (link && !(conceptPreviewInspection && conceptPreviewAnchor === link)) {
+            showConceptPreview(link, {inspection: true});
+          } else {
+            clearTutorialReferenceInspection();
+          }
+        }
+        graphInspectionSurface.addEventListener("pointermove", function(e) {
+          if (e.pointerType !== "mouse") { return; }
+          if (e.target !== graphInspectionSurface || e.buttons ||
+              viewerState.view === "details" || !guidedTutorial.canInspect()) {
+            clearTutorialGraphInspection();
+            return;
+          }
+          inspectTutorialGraph(e, false);
         });
-        graphInspectionSurface.addEventListener("pointerleave", clearTutorialGraphInspection);
+        graphInspectionSurface.addEventListener("pointerleave", function(e) {
+          if (e.pointerType === "mouse") { clearTutorialGraphInspection(); }
+        });
         (graphCanvas || graphContainer).addEventListener("pointerdown", function(e) {
           var nodeId = graphNodeAtPointerEvent(e);
           if (!nodeId || nodeDraggingEnabled(nodeId)) {
@@ -6756,7 +6787,7 @@
 
           function leave(e) {
             var link = conceptPreviewTriggerFromEventTarget(e.target);
-            if (!link || conceptPreviewPinned) { return; }
+            if (!link || conceptPreviewPinned || (conceptPreviewInspection && e.pointerType === "touch")) { return; }
             var related = e.relatedTarget;
             if (related && (link.contains(related) || conceptPreview.contains(related))) { return; }
             if (conceptPreviewInspection) { hideConceptPreview(true); }
