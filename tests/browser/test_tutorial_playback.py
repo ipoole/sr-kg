@@ -1,4 +1,5 @@
 import pytest
+from playwright.sync_api import expect
 
 from conftest import _open_browser_graph
 
@@ -86,7 +87,9 @@ def test_quick_start_can_launch_the_guided_tutorial(browser_graph):
 
     assert page.locator("#kg_splash_dialog").evaluate("dialog => !dialog.open")
     assert page.evaluate("kgTutorialPlaybackSnapshot().tutorialId") == "viewer-tour"
-    assert page.locator("#kg_tutorial_first_step_guidance").is_visible()
+    guidance = page.locator("#kg_tutorial_first_step_guidance")
+    expect(guidance).to_be_visible()
+    expect(guidance).to_contain_text("Hover to inspect.")
 
 
 def test_tutorial_query_parameter_starts_playback_directly(browser_graph):
@@ -363,6 +366,118 @@ def test_guided_playback_blocks_viewer_interaction_centrally(browser_graph):
     assert page.locator("#kg_tutorial_next").evaluate(
         "el => getComputedStyle(el).cursor"
     ) == "pointer"
+
+
+def test_guided_graph_inspection_preserves_the_card_and_view(browser_graph):
+    page = browser_graph.page
+    page.evaluate("""() => {
+      const steps = tutorialData.find(route => route.tutorial_id === 'viewer-tour').steps;
+      steps[0].prepare = [{command:'set-module-representation', target:'module:test.m01_foundations', value:'folded'}];
+      steps[1].action = {command:'show-graph-concept-hover', target:'concept:2.1'};
+      delete steps[1].pointer;
+    }""")
+    _open_tutorial(browser_graph)
+    page.locator("#kg_tutorial_start").click()
+    page.wait_for_function("!kgTutorialPlaybackSnapshot().transitioning")
+    # Frame the fixture's two targets above the narration before testing the lock.
+    page.evaluate("""() => {
+      const [a, b] = Object.values(network.getPositions(['2.1', 'module::test.m01_foundations']));
+      network.moveTo({position: {x:(a.x+b.x)/2, y:(a.y+b.y)/2},
+        scale: network.getScale()*0.55, offset:{x:0,y:-100}, animation:false});
+    }""")
+    before = _tutorial_state(page)
+    pointer_before = page.evaluate("kgTutorialPointerSnapshot()")
+
+    def node_point(node_id):
+        point = page.evaluate("""id => {
+          const canvas = document.querySelector('#mynetwork canvas').getBoundingClientRect();
+          const point = network.canvasToDOM(network.getPositions([id])[id]);
+          const x = canvas.left + point.x, y = canvas.top + point.y;
+          return {x, y, hit: document.elementFromPoint(x, y)?.id};
+        }""", node_id)
+        assert point["hit"] == "kg_graph_surface", (node_id, point)
+        return point
+
+    tooltip = page.locator("#kg_node_tooltip")
+    module_point = node_point("module::test.m01_foundations")
+    for point, title in [(node_point("2.1"), "Beta"), (module_point, "Foundations")]:
+        page.mouse.move(point["x"], point["y"])
+        expect(tooltip.locator(".kg-tooltip-title")).to_contain_text(title)
+        assert page.evaluate("""p => getComputedStyle(document.elementFromPoint(p.x, p.y)).cursor""", point) == "help"
+    edge_point = page.evaluate("""() => {
+      const canvas = document.querySelector('#mynetwork canvas').getBoundingClientRect();
+      for (const edge of edges.get().filter(edge => !edge.hidden && edge.kgHoverable !== false)) {
+        for (const fraction of [0.5, 0.35, 0.65]) {
+          const point = network.canvasToDOM(network.body.edges[edge.id].edgeType.getPoint(fraction));
+          const x = canvas.left + point.x, y = canvas.top + point.y;
+          if (network.getNodeAt(point) == null && network.getEdgeAt(point) === edge.id &&
+              document.elementFromPoint(x, y)?.id === 'kg_graph_surface') {
+            return {x, y};
+          }
+        }
+      }
+      return null;
+    }""")
+    assert edge_point is not None
+    page.mouse.move(edge_point["x"], edge_point["y"])
+    expect(tooltip.locator(".kg-edge-tooltip-title")).to_be_visible()
+    assert page.locator("#kg_graph_surface").evaluate("el => getComputedStyle(el).cursor") == "help"
+    page.mouse.click(edge_point["x"], edge_point["y"])
+    page.mouse.wheel(0, 300)
+    page.mouse.down()
+    page.mouse.move(module_point["x"] + 60, module_point["y"] + 35, steps=5)
+    page.mouse.up()
+    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    assert _tutorial_state(page) == before
+    assert page.evaluate("kgTutorialPointerSnapshot()") == pointer_before
+
+    page.locator("#kg_tutorial_next").click()
+    page.wait_for_function("!kgTutorialPlaybackSnapshot().transitioning && kgTutorialPlaybackSnapshot().stepIndex === 1")
+    expect(tooltip.locator(".kg-tooltip-title")).to_contain_text("Beta")
+    module_point = node_point("module::test.m01_foundations")
+    page.mouse.move(module_point["x"], module_point["y"])
+    expect(tooltip.locator(".kg-tooltip-title")).to_contain_text("Beta")
+    page.locator("#kg_tutorial_next").click()
+    page.wait_for_function("!kgTutorialPlaybackSnapshot().transitioning && kgTutorialPlaybackSnapshot().stepIndex === 2")
+    expect(tooltip).to_be_hidden()
+
+
+def test_guided_block_symbol_preview_is_read_only(repo_browser_graph):
+    page = repo_browser_graph.page
+    page.evaluate("""() => {
+      const step = tutorialData.find(route => route.tutorial_id === 'using-physicskg').steps[0];
+      step.prepare = [{command:'set-view', value:'details'}];
+      step.action = {command:'select', target:'concept:sr.vector_potential'};
+      delete step.pointer;
+    }""")
+    _open_tutorial(repo_browser_graph, "using-physicskg")
+    page.locator("#kg_tutorial_start").click()
+    page.wait_for_function("!kgTutorialPlaybackSnapshot().transitioning")
+    block = page.locator('#info_panel [data-content-block-id="sr.vector_potential.definition"]')
+    block.evaluate("el => el.open = true")
+    symbol = block.locator('.kg-block-symbol[data-symbol-id="sr.raised_four_potential"]')
+    symbol.scroll_into_view_if_needed()
+    before = _tutorial_state(page)
+    preview = page.locator("#kg_concept_preview")
+
+    symbol.dispatch_event("pointerover", {"pointerType": "touch"})
+    expect(preview).to_be_hidden()
+    symbol.hover()
+    expect(preview.locator(".concept-preview-title")).to_have_text(
+        "Electromagnetic four-potential (raised index)"
+    )
+    expect(preview.locator(".concept-preview-excerpt")).to_contain_text(
+        "The contravariant electromagnetic potential"
+    )
+    assert preview.evaluate("el => el.inert")
+    expect(preview.locator("button, summary")).to_have_count(0)
+    assert symbol.evaluate("el => getComputedStyle(el).cursor") == "help"
+    symbol.click(force=True)
+    assert _tutorial_state(page) == before
+    assert preview.evaluate("el => el.inert")
+
+    page.locator("#kg_tutorial_explore").click()
+    expect(preview).to_be_hidden()
 
 
 @pytest.mark.parametrize("viewport", [(1280, 900), (390, 844)])
@@ -706,7 +821,7 @@ def test_tour_back_from_search_keeps_foundations_on_canvas(request, graph_fixtur
 
 
 @pytest.mark.parametrize('width', [1280, 390])
-def test_guided_details_allow_reading_without_navigation_or_hover(browser_graph, width):
+def test_guided_details_allow_hover_and_reading_without_navigation(browser_graph, width):
     page = browser_graph.page
     page.set_viewport_size({'width': width, 'height': 932})
     _open_tutorial(browser_graph)
@@ -721,10 +836,18 @@ def test_guided_details_allow_reading_without_navigation_or_hover(browser_graph,
     clarification.locator(':scope > summary').click()
     assert clarification.evaluate('e=>e.open')
     link = clarification.locator('.concept-link').first
+    preview = page.locator('#kg_concept_preview')
+    link.dispatch_event('pointerover', {'pointerType': 'touch'})
+    expect(preview).to_be_hidden()
     link.hover(force=True)
-    assert page.locator('#kg_concept_preview').is_hidden()
+    expect(preview).to_be_visible()
+    expect(preview.locator('.concept-preview-title')).to_contain_text('Alpha')
+    expect(preview.locator('button, summary')).to_have_count(0)
+    assert link.evaluate('el => getComputedStyle(el).cursor') == 'help'
     link.click(force=True)
     assert page.evaluate('kgViewerStateSnapshot().selection') == selection
+    page.locator('#kg_tutorial_narration').hover()
+    expect(preview).to_be_hidden()
     checkbox = panel.locator('.content-block-read-toggle').first
     assert checkbox.is_disabled()
     checkbox.click(force=True)

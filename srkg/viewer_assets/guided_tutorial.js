@@ -9,6 +9,7 @@ function kgCreateGuidedTutorial(options) {
   var replayTutorialCommands = options.presentation.replay;
   var nextAnimationFrames = options.settle;
   var hideNodeTooltip = options.hover.hide, restoreHoveredEdge = options.hover.restore;
+  var clearReferenceInspection = options.inspection.clearReference;
   var dismissSplash = options.workspace.dismissSplash, setControlsVisible = options.workspace.setControlsVisible;
   var visualViewportRect = options.camera.visualViewportRect, intersectRects = options.camera.intersectRects;
   var replaceTypesetContent = options.details.replaceTypesetContent;
@@ -33,6 +34,9 @@ function kgCreateGuidedTutorial(options) {
     visible: false
   };
   function isGuiding() { return Boolean(tutorialPlayback.activeRoute && !tutorialPlayback.exploring); }
+  function canInspect() {
+    return isGuiding() && !tutorialPlayback.transitioning && !options.inspection.authoredHoverVisible();
+  }
   var readingControlAttributes = new WeakMap();
   var readingPanelActive = false, readingPanelTabIndex = null, readingPointerFrame = null;
 
@@ -208,6 +212,7 @@ function kgCreateGuidedTutorial(options) {
     hideTutorialPointer(options);
     hideNodeTooltip();
     restoreHoveredEdge();
+    clearReferenceInspection();
   }
 
   function tutorialActionIsHover(action) {
@@ -265,6 +270,9 @@ function kgCreateGuidedTutorial(options) {
     var element = event.target && event.target.closest ? event.target : null;
     var details = element && element.closest("#info_panel");
     if (details && !tutorialPlayback.transitioning) {
+      if (event.pointerType === "mouse" && (event.type === "pointerover" || event.type === "pointerout") &&
+          element.closest("a.concept-link[data-concept-id]:not([data-symbol-id]), a.kg-block-symbol[data-symbol-id]") &&
+          canInspect()) { return; }
       if (["wheel", "touchstart", "touchmove", "pointerdown", "pointerup"].indexOf(event.type) !== -1) { return; }
       var interactive = element.closest('a, button, input, textarea, select, label, [contenteditable="true"], [role="button"]');
       var readingAction = (!interactive && element.closest("summary")) ||
@@ -470,7 +478,7 @@ function kgCreateGuidedTutorial(options) {
     ) + "px";
     var tooltip = document.getElementById("kg_node_tooltip");
     if (
-      tooltip && tooltip.style.display !== "none" &&
+      tooltip && options.inspection.authoredHoverVisible() &&
       intersectRects(card.getBoundingClientRect(), tooltip.getBoundingClientRect())
     ) {
       card.style.top = (rect.top + inset) + "px";
@@ -774,6 +782,7 @@ function kgCreateGuidedTutorial(options) {
     requestedTutorialId: requestedTutorialId,
     tutorialPlaybackSnapshot: tutorialPlaybackSnapshot,
     initialiseTutorialPlayback: initialiseTutorialPlayback,
+    canInspect: canInspect,
     isGuiding: isGuiding
   };
 }
