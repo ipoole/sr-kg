@@ -9,6 +9,7 @@ function kgCreateGuidedTutorial(options) {
   var replayTutorialCommands = options.presentation.replay;
   var nextAnimationFrames = options.settle;
   var hideNodeTooltip = options.hover.hide, restoreHoveredEdge = options.hover.restore;
+  var clearReferenceInspection = options.inspection.clearReference;
   var dismissSplash = options.workspace.dismissSplash, setControlsVisible = options.workspace.setControlsVisible;
   var visualViewportRect = options.camera.visualViewportRect, intersectRects = options.camera.intersectRects;
   var replaceTypesetContent = options.details.replaceTypesetContent;
@@ -33,6 +34,11 @@ function kgCreateGuidedTutorial(options) {
     visible: false
   };
   function isGuiding() { return Boolean(tutorialPlayback.activeRoute && !tutorialPlayback.exploring); }
+  function canInspect() {
+    return isGuiding() && !tutorialPlayback.transitioning && !options.inspection.authoredHoverVisible();
+  }
+  var inspectionLinkSelector = "a.concept-link[data-concept-id]:not([data-symbol-id]), a.kg-block-symbol[data-symbol-id]";
+  var inspectionTap = null;
   var readingControlAttributes = new WeakMap();
   var readingPanelActive = false, readingPanelTabIndex = null, readingPointerFrame = null;
 
@@ -205,9 +211,11 @@ function kgCreateGuidedTutorial(options) {
   }
 
   function clearTutorialEmphasis(options) {
+    inspectionTap = null;
     hideTutorialPointer(options);
     hideNodeTooltip();
     restoreHoveredEdge();
+    clearReferenceInspection();
   }
 
   function tutorialActionIsHover(action) {
@@ -256,6 +264,27 @@ function kgCreateGuidedTutorial(options) {
     refreshReadingControls();
   }
 
+  function trackInspectionTap(event) {
+    if (event.pointerType !== "touch") { return; }
+    if (event.type === "pointerdown") {
+      inspectionTap = event.isPrimary && canInspect()
+        ? {id: event.pointerId, x: event.clientX, y: event.clientY} : null;
+      return;
+    }
+    if (!inspectionTap || inspectionTap.id !== event.pointerId) { return; }
+    if (event.type === "pointercancel" ||
+        Math.hypot(event.clientX - inspectionTap.x, event.clientY - inspectionTap.y) > 10) {
+      inspectionTap = null;
+    } else if (event.type === "pointerup") {
+      inspectionTap = null;
+      var target = document.elementFromPoint(event.clientX, event.clientY);
+      if (target && canInspect() && !target.closest(".kg-tutorial-narration")) {
+        var link = target.closest("#info_panel") && target.closest(inspectionLinkSelector);
+        options.inspection.tap(event, target, link);
+      }
+    }
+  }
+
   function blockInteractionDuringGuidedTutorial(event) {
     if (!tutorialPlayback.activeRoute || tutorialPlayback.exploring) { return; }
     var target = event.target && event.target.closest
@@ -265,6 +294,9 @@ function kgCreateGuidedTutorial(options) {
     var element = event.target && event.target.closest ? event.target : null;
     var details = element && element.closest("#info_panel");
     if (details && !tutorialPlayback.transitioning) {
+      if (event.pointerType === "mouse" && (event.type === "pointerover" || event.type === "pointerout") &&
+          element.closest(inspectionLinkSelector) &&
+          canInspect()) { return; }
       if (["wheel", "touchstart", "touchmove", "pointerdown", "pointerup"].indexOf(event.type) !== -1) { return; }
       var interactive = element.closest('a, button, input, textarea, select, label, [contenteditable="true"], [role="button"]');
       var readingAction = (!interactive && element.closest("summary")) ||
@@ -470,7 +502,7 @@ function kgCreateGuidedTutorial(options) {
     ) + "px";
     var tooltip = document.getElementById("kg_node_tooltip");
     if (
-      tooltip && tooltip.style.display !== "none" &&
+      tooltip && options.inspection.authoredHoverVisible() &&
       intersectRects(card.getBoundingClientRect(), tooltip.getBoundingClientRect())
     ) {
       card.style.top = (rect.top + inset) + "px";
@@ -751,6 +783,9 @@ function kgCreateGuidedTutorial(options) {
     });
   }
 
+  ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function(eventName) {
+    document.addEventListener(eventName, trackInspectionTap, {capture: true, passive: true});
+  });
   [
     "click", "dblclick", "pointerdown", "pointerup", "touchstart",
     "touchmove", "wheel", "keydown", "input", "change", "submit",
@@ -774,6 +809,7 @@ function kgCreateGuidedTutorial(options) {
     requestedTutorialId: requestedTutorialId,
     tutorialPlaybackSnapshot: tutorialPlaybackSnapshot,
     initialiseTutorialPlayback: initialiseTutorialPlayback,
+    canInspect: canInspect,
     isGuiding: isGuiding
   };
 }

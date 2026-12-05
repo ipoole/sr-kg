@@ -940,7 +940,7 @@
         opacity: 0.82;
       }
       body.kg-tutorial-active #mynetwork,
-      body.kg-tutorial-active #kg_module_fold_controls,
+      body.kg-tutorial-active #kg_module_fold_controls .kg-module-corner-control,
       body.kg-tutorial-active #kg_pane_splitter {
         pointer-events: none;
       }
@@ -960,6 +960,9 @@
       body.kg-tutorial-active #info_panel summary,
       body.kg-tutorial-active #info_panel .concept-toc-link { cursor: pointer !important; }
       body.kg-tutorial-active #info_panel [aria-disabled="true"] { cursor: not-allowed !important; }
+      body.kg-tutorial-active #kg_graph_surface.kg-tutorial-inspect-graph,
+      body.kg-tutorial-active #info_panel .kg-tutorial-inspect-reference,
+      body.kg-tutorial-active #info_panel .kg-tutorial-inspect-reference * { cursor: help !important; }
       body.kg-tutorial-active #kg_context_notice[data-kind="context-contracted"] {
         display: none;
       }

@@ -1,4 +1,6 @@
 [
+  {"version": "5.3.2", "date": "2026-12-05", "summary": "Preview: Tap to inspect graph items, cross-references and block symbols during guided tutorials on touch screens."},
+  {"version": "5.3.1", "date": "2026-12-05", "summary": "Preview: Hover to inspect graph nodes, edges, cross-references and block symbols during guided tutorials."},
   {"version": "5.3.0", "date": "2026-12-04", "summary": "Choose Light, Dark or System appearance for the graph, reading panes and teaching diagrams."},
   {"version": "5.2.1", "date": "2026-12-03", "summary": "Open focused graph views from the homepage. Quick Start is available from Tools."},
   {"version": "5.2.0", "date": "2026-12-02", "summary": "Searchable symbols glossary covering all content (Maths, SR, GR) with definitions in place as you read."},

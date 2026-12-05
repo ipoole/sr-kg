@@ -182,8 +182,14 @@ and temporary layout coordinates are never modified by a route.
 
 Playback is deliberately guided. Details permits vertical and horizontal
 scrolling, text selection, Contents links, disclosure toggles and its existing
-pinch/Ctrl-wheel text zoom. Other navigation, graph gestures, hover previews,
-notes editing, reading ticks and study answers remain locked until Explore.
+pinch/Ctrl-wheel text zoom. On a settled card, hover or tap to show read-only
+previews for visible concept nodes, module nodes and graph edges, as well as
+cross-references and block glossary symbols in Details. The help cursor marks
+these targets with a mouse. On touch screens, tap the same target again or tap
+elsewhere in the workspace to dismiss its preview. Authored hover demonstrations take priority.
+Changing cards, entering Explore or exiting clears the learner's preview.
+Other navigation, graph gestures, notes editing, reading ticks and study
+answers remain locked until Explore.
 The header and graph controls remain inert; Details uses a central event policy
 and restores the original enabled/tab state of its controls after playback.
 Pointer geometry follows reading scroll and zoom, with Details highlights clipped

@@ -32,6 +32,7 @@
         var allNodes = nodes.get();
         var allEdges = edges.get();
         var graphContainer = document.getElementById("mynetwork");
+        var tutorialInspectionTarget = null;
         var nodeLabelLayer = document.createElement("div");
         var moduleFoldControlLayer = document.createElement("div");
         var nodeTooltip = document.createElement("div");
@@ -106,6 +107,7 @@
         var conceptPreviewHideTimer = null;
         var conceptPreviewPinned = false;
         var conceptPreviewAnchor = null;
+        var conceptPreviewInspection = false;
         var transientConceptHighlight = null;
         var transientEdgeSnapshots = {};
         var userNotesStorageKey = kgStorageKeys.userNotes;
@@ -796,6 +798,13 @@
           }, 180);
         }
 
+        function inspectionViewportBottom(inspection) {
+          if (inspection && document.body.classList.contains("kg-tutorial-phone-docked")) {
+            return document.getElementById("kg_workspace").getBoundingClientRect().bottom;
+          }
+          return window.innerHeight;
+        }
+
         function positionNodeTooltip(pointer) {
           if (!nodeTooltip || !pointer || !pointer.DOM) { return; }
           var containerRect = graphContainer.getBoundingClientRect();
@@ -804,7 +813,7 @@
           var y = containerRect.top + pointer.DOM.y + 14;
           var rect = nodeTooltip.getBoundingClientRect();
           var maxX = window.innerWidth - rect.width - margin;
-          var maxY = window.innerHeight - rect.height - margin;
+          var maxY = inspectionViewportBottom(tutorialInspectionTarget !== null) - rect.height - margin;
           nodeTooltip.style.left = Math.max(margin, Math.min(x, maxX)) + "px";
           nodeTooltip.style.top = Math.max(margin, Math.min(y, maxY)) + "px";
         }
@@ -829,10 +838,10 @@
           scheduleTooltipTypeset();
         }
 
-        function showEdgeTooltip(edgeId, pointer) {
+        function showEdgeTooltip(edgeId, pointer, inspection) {
           var edge = edges.get(edgeId);
           if (!nodeTooltip || !edgeHoverableInCurrentView(edge)) { return; }
-          hideConceptPreview(true);
+          if (!inspection) { hideConceptPreview(true); }
           replaceTypesetContent(nodeTooltip, edgeTooltipHtml(edge));
           nodeTooltip.style.display = "block";
           positionNodeTooltip(pointer);
@@ -840,6 +849,10 @@
         }
 
         function hideNodeTooltip() {
+          if (tutorialInspectionTarget !== null) {
+            tutorialInspectionTarget = null;
+            graphInspectionSurface.classList.remove("kg-tutorial-inspect-graph");
+          }
           if (tooltipTypesetTimer) {
             clearTimeout(tooltipTypesetTimer);
             tooltipTypesetTimer = null;
@@ -3281,36 +3294,38 @@
           return cut.replace(/[.,;:]*$/, "") + "...";
         }
 
-        function blockPreviewHtml(source, glossaryEntry) {
+        function blockPreviewHtml(source, glossaryEntry, inspection) {
           var block = source.block;
           var ownerTitle = source.ownerType === "module" ? source.owner.title : conceptTitleText(source.ownerId);
           return '<div data-preview-block-id="' + escapeHtml(block.block_id) + '"' +
             (glossaryEntry ? ' data-preview-symbol-id="' + escapeHtml(glossaryEntry.symbol_id) + '"' : '') + '>' +
             '<div class="concept-preview-header"><div class="concept-preview-title">' +
             (glossaryEntry ? escapeHtml(glossaryEntry.name) : renderTooltipText(block.title)) + '</div>' +
-            '<button type="button" class="concept-preview-close" aria-label="Close preview">Close</button></div>' +
+            (inspection ? '' : '<button type="button" class="concept-preview-close" aria-label="Close preview">Close</button>') + '</div>' +
             (glossaryEntry ? '' : '<div class="concept-preview-module">' + renderTooltipText(ownerTitle) +
               ' · ' + escapeHtml(contentBlockKindLabel(block.kind)) + '</div>') +
             (glossaryEntry
               ? symbolGlossary.renderDefinition(glossaryEntry, "concept-preview-excerpt")
               : sharedExplanations.nativeStatement(block.block_id)) +
-            contentMarkup.renderContentUnit({level: "inline", origin: "authored",
+            (inspection ? '' : contentMarkup.renderContentUnit({level: "inline", origin: "authored",
               className: "kg-block-preview-body", title: "Read full block",
-              capabilities: {}, bodyHtml: ""}) +
-            (glossaryEntry ? '' : '<div class="concept-preview-actions"><button type="button" class="concept-preview-go" data-block-id="' +
+              capabilities: {}, bodyHtml: ""})) +
+            (glossaryEntry || inspection ? '' : '<div class="concept-preview-actions"><button type="button" class="concept-preview-go" data-block-id="' +
               escapeHtml(block.block_id) + '">Go to block</button></div>') + '</div>';
         }
 
-        function conceptPreviewHtml(nodeId, blockId) {
+        function conceptPreviewHtml(nodeId, blockId, inspection) {
           var source = blockId && sharedExplanations.source(blockId);
-          if (source) { return blockPreviewHtml(source); }
+          if (source) { return blockPreviewHtml(source, null, inspection); }
           var concept = getConcept(nodeId) || {};
           var owningModuleId = moduleIdForConcept(nodeId);
           var owningModule = owningModuleId ? getModule(owningModuleId) : null;
 
           var html = '<div class="concept-preview-header">';
           html += '<div class="concept-preview-title">' + renderTooltipText(conceptTitleText(nodeId)) + "</div>";
-          html += '<button type="button" class="concept-preview-close" aria-label="Close preview">Close</button>';
+          if (!inspection) {
+            html += '<button type="button" class="concept-preview-close" aria-label="Close preview">Close</button>';
+          }
           html += "</div>";
           if (owningModule) {
             html += '<div class="concept-preview-module">Module - ' +
@@ -3320,10 +3335,10 @@
           if (excerpt) {
             html += '<div class="concept-preview-excerpt">' + renderTooltipText(excerpt) + "</div>";
           }
-          html += '<div class="concept-preview-actions">';
-          html += '<button type="button" class="concept-preview-go" data-concept-id="' +
-            escapeHtml(nodeId) + '">Go to concept</button>';
-          html += "</div>";
+          if (!inspection) {
+            html += '<div class="concept-preview-actions"><button type="button" class="concept-preview-go" data-concept-id="' +
+              escapeHtml(nodeId) + '">Go to concept</button></div>';
+          }
           return html;
         }
 
@@ -3367,7 +3382,7 @@
           if (x + previewRect.width > window.innerWidth - margin) {
             x = window.innerWidth - previewRect.width - margin;
           }
-          if (y + previewRect.height > window.innerHeight - margin) {
+          if (y + previewRect.height > inspectionViewportBottom(conceptPreviewInspection) - margin) {
             y = anchorRect.top - previewRect.height - gap;
           }
           conceptPreview.style.left = Math.max(margin, x) + "px";
@@ -3388,10 +3403,16 @@
             clearTimeout(conceptPreviewTypesetTimer);
             conceptPreviewTypesetTimer = null;
           }
+          if (conceptPreviewInspection) {
+            conceptPreviewAnchor.classList.remove("kg-tutorial-inspect-reference");
+            conceptPreview.inert = false;
+          } else {
+            clearTransientConceptHighlight();
+          }
+          conceptPreviewInspection = false;
           conceptPreviewPinned = false;
           conceptPreviewAnchor = null;
           conceptPreview.classList.remove("concept-preview-pinned");
-          clearTransientConceptHighlight();
           conceptPreview.style.display = "none";
           replaceTypesetContent(conceptPreview, "");
         }
@@ -3414,17 +3435,24 @@
           if (!getConcept(id) && !source) { return; }
 
           cancelConceptPreviewHide();
+          conceptPreviewInspection = Boolean(options.inspection);
+          conceptPreview.inert = conceptPreviewInspection;
           conceptPreviewPinned = Boolean(options.pinned);
           // Following another reference inside the preview replaces this one
           // popup; retain its original, still-connected page anchor.
           if (!conceptPreview.contains(link)) { conceptPreviewAnchor = link; }
           replaceTypesetContent(conceptPreview, glossaryEntry && source
-            ? blockPreviewHtml(source, glossaryEntry) : conceptPreviewHtml(id, blockId));
+            ? blockPreviewHtml(source, glossaryEntry, conceptPreviewInspection)
+            : conceptPreviewHtml(id, blockId, conceptPreviewInspection));
           conceptPreview.classList.toggle("concept-preview-pinned", conceptPreviewPinned);
           conceptPreview.setAttribute("aria-label", glossaryEntry ? glossaryEntry.name :
             source ? "Block preview: " + source.block.title : "Concept preview: " + conceptTitleText(id));
           positionConceptPreview(conceptPreviewAnchor);
-          applyTransientConceptHighlight(source ? source.ownerId : id);
+          if (conceptPreviewInspection) {
+            link.classList.add("kg-tutorial-inspect-reference");
+          } else {
+            applyTransientConceptHighlight(source ? source.ownerId : id);
+          }
           if (conceptPreviewPinned) {
             conceptPreview.querySelector(".concept-preview-close").focus({preventScroll: true});
           }
@@ -5525,6 +5553,11 @@
           routes: tutorialData, targets: tutorialTargets, execute: executeViewerCommand,
           presentation: {capture: captureTutorialPresentation, restore: restoreTutorialPresentation, replay: replayTutorialCommands},
           settle: nextAnimationFrames, hover: {hide: hideNodeTooltip, restore: restoreHoveredEdge},
+          inspection: {
+            authoredHoverVisible: function() { return nodeTooltip.style.display === "block" && tutorialInspectionTarget === null; },
+            clearReference: clearTutorialReferenceInspection,
+            tap: inspectTutorialTap
+          },
           workspace: {dismissSplash: dismissSplash, setControlsVisible: setControlsVisible,
             refreshReadControls: updateContentReadCompletionIndicators},
           camera: graphCamera, details: detailsView, markup: contentMarkup
@@ -6185,14 +6218,72 @@
         });
 
         var graphCanvas = visAdapter.canvasElement();
+        var graphInspectionSurface = document.getElementById("kg_graph_surface");
         var lockedDragProbe = null;
         var lockedLayoutNoticeShown = false;
+        function pointerOffset(event, element) {
+          var rect = element.getBoundingClientRect();
+          return {x: event.clientX - rect.left, y: event.clientY - rect.top};
+        }
         function graphNodeAtPointerEvent(e) {
           if (!network.getNodeAt || viewerState.view === "details") { return null; }
-          var surface = graphCanvas || graphContainer;
-          var rect = surface.getBoundingClientRect();
-          return network.getNodeAt({x: e.clientX - rect.left, y: e.clientY - rect.top});
+          return network.getNodeAt(pointerOffset(e, graphCanvas || graphContainer));
         }
+        // The surface receives pointer motion while the locked canvas receives no input.
+        function clearTutorialGraphInspection() {
+          if (tutorialInspectionTarget !== null) { hideNodeTooltip(); }
+        }
+        function inspectTutorialGraph(e, toggle) {
+          var point = pointerOffset(e, graphCanvas || graphContainer);
+          var nodeId = network.getNodeAt(point);
+          var nodeInspectable = nodeId != null && visibleGraphNode(nodeId) &&
+            (getConcept(nodeId) || getModule(moduleIdFromGraphNodeId(nodeId)));
+          var edgeId = nodeId == null ? network.getEdgeAt(point) : null;
+          var edgeInspectable = edgeId != null && edgeHoverableInCurrentView(edges.get(edgeId));
+          if (!nodeInspectable && !edgeInspectable) {
+            clearTutorialGraphInspection();
+            return;
+          }
+          var target = nodeInspectable ? "node:" + nodeId : "edge:" + edgeId;
+          var pointer = {DOM: pointerOffset(e, graphContainer)};
+          if (tutorialInspectionTarget === target) {
+            if (toggle) { clearTutorialGraphInspection(); }
+            else { positionNodeTooltip(pointer); }
+            return;
+          }
+          tutorialInspectionTarget = target;
+          graphInspectionSurface.classList.add("kg-tutorial-inspect-graph");
+          if (nodeInspectable) { showNodeTooltip(nodeId, pointer); }
+          else { showEdgeTooltip(edgeId, pointer, true); }
+        }
+        function clearTutorialReferenceInspection() {
+          if (conceptPreviewInspection) { hideConceptPreview(true); }
+        }
+        function inspectTutorialTap(event, target, link) {
+          if (target === graphInspectionSurface && viewerState.view !== "details") {
+            clearTutorialReferenceInspection();
+            inspectTutorialGraph(event, true);
+            return;
+          }
+          clearTutorialGraphInspection();
+          if (link && !(conceptPreviewInspection && conceptPreviewAnchor === link)) {
+            showConceptPreview(link, {inspection: true});
+          } else {
+            clearTutorialReferenceInspection();
+          }
+        }
+        graphInspectionSurface.addEventListener("pointermove", function(e) {
+          if (e.pointerType !== "mouse") { return; }
+          if (e.target !== graphInspectionSurface || e.buttons ||
+              viewerState.view === "details" || !guidedTutorial.canInspect()) {
+            clearTutorialGraphInspection();
+            return;
+          }
+          inspectTutorialGraph(e, false);
+        });
+        graphInspectionSurface.addEventListener("pointerleave", function(e) {
+          if (e.pointerType === "mouse") { clearTutorialGraphInspection(); }
+        });
         (graphCanvas || graphContainer).addEventListener("pointerdown", function(e) {
           var nodeId = graphNodeAtPointerEvent(e);
           if (!nodeId || nodeDraggingEnabled(nodeId)) {
@@ -6688,15 +6779,19 @@
         function bindPreviewTriggers(container) {
           function enter(e) {
             var link = conceptPreviewTriggerFromEventTarget(e.target);
-            if (link && e.pointerType !== "touch") { showConceptPreview(link, {pinned: false}); }
+            if (!link || e.pointerType === "touch") { return; }
+            var inspection = guidedTutorial.isGuiding();
+            if (inspection && (e.buttons || conceptPreviewAnchor === link)) { return; }
+            showConceptPreview(link, {inspection: inspection});
           }
 
           function leave(e) {
             var link = conceptPreviewTriggerFromEventTarget(e.target);
-            if (!link || conceptPreviewPinned) { return; }
+            if (!link || conceptPreviewPinned || (conceptPreviewInspection && e.pointerType === "touch")) { return; }
             var related = e.relatedTarget;
             if (related && (link.contains(related) || conceptPreview.contains(related))) { return; }
-            scheduleConceptPreviewHide();
+            if (conceptPreviewInspection) { hideConceptPreview(true); }
+            else { scheduleConceptPreviewHide(); }
           }
 
           container.addEventListener("pointerover", enter);
