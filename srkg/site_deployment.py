@@ -105,9 +105,19 @@ def validate_site(files: dict[str, bytes]) -> None:
                 raise ValueError(f'Broken local link: {name}: {link}')
 
 
-def assemble(root: Path, viewer: Path, channel: str, previous=None) -> dict[str, bytes]:
+def assemble(root: Path, viewer: Path | None, channel: str, previous=None) -> dict[str, bytes]:
+    if channel == 'homepage':
+        if previous is None or viewer is not None:
+            raise ValueError('Homepage packaging requires a previous package and no viewer input')
+        files = dict(previous)
+        files.pop('deployment.json', None)
+        files['index.html'] = (root / 'website/index.html').read_bytes()
+        validate_site(files)
+        return files
     if channel not in ('release', 'preview'):
-        raise ValueError('Channel must be release or preview')
+        raise ValueError('Channel must be release, preview or homepage')
+    if viewer is None:
+        raise ValueError('Release and preview packaging require a viewer')
     if channel == 'preview' and previous is None:
         raise ValueError('Preview requires a previous complete site package')
     files = dict(previous or {})

@@ -36,11 +36,19 @@ missing, stop and confirm the intended environment and install command first.
 
 ## Testing
 
-Run tests from the repository root with:
+Use the test runner from the repository root and select the lane for the change:
 
 ```bash
-conda run -n sr-kg pytest -q
+conda run --no-capture-output -n sr-kg python tools/run_tests.py homepage
+conda run --no-capture-output -n sr-kg python tools/run_tests.py unit
+conda run --no-capture-output -n sr-kg python tools/run_tests.py focused tests/browser/test_homepage_macros.py
 ```
+
+The homepage lane covers branding and site packaging. For focused viewer work,
+replace the example path with the affected Chromium files or pytest node IDs.
+The runner prints the log path at startup and the result on exit. Let long runs
+finish in a command session, continue independent work, and collect the final
+result from that session. Check the log during the run when diagnosing a stall.
 
 When fixing a reported defect, prefer a test-first workflow: add or update a
 focused regression test that fails against the current behaviour, confirm the
@@ -60,11 +68,22 @@ a link to the tested local build or, if requested, the hosted preview. Say
 which checks passed and which are still pending. Continue the remaining checks
 in the same task and report their results. A review build is not a sign-off.
 
-Before marking viewer work ready to merge or release, run the full Chromium suite:
+Before marking viewer work ready to merge or release, run the full Chromium
+suite. On the project laptop, use three workers to run it in parallel:
 
 ```bash
-conda run -n sr-kg pytest -q tests/browser
+conda run --no-capture-output -n sr-kg python tools/run_tests.py browser
 ```
+
+Use the serial command for diagnosing a timing failure or running on a machine
+with fewer resources:
+
+```bash
+conda run --no-capture-output -n sr-kg python tools/run_tests.py browser --serial
+```
+
+See the [worker benchmark](docs/design/browser_test_parallelism.md) for the
+measured time and memory costs.
 
 Browser tests require Playwright and browser binaries in the `sr-kg`
 environment. In managed Codex sessions, Chromium may require command escalation.
@@ -99,9 +118,11 @@ packaging places them at the public site root.
 
 Publish the exact locally built and tested HTML through the artifact workflow;
 GitHub does not run the generator. Pushing source to main does not deploy.
-After committing/pushing source, retrieve the live package, package the release
-or preview, upload it and explicitly request deployment. See
-`docs/design/artefact_deployment.md` for commands and rollback.
+After committing and pushing source, use `tools/publish_site.py publish` with
+`--channel release`, `--channel preview`, or `--channel homepage`. Supply
+`--deploy` for publication. The command waits for GitHub Actions and checks
+the live site. See `docs/design/artefact_deployment.md` for the full commands,
+validation-only runs, and rollback.
 
 Before each new preview publication, increment the product patch version in
 `srkg/branding.py`, add a dated Version history entry labelled Preview, and build/test

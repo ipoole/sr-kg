@@ -1,5 +1,7 @@
 import pytest
 
+from conftest import _open_browser_graph
+
 
 def _tutorial_state(page):
     return page.evaluate("""() => ({
@@ -633,10 +635,18 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
         assert restored[key] == baseline[key], key
 
 
+@pytest.fixture
+def tutorial_copy_graph(fast_repo_browser_output, playwright_browser):
+    # A copied tutorial persists in IndexedDB for the lifetime of the context.
+    playwright_api, browser = playwright_browser
+    with _open_browser_graph(playwright_api, browser, fast_repo_browser_output) as graph:
+        yield graph
+
+
 @pytest.mark.browser_full
 @pytest.mark.parametrize("width", [390, 1280])
-def test_show_on_copy_points_to_selection_without_an_explicit_target(repo_browser_graph, width):
-    page = repo_browser_graph.page
+def test_show_on_copy_points_to_selection_without_an_explicit_target(tutorial_copy_graph, width):
+    page = tutorial_copy_graph.page
     page.set_viewport_size({"width": width, "height": 900})
     page.emulate_media(reduced_motion="reduce")
     page.evaluate("""() => {
@@ -644,7 +654,7 @@ def test_show_on_copy_points_to_selection_without_an_explicit_target(repo_browse
         card.demonstrate = false;
         delete card.pointer;
     }""")
-    _open_tutorial(repo_browser_graph, "time-dilation-short")
+    _open_tutorial(tutorial_copy_graph, "time-dilation-short")
     page.locator("#kg_tutorial_intro_copy").click()
     page.locator("#kg_tutorial_editor_card").select_option("2")
     assert page.locator("#kg_tutorial_editor_demonstrate").input_value() == "hide"
