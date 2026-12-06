@@ -161,6 +161,12 @@ def test_record_details_and_reading_controls_without_personal_read_marks(tutoria
     _idle(page)
     tree.locator('.kg-reading-sync').uncheck()
     _idle(page)
+    page.evaluate("kgExecuteViewerCommand({command:'select',target:'concept:2.2'},{origin:'user'})")
+    _idle(page)
+    page.locator('.concept-derived-from > summary').click()
+    _idle(page)
+    page.locator('.concept-derived-from-show-graph').click()
+    _idle(page)
     page.locator('#kg_tutorial_recording_finish').click()
     actions = [item['action'] for item in _record(page,tutorial_id)['route']['steps'][0]['actions']]
     assert actions[1] == {'command':'open-details-block','target':'block:2.1.explanation','open':True}
@@ -172,6 +178,8 @@ def test_record_details_and_reading_controls_without_personal_read_marks(tutoria
         {'command':'open-reading-tree','recipe':'teaching','target':'concept:'+node_id,'block':'block:'+block_id,'open':True},
         {'command':'open-reading-tree','recipe':'teaching','synchronise':True},
         {'command':'open-reading-tree','recipe':'teaching','synchronise':False}]
+    assert [item for item in actions if item['command'] == 'show-relationship-in-graph'] == [
+        {'command':'show-relationship-in-graph','preset':'derivation','full_tree':False}]
     assert not tutorial_graph.page_errors
 
 

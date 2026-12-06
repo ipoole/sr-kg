@@ -90,6 +90,7 @@
         }
         var viewerState = defaultViewerState();
         function graphScope() { return GraphScopes[viewerState.displayScope]; }
+        var pendingContextFit = null;
         var layoutEditModeEnabled = false;
 
         // Folded modules are a runtime graph projection; source concepts and edges stay unchanged.
@@ -211,25 +212,9 @@
           typeset: function(element) { return typesetInfoPanel({element: element}); },
           clearMath: function(element) { detailsView.clearMathTypesetting(element); },
           onPosition: function() { if (initialGraphProjectionReady) { network.redraw(); } },
-          onSynchronise: async function(id, rule) {
+          onSynchronise: function(id, rule) {
             if (activeNodeId !== id) { return; }
-            resetContextFitInteraction();
-            viewerState.contextRule = createContextRule(rule.preset, rule.depth);
-            viewerState.displayScope = DisplayScope.CONTEXT;
-            updateGraphViewControls();
-            if (!graphIsVisible()) { setViewerView("both"); }
-            renderGraphFromViewerState();
-            expandContextModules();
-
-            updateGraphContextControls();
-            await nextAnimationFrames(2);
-            var reading = readingTrees.snapshot();
-            if (activeNodeId !== id || !reading.synchronised ||
-                viewerState.displayScope !== DisplayScope.CONTEXT ||
-                viewerState.contextRule.preset !== rule.preset ||
-                viewerState.contextRule.depth !== rule.depth) { return; }
-            clearContextFitPriming();
-            fitViewerTarget("context");
+            return showContextInGraph(createContextRule(rule.preset, rule.depth), {readingTree: true});
           }
         });
         window.kgReadingTrees = {snapshot: readingTrees.snapshot};
@@ -422,7 +407,10 @@
         });
         var updateFitApplyButton = contextLayout.updateFitApplyButton;
         var clearContextFitPriming = contextLayout.clearContextFitPriming;
-        var resetContextFitInteraction = contextLayout.resetContextFitInteraction;
+        function resetContextFitInteraction(options) {
+          pendingContextFit = null;
+          contextLayout.resetContextFitInteraction(options);
+        }
         var fitViewerTarget = contextLayout.fitViewerTarget;
 
         var graphPresentation = kgCreateGraphPresentation({
@@ -3950,9 +3938,9 @@
           }, compact);
         }
 
-        function updateGraphContextControls() {
+        function updateGraphContextControls(context) {
           var selection = viewerSelectionSnapshot();
-          var context = computeViewerContext(selection, viewerState.contextRule);
+          context = context || computeViewerContext(selection, viewerState.contextRule);
           var presetSelect = document.getElementById("kg_context_preset_select");
           var depthSelect = document.getElementById("kg_context_depth_select");
           var summary = document.getElementById("kg_context_summary");
@@ -4037,21 +4025,33 @@
           renderGraphFromViewerState();
         }
 
-        async function showRelationshipSectionInGraph(preset, fullTree) {
+        function showRelationshipSectionInGraph(preset, fullTree) {
           readingTrees.detach();
-          var selected = JSON.stringify(viewerSelectionSnapshot());
-          resetContextFitInteraction();
-          viewerState.contextRule = createContextRule(
-            preset,
-            fullTree ? ContextDepth.TRANSITIVE : ContextDepth.ONE_HOP
-          );
-          if (!graphIsVisible()) { setViewerView("both"); }
-          renderGraphFromViewerState();
+          return showContextInGraph(createContextRule(
+            preset, fullTree ? ContextDepth.TRANSITIVE : ContextDepth.ONE_HOP
+          ));
+        }
 
-          updateGraphContextControls();
+        async function showContextInGraph(rule, options) {
+          resetContextFitInteraction();
+          viewerState.contextRule = rule;
+          var fromReadingTree = Boolean(options && options.readingTree);
+          var context = computeViewerContext(viewerSelectionSnapshot(), rule);
+          if (fromReadingTree) {
+            viewerState.displayScope = DisplayScope.CONTEXT;
+            unfoldContextModules(context.nodeIds);
+            updateGraphViewControls();
+          }
+          if (!graphIsVisible()) { setViewerView("both"); }
+          renderGraphFromViewerState(context);
+
+          // Selection, folding and context changes invalidate this fit via
+          // resetContextFitInteraction while the relevant panes settle.
+          var pending = pendingContextFit = {};
           await nextAnimationFrames(2);
-          if (selected !== JSON.stringify(viewerSelectionSnapshot()) ||
-              viewerState.contextRule.preset !== preset || !graphIsVisible()) { return; }
+          if (pendingContextFit !== pending) { return; }
+          pendingContextFit = null;
+          if (!graphIsVisible() || (fromReadingTree && !readingTrees.snapshot().synchronised)) { return; }
           clearContextFitPriming();
           fitViewerTarget("context");
         }
@@ -5001,7 +5001,12 @@
 
         function expandContextModules() {
           resetContextFitInteraction();
-          var contextIds = lastGraphRender ? lastGraphRender.contextNodeIds : [];
+          if (lastGraphRender && unfoldContextModules(lastGraphRender.contextNodeIds)) {
+            refreshGraphAfterModuleFoldChange();
+          }
+        }
+
+        function unfoldContextModules(contextIds) {
           var changed = false;
           contextIds.forEach(function(conceptId) {
             var moduleId = moduleIdForConcept(conceptId);
@@ -5010,7 +5015,7 @@
             unfoldModule(moduleId);
             changed = true;
           });
-          if (changed) { refreshGraphAfterModuleFoldChange(); }
+          return changed;
         }
 
         var tutorialDetailsRelationships = {
@@ -5820,7 +5825,7 @@
 
         var lastGraphRender = null;
 
-        function renderGraphFromViewerState() {
+        function renderGraphFromViewerState(context) {
           clearProjectedModuleEdges();
           var anchorIds = nodes.get().filter(function(node) {
             return node.isOverviewAnchor;
@@ -5828,7 +5833,7 @@
           if (anchorIds.length) { nodes.remove(anchorIds); }
           var selection = viewerSelectionSnapshot();
           var scope = graphScope();
-          var context = computeViewerContext(selection, viewerState.contextRule);
+          context = context || computeViewerContext(selection, viewerState.contextRule);
           var included = {};
           var includedIds = scope.includesBackground ? Object.keys(originalNodes) : context.nodeIds;
           includedIds.forEach(function(id) { included[String(id)] = true; });
@@ -5933,7 +5938,7 @@
           };
           updateNodeDragLocks();
           updateNodeLabelPositions();
-          updateGraphContextControls();
+          updateGraphContextControls(context);
           return lastGraphRender;
         }
 
@@ -6865,10 +6870,11 @@
             var fullTreeToggle = relationshipSection
               ? relationshipSection.querySelector(".concept-full-tree-toggle input")
               : null;
-            showRelationshipSectionInGraph(
-              relationshipGraphButton.getAttribute("data-context-preset"),
-              Boolean(fullTreeToggle && fullTreeToggle.checked)
-            );
+            executeViewerCommand({
+              command: "show-relationship-in-graph",
+              preset: relationshipGraphButton.getAttribute("data-context-preset"),
+              full_tree: Boolean(fullTreeToggle && fullTreeToggle.checked)
+            }, {origin: "user"});
             return;
           }
 
