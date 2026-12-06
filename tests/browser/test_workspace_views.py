@@ -227,6 +227,28 @@ def test_show_in_graph_fit_is_not_undone_by_pane_camera_restore(browser_graph):
     assert result["settled"]["position"]["x"] < 1000
 
 
+@pytest.mark.parametrize("intervening", [
+    {"command": "set-context", "preset": "derivation", "depth": "two-hops"},
+    {"command": "select", "target": "concept:1.1"},
+])
+def test_new_context_or_selection_cancels_the_deferred_show_in_graph_fit(browser_graph, intervening):
+    page = browser_graph.page
+    browser_graph.click_concept("2.2")
+    result = page.evaluate("""async next => {
+      const action = kgExecuteViewerCommand({
+        command:'show-relationship-in-graph',preset:'derivation',full_tree:true
+      });
+      await kgExecuteViewerCommand(next);
+      network.moveTo({position:{x:12345,y:6789},scale:0.1,animation:false});
+      const camera = () => ({position:network.getViewPosition(),scale:network.getScale()});
+      const expected = camera();
+      await action;
+      return {expected, settled:camera(), primed:kgContextContractionSnapshot().primed};
+    }""", intervening)
+    assert result["settled"] == result["expected"]
+    assert result["primed"] is False
+
+
 @pytest.mark.parametrize('width', [390, 1280], ids=['phone', 'desktop'])
 def test_details_masthead_is_flush_and_opaque_while_scrolling(browser_graph, width):
     page = browser_graph.page

@@ -23,6 +23,12 @@ macros:
       - {command: home}
       - {command: select, target: 'concept:1.1'}
       - {command: open-details-block, target: 'block:2.2.definition'}
+  reading:
+    commands:
+      - {command: home}
+      - {command: select, target: 'concept:2.2'}
+      - {command: set-view, value: details}
+      - {command: open-reading-tree, recipe: teaching, depth: two-hops, synchronise: true}
 """, encoding="utf-8")
     output = _prepare_browser_output(root, root, "Homepage macros")
     output.write_text(_use_stub_mathjax(output.read_text(encoding="utf-8")), encoding="utf-8")
@@ -60,6 +66,24 @@ def test_named_macro_opens_an_explorable_view(macro_viewer, playwright_browser, 
         assert page.url.endswith("?macro=example#concept-2.2")
         graph.click_concept("2.1")
         assert page.url.endswith("viewer.html#concept-2.1")
+        assert not graph.page_errors
+
+
+@pytest.mark.browser
+def test_macro_synchronises_and_leaves_the_reading_tree_attached(macro_viewer, playwright_browser):
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, macro_viewer) as graph:
+        page = graph.page
+        page.goto(macro_viewer.as_uri() + "?macro=reading#concept-2.2")
+        page.wait_for_function("""typeof kgViewerStateSnapshot === 'function' &&
+            !document.body.inert && kgReadingTrees.snapshot().synchronised === 'teaching'""")
+        state = page.evaluate("kgViewerStateSnapshot()")
+        assert state["selection"] == {"type": "concept", "id": "2.2"}
+        assert state["view"] == "both"
+        assert state["displayScope"] == "context"
+        assert state["contextRule"]["preset"] == "foundations"
+        assert state["contextRule"]["depth"] == "two-hops"
+        assert page.locator('.kg-reading-tree[data-reading-recipe="teaching"] .kg-reading-sync').is_checked()
         assert not graph.page_errors
 
 
