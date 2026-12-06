@@ -29,6 +29,8 @@ def test_selection_history_buttons_follow_native_history_and_branching(browser_g
     page.wait_for_function("location.hash === '#concept-2.2'")
     assert page.locator("#info_panel").get_attribute("data-concept-id") == "2.2"
     assert forward.is_enabled()
+    browser_graph.click_concept("2.2")
+    assert forward.is_enabled()
     page.go_back()
     page.wait_for_function("location.hash === '#concept-1.1'")
     forward.click()
@@ -46,6 +48,9 @@ def test_selection_history_buttons_follow_native_history_and_branching(browser_g
     page.wait_for_function("location.hash === '#concept-1.1'")
     back.click()
     page.wait_for_function("location.hash === '#module-test.m01_foundations'")
+    assert back.is_disabled()
+    assert forward.is_enabled()
+    page.evaluate("kgExecuteViewerCommand({command:'select',target:'module:test.m01_foundations'})")
     assert back.is_disabled()
     assert forward.is_enabled()
 
