@@ -13,10 +13,11 @@ The [Quick start](viewer_quick_start.md) introduces the controls;
 4. **Module representation**: each module folded or expanded.
 5. **View**: Both, Graph or Details.
 
-Selection never chooses a Graph mode or opens a module. Changing View preserves
-selection, context, camera, layout, splitter and reading state. Context and
-module-representation changes do not automatically fit. Explicit combined
-actions, such as Show in graph, are labelled as actions.
+Selecting a concept in Overview switches Graph to Context + background.
+Selecting a module preserves the Graph mode, and selection preserves folding.
+Changing View preserves selection, context, camera, layout, splitter and
+reading state. Context and module-representation changes do not automatically
+fit. Explicit combined actions, such as Show in graph, are labelled as actions.
 
 ## Controls
 
@@ -90,15 +91,21 @@ View changes never initiate layout changes or automatic fitting.
 
 ## Startup and history
 
-Startup selects SR-5 Field Dynamics and Radiation, otherwise the first available module or concept. A valid
-deep link overrides that default; missing/invalid selections use the fallback.
-The initial controls are Both, Context + background, 2-hop Derivation and Frame Context,
-with authored module defaults and layout editing off. Initial load fits once.
-Browser Back/Forward and the viewer history buttons retrace selections, leaving
-View, Graph, Context rule and module representation unchanged.
+Startup selects SR-5 Field Dynamics and Radiation in the full atlas. Other
+collections use their configured selection or the first available module or
+concept. The default controls are Both, Overview, 2-hop Derivation and Frame
+Context, with authored module folding and layout editing off. Initial load fits
+once. A valid concept link selects the concept and shows Context + background.
+A valid module link retains Overview. Home restores the default selection and
+Overview.
+
+Browser Back/Forward and the viewer history buttons retrace selections.
+They preserve View, Context rule and module representation. Revisiting a
+concept from Overview follows the same transition as selecting it directly.
 
 Tutorials explicitly specify View and Graph. Explore/Resume and Exit restore
-presentation snapshots, including pane choice, reading state and camera.
+presentation snapshots, including graph scope, pane choice, reading state and
+camera. Restoring a concept checkpoint preserves its recorded Graph mode.
 Personal data is independent of playback and graph presentation.
 
 ## Deliberate simplifications
