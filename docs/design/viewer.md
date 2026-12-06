@@ -15,9 +15,11 @@ Independent controls determine the workspace and graph:
 4. **Module representation**: each module folded or expanded.
 5. **View**: Both, Graph, or Details; controls pane visibility only.
 
-Selecting an object does not alter the other axes. Changing context
+Selecting a concept from Overview switches to Context + background. Selection
+preserves the pane choice, context rule and folding. Changing context
 does not fold modules or move the camera. Folding does not change semantic
-context. Browser Back and Forward retrace selections, not complete viewer state.
+context. Browser Back and Forward retrace selections, with the same Overview
+transition when they revisit a concept.
 Floating **‹ ›** controls expose the same history without consuming a toolbar row,
 including when the graph is hidden. They are bounded to selections made since this
 page load, so Back cannot leave the viewer; unavailable directions are disabled.
@@ -32,9 +34,11 @@ to rotate to portrait. Returning to portrait restores the current view.
 
 The first visit opens the atlas. **Tools → Quick start** opens the guide.
 Startup selects SR-5 Field Dynamics and Radiation (or the first available
-module/concept), with 2-hop Derivation, Context + background, Both, Frame Context, authored
+module/concept), with 2-hop Derivation, Overview, Both, Frame Context, authored
 module defaults, layout editing off, and one initial fit. Valid URL selections
-override that default; missing/invalid URLs and history entries use the fallback.
+override the default selection. A concept link switches to Context + background
+and a module link retains Overview. Missing or invalid URL selections use the
+fallback. Home restores the default selection and Overview.
 Empty-space clicks retain selection, and no Clear action is exposed.
 
 Click graph objects, module lists, search results, or details links to select.
@@ -63,7 +67,8 @@ across the whole graph. Overview shows internal concept edges and module-to-modu
 summaries in relation colours, with all nodes in foreground and a conspicuous selection.
 Context + background emphasises the selected context and subdues other nodes and
 edges. Direction and depth govern context traversal, not the global edge filter.
-Context only includes the context subgraph. Selection never changes Graph mode.
+Context only includes the context subgraph. Module selection preserves the
+Graph mode. A restored tutorial checkpoint also preserves its saved Graph mode.
 Context counts, module expansion and Fit/Fit++ remain available in Overview.
 Both whole-map modes use pale expanded-module backgrounds above cross-module links
 and below internal relationships and concepts.

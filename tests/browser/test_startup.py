@@ -770,6 +770,12 @@ def test_context_only_hides_collapse_control_for_concept_selection(browser_graph
     set_selected_module_representation(page, "folded")
     browser_graph.click_concept("2.1")
     assert expand.is_visible()
+    view = page.locator("#kg_view_select")
+    view.select_option("details")
+    assert not expand.is_visible()
+    view.select_option("both")
+    assert display_scope.input_value() == "context"
+    assert expand.is_visible()
 
 
 @pytest.mark.browser

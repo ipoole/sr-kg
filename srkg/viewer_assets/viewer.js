@@ -19,6 +19,16 @@
         FULL: "full",
         CONTEXT: "context"
       });
+      var GraphScopes = {
+        overview: {label: "Overview", includesBackground: true, overview: true},
+        full: {label: "Context + background", includesBackground: true, overview: false},
+        context: {label: "Context only", includesBackground: false, overview: false}
+      };
+
+      function normaliseDisplayScope(scope) {
+        return typeof scope === "string" && Object.prototype.hasOwnProperty.call(GraphScopes, scope)
+          ? scope : DisplayScope.OVERVIEW;
+      }
       var ContextPreset = kgGraphModel.ContextPreset;
       var ContextDepth = kgGraphModel.ContextDepth;
       var createContextRule = kgGraphModel.createContextRule;
@@ -79,6 +89,7 @@
           };
         }
         var viewerState = defaultViewerState();
+        function graphScope() { return GraphScopes[viewerState.displayScope]; }
         var layoutEditModeEnabled = false;
 
         // Folded modules are a runtime graph projection; source concepts and edges stay unchanged.
@@ -206,7 +217,7 @@
             viewerState.contextRule = createContextRule(rule.preset, rule.depth);
             viewerState.displayScope = DisplayScope.CONTEXT;
             updateGraphViewControls();
-            if (viewerState.view === "details") { setViewerView("both"); }
+            if (!graphIsVisible()) { setViewerView("both"); }
             renderGraphFromViewerState();
             expandContextModules();
 
@@ -489,7 +500,7 @@
                 "Fit++ is temporary; drag context nodes to adjust this arrangement.";
             } else if (!layoutEditModeEnabled) {
               message.textContent = "Node dragging is off.";
-            } else if (viewerState.view === "details") {
+            } else if (!graphIsVisible()) {
               message.textContent = "Personal editing is on. Show the graph to move nodes.";
             } else {
               message.textContent = "Moves are saved to your personal layout in this browser.";
@@ -513,7 +524,7 @@
 
         function nodeDraggingEnabled(nodeId) {
           var node = nodes.get(String(nodeId));
-          if (!node || node.hidden || node.isOverviewAnchor || viewerState.view === "details") {
+          if (!node || node.hidden || node.isOverviewAnchor || !graphIsVisible()) {
             return false;
           }
           if (contextLayout.isActive()) {
@@ -720,9 +731,9 @@
           var canvasRect = canvasEl.getBoundingClientRect();
           var layerRect = moduleFoldControlLayer.getBoundingClientRect();
           var expandedOutlines = {};
-          var hideCollapseControls = viewerState.displayScope === DisplayScope.CONTEXT &&
-            viewerSelectionSnapshot().type === "concept";
-          if (!hideCollapseControls) {
+          var showGraph = graphIsVisible();
+          var showCollapse = graphScope().includesBackground || viewerSelectionSnapshot().type !== "concept";
+          if (showGraph && showCollapse) {
             expandedModuleGeometrySnapshot().forEach(function(outline) {
               expandedOutlines[String(outline.moduleId)] = outline;
             });
@@ -745,7 +756,7 @@
                 corner = {x: outline.right, y: outline.top};
               }
             }
-            if (!corner || viewerState.view === "details") {
+            if (!corner || !showGraph) {
               button.style.display = "none";
               return;
             }
@@ -819,7 +830,7 @@
         }
 
         function showNodeTooltip(nodeId, pointer) {
-          if (!nodeTooltip || viewerState.view === "details") { return; }
+          if (!nodeTooltip || !graphIsVisible()) { return; }
           var moduleId = moduleIdFromGraphNodeId(nodeId);
           if (moduleId && getModule(moduleId)) {
             replaceTypesetContent(nodeTooltip, moduleTooltipHtml(moduleId));
@@ -1314,10 +1325,8 @@
           });
         }
 
-        function detailsAreVisible() {
-          var panel = document.getElementById("info_panel");
-          return Boolean(panel && !panel.classList.contains("kg-hidden"));
-        }
+        function graphIsVisible() { return viewerState.view !== "details"; }
+        function detailsAreVisible() { return viewerState.view !== "graph"; }
 
         function updateSelectedConceptHeader(nodeId) {
           var title = document.getElementById("kg_view_title");
@@ -1362,15 +1371,16 @@
         function updateWorkspaceViewControl() {
           var select = document.getElementById("kg_view_select");
           if (select) { select.value = viewerState.view; }
+          var hideDetails = !detailsAreVisible();
+          document.getElementById("info_panel").classList.toggle("kg-hidden", hideDetails);
+          document.body.classList.toggle("kg-details-hidden", hideDetails);
+          document.body.classList.toggle("kg-graph-hidden", !graphIsVisible());
         }
 
         function setViewerView(value) {
           if (["both", "graph", "details"].indexOf(value) === -1) { value = "both"; }
           var camera = cameraSnapshot();
           viewerState.view = value;
-          document.getElementById("info_panel").classList.toggle("kg-hidden", value === "graph");
-          document.body.classList.toggle("kg-details-hidden", value === "graph");
-          document.body.classList.toggle("kg-graph-hidden", value === "details");
           updateWorkspaceViewControl();
           updateGraphViewControls();
           preserveCameraAfterLayout(camera);
@@ -1499,7 +1509,7 @@
 
         /* Display-scope controls and module actions. */
         function updateModuleActionControls() {
-          var disabled = viewerState.view === "details";
+          var disabled = !graphIsVisible();
           ["kg_modules_collapse_all", "kg_modules_expand_all"].forEach(function(id) {
             var button = document.getElementById(id);
             if (!button) { return; }
@@ -1516,10 +1526,6 @@
             select.value = viewerState.displayScope;
             select.title = "Overview: internal concept edges and module summaries. Context + background: emphasise the selected context. Context only: omit the background.";
           }
-          document.body.classList.toggle(
-            "kg-graph-hidden",
-            viewerState.view === "details"
-          );
           updateModuleActionControls();
           if (network && network.setOptions) {
             network.setOptions({interaction: {
@@ -2479,7 +2485,7 @@
         }
 
         function expandedModuleOutlineSnapshot() {
-          return viewerState.displayScope !== DisplayScope.CONTEXT
+          return graphScope().includesBackground
             ? expandedModuleGeometrySnapshot()
             : [];
         }
@@ -3703,31 +3709,14 @@
           return keep;
         }
 
-        function setEdgeHidden(edge, hidden) {
-          // In Full graph, the active context's relation set is a global edge
-          // filter. Direction and depth only determine the coloured context
-          // reached from a selection.
-          var fullGraph = viewerState.displayScope !== DisplayScope.CONTEXT;
-          hidden = hidden || (fullGraph &&
-            !fullGraphRelationKeep(viewerState.contextRule)[edgeRelation(edge)]);
+        function setEdgeHidden(edge, hidden, hoverable) {
           edge.hidden = hidden;
-          if (hidden) {
+          if (hidden || hoverable === false) {
             edge.title = "";
             edge.kgHoverable = false;
           } else if (originalEdges[edge.id] && originalEdges[edge.id].title !== undefined) {
             edge.title = originalEdges[edge.id].title;
             edge.kgHoverable = true;
-          }
-          return edge;
-        }
-
-        function setEdgeTooltipEnabled(edge, enabled) {
-          if (enabled && originalEdges[edge.id] && originalEdges[edge.id].title !== undefined) {
-            edge.title = originalEdges[edge.id].title;
-            edge.kgHoverable = true;
-          } else if (!enabled) {
-            edge.title = "";
-            edge.kgHoverable = false;
           }
           return edge;
         }
@@ -3844,7 +3833,7 @@
         }
 
         function applyTransientConceptHighlight(nodeId) {
-          if (viewerState.view === "details") { return; }
+          if (!graphIsVisible()) { return; }
           clearTransientConceptHighlight();
           nodeId = String(nodeId);
           if (!visibleGraphNode(nodeId)) {
@@ -4019,16 +4008,13 @@
           graphSelection.textContent = selectionLabel;
           graphSelection.title = "Open details for " + selectionLabel;
           graphSelection.setAttribute("aria-label", graphSelection.title);
-          var scopeLabel = viewerState.displayScope === DisplayScope.CONTEXT
-            ? "Context only"
-            : viewerState.displayScope === DisplayScope.OVERVIEW ? "Overview" : "Context + background";
           summary.setAttribute("data-selection-type", selection.type);
           summary.setAttribute("data-context-preset", viewerState.contextRule.preset);
           summary.setAttribute("data-context-depth", viewerState.contextRule.depth);
           summary.setAttribute("data-display-scope", viewerState.displayScope);
           var fullSummary = selectionLabel + " · " +
             contextPresetLabel(viewerState.contextRule.preset) + " · " +
-            contextDepthLabel(viewerState.contextRule.depth) + " · " + scopeLabel +
+            contextDepthLabel(viewerState.contextRule.depth) + " · " + graphScope().label +
             " — " + String(context.nodeIds.length) + " context concept" +
             (context.nodeIds.length === 1 ? "" : "s") + ", " +
             String(context.edgeIds.length) + " context edge" +
@@ -4059,20 +4045,20 @@
             preset,
             fullTree ? ContextDepth.TRANSITIVE : ContextDepth.ONE_HOP
           );
-          if (viewerState.view === "details") { setViewerView("both"); }
+          if (!graphIsVisible()) { setViewerView("both"); }
           renderGraphFromViewerState();
 
           updateGraphContextControls();
           await nextAnimationFrames(2);
           if (selected !== JSON.stringify(viewerSelectionSnapshot()) ||
-              viewerState.contextRule.preset !== preset || viewerState.view === "details") { return; }
+              viewerState.contextRule.preset !== preset || !graphIsVisible()) { return; }
           clearContextFitPriming();
           fitViewerTarget("context");
         }
 
         function setViewerDisplayScope(scope) {
           resetContextFitInteraction();
-          viewerState.displayScope = [DisplayScope.OVERVIEW, DisplayScope.FULL, DisplayScope.CONTEXT].indexOf(scope) !== -1 ? scope : DisplayScope.OVERVIEW;
+          viewerState.displayScope = normaliseDisplayScope(scope);
           updateGraphViewControls();
           renderGraphFromViewerState();
         }
@@ -4909,6 +4895,13 @@
           schedulePanelContentRefresh();
         }
 
+        function displayScopeForSelection(type, preserveGraphMode) {
+          // Selecting a concept from the overview reveals its context. Home
+          // and restored checkpoints can explicitly retain the overview.
+          return type === "concept" && graphScope().overview && !preserveGraphMode
+            ? DisplayScope.FULL : viewerState.displayScope;
+        }
+
         function selectViewerObject(type, id, statusPrefix, options) {
           options = options || {};
           type = type === "module" ? "module" : "concept";
@@ -4917,12 +4910,12 @@
             return;
           }
 
-          var showConceptContext = type === "concept" &&
-            viewerState.displayScope === DisplayScope.OVERVIEW && !options.preserveGraphMode;
-          if (showConceptContext) { viewerState.displayScope = DisplayScope.FULL; }
+          var scope = displayScopeForSelection(type, options.preserveGraphMode);
+          var scopeChanged = scope !== viewerState.displayScope;
+          viewerState.displayScope = scope;
           var changed = activeNodeId !== (type === "concept" ? id : null) ||
             activeModuleId !== (type === "module" ? id : null);
-          if (changed || showConceptContext) { readingTrees.detach(); resetContextFitInteraction(); }
+          if (changed || scopeChanged) { readingTrees.detach(); resetContextFitInteraction(); }
           closeInspection();
           clearTransientConceptHighlight({skipEdgeRestore: true});
           restoreHoveredEdge();
@@ -4937,7 +4930,7 @@
           updateSelectedConceptHeader(activeNodeId);
           setActiveConceptItem(activeNodeId);
           setActiveModuleItem(activeModuleId);
-          if (showConceptContext) { updateGraphViewControls(); }
+          if (scopeChanged) { updateGraphViewControls(); }
           renderGraphFromViewerState();
 
           if (type === "concept") {
@@ -4992,7 +4985,7 @@
             '[data-content-block-id="' + cssAttributeValueEscape(blockId) + '"]'
           );
           if (!target) { throw new Error("Unknown or unavailable details block: " + blockId); }
-          if (!detailsAreVisible()) { setViewerView(viewerState.view === "graph" ? "both" : viewerState.view); }
+          if (!detailsAreVisible()) { setViewerView("both"); }
           var scrollTarget = target;
           if (firstClarification === true) {
             var clarification = target.querySelector("details.optional-detail");
@@ -5052,7 +5045,7 @@
           if (!target) {
             throw new Error("Unknown or unavailable Details relationship: " + sectionName);
           }
-          if (!detailsAreVisible()) { setViewerView(viewerState.view === "graph" ? "both" : viewerState.view); }
+          if (!detailsAreVisible()) { setViewerView("both"); }
           target.open = open !== false;
           if (target.id) { setActiveConceptSection(target.id); }
           scrollInfoPanelTargetBelowStickyToc(target, {immediate: true});
@@ -5193,13 +5186,13 @@
             } else if (name === "open-study-questions") {
               var questions = document.querySelector("#info_panel .study-questions");
               if (!questions) { throw new Error("Study Questions are unavailable"); }
-              if (!detailsAreVisible()) { setViewerView(viewerState.view === "graph" ? "both" : viewerState.view); }
+              if (!detailsAreVisible()) { setViewerView("both"); }
               questions.open = command.open !== false;
               scrollInfoPanelTargetBelowStickyToc(questions, {immediate: true});
             } else if (name === "open-details-graphic") {
               var graphic = document.querySelector("#info_panel > .content-block-graphic, #info_panel > .concept-figure");
               if (!graphic) { throw new Error("Details graphic is unavailable"); }
-              if (!detailsAreVisible()) { setViewerView(viewerState.view === "graph" ? "both" : viewerState.view); }
+              if (!detailsAreVisible()) { setViewerView("both"); }
               graphic.open = command.open !== false;
               scrollInfoPanelTargetBelowStickyToc(graphic, {immediate: true});
             } else if (name === "open-details-relationship") {
@@ -5388,13 +5381,7 @@
             snapshot.contextRule && snapshot.contextRule.depth,
             snapshot.contextRule && snapshot.contextRule.customTraversals
           );
-          viewerState.displayScope = [
-            DisplayScope.OVERVIEW,
-            DisplayScope.FULL,
-            DisplayScope.CONTEXT
-          ].indexOf(snapshot.displayScope) === -1
-            ? DisplayScope.OVERVIEW
-            : snapshot.displayScope;
+          viewerState.displayScope = normaliseDisplayScope(snapshot.displayScope);
           restoreTutorialModuleRepresentations(snapshot.moduleRepresentation || {});
 
           readingTrees.restore(snapshot.reading);
@@ -5840,26 +5827,26 @@
           }).map(function(node) { return node.id; });
           if (anchorIds.length) { nodes.remove(anchorIds); }
           var selection = viewerSelectionSnapshot();
-          var scope = viewerState.displayScope;
+          var scope = graphScope();
           var context = computeViewerContext(selection, viewerState.contextRule);
           var included = {};
-          if (scope !== DisplayScope.CONTEXT) {
-            Object.keys(originalNodes).forEach(function(id) { included[String(id)] = true; });
-          } else {
-            context.nodeIds.forEach(function(id) { included[String(id)] = true; });
-          }
+          var includedIds = scope.includesBackground ? Object.keys(originalNodes) : context.nodeIds;
+          includedIds.forEach(function(id) { included[String(id)] = true; });
+          // In both whole-map modes, the context's relation set also filters
+          // edges outside the context. Depth and direction still govern traversal.
+          var allowedRelations = scope.includesBackground ? fullGraphRelationKeep(viewerState.contextRule) : null;
 
           nodes.update(allNodes.map(function(node) {
             var rendered = baseNodeForRender(node.id);
             var id = String(node.id);
             var inContext = context.keep[id] === true;
-            var overview = scope === DisplayScope.OVERVIEW;
+            var foreground = inContext || scope.overview;
             rendered.hidden = !included[id];
-            rendered.opacity = inContext || overview ? 1.0 : 0.34;
+            rendered.opacity = foreground ? 1.0 : 0.34;
             rendered.font = Object.assign({}, rendered.font || {}, {
-              color: inContext || overview ? "#111111" : "#8a94a3"
+              color: foreground ? "#111111" : "#8a94a3"
             });
-            if (!inContext && !overview) {
+            if (!foreground) {
               rendered.visualColor = {background: "#f2f2f2", border: "#c7cdd4"};
             }
             return applyCollisionNodeStyle(rendered);
@@ -5877,23 +5864,19 @@
             }
             var inContext = context.edgeKeep[String(edge.id)] === true;
             var endpointsIncluded = included[String(edge.from)] && included[String(edge.to)];
-            var overview = scope === DisplayScope.OVERVIEW;
-            rendered.kgContextEdge = inContext && !overview;
-            rendered.kgOverviewEdge = overview;
-            if (!endpointsIncluded) {
+            rendered.kgContextEdge = inContext && !scope.overview;
+            rendered.kgOverviewEdge = scope.overview;
+            if (!endpointsIncluded || (!scope.includesBackground && !inContext)) {
               return setEdgeHidden(rendered, true);
             }
-            if (inContext && !overview) {
+            var foreground = scope.overview || inContext;
+            if (scope.overview) {
+              rendered.color = Object.assign({}, rendered.color || {}, {opacity: 0.78});
+              rendered.width = Math.max(Number(rendered.width) || 0, 1.5);
+            } else if (inContext) {
               rendered.color = Object.assign({}, rendered.color || {}, {opacity: 0.95});
               rendered.width = Math.max(Number(rendered.width) || 0, 3.0);
-              return setEdgeHidden(rendered, false);
-            }
-            if (scope !== DisplayScope.CONTEXT) {
-              if (overview) {
-                rendered.color = Object.assign({}, rendered.color || {}, {opacity: 0.78});
-                rendered.width = Math.max(Number(rendered.width) || 0, 1.5);
-                return setEdgeHidden(rendered, false);
-              }
+            } else {
               var backgroundEdge = graphPalette.dark ? "#91a3b7" : "#aeb5bf";
               rendered.color = {
                 color: backgroundEdge,
@@ -5902,19 +5885,16 @@
                 opacity: graphPalette.dark ? 0.24 : 0.16
               };
               rendered.width = 0.5;
-              rendered = setEdgeHidden(rendered, false);
-              return setEdgeTooltipEnabled(rendered, false);
             }
-            return setEdgeHidden(rendered, true);
+            var filteredOut = Boolean(allowedRelations && !allowedRelations[edgeRelation(edge)]);
+            return setEdgeHidden(rendered, filteredOut, foreground);
           }));
 
-          var fitIds = applyFoldedModuleOverlay(Object.keys(included), {
-            compact: scope === DisplayScope.CONTEXT
-          });
+          var fitIds = applyFoldedModuleOverlay(Object.keys(included), scope);
 
           // Cross-module edges pass below expanded module backgrounds. Within-
           // module edges remain in the normal foreground pass in both map modes.
-          visAdapter.setLayeredEdges(scope === DisplayScope.CONTEXT ? [] : edges.get().filter(function(edge) {
+          visAdapter.setLayeredEdges(!scope.includesBackground ? [] : edges.get().filter(function(edge) {
             if (!visibleGraphEdge(edge)) { return false; }
             var fromModule = moduleIdFromGraphNodeId(edge.from) || moduleIdForConcept(edge.from);
             var toModule = moduleIdFromGraphNodeId(edge.to) || moduleIdForConcept(edge.to);
@@ -5945,7 +5925,7 @@
 
           lastGraphRender = {
             selection: selection,
-            scope: scope,
+            scope: viewerState.displayScope,
             contextNodeIds: context.nodeIds.slice(),
             contextEdgeIds: context.edgeIds.slice(),
             includedNodeIds: Object.keys(included).sort(),
@@ -5961,11 +5941,9 @@
           return lastGraphRender ? JSON.parse(JSON.stringify(lastGraphRender)) : null;
         };
 
-        function applyFoldedModuleOverlay(baseVisibleIds, options) {
-          options = options || {};
-          var compact = options.compact === true;
+        function applyFoldedModuleOverlay(baseVisibleIds, scope) {
           var foldedIds = foldedModuleIdList();
-          if (foldedIds.length === 0 && viewerState.displayScope !== DisplayScope.OVERVIEW) {
+          if (foldedIds.length === 0 && !scope.overview) {
             return baseVisibleIds.slice();
           }
 
@@ -5988,7 +5966,7 @@
 
           foldedIds.forEach(function(moduleId) {
             var memberIds = moduleMemberIds(getModule(moduleId));
-            var represented = !compact || activeModuleId === moduleId;
+            var represented = scope.includesBackground || activeModuleId === moduleId;
             syncFoldedModulePosition(moduleId);
             memberIds.forEach(function(id) {
               hiddenMembers[String(id)] = true;
@@ -6032,7 +6010,7 @@
           // Expanded modules use transparent, non-interactive boxes only as
           // boundary endpoints. They never replace member concepts or enter fitIds.
           var moduleEndpointMembers = Object.assign({}, hiddenMembers);
-          if (viewerState.displayScope === DisplayScope.OVERVIEW) {
+          if (scope.overview) {
             moduleIdsWithMembers().forEach(function(moduleId) {
               moduleMemberIds(getModule(moduleId)).forEach(function(id) {
                 moduleEndpointMembers[String(id)] = true;
@@ -6054,7 +6032,7 @@
           }
           var moduleEdges = projectedModuleEdges(moduleEndpointMembers);
           edges.update(allEdges.filter(function(e) {
-            var crossesModules = viewerState.displayScope === DisplayScope.OVERVIEW &&
+            var crossesModules = scope.overview &&
               moduleIdForConcept(e.from) !== moduleIdForConcept(e.to);
             return crossesModules || hiddenMembers[String(e.from)] || hiddenMembers[String(e.to)];
           }).map(function(e) {
@@ -6181,7 +6159,7 @@
         network.on("beforeDrawing", function(ctx) {
           expandedModulesForFrame = expandedModuleOutlineSnapshot();
           updateRenderedEdgeWidths();
-          if (viewerState.displayScope !== DisplayScope.CONTEXT) {
+          if (graphScope().includesBackground) {
             visAdapter.drawLayeredEdges(ctx, graphPresentation.clipModuleEdgeEndpoints);
             graphPresentation.drawExpandedModuleBackgrounds(ctx, expandedModulesForFrame);
           }
@@ -6226,7 +6204,7 @@
           return {x: event.clientX - rect.left, y: event.clientY - rect.top};
         }
         function graphNodeAtPointerEvent(e) {
-          if (!network.getNodeAt || viewerState.view === "details") { return null; }
+          if (!network.getNodeAt || !graphIsVisible()) { return null; }
           return network.getNodeAt(pointerOffset(e, graphCanvas || graphContainer));
         }
         // The surface receives pointer motion while the locked canvas receives no input.
@@ -6275,7 +6253,7 @@
         graphInspectionSurface.addEventListener("pointermove", function(e) {
           if (e.pointerType !== "mouse") { return; }
           if (e.target !== graphInspectionSurface || e.buttons ||
-              viewerState.view === "details" || !guidedTutorial.canInspect()) {
+              !graphIsVisible() || !guidedTutorial.canInspect()) {
             clearTutorialGraphInspection();
             return;
           }
@@ -7243,10 +7221,6 @@
         renderCustomContextRules();
         updateGraphContextControls();
         setControlsVisible(!shouldStartWithControlsHidden());
-        edges.update(allEdges.map(function(e) {
-          var o = Object.assign({}, e);
-          return setEdgeHidden(o, false);
-        }));
         // Context computation and relationship details retain the complete
         // authored edge set; rendering applies the selected display policy.
         renderGraphFromViewerState();
@@ -7312,7 +7286,7 @@
           requestAnimationFrame(function() {
             if (lastGraphRender && lastGraphRender.fitIds.length > 0) {
               fitNodesToAvailableRect(lastGraphRender.fitIds, {
-                maxScale: viewerState.displayScope === DisplayScope.CONTEXT ? 0.85 : 0.72,
+                maxScale: graphScope().includesBackground ? 0.72 : 0.85,
                 animation: false
               });
             }
