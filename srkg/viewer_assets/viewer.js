@@ -95,7 +95,6 @@
 
         // Folded modules are a runtime graph projection; source concepts and edges stay unchanged.
         var foldedModules = {};
-        var preferredFoldedModules = {};
         var moduleFootprintCache = {};
         var conceptFootprintExtentsCache = {};
 
@@ -2311,6 +2310,14 @@
           }
         }
 
+        function ensureModuleFolded(moduleId) {
+          if (selectedModuleIsFolded(moduleId)) {
+            syncFoldedModulePosition(moduleId);
+          } else {
+            foldModule(moduleId);
+          }
+        }
+
         function removeFoldedModuleNode(moduleId) {
           var nodeId = moduleGraphNodeId(moduleId);
           if (nodes.get(nodeId)) {
@@ -2368,13 +2375,10 @@
           }
         }
 
-        function unfoldModule(moduleId, options) {
-          options = options || {};
+        function unfoldModule(moduleId) {
           moduleId = String(moduleId);
           if (!selectedModuleIsFolded(moduleId)) { return; }
-          if (options.restoreMembers !== false) {
-            restoreFoldedModuleMembers(moduleId);
-          }
+          restoreFoldedModuleMembers(moduleId);
           delete foldedModules[moduleId];
           removeFoldedModuleNode(moduleId);
         }
@@ -2661,7 +2665,6 @@
           if (!getModule(moduleId)) { return; }
           resetContextFitInteraction();
           moduleId = String(moduleId);
-          preferredFoldedModules[moduleId] = Boolean(folded);
           if (folded) {
             foldModule(moduleId);
           } else {
@@ -2688,7 +2691,6 @@
           moduleIdsWithMembers().forEach(function(moduleId) {
             var module = getModule(moduleId);
             var folded = Boolean(module && module.default_collapsed);
-            preferredFoldedModules[String(moduleId)] = folded;
             if (folded) {
               foldModule(moduleId);
             }
@@ -2702,14 +2704,7 @@
         function foldAllModules() {
           resetContextFitInteraction();
           var ids = moduleIdsWithMembers();
-          ids.forEach(function(moduleId) {
-            preferredFoldedModules[String(moduleId)] = true;
-            if (selectedModuleIsFolded(moduleId)) {
-              syncFoldedModulePosition(moduleId);
-            } else {
-              foldModule(moduleId);
-            }
-          });
+          ids.forEach(ensureModuleFolded);
           refreshGraphAfterModuleFoldChange();
           if (activeModuleId && getModule(activeModuleId)) {
             showModule(activeModuleId, {preserveSectionContext: true});
@@ -2722,10 +2717,7 @@
         function unfoldAllModules() {
           resetContextFitInteraction();
           var ids = moduleIdsWithMembers();
-          ids.forEach(function(moduleId) {
-            preferredFoldedModules[String(moduleId)] = false;
-            unfoldModule(moduleId);
-          });
+          ids.forEach(unfoldModule);
           refreshGraphAfterModuleFoldChange();
           if (activeModuleId && getModule(activeModuleId)) {
             showModule(activeModuleId, {preserveSectionContext: true});
@@ -4987,7 +4979,6 @@
           contextIds.forEach(function(conceptId) {
             var moduleId = moduleIdForConcept(conceptId);
             if (!moduleId || !selectedModuleIsFolded(moduleId)) { return; }
-            preferredFoldedModules[String(moduleId)] = false;
             unfoldModule(moduleId);
             changed = true;
           });
@@ -5336,13 +5327,8 @@
           resetContextFitInteraction();
           moduleIdsWithMembers().forEach(function(moduleId) {
             var folded = representations && representations[moduleId] === "folded";
-            preferredFoldedModules[String(moduleId)] = folded;
             if (folded) {
-              if (selectedModuleIsFolded(moduleId)) {
-                syncFoldedModulePosition(moduleId);
-              } else {
-                foldModule(moduleId);
-              }
+              ensureModuleFolded(moduleId);
             } else {
               unfoldModule(moduleId);
             }
@@ -5716,10 +5702,7 @@
           viewerState.contextRule = startingState.contextRule;
           viewerState.displayScope = startingState.displayScope;
           applyWorkspaceSplit(50); setViewerView(startingState.view);
-          moduleIdsWithMembers().forEach(function(moduleId) {
-            unfoldModule(moduleId);
-            preferredFoldedModules[String(moduleId)] = Boolean(getModule(moduleId).default_collapsed);
-          });
+          moduleIdsWithMembers().forEach(unfoldModule);
           applyDefaultModuleFoldState();
           selectDefaultViewerObject(origin); initialiseSelectionHistory();
           if (origin === "user") {

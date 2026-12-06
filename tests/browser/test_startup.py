@@ -675,7 +675,7 @@ def test_module_controls_can_collapse_and_expand_all_modules(browser_graph):
 
 
 @pytest.mark.browser
-def test_expand_all_restores_members_around_moved_module_node(browser_graph):
+def test_repeated_collapse_keeps_moved_module_position_for_expand_all(browser_graph):
     page = browser_graph.page
     module_node_id = "module::test.m02_applications"
 
@@ -685,6 +685,7 @@ def test_expand_all_restores_members_around_moved_module_node(browser_graph):
     page.locator("#kg_layout_edit_toggle").check()
     offset = page.evaluate("() => kgModuleFootprint('test.m02_applications').offset")
     page.evaluate("""moduleNodeId => network.moveNode(moduleNodeId, 900, 600)""", module_node_id)
+    page.locator("#kg_modules_collapse_all").click()
     page.locator("#kg_modules_expand_all").click()
 
     positions = page.evaluate(
