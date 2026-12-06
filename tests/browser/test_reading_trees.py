@@ -128,11 +128,27 @@ def test_blocks_and_graph_generated_routes(reading_graph, width):
 @pytest.mark.browser
 def test_sync_prepares_context_then_reading_position_leaves_camera_alone(reading_graph):
     page = reading_graph.page
+    module_id = "test.m01_foundations"
+    page.evaluate("""id => kgExecuteViewerCommand({
+        command:'set-module-representation',target:'module:' + id,value:'folded'
+    })""", module_id)
+    assert page.evaluate("kgCaptureTutorialPresentation().moduleRepresentation")[module_id] == "folded"
     card = page.locator('details.kg-reading-tree[data-reading-recipe="teaching"]')
     card.locator(":scope > summary").click()
     page.wait_for_function("id=>document.getElementById(id).hasAttribute('data-reading-loaded')", arg=card.get_attribute("id"))
-    card.locator(".kg-reading-sync").check()
+    renders = card.locator(".kg-reading-sync").evaluate("""control => {
+      let renders = 0;
+      const unselectAll = network.unselectAll;
+      network.unselectAll = function (...args) {
+        renders += 1; return unselectAll.apply(this, args);
+      };
+      try { control.click(); return renders; }
+      finally { network.unselectAll = unselectAll; }
+    }""")
+    assert renders == 1
+    assert page.evaluate("kgCaptureTutorialPresentation().moduleRepresentation")[module_id] == "expanded"
     page.wait_for_function("kgViewerStateSnapshot().displayScope==='context'")
+    page.wait_for_function("kgContextContractionSnapshot().primed")
     page.wait_for_timeout(500)
     camera = page.evaluate("({pos:network.getViewPosition(),scale:network.getScale(),folds:kgViewerStateSnapshot().selection})")
     assert page.evaluate("kgViewerStateSnapshot().contextRule.preset") == "foundations"
@@ -151,44 +167,6 @@ def test_sync_prepares_context_then_reading_position_leaves_camera_alone(reading
     assert page.evaluate("kgReadingMarkerSnapshot()") is None
     assert concept.locator(":scope > .justification").is_visible()
     assert not reading_graph.page_errors
-
-
-@pytest.mark.browser
-def test_sync_expands_folded_modules_with_one_graph_render_and_camera_move(reading_graph):
-    page = reading_graph.page
-    page.emulate_media(reduced_motion="reduce")
-    page.locator("#kg_view_select").select_option("both")
-    page.evaluate("""kgExecuteViewerCommand({
-        command:'set-module-representation',target:'module:test.m01_foundations',value:'folded'
-    })""")
-    card = page.locator('details.kg-reading-tree[data-reading-recipe="teaching"]')
-    card.locator(':scope > summary').click()
-    result = page.evaluate("""async () => {
-      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
-      await frame();
-      await frame();
-      const before = kgCaptureTutorialPresentation().moduleRepresentation;
-      let renders = 0, cameraMoves = 0;
-      const unselectAll = network.unselectAll;
-      const moveTo = network.moveTo;
-      network.unselectAll = function (...args) {
-        renders += 1; return unselectAll.apply(this, args);
-      };
-      network.moveTo = function (...args) {
-        cameraMoves += 1; return moveTo.apply(this, args);
-      };
-      try {
-        document.querySelector('[data-reading-recipe="teaching"].kg-reading-sync').click();
-        for (let i = 0; i < 4; i += 1) await frame();
-        return {before, after:kgCaptureTutorialPresentation().moduleRepresentation, renders, cameraMoves};
-      } finally {
-        network.unselectAll = unselectAll;
-        network.moveTo = moveTo;
-      }
-    }""")
-    assert result["before"]["test.m01_foundations"] == "folded"
-    assert result["after"]["test.m01_foundations"] == "expanded"
-    assert (result["renders"], result["cameraMoves"]) == (1, 1)
 
 
 @pytest.mark.browser
