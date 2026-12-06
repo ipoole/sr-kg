@@ -1542,8 +1542,21 @@
           return (conceptDisplayId(nodeId) + " " + String(concept.label || "")).trim();
         }
 
+        function selectionHash(type, id) {
+          return "#" + type + "-" + encodeURIComponent(String(id));
+        }
+
         function conceptHash(nodeId) {
-          return "#concept-" + encodeURIComponent(String(nodeId));
+          return selectionHash("concept", nodeId);
+        }
+
+        function selectionHistoryEntry(type, id) {
+          var isModule = type === "module";
+          var objectType = isModule ? "module" : "concept";
+          return {
+            state: isModule ? {objectType: objectType, moduleId: id} : {objectType: objectType, nodeId: id},
+            hash: selectionHash(objectType, id)
+          };
         }
 
         function conceptIdFromHash(hash) {
@@ -1554,10 +1567,6 @@
           } catch (e) {
             return null;
           }
-        }
-
-        function moduleHash(moduleId) {
-          return "#module-" + encodeURIComponent(String(moduleId));
         }
 
         function moduleIdFromHash(hash) {
@@ -1607,10 +1616,14 @@
           updateHistoryControls();
         }
 
-        function pushSelectionHistory(state, url) {
+        function pushSelectionHistory(type, id) {
+          var entry = selectionHistoryEntry(type, id);
+          var currentState = window.history.state || {};
+          var currentId = type === "module" ? currentState.moduleId : currentState.nodeId;
+          if (window.location.hash === entry.hash && currentId === id) { return; }
           navigationIndex += 1;
           navigationEnd = navigationIndex;
-          window.history.pushState(navigationHistoryState(state), "", selectionNavigationUrl(url));
+          window.history.pushState(navigationHistoryState(entry.state), "", selectionNavigationUrl(entry.hash));
           updateHistoryControls();
         }
 
@@ -1629,38 +1642,6 @@
           navigationMoving = true;
           updateHistoryControls();
           window.history.go(direction);
-        }
-
-        function pushConceptHistory(nodeId) {
-          var hash = conceptHash(nodeId);
-          var state = {
-            objectType: "concept",
-            nodeId: String(nodeId)
-          };
-          var currentState = window.history.state || {};
-          if (
-            window.location.hash === hash &&
-            currentState.nodeId === state.nodeId
-          ) {
-            return;
-          }
-          pushSelectionHistory(state, hash);
-        }
-
-        function pushModuleHistory(moduleId) {
-          var hash = moduleHash(moduleId);
-          var state = {
-            objectType: "module",
-            moduleId: String(moduleId)
-          };
-          var currentState = window.history.state || {};
-          if (
-            window.location.hash === hash &&
-            currentState.moduleId === state.moduleId
-          ) {
-            return;
-          }
-          pushSelectionHistory(state, hash);
         }
 
         function browserHistoryShortcutDirection(e) {
@@ -4938,15 +4919,10 @@
               searchQuery: options.searchQuery,
               scrollToSearchMatch: options.scrollToSearchMatch
             });
-            if (!options.skipHistory) {
-              pushConceptHistory(id);
-            }
           } else {
             showModule(id);
-            if (!options.skipHistory) {
-              pushModuleHistory(id);
-            }
           }
+          if (!options.skipHistory) { pushSelectionHistory(type, id); }
           revealViewerSelection();
 
           if (statusPrefix === "Selected") {
@@ -5773,11 +5749,8 @@
           var selection = defaultViewerSelection();
           if (!selection) { return; }
           selectViewerObject(selection.type, selection.id, null, {skipHistory: true, preserveGraphMode: true, origin: origin});
-          var state = selection.type === "module"
-            ? {objectType: "module", moduleId: selection.id}
-            : {objectType: "concept", nodeId: selection.id};
-          window.history.replaceState(navigationHistoryState(state), "",
-            selection.type === "module" ? moduleHash(selection.id) : conceptHash(selection.id));
+          var entry = selectionHistoryEntry(selection.type, selection.id);
+          window.history.replaceState(navigationHistoryState(entry.state), "", entry.hash);
         }
 
         function focusModule(moduleId, statusPrefix, options) {
@@ -7265,24 +7238,12 @@
         }
         startupMacroActive = !directTutorialId && Boolean(startupCommands);
         if (initialModuleId && getModule(initialModuleId)) {
-          window.history.replaceState(
-            {
-              objectType: "module",
-              moduleId: String(initialModuleId)
-            },
-            "",
-            moduleHash(initialModuleId)
-          );
+          var initialModuleEntry = selectionHistoryEntry("module", initialModuleId);
+          window.history.replaceState(initialModuleEntry.state, "", initialModuleEntry.hash);
           focusModule(initialModuleId, "Selected", {skipHistory: true});
         } else if (initialNodeId && getConcept(initialNodeId)) {
-          window.history.replaceState(
-            {
-              objectType: "concept",
-              nodeId: String(initialNodeId)
-            },
-            "",
-            conceptHash(initialNodeId)
-          );
+          var initialConceptEntry = selectionHistoryEntry("concept", initialNodeId);
+          window.history.replaceState(initialConceptEntry.state, "", initialConceptEntry.hash);
           focusConcept(initialNodeId, "Selected", {skipHistory: true});
         } else {
           selectDefaultViewerObject();
@@ -7324,11 +7285,8 @@
                 await replayPresentationCommands([{command: "fit", value: "context"}], "macro");
               }
               var selected = viewerSelectionSnapshot();
-              var isModule = selected.type === "module";
-              var state = isModule ? {objectType: "module", moduleId: selected.id}
-                : {objectType: "concept", nodeId: selected.id};
-              window.history.replaceState(navigationHistoryState(state), "",
-                isModule ? moduleHash(selected.id) : conceptHash(selected.id));
+              var entry = selectionHistoryEntry(selected.type, selected.id);
+              window.history.replaceState(navigationHistoryState(entry.state), "", entry.hash);
             } catch (error) {
               await restoreTutorialPresentation(fallback);
               tutorialSelectedDetails = false;
