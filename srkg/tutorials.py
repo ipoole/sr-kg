@@ -24,6 +24,52 @@ class TutorialLoadError(ValueError):
     """Raised when authored tutorial data is not safe to load."""
 
 
+def load_homepage_macros(
+    path: Path, *, concept_ids: set[str], module_ids: set[str],
+    block_ids: set[str], domain_ids: set[str],
+) -> dict[str, list[dict[str, object]]]:
+    """Validate named startup sequences against the viewer's tutorial commands."""
+    if not path.exists():
+        return {}
+    try:
+        document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise TutorialLoadError(f"Could not read homepage macros {path}: {exc}") from exc
+    document = _mapping(document, str(path))
+    if document.get("schema_version") != 1:
+        raise TutorialLoadError(f"{path} requires homepage macro schema_version 1")
+    macros = {}
+    allowed = {
+        "home", "select", "set-view", "set-display-scope", "set-context",
+        "set-module-representation", "expand-context-modules", "fit",
+        "place-context-node", "open-details-block", "open-details-graphic",
+        "open-reading-tree",
+    }
+    for name, row in _mapping(document.get("macros"), f"{path}: macros").items():
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+            raise TutorialLoadError(f"{path}: invalid homepage macro ID {name!r}")
+        context = f"{path}: macros.{name}"
+        row = _mapping(row, context)
+        commands = row.get("commands")
+        if not isinstance(commands, list) or not 1 <= len(commands) <= 20:
+            raise TutorialLoadError(f"{context} requires 1 to 20 commands")
+        if not set(_text_list(row.get("domains", []), f"{context}.domains")).issubset(domain_ids):
+            continue
+        validated = []
+        for index, command in enumerate(commands):
+            location = f"{context}.commands[{index}]"
+            command = _mapping(command, location)
+            action = _required_text(command, "command", location)
+            if action not in allowed or (action == "home") != (index == 0):
+                raise TutorialLoadError(f"{location}: Home must be first and other commands must be presentation actions")
+            validated.append(_validate_command(
+                {**command, "command": action}, context=location, concept_ids=concept_ids,
+                module_ids=module_ids, block_ids=block_ids,
+            ))
+        macros[name] = validated
+    return macros
+
+
 AUDIO_ID = re.compile(r"[a-f0-9]{64}")
 AUDIO_TYPE = re.compile(r"audio/[a-z0-9.+-]+(?:;[a-z0-9=., +_-]+)?", re.I)
 
@@ -124,6 +170,7 @@ def load_tutorials(
     module_ids: Iterable[str],
     block_ids: Iterable[str],
     domain_ids: Iterable[str] | None = None,
+    relation_ids: Iterable[str] | None = None,
     skip_unavailable_domains: bool = False,
     build_warnings: list[BuildWarning] | None = None,
 ) -> tuple[Tutorial, ...]:
@@ -151,6 +198,7 @@ def load_tutorials(
     known_concepts = {str(item) for item in concept_ids}
     known_modules = {str(item) for item in module_ids}
     known_blocks = {str(item) for item in block_ids}
+    known_relations = set(relation_ids) if relation_ids is not None else TUTORIAL_EDGE_RELATIONS
     known_domains = {str(item) for item in domain_ids or ()}
     tutorials: list[Tutorial] = []
     tutorial_ids: set[str] = set()
@@ -200,6 +248,7 @@ def load_tutorials(
             concept_ids=known_concepts,
             module_ids=known_modules,
             block_ids=known_blocks,
+            relation_ids=known_relations,
             references=references,
         )
         route = Tutorial(
@@ -233,9 +282,12 @@ def tutorials_for_domains(
     )
 
 
-def _load_steps(rows: list[object], *, context: str, concept_ids: set[str], module_ids: set[str], block_ids: set[str], references=None) -> tuple[TutorialStep, ...]:
+def _load_steps(rows: list[object], *, context: str, concept_ids: set[str], module_ids: set[str],
+                block_ids: set[str], relation_ids, references=None) -> tuple[TutorialStep, ...]:
     steps: list[TutorialStep] = []
     step_ids: set[str] = set()
+    targets = dict(concept_ids=concept_ids, module_ids=module_ids, block_ids=block_ids,
+                   relation_ids=relation_ids, references=references)
     for index, row in enumerate(rows):
         step_context = f'{context}.steps[{index}]'
         mapping = _mapping(row, step_context)
@@ -249,7 +301,9 @@ def _load_steps(rows: list[object], *, context: str, concept_ids: set[str], modu
         prepare_rows = mapping.get('prepare', [])
         if not isinstance(prepare_rows, list):
             raise TutorialLoadError(f'{step_context}.prepare must be a list')
-        prepare = tuple((_validate_command(_mapping(command, f'{step_context}.prepare[{command_index}]'), context=f'{step_context}.prepare[{command_index}]', concept_ids=concept_ids, module_ids=module_ids, block_ids=block_ids, references=references) for command_index, command in enumerate(prepare_rows)))
+        prepare = tuple(_validate_command(_mapping(command, f'{step_context}.prepare[{command_index}]'),
+                                         context=f'{step_context}.prepare[{command_index}]', **targets)
+                        for command_index, command in enumerate(prepare_rows))
         actions = []
         if 'actions' in mapping:
             if 'action' in mapping or 'pointer' in mapping:
@@ -260,7 +314,8 @@ def _load_steps(rows: list[object], *, context: str, concept_ids: set[str], modu
             for action_index, action_row in enumerate(action_rows):
                 action_context = f'{step_context}.actions[{action_index}]'
                 item = _mapping(action_row, action_context)
-                command = _validate_command(_mapping(item.get('action'), f'{action_context}.action'), context=action_context, concept_ids=concept_ids, module_ids=module_ids, block_ids=block_ids, references=references)
+                command = _validate_command(_mapping(item.get('action'), f'{action_context}.action'),
+                                            context=action_context, **targets)
                 pause = _integer(item.get('pause_ms', 500), f'{action_context}.pause_ms')
                 if not 0 <= pause <= 5000:
                     raise TutorialLoadError(f'{action_context}.pause_ms must be between 0 and 5000')
@@ -268,22 +323,24 @@ def _load_steps(rows: list[object], *, context: str, concept_ids: set[str], modu
                 if 'pointer' in item:
                     pointer = _mapping(item['pointer'], f'{action_context}.pointer')
                     target = _required_text(pointer, 'target', action_context)
-                    _validate_pointer_target(target, context=action_context, concept_ids=concept_ids, module_ids=module_ids, block_ids=block_ids, references=references)
+                    _validate_pointer_target(target, context=action_context, **targets)
                     entry['pointer'] = {'target': target}
                 actions.append(entry)
             action = None
         else:
-            action = _validate_command(_mapping(mapping.get('action'), f'{step_context}.action'), context=f'{step_context}.action', concept_ids=concept_ids, module_ids=module_ids, block_ids=block_ids, references=references)
+            action = _validate_command(_mapping(mapping.get('action'), f'{step_context}.action'),
+                                       context=f'{step_context}.action', **targets)
         pointer_target = None
         if 'pointer' in mapping:
             pointer = _mapping(mapping['pointer'], f'{step_context}.pointer')
             pointer_target = _required_text(pointer, 'target', f'{step_context}.pointer')
-            _validate_pointer_target(pointer_target, context=f'{step_context}.pointer target', concept_ids=concept_ids, module_ids=module_ids, block_ids=block_ids, references=references)
+            _validate_pointer_target(pointer_target, context=f'{step_context}.pointer target', **targets)
         steps.append(TutorialStep(step_id=step_id, title=_required_text(mapping, 'title', step_context), commentary=_optional_text(mapping, 'commentary', step_context, maximum=100000), action=action, prepare=prepare, pointer_target=pointer_target, actions=tuple(actions), demonstrate=demonstrate, audio=validate_audio_reference(mapping['audio'], step_context, installed=True) if 'audio' in mapping else None))
     return tuple(steps)
 
 
-def _validate_command(command: dict[str, object], *, context: str, concept_ids: set[str], module_ids: set[str], block_ids: set[str], references=None) -> dict[str, object]:
+def _validate_command(command: dict[str, object], *, context: str, concept_ids: set[str], module_ids: set[str],
+                      block_ids: set[str], relation_ids=TUTORIAL_EDGE_RELATIONS, references=None) -> dict[str, object]:
     name = _required_text(command, 'command', context)
     if name not in TUTORIAL_COMMANDS:
         raise TutorialLoadError(f'{context} has unsupported command: {name}')
@@ -315,7 +372,7 @@ def _validate_command(command: dict[str, object], *, context: str, concept_ids: 
             if kind == 'object':
                 _validate_object_target(value, context, concept_ids, module_ids, references=references)
             elif kind == 'edge':
-                _validate_edge_target(value, 'edge:', context, concept_ids, references=references)
+                _validate_edge_target(value, 'edge:', context, concept_ids, relation_ids, references=references)
             elif kind in {'concept', 'module', 'block'}:
                 known = {'concept': concept_ids, 'module': module_ids, 'block': block_ids}[kind]
                 _validate_prefixed_known(value, kind + ':', known, kind, context, references=references)
@@ -324,7 +381,8 @@ def _validate_command(command: dict[str, object], *, context: str, concept_ids: 
     return {str(key): value for key, value in command.items()}
 
 
-def _validate_pointer_target(target: str, *, context: str, concept_ids: set[str], module_ids: set[str], block_ids: set[str], references=None) -> None:
+def _validate_pointer_target(target: str, *, context: str, concept_ids: set[str], module_ids: set[str],
+                             block_ids: set[str], relation_ids, references=None) -> None:
     if target in POINTER_BASE_TARGETS:
         return
     if target.startswith('control:module-fold:'):
@@ -345,7 +403,7 @@ def _validate_pointer_target(target: str, *, context: str, concept_ids: set[str]
         _require_target(module_id, module_ids, 'module', context, references)
         return
     if target.startswith('graph:edge:'):
-        _validate_edge_target(target, 'graph:edge:', context, concept_ids, references=references)
+        _validate_edge_target(target, 'graph:edge:', context, concept_ids, relation_ids, references=references)
         return
     if target.startswith('search:concept:'):
         concept_id = target.removeprefix('search:concept:')
@@ -388,7 +446,7 @@ def _validate_object_target(target: str, context: str, concept_ids: set[str], mo
     raise TutorialLoadError(f'{context}.target must identify a concept or module')
 
 
-def _validate_edge_target(target: str, prefix: str, context: str, concept_ids: set[str], *, references=None) -> None:
+def _validate_edge_target(target: str, prefix: str, context: str, concept_ids: set[str], relation_ids, *, references=None) -> None:
     if not target.startswith(prefix):
         raise TutorialLoadError(f'{context}.target must start with {prefix}')
     parts = target.removeprefix(prefix).split('|')
@@ -397,8 +455,9 @@ def _validate_edge_target(target: str, prefix: str, context: str, concept_ids: s
     source_id, relation, target_id = parts
     _require_target(source_id, concept_ids, 'concept', context, references)
     _require_target(target_id, concept_ids, 'concept', context, references)
-    if relation not in TUTORIAL_EDGE_RELATIONS:
-        raise TutorialLoadError(f'{context} references unknown relation: {relation}')
+    if relation not in relation_ids:
+        if references is None or "." not in relation or not references(relation, "relation", context):
+            raise TutorialLoadError(f'{context} references unknown relation: {relation}')
 
 
 def _require_target(identifier, known, kind, context, references=None):

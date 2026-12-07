@@ -28,7 +28,7 @@ GUIDE_FILES = (
 )
 # Optional in older archives; include them in every newly assembled channel.
 ACKNOWLEDGMENT_FILES = ('acknowledgments.html', 'third-party-notices.txt')
-RELEASE_IMAGES = ('releases/symbols-glossary.png',)
+RELEASE_IMAGES = ('releases/symbols-glossary.png', 'releases/dark-view.png')
 SITE_FILES = BASE_SITE_FILES + HERO_FILES + GUIDE_FILES + ACKNOWLEDGMENT_FILES + RELEASE_IMAGES
 PREVIEW_SITE_FILES = GUIDE_FILES + ACKNOWLEDGMENT_FILES + (
     'site.css', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png',
@@ -105,9 +105,19 @@ def validate_site(files: dict[str, bytes]) -> None:
                 raise ValueError(f'Broken local link: {name}: {link}')
 
 
-def assemble(root: Path, viewer: Path, channel: str, previous=None) -> dict[str, bytes]:
+def assemble(root: Path, viewer: Path | None, channel: str, previous=None) -> dict[str, bytes]:
+    if channel == 'homepage':
+        if previous is None or viewer is not None:
+            raise ValueError('Homepage packaging requires a previous package and no viewer input')
+        files = dict(previous)
+        files.pop('deployment.json', None)
+        files['index.html'] = (root / 'website/index.html').read_bytes()
+        validate_site(files)
+        return files
     if channel not in ('release', 'preview'):
-        raise ValueError('Channel must be release or preview')
+        raise ValueError('Channel must be release, preview or homepage')
+    if viewer is None:
+        raise ValueError('Release and preview packaging require a viewer')
     if channel == 'preview' and previous is None:
         raise ValueError('Preview requires a previous complete site package')
     files = dict(previous or {})

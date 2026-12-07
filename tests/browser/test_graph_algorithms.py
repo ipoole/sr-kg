@@ -82,6 +82,31 @@ def test_folded_boundary_groups_preserve_directions_counts_and_flags(algorithms_
 
 
 @pytest.mark.browser
+def test_declared_local_relation_roles_control_context_presets(algorithms_page):
+    result = algorithms_page.evaluate("""() => {
+      const definitions = {
+        'history.INFLUENCED': {directed: true},
+        'history.ASSUMES': {directed: true, context_role: 'prerequisite'},
+        'history.BUILDS_ON': {directed: true, context_role: 'derivation'},
+      };
+      return Object.fromEntries(['connections', 'foundations', 'derivation', 'uses'].map(preset => [
+        preset, kgGraphModel.contextPresetTraversals({preset}, definitions)
+          .map(({relation, direction}) => relation + ':' + direction)
+      ]));
+    }""")
+    assert result == {
+        "connections": [
+            f"history.{relation}:{direction}"
+            for relation in ("ASSUMES", "BUILDS_ON", "INFLUENCED")
+            for direction in ("incoming", "outgoing")
+        ],
+        "foundations": ["history.BUILDS_ON:outgoing", "history.ASSUMES:outgoing"],
+        "derivation": ["history.BUILDS_ON:outgoing"],
+        "uses": ["history.ASSUMES:incoming", "history.BUILDS_ON:incoming"],
+    }
+
+
+@pytest.mark.browser
 def test_contraction_hops_keep_all_shortest_parent_candidates(algorithms_page):
     result = algorithms_page.evaluate("""() => kgGraphModel.contractionGraphPlan({
       anchorId:'a',adjacency:{a:['c','b'],b:['a','d'],c:['a','d'],d:['b','c'],z:[]}
@@ -117,6 +142,7 @@ def test_vis_adapter_preserves_precise_positions_and_draw_only_widths(algorithms
 @pytest.mark.browser
 def test_overview_edges_clip_both_endpoints_and_fade_beneath_expanded_modules(algorithms_page):
     page = algorithms_page
+    page.add_script_tag(path=str(ASSETS / 'graph_palette.js'))
     page.add_script_tag(path=str(ASSETS / 'graph_presentation.js'))
     result = page.evaluate("""() => {
       const canvas = document.createElement('canvas');
@@ -131,9 +157,11 @@ def test_overview_edges_clip_both_endpoints_and_fade_beneath_expanded_modules(al
       const originalDraw = edge.draw;
       const network = {body:{edges:{e:edge}},getScale:()=>1,DOMtoCanvas:p=>p};
       const adapter = kgCreateVisNetworkAdapter(network);
+      const palette = kgCreateGraphPalette(false);
       const presentation = kgCreateGraphPresentation({network,
         moduleBoundary:id=>bounds[id],
-        expandedOutlines:()=>[box(200)]});
+        expandedOutlines:()=>[box(200)],
+        palette:()=>palette});
       adapter.setLayeredEdges(['e']);
       adapter.drawLayeredEdges(ctx,presentation.clipModuleEdgeEndpoints);
       const pixel = x => [...ctx.getImageData(x,100,1,1).data];

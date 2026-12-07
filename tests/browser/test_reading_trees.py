@@ -53,6 +53,19 @@ def _open_concept(element):
 
 
 @pytest.mark.browser
+def test_dark_reading_trees_keep_distinct_raised_edges(reading_graph):
+    page = reading_graph.page
+    page.emulate_media(color_scheme="dark")
+    page.wait_for_function("document.documentElement.dataset.kgTheme === 'dark'")
+    shadows = page.locator(".kg-reading-tree").evaluate_all(
+        "cards => cards.map(card => getComputedStyle(card).boxShadow)"
+    )
+    assert len(shadows) == 2
+    assert len(set(shadows)) == 2
+    assert all("0px 4px 0px" in shadow and "0px 9px 16px" in shadow for shadow in shadows)
+
+
+@pytest.mark.browser
 def test_initial_depth_and_session_recipe_choice(reading_graph):
     page = reading_graph.page
     card = page.locator('[data-reading-recipe="teaching"].kg-reading-tree')
@@ -115,11 +128,27 @@ def test_blocks_and_graph_generated_routes(reading_graph, width):
 @pytest.mark.browser
 def test_sync_prepares_context_then_reading_position_leaves_camera_alone(reading_graph):
     page = reading_graph.page
+    module_id = "test.m01_foundations"
+    page.evaluate("""id => kgExecuteViewerCommand({
+        command:'set-module-representation',target:'module:' + id,value:'folded'
+    })""", module_id)
+    assert page.evaluate("kgCaptureTutorialPresentation().moduleRepresentation")[module_id] == "folded"
     card = page.locator('details.kg-reading-tree[data-reading-recipe="teaching"]')
     card.locator(":scope > summary").click()
     page.wait_for_function("id=>document.getElementById(id).hasAttribute('data-reading-loaded')", arg=card.get_attribute("id"))
-    card.locator(".kg-reading-sync").check()
+    renders = card.locator(".kg-reading-sync").evaluate("""control => {
+      let renders = 0;
+      const unselectAll = network.unselectAll;
+      network.unselectAll = function (...args) {
+        renders += 1; return unselectAll.apply(this, args);
+      };
+      try { control.click(); return renders; }
+      finally { network.unselectAll = unselectAll; }
+    }""")
+    assert renders == 1
+    assert page.evaluate("kgCaptureTutorialPresentation().moduleRepresentation")[module_id] == "expanded"
     page.wait_for_function("kgViewerStateSnapshot().displayScope==='context'")
+    page.wait_for_function("kgContextContractionSnapshot().primed")
     page.wait_for_timeout(500)
     camera = page.evaluate("({pos:network.getViewPosition(),scale:network.getScale(),folds:kgViewerStateSnapshot().selection})")
     assert page.evaluate("kgViewerStateSnapshot().contextRule.preset") == "foundations"

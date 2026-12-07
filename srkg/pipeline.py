@@ -29,7 +29,7 @@ from srkg.module_layout import (
 )
 from srkg.module_colours import build_module_visuals_by_concept
 from srkg.render_pyvis import write_pyvis_html
-from srkg.tutorials import AUDIO_ID, TutorialLoadError, tutorials_for_domains
+from srkg.tutorials import AUDIO_ID, TutorialLoadError, load_homepage_macros, tutorials_for_domains
 
 
 def generate_viewer_from_root(
@@ -208,6 +208,13 @@ def generate_viewer_from_kb(
     """Generate the standalone HTML viewer from a loaded knowledge base."""
     if warning_handler is not None and kb.build_warnings:
         warning_handler(kb.build_warnings)
+    homepage_macros = load_homepage_macros(
+        kb.paths.root / "homepage_macros.yaml",
+        concept_ids=set(kb.concept_index),
+        module_ids=set(kb.module_index),
+        block_ids=set(kb.content_units),
+        domain_ids={concept.domain for concept in kb.concepts},
+    ) if kb.paths.root is not None else {}
     edge_colour_map = build_edge_colour_map(kb.edge_key)
 
     if kb.modules:
@@ -268,6 +275,7 @@ def generate_viewer_from_kb(
         module_data=kb.module_data(),
         published_layout=published_layout.to_viewer_data(),
         tutorial_data=kb.tutorial_data(),
+        homepage_macros=homepage_macros,
         domain_data=kb.domain_data(),
         figure_data=kb.figure_data(),
         symbol_data=kb.symbols,

@@ -36,7 +36,6 @@ from srkg.config import (
     NODE_LABEL_WIDTH,
     PERSONAL_DATA_DEVICE_STORAGE_KEY,
     PERSONAL_DATA_STORAGE_KEY,
-    SPLASH_DISMISSED_STORAGE_KEY,
     STUDY_PROGRESS_STORAGE_KEY,
     USER_NOTES_STORAGE_KEY,
 )
@@ -89,6 +88,7 @@ def inject_controls(
     domain_data: list[dict[str, object]] | None = None,
     figure_data: dict | None = None,
     symbol_data: tuple[dict[str, str], ...] = (),
+    homepage_macros: dict[str, list[dict[str, object]]] | None = None,
 ) -> str:
     """Inject the viewer shell, assets, and serialized data into PyVis HTML."""
     for marker in ("<head>", "</head>", "<body>", "</body>"):
@@ -99,7 +99,7 @@ def inject_controls(
     # pure startup cost. Keep the small CSS dependency used by PyVis markup.
     html_text = _BOOTSTRAP_JAVASCRIPT.sub("", html_text)
 
-    css = _style_tag(_render_template("viewer.css", _css_replacements()))
+    css = _style_tag(_render_template("viewer.css", _css_replacements()) + _asset_text("viewer_dark.css"))
     product_logo_uri = "data:image/svg+xml;base64," + base64.b64encode(
         _asset_text("favicon.svg").encode("utf-8")
     ).decode("ascii")
@@ -119,6 +119,8 @@ def inject_controls(
         "layout_geometry.js",
         "global_layout.js",
         "graph_camera.js",
+        "graph_palette.js",
+        "svg_dark_paint.js",
         "graph_presentation.js",
         "content_markup.js",
         "symbol_glossary.js",
@@ -166,9 +168,10 @@ def inject_controls(
                     "modules": {},
                 }),
                 "__TUTORIAL_DATA__": _json_for_script(tutorial_data or []),
+                "__HOMEPAGE_MACROS__": _json_for_script(homepage_macros or {}),
                 "__EDGE_KEY__": _json_for_script(edge_key),
                 "__VIEWER_CONFIG__": _json_for_script(
-                    _viewer_runtime_config(google_drive_client_id, domain_data=domain_data)
+                    _viewer_runtime_config(google_drive_client_id, domain_data=domain_data, relations=edge_key)
                 ),
             },
         )
@@ -184,7 +187,8 @@ def inject_controls(
     # Keep encoding inside the browser's initial sniffing window, ahead of the
     # embedded local-file icons (which are much larger than that window).
     html_text = html_text.replace('<meta charset="utf-8">', "", 1)
-    html_text = html_text.replace("<head>", '<head>\n<meta charset="utf-8">\n' + identity, 1)
+    appearance = _script_tag(_asset_text("appearance.js"))
+    html_text = html_text.replace("<head>", '<head>\n<meta charset="utf-8">\n' + appearance + identity, 1)
     head_assets = MATHJAX_ASSET + "\n" + css
     html_text = html_text.replace("</head>", head_assets + "\n</head>")
     html_text = html_text.replace("<body>", "<body>\n" + controls)
@@ -289,11 +293,11 @@ def _css_replacements() -> dict[str, object]:
     }
 
 
-def _viewer_runtime_config(google_drive_client_id: str = "", *, domain_data=None) -> dict[str, object]:
+def _viewer_runtime_config(google_drive_client_id: str = "", *, domain_data=None, relations=()) -> dict[str, object]:
     """Return browser-side constants that are injected with generated data."""
     return {
         "applicationVersion": PRODUCT_VERSION,
-        "tutorialAuthoring": authoring_contract(),
+        "tutorialAuthoring": authoring_contract(relations),
         "domains": domain_data or [],
         "edgeHoverWidth": EDGE_HOVER_WIDTH,
         "nodeLabels": {
@@ -311,7 +315,6 @@ def _viewer_runtime_config(google_drive_client_id: str = "", *, domain_data=None
         },
         "storageKeys": {
             "userNotes": USER_NOTES_STORAGE_KEY,
-            "splashDismissed": SPLASH_DISMISSED_STORAGE_KEY,
             "globalLayout": GLOBAL_LAYOUT_STORAGE_KEY,
             "studyProgress": STUDY_PROGRESS_STORAGE_KEY,
             "contentReadProgress": CONTENT_READ_PROGRESS_STORAGE_KEY,

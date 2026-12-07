@@ -10,6 +10,24 @@ def maths_pilot_output(tmp_path_factory):
     return _prepare_browser_output(root, REPO_ROOT / 'data', 'Maths reading trees', domains=['math'])
 
 
+@pytest.mark.browser
+def test_maths_edge_key_and_custom_context_use_only_declared_relations(maths_pilot_output, playwright_browser):
+    api, browser = playwright_browser
+    expected = {"CONSTRUCTED_FROM", "REQUIRES", "RELATED"}
+    with _open_browser_graph(api, browser, maths_pilot_output) as graph:
+        page = graph.page
+        page.evaluate("kgShowEdgeKey()")
+        assert set(page.locator(".edge-key-relation").all_text_contents()) == expected
+        page.locator("#kg_edge_key_close").click()
+        page.locator("#kg_context_preset_select").select_option("custom")
+        filters = page.locator("#kg_custom_context_rules input[data-relation]")
+        assert set(filters.evaluate_all("inputs => inputs.map(input => input.dataset.relation)")) == expected
+        assert page.evaluate("""() => kgGraphModel.contextPresetTraversals(
+            {preset: 'derivation'}, edgeKey)""") == [
+            {"relation": "CONSTRUCTED_FROM", "direction": "outgoing"},
+        ]
+
+
 def _block(page, id):
     block = page.locator(f'#info_panel > [data-content-block-id="{id}"]')
     block.evaluate('e=>e.open=true')

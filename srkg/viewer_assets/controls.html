@@ -40,6 +40,14 @@
       <button onclick="kgShowEdgeKey()">Edge key</button>
       <button id="kg_features_button" type="button" onclick="kgShowSplash()">Quick start</button>
       <div id="kg_status" role="status"></div>
+      <details id="kg_appearance_section" class="kg-fold">
+        <summary>Appearance</summary>
+        <select id="kg_appearance_select" aria-label="Appearance">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </details>
       <details id="kg_version_history" class="kg-fold">
         <summary>Version history</summary>
         __RELEASE_HISTORY_HTML__
@@ -204,7 +212,11 @@
         </div>
         <h3 id="kg_tutorial_step_title"></h3>
         <div id="kg_tutorial_commentary" class="kg-tutorial-commentary"></div>
-        <p id="kg_tutorial_first_step_guidance" hidden>PhysicsKG operates the viewer for you. You can scroll and zoom Details and open clarifications while reading. Use Next to continue, Explore to take control, and Resume to return to this step. Exit restores your previous view.</p>
+        <p id="kg_tutorial_first_step_guidance" hidden>
+          PhysicsKG operates the viewer for you. Hover or tap to inspect. You can scroll and zoom Details
+          and open clarifications while reading. Use Next to continue, Explore to take control,
+          and Resume to return to this step. Exit restores your previous view.
+        </p>
         <span id="kg_tutorial_target_description" class="kg-visually-hidden"></span>
         <div id="kg_tutorial_error" class="kg-tutorial-error" role="alert" hidden></div>
         <div class="kg-tutorial-actions">

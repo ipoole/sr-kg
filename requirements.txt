@@ -2,5 +2,6 @@ pandas
 networkx
 pyvis
 pytest
+pytest-xdist
 playwright
 PyYAML

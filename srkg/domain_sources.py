@@ -24,6 +24,7 @@ class DomainPackage:
     display_name: str = ""
     initial_selection: str = ""
     palette: tuple[tuple[str, str], ...] = ()
+    shared_edge_types: tuple[str, ...] | None = None
 
 
 def discover_domains(paths, *, domains=None) -> tuple[DomainPackage, ...]:
@@ -56,11 +57,16 @@ def discover_domains(paths, *, domains=None) -> tuple[DomainPackage, ...]:
         except ValueError as exc:
             raise KnowledgeBaseLoadError(f"{manifest_path}: sequence must be an integer") from exc
         package_paths = _paths_from_manifest(manifest_path.parent, manifest)
+        if "edge_key" in manifest.get("files", {}) and package_paths.edge_key is None:
+            raise KnowledgeBaseLoadError(f"{manifest_path}: files.edge_key does not exist")
+        shared = manifest.get("shared_edge_types")
+        if shared is not None and not isinstance(shared, str):
+            raise KnowledgeBaseLoadError(f"{manifest_path}: shared_edge_types must be a space-separated list")
         # Package metadata must stay within its owning directory.
         for role in ("nodes", "edges", "content_blocks", "study_questions", "study_question_options",
                      "references", "reference_links", "graphic_designs", "module_graphic_designs",
                      "modules", "module_members", "module_supports", "module_content_blocks", "layout", "tutorials", "figures", "symbols",
-                     "block_symbols"):
+                     "block_symbols", "edge_key"):
             file = getattr(package_paths, role)
             if file is not None and not file.resolve().is_relative_to(manifest_path.parent.resolve()):
                 raise KnowledgeBaseLoadError(f"{manifest_path}: {role} escapes the owning domain directory")
@@ -68,7 +74,8 @@ def discover_domains(paths, *, domains=None) -> tuple[DomainPackage, ...]:
                                       manifest_path.parent, package_paths, str(manifest.get("graphics", "")),
                                       str(manifest.get("display_name", domain_id.upper())),
                                       str(manifest.get("initial_selection", "")),
-                                      _read_palette(manifest_path.parent, manifest.get("module_palette"))))
+                                      _read_palette(manifest_path.parent, manifest.get("module_palette")),
+                                      tuple(shared.split()) if shared is not None else None))
     if not packages:
         raise KnowledgeBaseLoadError(f"No domain.yaml packages found in {root}")
     ids = [package.id for package in packages]
@@ -157,13 +164,16 @@ def _owned(package, tables):
                 raise KnowledgeBaseLoadError(f"{package.paths.reference_links}: foreign reference source {row.source_id}")
 
 
-def _resolve_targets(package, tables, resolver):
+def _resolve_targets(package, tables, resolver, relation_ids):
     from srkg.data import normalise_edges
     from srkg.table_validation import validate_module_support_rows
     edges = normalise_edges(tables["edges"])
     keep = []
     for index, row in edges.iterrows():
         location = f"{package.paths.edges} row {index + 2}"
+        relation = str(row["relation"]).strip()
+        if relation_ids is not None and relation not in relation_ids:
+            raise KnowledgeBaseLoadError(f"{location}: relation {relation!r} is not declared by domain {package.id}")
         if resolver.available(row["target"], kind="edge", location=location, source=str(row["source"])):
             keep.append(index)
     tables["edges"] = edges.loc[keep].copy()
@@ -194,7 +204,38 @@ def _resolve_targets(package, tables, resolver):
                     resolver.available(call.args[1], target_type="prose", kind="prose-reference", location=location)
 
 
-def collection_tables(packages):
+def _collection_edge_keys(packages, shared_path):
+    from srkg.data import load_edge_key
+
+    shared = load_edge_key(shared_path)
+    resolved, used_shared, local = {}, set(), {}
+    for package in packages:
+        declared = package.shared_edge_types
+        if declared is None:
+            # Existing collections without a declaration retain their shared vocabulary.
+            declared = tuple(shared) if package.paths.edge_key is None else ()
+        unknown = set(declared) - shared.keys()
+        if unknown:
+            raise KnowledgeBaseLoadError(
+                f"{package.root}/domain.yaml: unknown shared edge types: {', '.join(sorted(unknown))}"
+            )
+        owned = load_edge_key(package.paths.edge_key)
+        for relation, definition in owned.items():
+            if relation in shared:
+                raise KnowledgeBaseLoadError(
+                    f"{package.paths.edge_key}: {relation!r} is defined in {shared_path}; declare it in shared_edge_types"
+                )
+            if (domain_namespace(relation, str(package.paths.edge_key)) != package.id
+                    or not re.fullmatch(r"[a-z][a-z0-9_]*\.[A-Za-z][A-Za-z0-9_-]*", relation)):
+                raise KnowledgeBaseLoadError(f"{package.paths.edge_key}: relation {relation!r} must use the {package.id} namespace")
+            local[relation] = definition
+        used_shared.update(declared)
+        legacy = not shared and package.shared_edge_types is None and package.paths.edge_key is None
+        resolved[package.id] = None if legacy else set(declared) | owned.keys()
+    return resolved, {key: value for key, value in shared.items() if key in used_shared} | local
+
+
+def collection_tables(packages, relation_ids):
     """Read owned frames once; bibliography keys remain scoped to each package."""
     package_tables = [(package, read_domain_tables(package)) for package in packages]
     concept_ids = set().union(*(_ids(tables["nodes"], "id") for _, tables in package_tables))
@@ -205,7 +246,7 @@ def collection_tables(packages):
     resolver = ReferenceResolver([package.id for package in packages], concept_ids, module_ids, block_ids)
     for package, tables in package_tables:
         _owned(package, tables)
-        _resolve_targets(package, tables, resolver)
+        _resolve_targets(package, tables, resolver, relation_ids[package.id])
     roles = package_tables[0][1]
     combined = {}
     for role in roles:
@@ -249,12 +290,13 @@ def load_collection(paths, *, domains=None, include_graphics=True):
     from srkg.figures import load_figures
     selected = discover_domains(paths, domains=domains)
     try:
-        tables, scopes, resolver = collection_tables(selected)
+        relation_ids, edge_key = _collection_edge_keys(selected, paths.edge_key)
+        tables, scopes, resolver = collection_tables(selected, relation_ids)
         kb = _assemble_knowledge_base(paths, tables, include_graphics=False,
             reference_scopes=scopes, tutorial_paths=_tutorial_files(paths, selected),
             reference_warnings=resolver.warnings,
             published_layout=_layouts(paths, selected, tables), domain_packages=selected,
-            figures=load_figures(tables.get('figures'), include_svg=include_graphics))
+            figures=load_figures(tables.get('figures'), include_svg=include_graphics), edge_key=edge_key)
         for package in selected:
             if package.initial_selection:
                 kind, separator, target = package.initial_selection.partition(":")

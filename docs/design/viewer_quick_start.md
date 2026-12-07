@@ -14,6 +14,5 @@ editing, exhaustive control semantics and content-status announcements. The
 user guide owns that reference material. See [viewer behaviour](viewer.md) for
 the design model.
 
-Quick Start appears on first use, can be dismissed, and is reopened from the K
-logo or Tools. Preserve its accessible dialog, tutorial launch and dismissal
-behaviour when editing its text.
+Quick Start opens on demand from **Tools → Quick start**. Preserve its
+accessible dialog, tutorial launch and dismissal behaviour when editing its text.

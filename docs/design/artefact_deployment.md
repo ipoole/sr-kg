@@ -9,41 +9,48 @@ Git history is deliberately retained after the [storage assessment](../published
 
 ## Build and publish
 
-Use the project environment and commit/push source before packaging. Build and
-test the viewer locally; GitHub never runs the generator. Retrieve the currently
-successful complete-site package before preparing either channel:
+Use the project environment and commit and push the source. Build and test the
+viewer locally, then run the publication command from the tested source commit:
 
 ```bash
 conda run -n sr-kg python tools/generate_pyvis.py --data-root data --out output/PhysicsKG.html
-# Run the appropriate unit/browser checks against the completed source/build.
-conda run -n sr-kg python tools/publish_site.py current
-conda run -n sr-kg python tools/package_site.py package --previous .deployment/current-site.tar.gz
-conda run -n sr-kg python tools/publish_site.py upload .deployment/site.tar.gz
-# Substitute the tag/checksum printed above; this first request only validates.
-conda run -n sr-kg python tools/publish_site.py request --tag <tag> --sha256 <sha256>
-# Explicit publication:
-conda run -n sr-kg python tools/publish_site.py request --tag <tag> --sha256 <sha256> --deploy
+# Run the appropriate unit and browser checks against the local build.
+conda run --no-capture-output -n sr-kg python tools/publish_site.py publish --channel release --deploy
 ```
 
-Check the Actions result and live `deployment.json` after publication. Upload or
-an accepted workflow request alone does not establish success. A fresh `current`
-command retrieves the deployed archive for the next update. Do not infer the live
-package from the newest uploaded Release; an upload need not have been deployed.
-`--bootstrap` is only for initial setup with no live package, not routine updates.
+The command retrieves the live package, packages the local build, checks the live
+base, uploads the archive and waits for the exact GitHub Actions run. On deployment
+it confirms the live manifest and compares the hashes of changed files, the
+homepage, and both viewer entry points when present. Its final output gives the
+live URL. Public deployments use source that has reached `origin/main`.
+
+Use `--viewer <path>` to select a different locally built HTML file. Use the
+same command without `--deploy` to upload a package and rehearse workflow
+validation. The deployment workflow runs its own validation before publishing.
+
+## Homepage-only update
+
+Merge and push the homepage source, then run:
+
+```bash
+conda run --no-capture-output -n sr-kg python tools/publish_site.py publish --channel homepage --deploy
+```
+
+Homepage mode takes `website/index.html` from the checkout and every other
+file from the currently deployed archive. Use a regular release for changes to
+styles, images or other pages.
 
 ## Hosted preview
 
 Increment the product patch version, add a dated Preview history entry, then
-build/test the desired viewer. See [Preview versions](releases.md#preview-versions).
-Retrieve the current package, then substitute:
+build and test the desired viewer. See [Preview versions](releases.md#preview-versions).
+Commit and push the preview source, then run:
 
 ```bash
-conda run -n sr-kg python tools/package_site.py package --channel preview --previous .deployment/current-site.tar.gz
+conda run --no-capture-output -n sr-kg python tools/publish_site.py publish --channel preview --deploy
 ```
 
-Upload and explicitly deploy using the same commands. The preview is
-`https://physicskg.org/preview/PhysicsKG.html`. Use `--viewer <path>` to package a
-different locally built HTML file. No changes to the generated HTML are made.
+The preview is `https://physicskg.org/preview/PhysicsKG.html`.
 
 The illustrated guide is also previewed at `https://physicskg.org/preview/user-guide.html`,
 with its own styles, branding assets and screenshots. Its Home, atlas and policy links
@@ -89,6 +96,13 @@ Bootstrap, MathJax) and Google Identity Services on demand are unchanged. The de
 `CNAME` stays `physicskg.org`; domain/HTTPS settings remain in GitHub Pages.
 
 ## Local inspection and rollback
+
+The individual `current`, `package`, `upload`, `request`, and `confirm-live`
+commands are available for manual operations. If a publish command stops after
+dispatch, inspect the Actions URL printed by the command. Use `confirm-live`
+with the printed archive path and checksum to confirm an already completed
+deployment. Check the live base before reusing a previously uploaded archive.
+Use `package --bootstrap` for initial setup with no live deployment.
 
 To inspect the assembled website rather than the standalone generated viewer:
 

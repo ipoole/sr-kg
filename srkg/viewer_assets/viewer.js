@@ -5,6 +5,7 @@
       var moduleData = __MODULE_DATA__;
       var publishedLayout = __PUBLISHED_LAYOUT__;
       var tutorialData = __TUTORIAL_DATA__;
+      var homepageMacros = __HOMEPAGE_MACROS__;
       var edgeKey = __EDGE_KEY__;
       var kgViewerConfig = __VIEWER_CONFIG__;
       var kgNodeLabelConfig = kgViewerConfig.nodeLabels || {};
@@ -18,6 +19,16 @@
         FULL: "full",
         CONTEXT: "context"
       });
+      var GraphScopes = {
+        overview: {label: "Overview", includesBackground: true, overview: true},
+        full: {label: "Context + background", includesBackground: true, overview: false},
+        context: {label: "Context only", includesBackground: false, overview: false}
+      };
+
+      function normaliseDisplayScope(scope) {
+        return typeof scope === "string" && Object.prototype.hasOwnProperty.call(GraphScopes, scope)
+          ? scope : DisplayScope.OVERVIEW;
+      }
       var ContextPreset = kgGraphModel.ContextPreset;
       var ContextDepth = kgGraphModel.ContextDepth;
       var createContextRule = kgGraphModel.createContextRule;
@@ -27,9 +38,11 @@
 
       function kgAfterReady() {
         var visAdapter = kgCreateVisNetworkAdapter(network);
+        var graphPalette = kgCreateGraphPalette(document.documentElement.dataset.kgTheme === "dark");
         var allNodes = nodes.get();
         var allEdges = edges.get();
         var graphContainer = document.getElementById("mynetwork");
+        var tutorialInspectionTarget = null;
         var nodeLabelLayer = document.createElement("div");
         var moduleFoldControlLayer = document.createElement("div");
         var nodeTooltip = document.createElement("div");
@@ -67,6 +80,7 @@
         var activeNodeId = null;
         var activeModuleId = null;
         var tutorialSelectedDetails = false;
+        var startupMacroActive = false;
         function defaultViewerState() {
           return {
             contextRule: createContextRule(ContextPreset.DERIVATION, ContextDepth.TWO_HOPS),
@@ -75,11 +89,12 @@
           };
         }
         var viewerState = defaultViewerState();
+        function graphScope() { return GraphScopes[viewerState.displayScope]; }
+        var pendingContextFit = null;
         var layoutEditModeEnabled = false;
 
         // Folded modules are a runtime graph projection; source concepts and edges stay unchanged.
         var foldedModules = {};
-        var preferredFoldedModules = {};
         var moduleFootprintCache = {};
         var conceptFootprintExtentsCache = {};
 
@@ -103,10 +118,10 @@
         var conceptPreviewHideTimer = null;
         var conceptPreviewPinned = false;
         var conceptPreviewAnchor = null;
+        var conceptPreviewInspection = false;
         var transientConceptHighlight = null;
         var transientEdgeSnapshots = {};
         var userNotesStorageKey = kgStorageKeys.userNotes;
-        var splashDismissedStorageKey = kgStorageKeys.splashDismissed;
         var studyProgressStorageKey = kgStorageKeys.studyProgress || "srkg.studyProgress.v1";
         var contentReadProgressStorageKey = kgStorageKeys.contentReadProgress ||
           "srkg.contentReadProgress.v1";
@@ -181,6 +196,10 @@
         readingTrees = kgCreateReadingTrees({
           markup: contentMarkup, shared: sharedExplanations, concepts: conceptData,
           edges: allEdges, relation: edgeRelation, blocks: conceptContentBlocks,
+          traversals: function(rule) { return contextPresetTraversals(rule, edgeKey); },
+          phrase: function(edge) {
+            return edgeRelationPolicyFor(edgeRelation(edge)).tracePhrase || relationshipPhrase(edge);
+          },
           label: conceptTitleText,
           context: function(id, rule) {
             return computeViewerContext({type: "concept", id: id},
@@ -192,25 +211,9 @@
           typeset: function(element) { return typesetInfoPanel({element: element}); },
           clearMath: function(element) { detailsView.clearMathTypesetting(element); },
           onPosition: function() { if (initialGraphProjectionReady) { network.redraw(); } },
-          onSynchronise: async function(id, rule) {
+          onSynchronise: function(id, rule) {
             if (activeNodeId !== id) { return; }
-            resetContextFitInteraction();
-            viewerState.contextRule = createContextRule(rule.preset, rule.depth);
-            viewerState.displayScope = DisplayScope.CONTEXT;
-            updateGraphViewControls();
-            if (viewerState.view === "details") { setViewerView("both"); }
-            renderGraphFromViewerState();
-            expandContextModules();
-
-            updateGraphContextControls();
-            await nextAnimationFrames(2);
-            var reading = readingTrees.snapshot();
-            if (activeNodeId !== id || !reading.synchronised ||
-                viewerState.displayScope !== DisplayScope.CONTEXT ||
-                viewerState.contextRule.preset !== rule.preset ||
-                viewerState.contextRule.depth !== rule.depth) { return; }
-            clearContextFitPriming();
-            fitViewerTarget("context");
+            return showContextInGraph(createContextRule(rule.preset, rule.depth), {readingTree: true});
           }
         });
         window.kgReadingTrees = {snapshot: readingTrees.snapshot};
@@ -403,12 +406,16 @@
         });
         var updateFitApplyButton = contextLayout.updateFitApplyButton;
         var clearContextFitPriming = contextLayout.clearContextFitPriming;
-        var resetContextFitInteraction = contextLayout.resetContextFitInteraction;
+        function resetContextFitInteraction(options) {
+          pendingContextFit = null;
+          contextLayout.resetContextFitInteraction(options);
+        }
         var fitViewerTarget = contextLayout.fitViewerTarget;
 
         var graphPresentation = kgCreateGraphPresentation({
           network: network, nodes: nodes, adapter: visAdapter, concept: getConcept, module: getModule,
           completionMarkers: graphCompletionMarkersSnapshot, expandedOutlines: expandedModuleOutlineSnapshot,
+          palette: function() { return graphPalette; },
           moduleBoundary: function(nodeId) {
             var moduleId = moduleIdFromGraphNodeId(nodeId);
             if (!moduleId) { return null; }
@@ -480,7 +487,7 @@
                 "Fit++ is temporary; drag context nodes to adjust this arrangement.";
             } else if (!layoutEditModeEnabled) {
               message.textContent = "Node dragging is off.";
-            } else if (viewerState.view === "details") {
+            } else if (!graphIsVisible()) {
               message.textContent = "Personal editing is on. Show the graph to move nodes.";
             } else {
               message.textContent = "Moves are saved to your personal layout in this browser.";
@@ -504,7 +511,7 @@
 
         function nodeDraggingEnabled(nodeId) {
           var node = nodes.get(String(nodeId));
-          if (!node || node.hidden || node.isOverviewAnchor || viewerState.view === "details") {
+          if (!node || node.hidden || node.isOverviewAnchor || !graphIsVisible()) {
             return false;
           }
           if (contextLayout.isActive()) {
@@ -711,9 +718,9 @@
           var canvasRect = canvasEl.getBoundingClientRect();
           var layerRect = moduleFoldControlLayer.getBoundingClientRect();
           var expandedOutlines = {};
-          var hideCollapseControls = viewerState.displayScope === DisplayScope.CONTEXT &&
-            viewerSelectionSnapshot().type === "concept";
-          if (!hideCollapseControls) {
+          var showGraph = graphIsVisible();
+          var showCollapse = graphScope().includesBackground || viewerSelectionSnapshot().type !== "concept";
+          if (showGraph && showCollapse) {
             expandedModuleGeometrySnapshot().forEach(function(outline) {
               expandedOutlines[String(outline.moduleId)] = outline;
             });
@@ -736,7 +743,7 @@
                 corner = {x: outline.right, y: outline.top};
               }
             }
-            if (!corner || viewerState.view === "details") {
+            if (!corner || !showGraph) {
               button.style.display = "none";
               return;
             }
@@ -789,6 +796,13 @@
           }, 180);
         }
 
+        function inspectionViewportBottom(inspection) {
+          if (inspection && document.body.classList.contains("kg-tutorial-phone-docked")) {
+            return document.getElementById("kg_workspace").getBoundingClientRect().bottom;
+          }
+          return window.innerHeight;
+        }
+
         function positionNodeTooltip(pointer) {
           if (!nodeTooltip || !pointer || !pointer.DOM) { return; }
           var containerRect = graphContainer.getBoundingClientRect();
@@ -797,13 +811,13 @@
           var y = containerRect.top + pointer.DOM.y + 14;
           var rect = nodeTooltip.getBoundingClientRect();
           var maxX = window.innerWidth - rect.width - margin;
-          var maxY = window.innerHeight - rect.height - margin;
+          var maxY = inspectionViewportBottom(tutorialInspectionTarget !== null) - rect.height - margin;
           nodeTooltip.style.left = Math.max(margin, Math.min(x, maxX)) + "px";
           nodeTooltip.style.top = Math.max(margin, Math.min(y, maxY)) + "px";
         }
 
         function showNodeTooltip(nodeId, pointer) {
-          if (!nodeTooltip || viewerState.view === "details") { return; }
+          if (!nodeTooltip || !graphIsVisible()) { return; }
           var moduleId = moduleIdFromGraphNodeId(nodeId);
           if (moduleId && getModule(moduleId)) {
             replaceTypesetContent(nodeTooltip, moduleTooltipHtml(moduleId));
@@ -822,10 +836,10 @@
           scheduleTooltipTypeset();
         }
 
-        function showEdgeTooltip(edgeId, pointer) {
+        function showEdgeTooltip(edgeId, pointer, inspection) {
           var edge = edges.get(edgeId);
           if (!nodeTooltip || !edgeHoverableInCurrentView(edge)) { return; }
-          hideConceptPreview(true);
+          if (!inspection) { hideConceptPreview(true); }
           replaceTypesetContent(nodeTooltip, edgeTooltipHtml(edge));
           nodeTooltip.style.display = "block";
           positionNodeTooltip(pointer);
@@ -833,6 +847,10 @@
         }
 
         function hideNodeTooltip() {
+          if (tutorialInspectionTarget !== null) {
+            tutorialInspectionTarget = null;
+            graphInspectionSurface.classList.remove("kg-tutorial-inspect-graph");
+          }
           if (tooltipTypesetTimer) {
             clearTimeout(tooltipTypesetTimer);
             tooltipTypesetTimer = null;
@@ -1072,12 +1090,7 @@
         window.kgGraphCompletionMarkersSnapshot = graphCompletionMarkersSnapshot;
         window.kgSetGraphCompletionMarkersEnabled = setGraphCompletionMarkersEnabled;
 
-        function splashDismissed() {
-          return safeLocalStorageGet(splashDismissedStorageKey) === "true";
-        }
-
         function dismissSplash() {
-          safeLocalStorageSet(splashDismissedStorageKey, "true");
           var dialog = document.getElementById("kg_splash_dialog");
           if (!dialog) { return; }
           if (dialog.close) {
@@ -1096,12 +1109,6 @@
             dialog.setAttribute("open", "open");
           }
         };
-
-        function showSplashOnFirstLoad() {
-          if (!splashDismissed()) {
-            window.kgShowSplash();
-          }
-        }
 
         function openScorecardQuestion(questionId) {
           var indexed = studyController.indexedQuestion(questionId);
@@ -1133,7 +1140,7 @@
         }
 
         function canSeedOwnerNote() {
-          return !tutorialSelectedDetails &&
+          return !startupMacroActive && !tutorialSelectedDetails &&
             !(guidedTutorial && guidedTutorial.tutorialPlaybackSnapshot().active) &&
             !(tutorialRecorder && tutorialRecorder.active());
         }
@@ -1305,10 +1312,8 @@
           });
         }
 
-        function detailsAreVisible() {
-          var panel = document.getElementById("info_panel");
-          return Boolean(panel && !panel.classList.contains("kg-hidden"));
-        }
+        function graphIsVisible() { return viewerState.view !== "details"; }
+        function detailsAreVisible() { return viewerState.view !== "graph"; }
 
         function updateSelectedConceptHeader(nodeId) {
           var title = document.getElementById("kg_view_title");
@@ -1353,15 +1358,16 @@
         function updateWorkspaceViewControl() {
           var select = document.getElementById("kg_view_select");
           if (select) { select.value = viewerState.view; }
+          var hideDetails = !detailsAreVisible();
+          document.getElementById("info_panel").classList.toggle("kg-hidden", hideDetails);
+          document.body.classList.toggle("kg-details-hidden", hideDetails);
+          document.body.classList.toggle("kg-graph-hidden", !graphIsVisible());
         }
 
         function setViewerView(value) {
           if (["both", "graph", "details"].indexOf(value) === -1) { value = "both"; }
           var camera = cameraSnapshot();
           viewerState.view = value;
-          document.getElementById("info_panel").classList.toggle("kg-hidden", value === "graph");
-          document.body.classList.toggle("kg-details-hidden", value === "graph");
-          document.body.classList.toggle("kg-graph-hidden", value === "details");
           updateWorkspaceViewControl();
           updateGraphViewControls();
           preserveCameraAfterLayout(camera);
@@ -1490,7 +1496,7 @@
 
         /* Display-scope controls and module actions. */
         function updateModuleActionControls() {
-          var disabled = viewerState.view === "details";
+          var disabled = !graphIsVisible();
           ["kg_modules_collapse_all", "kg_modules_expand_all"].forEach(function(id) {
             var button = document.getElementById(id);
             if (!button) { return; }
@@ -1507,10 +1513,6 @@
             select.value = viewerState.displayScope;
             select.title = "Overview: internal concept edges and module summaries. Context + background: emphasise the selected context. Context only: omit the background.";
           }
-          document.body.classList.toggle(
-            "kg-graph-hidden",
-            viewerState.view === "details"
-          );
           updateModuleActionControls();
           if (network && network.setOptions) {
             network.setOptions({interaction: {
@@ -1539,8 +1541,21 @@
           return (conceptDisplayId(nodeId) + " " + String(concept.label || "")).trim();
         }
 
+        function selectionHash(type, id) {
+          return "#" + type + "-" + encodeURIComponent(String(id));
+        }
+
         function conceptHash(nodeId) {
-          return "#concept-" + encodeURIComponent(String(nodeId));
+          return selectionHash("concept", nodeId);
+        }
+
+        function selectionHistoryEntry(type, id) {
+          var isModule = type === "module";
+          var objectType = isModule ? "module" : "concept";
+          return {
+            state: isModule ? {objectType: objectType, moduleId: id} : {objectType: objectType, nodeId: id},
+            hash: selectionHash(objectType, id)
+          };
         }
 
         function conceptIdFromHash(hash) {
@@ -1551,10 +1566,6 @@
           } catch (e) {
             return null;
           }
-        }
-
-        function moduleHash(moduleId) {
-          return "#module-" + encodeURIComponent(String(moduleId));
         }
 
         function moduleIdFromHash(hash) {
@@ -1604,11 +1615,24 @@
           updateHistoryControls();
         }
 
-        function pushSelectionHistory(state, url) {
+        function pushSelectionHistory(type, id) {
+          var entry = selectionHistoryEntry(type, id);
+          var currentState = window.history.state || {};
+          var currentId = type === "module" ? currentState.moduleId : currentState.nodeId;
+          if (window.location.hash === entry.hash && currentId === id) { return; }
           navigationIndex += 1;
           navigationEnd = navigationIndex;
-          window.history.pushState(navigationHistoryState(state), "", url);
+          window.history.pushState(navigationHistoryState(entry.state), "", selectionNavigationUrl(entry.hash));
           updateHistoryControls();
+        }
+
+        function selectionNavigationUrl(url) {
+          var target = new URL(url, window.location.href);
+          if (target.searchParams.has("macro")) { target.searchParams.delete("macro"); }
+          if (target.searchParams.get("focus") === ContextPreset.DERIVATION) {
+            target.searchParams.delete("focus");
+          }
+          return target;
         }
 
         function navigateSelectionHistory(direction) {
@@ -1617,38 +1641,6 @@
           navigationMoving = true;
           updateHistoryControls();
           window.history.go(direction);
-        }
-
-        function pushConceptHistory(nodeId) {
-          var hash = conceptHash(nodeId);
-          var state = {
-            objectType: "concept",
-            nodeId: String(nodeId)
-          };
-          var currentState = window.history.state || {};
-          if (
-            window.location.hash === hash &&
-            currentState.nodeId === state.nodeId
-          ) {
-            return;
-          }
-          pushSelectionHistory(state, hash);
-        }
-
-        function pushModuleHistory(moduleId) {
-          var hash = moduleHash(moduleId);
-          var state = {
-            objectType: "module",
-            moduleId: String(moduleId)
-          };
-          var currentState = window.history.state || {};
-          if (
-            window.location.hash === hash &&
-            currentState.moduleId === state.moduleId
-          ) {
-            return;
-          }
-          pushSelectionHistory(state, hash);
         }
 
         function browserHistoryShortcutDirection(e) {
@@ -1835,7 +1827,6 @@
             abbreviation: "DF",
             sortOrder: 10,
             backlinkTitle: "Derived from this",
-            derivationTree: true,
             tracePhrase: "derives from"
           },
           REQUIRES: {
@@ -1851,7 +1842,6 @@
             abbreviation: "CF",
             sortOrder: 30,
             backlinkTitle: "Built from this",
-            derivationTree: true,
             tracePhrase: "is constructed from"
           },
           COMPONENT_OF: {
@@ -1889,7 +1879,7 @@
         }
 
         function relationHasDerivationTreeSemantics(relation) {
-          return edgeRelationPolicyFor(relation).derivationTree === true;
+          return kgGraphModel.relationContextRole(relation, edgeKey[relation]) === "derivation";
         }
 
         function conceptGraphicSvg(concept) {
@@ -2320,6 +2310,14 @@
           }
         }
 
+        function ensureModuleFolded(moduleId) {
+          if (selectedModuleIsFolded(moduleId)) {
+            syncFoldedModulePosition(moduleId);
+          } else {
+            foldModule(moduleId);
+          }
+        }
+
         function removeFoldedModuleNode(moduleId) {
           var nodeId = moduleGraphNodeId(moduleId);
           if (nodes.get(nodeId)) {
@@ -2377,13 +2375,10 @@
           }
         }
 
-        function unfoldModule(moduleId, options) {
-          options = options || {};
+        function unfoldModule(moduleId) {
           moduleId = String(moduleId);
           if (!selectedModuleIsFolded(moduleId)) { return; }
-          if (options.restoreMembers !== false) {
-            restoreFoldedModuleMembers(moduleId);
-          }
+          restoreFoldedModuleMembers(moduleId);
           delete foldedModules[moduleId];
           removeFoldedModuleNode(moduleId);
         }
@@ -2463,7 +2458,7 @@
         }
 
         function expandedModuleOutlineSnapshot() {
-          return viewerState.displayScope !== DisplayScope.CONTEXT
+          return graphScope().includesBackground
             ? expandedModuleGeometrySnapshot()
             : [];
         }
@@ -2510,7 +2505,11 @@
               lineHeightFactor: 1.06
             }
           );
-          var visualColor = moduleVisualColor(moduleId);
+          var authoredColour = moduleVisualColor(moduleId);
+          var visualColor = {
+            background: graphPalette.surface(authoredColour.background),
+            border: graphPalette.ink(authoredColour.border)
+          };
           return Object.assign(moduleBoxShape(footprint), {
             id: moduleGraphNodeId(moduleId),
             isModuleNode: true,
@@ -2549,13 +2548,13 @@
               }
             },
             font: {
-              color: "#111827",
+              color: graphPalette.text,
               size: fittedLabel.countSize,
               vadjust: fittedLabel.countOffset,
               face: "Arial",
               multi: "html",
               bold: {
-                color: "#111827",
+                color: graphPalette.text,
                 size: fittedLabel.size,
                 vadjust: fittedLabel.titleOffset,
                 face: "Arial"
@@ -2592,9 +2591,9 @@
           var relations = Object.keys(group.relationCounts).sort(compareRelations);
           var contextEdge = group.contextEdge === true;
           var overviewEdge = group.overviewEdge === true;
-          var colour = contextEdge || overviewEdge
+          var colour = graphPalette.ink(contextEdge || overviewEdge
             ? moduleEdgeColourForRelations(relations)
-            : "#9ca3af";
+            : "#9ca3af");
           var directed = relations.some(function(relation) {
             return relationIsDirected(relation);
           });
@@ -2632,11 +2631,11 @@
                 ? Math.min(3.5, 1.5 + Math.max(0, group.edgeIds.length - 1) * 0.3)
                 : Math.min(3, 1.2 + Math.max(0, group.edgeIds.length - 1) * 0.25),
             font: {
-              color: "#334155",
+              color: graphPalette.dark ? graphPalette.text : "#334155",
               size: 16,
               face: "Arial",
               strokeWidth: 3,
-              strokeColor: "#ffffff"
+              strokeColor: graphPalette.labelHalo
             }
           };
         }
@@ -2666,7 +2665,6 @@
           if (!getModule(moduleId)) { return; }
           resetContextFitInteraction();
           moduleId = String(moduleId);
-          preferredFoldedModules[moduleId] = Boolean(folded);
           if (folded) {
             foldModule(moduleId);
           } else {
@@ -2693,7 +2691,6 @@
           moduleIdsWithMembers().forEach(function(moduleId) {
             var module = getModule(moduleId);
             var folded = Boolean(module && module.default_collapsed);
-            preferredFoldedModules[String(moduleId)] = folded;
             if (folded) {
               foldModule(moduleId);
             }
@@ -2707,14 +2704,7 @@
         function foldAllModules() {
           resetContextFitInteraction();
           var ids = moduleIdsWithMembers();
-          ids.forEach(function(moduleId) {
-            preferredFoldedModules[String(moduleId)] = true;
-            if (selectedModuleIsFolded(moduleId)) {
-              syncFoldedModulePosition(moduleId);
-            } else {
-              foldModule(moduleId);
-            }
-          });
+          ids.forEach(ensureModuleFolded);
           refreshGraphAfterModuleFoldChange();
           if (activeModuleId && getModule(activeModuleId)) {
             showModule(activeModuleId, {preserveSectionContext: true});
@@ -2727,10 +2717,7 @@
         function unfoldAllModules() {
           resetContextFitInteraction();
           var ids = moduleIdsWithMembers();
-          ids.forEach(function(moduleId) {
-            preferredFoldedModules[String(moduleId)] = false;
-            unfoldModule(moduleId);
-          });
+          ids.forEach(unfoldModule);
           refreshGraphAfterModuleFoldChange();
           if (activeModuleId && getModule(activeModuleId)) {
             showModule(activeModuleId, {preserveSectionContext: true});
@@ -3183,7 +3170,7 @@
         function relationshipPhrase(edge) {
           var relation = edgeRelation(edge);
           var policy = edgeRelationPolicyFor(relation);
-          return policy.phrase ||
+          return policy.phrase || (edgeKey[relation] || {}).phrase ||
             (edgeRelationDirected(edge) ? relationDisplayLabel(relation).toLowerCase() : "is related to");
         }
 
@@ -3232,7 +3219,7 @@
           var phrase = relationshipPhrase(edge);
           var colour = relationColour(relation);
           var title = renderTooltipText(relationshipConceptNameText(edge.from)) +
-            ' <span class="kg-tooltip-relation" style="color:' +
+            ' <span class="kg-tooltip-relation" style="--edge-color:' +
             escapeHtml(colour) + '">' + escapeHtml(phrase) + "</span> " +
             renderTooltipText(relationshipConceptNameText(edge.to));
           var html = '<div class="kg-tooltip-title kg-edge-tooltip-title">' + title + "</div>";
@@ -3274,36 +3261,38 @@
           return cut.replace(/[.,;:]*$/, "") + "...";
         }
 
-        function blockPreviewHtml(source, glossaryEntry) {
+        function blockPreviewHtml(source, glossaryEntry, inspection) {
           var block = source.block;
           var ownerTitle = source.ownerType === "module" ? source.owner.title : conceptTitleText(source.ownerId);
           return '<div data-preview-block-id="' + escapeHtml(block.block_id) + '"' +
             (glossaryEntry ? ' data-preview-symbol-id="' + escapeHtml(glossaryEntry.symbol_id) + '"' : '') + '>' +
             '<div class="concept-preview-header"><div class="concept-preview-title">' +
             (glossaryEntry ? escapeHtml(glossaryEntry.name) : renderTooltipText(block.title)) + '</div>' +
-            '<button type="button" class="concept-preview-close" aria-label="Close preview">Close</button></div>' +
+            (inspection ? '' : '<button type="button" class="concept-preview-close" aria-label="Close preview">Close</button>') + '</div>' +
             (glossaryEntry ? '' : '<div class="concept-preview-module">' + renderTooltipText(ownerTitle) +
               ' · ' + escapeHtml(contentBlockKindLabel(block.kind)) + '</div>') +
             (glossaryEntry
               ? symbolGlossary.renderDefinition(glossaryEntry, "concept-preview-excerpt")
               : sharedExplanations.nativeStatement(block.block_id)) +
-            contentMarkup.renderContentUnit({level: "inline", origin: "authored",
+            (inspection ? '' : contentMarkup.renderContentUnit({level: "inline", origin: "authored",
               className: "kg-block-preview-body", title: "Read full block",
-              capabilities: {}, bodyHtml: ""}) +
-            (glossaryEntry ? '' : '<div class="concept-preview-actions"><button type="button" class="concept-preview-go" data-block-id="' +
+              capabilities: {}, bodyHtml: ""})) +
+            (glossaryEntry || inspection ? '' : '<div class="concept-preview-actions"><button type="button" class="concept-preview-go" data-block-id="' +
               escapeHtml(block.block_id) + '">Go to block</button></div>') + '</div>';
         }
 
-        function conceptPreviewHtml(nodeId, blockId) {
+        function conceptPreviewHtml(nodeId, blockId, inspection) {
           var source = blockId && sharedExplanations.source(blockId);
-          if (source) { return blockPreviewHtml(source); }
+          if (source) { return blockPreviewHtml(source, null, inspection); }
           var concept = getConcept(nodeId) || {};
           var owningModuleId = moduleIdForConcept(nodeId);
           var owningModule = owningModuleId ? getModule(owningModuleId) : null;
 
           var html = '<div class="concept-preview-header">';
           html += '<div class="concept-preview-title">' + renderTooltipText(conceptTitleText(nodeId)) + "</div>";
-          html += '<button type="button" class="concept-preview-close" aria-label="Close preview">Close</button>';
+          if (!inspection) {
+            html += '<button type="button" class="concept-preview-close" aria-label="Close preview">Close</button>';
+          }
           html += "</div>";
           if (owningModule) {
             html += '<div class="concept-preview-module">Module - ' +
@@ -3313,10 +3302,10 @@
           if (excerpt) {
             html += '<div class="concept-preview-excerpt">' + renderTooltipText(excerpt) + "</div>";
           }
-          html += '<div class="concept-preview-actions">';
-          html += '<button type="button" class="concept-preview-go" data-concept-id="' +
-            escapeHtml(nodeId) + '">Go to concept</button>';
-          html += "</div>";
+          if (!inspection) {
+            html += '<div class="concept-preview-actions"><button type="button" class="concept-preview-go" data-concept-id="' +
+              escapeHtml(nodeId) + '">Go to concept</button></div>';
+          }
           return html;
         }
 
@@ -3360,7 +3349,7 @@
           if (x + previewRect.width > window.innerWidth - margin) {
             x = window.innerWidth - previewRect.width - margin;
           }
-          if (y + previewRect.height > window.innerHeight - margin) {
+          if (y + previewRect.height > inspectionViewportBottom(conceptPreviewInspection) - margin) {
             y = anchorRect.top - previewRect.height - gap;
           }
           conceptPreview.style.left = Math.max(margin, x) + "px";
@@ -3381,10 +3370,16 @@
             clearTimeout(conceptPreviewTypesetTimer);
             conceptPreviewTypesetTimer = null;
           }
+          if (conceptPreviewInspection) {
+            conceptPreviewAnchor.classList.remove("kg-tutorial-inspect-reference");
+            conceptPreview.inert = false;
+          } else {
+            clearTransientConceptHighlight();
+          }
+          conceptPreviewInspection = false;
           conceptPreviewPinned = false;
           conceptPreviewAnchor = null;
           conceptPreview.classList.remove("concept-preview-pinned");
-          clearTransientConceptHighlight();
           conceptPreview.style.display = "none";
           replaceTypesetContent(conceptPreview, "");
         }
@@ -3407,17 +3402,24 @@
           if (!getConcept(id) && !source) { return; }
 
           cancelConceptPreviewHide();
+          conceptPreviewInspection = Boolean(options.inspection);
+          conceptPreview.inert = conceptPreviewInspection;
           conceptPreviewPinned = Boolean(options.pinned);
           // Following another reference inside the preview replaces this one
           // popup; retain its original, still-connected page anchor.
           if (!conceptPreview.contains(link)) { conceptPreviewAnchor = link; }
           replaceTypesetContent(conceptPreview, glossaryEntry && source
-            ? blockPreviewHtml(source, glossaryEntry) : conceptPreviewHtml(id, blockId));
+            ? blockPreviewHtml(source, glossaryEntry, conceptPreviewInspection)
+            : conceptPreviewHtml(id, blockId, conceptPreviewInspection));
           conceptPreview.classList.toggle("concept-preview-pinned", conceptPreviewPinned);
           conceptPreview.setAttribute("aria-label", glossaryEntry ? glossaryEntry.name :
             source ? "Block preview: " + source.block.title : "Concept preview: " + conceptTitleText(id));
           positionConceptPreview(conceptPreviewAnchor);
-          applyTransientConceptHighlight(source ? source.ownerId : id);
+          if (conceptPreviewInspection) {
+            link.classList.add("kg-tutorial-inspect-reference");
+          } else {
+            applyTransientConceptHighlight(source ? source.ownerId : id);
+          }
           if (conceptPreviewPinned) {
             conceptPreview.querySelector(".concept-preview-close").focus({preventScroll: true});
           }
@@ -3668,31 +3670,14 @@
           return keep;
         }
 
-        function setEdgeHidden(edge, hidden) {
-          // In Full graph, the active context's relation set is a global edge
-          // filter. Direction and depth only determine the coloured context
-          // reached from a selection.
-          var fullGraph = viewerState.displayScope !== DisplayScope.CONTEXT;
-          hidden = hidden || (fullGraph &&
-            !fullGraphRelationKeep(viewerState.contextRule)[edgeRelation(edge)]);
+        function setEdgeHidden(edge, hidden, hoverable) {
           edge.hidden = hidden;
-          if (hidden) {
+          if (hidden || hoverable === false) {
             edge.title = "";
             edge.kgHoverable = false;
           } else if (originalEdges[edge.id] && originalEdges[edge.id].title !== undefined) {
             edge.title = originalEdges[edge.id].title;
             edge.kgHoverable = true;
-          }
-          return edge;
-        }
-
-        function setEdgeTooltipEnabled(edge, enabled) {
-          if (enabled && originalEdges[edge.id] && originalEdges[edge.id].title !== undefined) {
-            edge.title = originalEdges[edge.id].title;
-            edge.kgHoverable = true;
-          } else if (!enabled) {
-            edge.title = "";
-            edge.kgHoverable = false;
           }
           return edge;
         }
@@ -3809,7 +3794,7 @@
         }
 
         function applyTransientConceptHighlight(nodeId) {
-          if (viewerState.view === "details") { return; }
+          if (!graphIsVisible()) { return; }
           clearTransientConceptHighlight();
           nodeId = String(nodeId);
           if (!visibleGraphNode(nodeId)) {
@@ -3837,9 +3822,9 @@
             edges.update(Object.assign({}, edge, {
               width: Math.max(currentWidth, edgeHoverWidth),
               color: Object.assign({}, edge.color || {}, {
-                color: "#174ea6",
-                highlight: "#174ea6",
-                hover: "#174ea6",
+                color: graphPalette.accent,
+                highlight: graphPalette.accent,
+                hover: graphPalette.accent,
                 opacity: 1.0
               })
             }));
@@ -3860,7 +3845,8 @@
           relation = String(relation || "");
           var policy = edgeRelationPolicyFor(relation);
           if (policy.label) { return policy.label; }
-          return contentBlockKindLabel(relation.toLowerCase());
+          return (edgeKey[relation] || {}).label ||
+            contentBlockKindLabel(relation.slice(relation.indexOf(".") + 1).toLowerCase());
         }
 
         function relationSortOrder(relation) {
@@ -3925,9 +3911,9 @@
           }, compact);
         }
 
-        function updateGraphContextControls() {
+        function updateGraphContextControls(context) {
           var selection = viewerSelectionSnapshot();
-          var context = computeViewerContext(selection, viewerState.contextRule);
+          context = context || computeViewerContext(selection, viewerState.contextRule);
           var presetSelect = document.getElementById("kg_context_preset_select");
           var depthSelect = document.getElementById("kg_context_depth_select");
           var summary = document.getElementById("kg_context_summary");
@@ -3983,16 +3969,13 @@
           graphSelection.textContent = selectionLabel;
           graphSelection.title = "Open details for " + selectionLabel;
           graphSelection.setAttribute("aria-label", graphSelection.title);
-          var scopeLabel = viewerState.displayScope === DisplayScope.CONTEXT
-            ? "Context only"
-            : viewerState.displayScope === DisplayScope.OVERVIEW ? "Overview" : "Context + background";
           summary.setAttribute("data-selection-type", selection.type);
           summary.setAttribute("data-context-preset", viewerState.contextRule.preset);
           summary.setAttribute("data-context-depth", viewerState.contextRule.depth);
           summary.setAttribute("data-display-scope", viewerState.displayScope);
           var fullSummary = selectionLabel + " · " +
             contextPresetLabel(viewerState.contextRule.preset) + " · " +
-            contextDepthLabel(viewerState.contextRule.depth) + " · " + scopeLabel +
+            contextDepthLabel(viewerState.contextRule.depth) + " · " + graphScope().label +
             " — " + String(context.nodeIds.length) + " context concept" +
             (context.nodeIds.length === 1 ? "" : "s") + ", " +
             String(context.edgeIds.length) + " context edge" +
@@ -4015,28 +3998,40 @@
           renderGraphFromViewerState();
         }
 
-        async function showRelationshipSectionInGraph(preset, fullTree) {
+        function showRelationshipSectionInGraph(preset, fullTree) {
           readingTrees.detach();
-          var selected = JSON.stringify(viewerSelectionSnapshot());
-          resetContextFitInteraction();
-          viewerState.contextRule = createContextRule(
-            preset,
-            fullTree ? ContextDepth.TRANSITIVE : ContextDepth.ONE_HOP
-          );
-          if (viewerState.view === "details") { setViewerView("both"); }
-          renderGraphFromViewerState();
+          return showContextInGraph(createContextRule(
+            preset, fullTree ? ContextDepth.TRANSITIVE : ContextDepth.ONE_HOP
+          ));
+        }
 
-          updateGraphContextControls();
+        async function showContextInGraph(rule, options) {
+          resetContextFitInteraction();
+          viewerState.contextRule = rule;
+          var fromReadingTree = Boolean(options && options.readingTree);
+          var context = computeViewerContext(viewerSelectionSnapshot(), rule);
+          if (fromReadingTree) {
+            viewerState.displayScope = DisplayScope.CONTEXT;
+            unfoldContextModules(context.nodeIds);
+            updateGraphViewControls();
+          }
+          if (!graphIsVisible()) { setViewerView("both"); }
+          renderGraphFromViewerState(context);
+
+          // Selection, folding and context changes invalidate this fit via
+          // resetContextFitInteraction while the relevant panes settle.
+          var pending = pendingContextFit = {};
           await nextAnimationFrames(2);
-          if (selected !== JSON.stringify(viewerSelectionSnapshot()) ||
-              viewerState.contextRule.preset !== preset || viewerState.view === "details") { return; }
+          if (pendingContextFit !== pending) { return; }
+          pendingContextFit = null;
+          if (!graphIsVisible() || (fromReadingTree && !readingTrees.snapshot().synchronised)) { return; }
           clearContextFitPriming();
           fitViewerTarget("context");
         }
 
         function setViewerDisplayScope(scope) {
           resetContextFitInteraction();
-          viewerState.displayScope = [DisplayScope.OVERVIEW, DisplayScope.FULL, DisplayScope.CONTEXT].indexOf(scope) !== -1 ? scope : DisplayScope.OVERVIEW;
+          viewerState.displayScope = normaliseDisplayScope(scope);
           updateGraphViewControls();
           renderGraphFromViewerState();
         }
@@ -4212,7 +4207,7 @@
           var relation = edgeRelation(edge);
           var phrase = relationshipPhrase(edge);
           return renderTooltipText(relationshipConceptText(edge.from)) +
-            ' <span class="kg-tooltip-relation" style="color:' +
+            ' <span class="kg-tooltip-relation" style="--edge-color:' +
             escapeHtml(relationColour(relation)) + '">' + escapeHtml(phrase) + "</span> " +
             renderTooltipText(relationshipConceptText(edge.to)) + ".";
         }
@@ -4224,7 +4219,7 @@
           return '<div class="edge-detail-statement" aria-label="' +
             escapeHtml(sentence) + '">' +
             relationshipConceptHtml(edge.from) +
-            ' <span class="edge-detail-phrase" style="color:' +
+            ' <span class="edge-detail-phrase" style="--edge-color:' +
             escapeHtml(relationColour(relation)) + '">' + escapeHtml(phrase) + "</span> " +
             relationshipConceptHtml(edge.to) +
             ".</div>";
@@ -4774,7 +4769,7 @@
             var item = edgeKey[relation] || {};
             var colour = item.colour || "#999999";
             html += "<tr>" +
-              '<td><strong class="edge-key-relation" style="color:' + escapeHtml(colour) + '">' +
+              '<td><strong class="edge-key-relation" style="--edge-color:' + escapeHtml(colour) + '">' +
               escapeHtml(relation) + "</strong></td>" +
               "<td>" + (item.directed ? "directed" : "undirected") + "</td>" +
               "<td>" + escapeHtml(item.meaning || "") + "</td>" +
@@ -4873,6 +4868,13 @@
           schedulePanelContentRefresh();
         }
 
+        function displayScopeForSelection(type, preserveGraphMode) {
+          // Selecting a concept from the overview reveals its context. Home
+          // and restored checkpoints can explicitly retain the overview.
+          return type === "concept" && graphScope().overview && !preserveGraphMode
+            ? DisplayScope.FULL : viewerState.displayScope;
+        }
+
         function selectViewerObject(type, id, statusPrefix, options) {
           options = options || {};
           type = type === "module" ? "module" : "concept";
@@ -4881,12 +4883,12 @@
             return;
           }
 
-          var showConceptContext = type === "concept" &&
-            viewerState.displayScope === DisplayScope.OVERVIEW && !options.preserveGraphMode;
-          if (showConceptContext) { viewerState.displayScope = DisplayScope.FULL; }
+          var scope = displayScopeForSelection(type, options.preserveGraphMode);
+          var scopeChanged = scope !== viewerState.displayScope;
+          viewerState.displayScope = scope;
           var changed = activeNodeId !== (type === "concept" ? id : null) ||
             activeModuleId !== (type === "module" ? id : null);
-          if (changed || showConceptContext) { readingTrees.detach(); resetContextFitInteraction(); }
+          if (changed || scopeChanged) { readingTrees.detach(); resetContextFitInteraction(); }
           closeInspection();
           clearTransientConceptHighlight({skipEdgeRestore: true});
           restoreHoveredEdge();
@@ -4901,7 +4903,7 @@
           updateSelectedConceptHeader(activeNodeId);
           setActiveConceptItem(activeNodeId);
           setActiveModuleItem(activeModuleId);
-          if (showConceptContext) { updateGraphViewControls(); }
+          if (scopeChanged) { updateGraphViewControls(); }
           renderGraphFromViewerState();
 
           if (type === "concept") {
@@ -4909,15 +4911,10 @@
               searchQuery: options.searchQuery,
               scrollToSearchMatch: options.scrollToSearchMatch
             });
-            if (!options.skipHistory) {
-              pushConceptHistory(id);
-            }
           } else {
             showModule(id);
-            if (!options.skipHistory) {
-              pushModuleHistory(id);
-            }
           }
+          if (!options.skipHistory) { pushSelectionHistory(type, id); }
           revealViewerSelection();
 
           if (statusPrefix === "Selected") {
@@ -4956,7 +4953,7 @@
             '[data-content-block-id="' + cssAttributeValueEscape(blockId) + '"]'
           );
           if (!target) { throw new Error("Unknown or unavailable details block: " + blockId); }
-          if (!detailsAreVisible()) { setViewerView(viewerState.view === "graph" ? "both" : viewerState.view); }
+          if (!detailsAreVisible()) { setViewerView("both"); }
           var scrollTarget = target;
           if (firstClarification === true) {
             var clarification = target.querySelector("details.optional-detail");
@@ -4972,16 +4969,20 @@
 
         function expandContextModules() {
           resetContextFitInteraction();
-          var contextIds = lastGraphRender ? lastGraphRender.contextNodeIds : [];
+          if (lastGraphRender && unfoldContextModules(lastGraphRender.contextNodeIds)) {
+            refreshGraphAfterModuleFoldChange();
+          }
+        }
+
+        function unfoldContextModules(contextIds) {
           var changed = false;
           contextIds.forEach(function(conceptId) {
             var moduleId = moduleIdForConcept(conceptId);
             if (!moduleId || !selectedModuleIsFolded(moduleId)) { return; }
-            preferredFoldedModules[String(moduleId)] = false;
             unfoldModule(moduleId);
             changed = true;
           });
-          if (changed) { refreshGraphAfterModuleFoldChange(); }
+          return changed;
         }
 
         var tutorialDetailsRelationships = {
@@ -5016,7 +5017,7 @@
           if (!target) {
             throw new Error("Unknown or unavailable Details relationship: " + sectionName);
           }
-          if (!detailsAreVisible()) { setViewerView(viewerState.view === "graph" ? "both" : viewerState.view); }
+          if (!detailsAreVisible()) { setViewerView("both"); }
           target.open = open !== false;
           if (target.id) { setActiveConceptSection(target.id); }
           scrollInfoPanelTargetBelowStickyToc(target, {immediate: true});
@@ -5088,8 +5089,8 @@
                 throw new Error("Select requires a concept: or module: target");
               }
               var selectionOptions = Object.assign({}, options.selectionOptions || {});
-              if (options.origin === "tutorial") {
-                selectionOptions.origin = "tutorial";
+              if (options.origin === "tutorial" || options.origin === "macro") {
+                selectionOptions.origin = options.origin;
                 selectionOptions.skipHistory = true;
               }
               selectViewerObject(type, id, options.statusPrefix || null, selectionOptions);
@@ -5157,13 +5158,13 @@
             } else if (name === "open-study-questions") {
               var questions = document.querySelector("#info_panel .study-questions");
               if (!questions) { throw new Error("Study Questions are unavailable"); }
-              if (!detailsAreVisible()) { setViewerView(viewerState.view === "graph" ? "both" : viewerState.view); }
+              if (!detailsAreVisible()) { setViewerView("both"); }
               questions.open = command.open !== false;
               scrollInfoPanelTargetBelowStickyToc(questions, {immediate: true});
             } else if (name === "open-details-graphic") {
               var graphic = document.querySelector("#info_panel > .content-block-graphic, #info_panel > .concept-figure");
               if (!graphic) { throw new Error("Details graphic is unavailable"); }
-              if (!detailsAreVisible()) { setViewerView(viewerState.view === "graph" ? "both" : viewerState.view); }
+              if (!detailsAreVisible()) { setViewerView("both"); }
               graphic.open = command.open !== false;
               scrollInfoPanelTargetBelowStickyToc(graphic, {immediate: true});
             } else if (name === "open-details-relationship") {
@@ -5326,13 +5327,8 @@
           resetContextFitInteraction();
           moduleIdsWithMembers().forEach(function(moduleId) {
             var folded = representations && representations[moduleId] === "folded";
-            preferredFoldedModules[String(moduleId)] = folded;
             if (folded) {
-              if (selectedModuleIsFolded(moduleId)) {
-                syncFoldedModulePosition(moduleId);
-              } else {
-                foldModule(moduleId);
-              }
+              ensureModuleFolded(moduleId);
             } else {
               unfoldModule(moduleId);
             }
@@ -5352,13 +5348,7 @@
             snapshot.contextRule && snapshot.contextRule.depth,
             snapshot.contextRule && snapshot.contextRule.customTraversals
           );
-          viewerState.displayScope = [
-            DisplayScope.OVERVIEW,
-            DisplayScope.FULL,
-            DisplayScope.CONTEXT
-          ].indexOf(snapshot.displayScope) === -1
-            ? DisplayScope.OVERVIEW
-            : snapshot.displayScope;
+          viewerState.displayScope = normaliseDisplayScope(snapshot.displayScope);
           restoreTutorialModuleRepresentations(snapshot.moduleRepresentation || {});
 
           readingTrees.restore(snapshot.reading);
@@ -5435,15 +5425,22 @@
 
         async function replayTutorialCommands(baseline, commands) {
           await restoreTutorialPresentation(baseline);
+          await replayPresentationCommands(commands, "tutorial");
+          return captureTutorialPresentation();
+        }
+
+        async function replayPresentationCommands(commands, origin) {
           for (var index = 0; index < (commands || []).length; index += 1) {
             var previousView = viewerState.view;
-            await executeViewerCommand(commands[index], {origin: "tutorial", replaying: true});
+            if (origin === "macro" && commands[index].command === "fit") {
+              await nextAnimationFrames(2);
+            }
+            await executeViewerCommand(commands[index], {origin: origin, replaying: true});
             if (viewerState.view !== previousView) {
               // Let the canvas resize before the next command reads its geometry.
               await nextAnimationFrames(2);
             }
           }
-          return captureTutorialPresentation();
         }
 
         window.kgCaptureTutorialPresentation = captureTutorialPresentation;
@@ -5510,6 +5507,11 @@
           routes: tutorialData, targets: tutorialTargets, execute: executeViewerCommand,
           presentation: {capture: captureTutorialPresentation, restore: restoreTutorialPresentation, replay: replayTutorialCommands},
           settle: nextAnimationFrames, hover: {hide: hideNodeTooltip, restore: restoreHoveredEdge},
+          inspection: {
+            authoredHoverVisible: function() { return nodeTooltip.style.display === "block" && tutorialInspectionTarget === null; },
+            clearReference: clearTutorialReferenceInspection,
+            tap: inspectTutorialTap
+          },
           workspace: {dismissSplash: dismissSplash, setControlsVisible: setControlsVisible,
             refreshReadControls: updateContentReadCompletionIndicators},
           camera: graphCamera, details: detailsView, markup: contentMarkup
@@ -5700,12 +5702,15 @@
           viewerState.contextRule = startingState.contextRule;
           viewerState.displayScope = startingState.displayScope;
           applyWorkspaceSplit(50); setViewerView(startingState.view);
-          moduleIdsWithMembers().forEach(function(moduleId) {
-            unfoldModule(moduleId);
-            preferredFoldedModules[String(moduleId)] = Boolean(getModule(moduleId).default_collapsed);
-          });
+          moduleIdsWithMembers().forEach(unfoldModule);
           applyDefaultModuleFoldState();
           selectDefaultViewerObject(origin); initialiseSelectionHistory();
+          if (origin === "user") {
+            var url = selectionNavigationUrl(window.location.href);
+            if (url.href !== window.location.href) {
+              window.history.replaceState(window.history.state, "", url);
+            }
+          }
           var homeSelection = JSON.stringify(viewerSelectionSnapshot());
 
           await nextAnimationFrames(2);
@@ -5727,11 +5732,8 @@
           var selection = defaultViewerSelection();
           if (!selection) { return; }
           selectViewerObject(selection.type, selection.id, null, {skipHistory: true, preserveGraphMode: true, origin: origin});
-          var state = selection.type === "module"
-            ? {objectType: "module", moduleId: selection.id}
-            : {objectType: "concept", nodeId: selection.id};
-          window.history.replaceState(navigationHistoryState(state), "",
-            selection.type === "module" ? moduleHash(selection.id) : conceptHash(selection.id));
+          var entry = selectionHistoryEntry(selection.type, selection.id);
+          window.history.replaceState(navigationHistoryState(entry.state), "", entry.hash);
         }
 
         function focusModule(moduleId, statusPrefix, options) {
@@ -5779,33 +5781,33 @@
 
         var lastGraphRender = null;
 
-        function renderGraphFromViewerState() {
+        function renderGraphFromViewerState(context) {
           clearProjectedModuleEdges();
           var anchorIds = nodes.get().filter(function(node) {
             return node.isOverviewAnchor;
           }).map(function(node) { return node.id; });
           if (anchorIds.length) { nodes.remove(anchorIds); }
           var selection = viewerSelectionSnapshot();
-          var scope = viewerState.displayScope;
-          var context = computeViewerContext(selection, viewerState.contextRule);
+          var scope = graphScope();
+          context = context || computeViewerContext(selection, viewerState.contextRule);
           var included = {};
-          if (scope !== DisplayScope.CONTEXT) {
-            Object.keys(originalNodes).forEach(function(id) { included[String(id)] = true; });
-          } else {
-            context.nodeIds.forEach(function(id) { included[String(id)] = true; });
-          }
+          var includedIds = scope.includesBackground ? Object.keys(originalNodes) : context.nodeIds;
+          includedIds.forEach(function(id) { included[String(id)] = true; });
+          // In both whole-map modes, the context's relation set also filters
+          // edges outside the context. Depth and direction still govern traversal.
+          var allowedRelations = scope.includesBackground ? fullGraphRelationKeep(viewerState.contextRule) : null;
 
           nodes.update(allNodes.map(function(node) {
             var rendered = baseNodeForRender(node.id);
             var id = String(node.id);
             var inContext = context.keep[id] === true;
-            var overview = scope === DisplayScope.OVERVIEW;
+            var foreground = inContext || scope.overview;
             rendered.hidden = !included[id];
-            rendered.opacity = inContext || overview ? 1.0 : 0.34;
+            rendered.opacity = foreground ? 1.0 : 0.34;
             rendered.font = Object.assign({}, rendered.font || {}, {
-              color: inContext || overview ? "#111111" : "#8a94a3"
+              color: foreground ? "#111111" : "#8a94a3"
             });
-            if (!inContext && !overview) {
+            if (!foreground) {
               rendered.visualColor = {background: "#f2f2f2", border: "#c7cdd4"};
             }
             return applyCollisionNodeStyle(rendered);
@@ -5813,45 +5815,47 @@
 
           edges.update(allEdges.map(function(edge) {
             var rendered = Object.assign({}, originalEdges[edge.id]);
+            if (graphPalette.dark) {
+              var authored = rendered.color || {};
+              rendered.color = Object.assign({}, authored, {
+                color: graphPalette.ink(authored.color),
+                highlight: graphPalette.ink(authored.highlight || authored.color),
+                hover: graphPalette.ink(authored.hover || authored.color)
+              });
+            }
             var inContext = context.edgeKeep[String(edge.id)] === true;
             var endpointsIncluded = included[String(edge.from)] && included[String(edge.to)];
-            var overview = scope === DisplayScope.OVERVIEW;
-            rendered.kgContextEdge = inContext && !overview;
-            rendered.kgOverviewEdge = overview;
-            if (!endpointsIncluded) {
+            rendered.kgContextEdge = inContext && !scope.overview;
+            rendered.kgOverviewEdge = scope.overview;
+            if (!endpointsIncluded || (!scope.includesBackground && !inContext)) {
               return setEdgeHidden(rendered, true);
             }
-            if (inContext && !overview) {
+            var foreground = scope.overview || inContext;
+            if (scope.overview) {
+              rendered.color = Object.assign({}, rendered.color || {}, {opacity: 0.78});
+              rendered.width = Math.max(Number(rendered.width) || 0, 1.5);
+            } else if (inContext) {
               rendered.color = Object.assign({}, rendered.color || {}, {opacity: 0.95});
               rendered.width = Math.max(Number(rendered.width) || 0, 3.0);
-              return setEdgeHidden(rendered, false);
-            }
-            if (scope !== DisplayScope.CONTEXT) {
-              if (overview) {
-                rendered.color = Object.assign({}, rendered.color || {}, {opacity: 0.78});
-                rendered.width = Math.max(Number(rendered.width) || 0, 1.5);
-                return setEdgeHidden(rendered, false);
-              }
+            } else {
+              var backgroundEdge = graphPalette.dark ? "#91a3b7" : "#aeb5bf";
               rendered.color = {
-                color: "#aeb5bf",
-                highlight: "#aeb5bf",
-                hover: "#aeb5bf",
-                opacity: 0.16
+                color: backgroundEdge,
+                highlight: backgroundEdge,
+                hover: backgroundEdge,
+                opacity: graphPalette.dark ? 0.24 : 0.16
               };
               rendered.width = 0.5;
-              rendered = setEdgeHidden(rendered, false);
-              return setEdgeTooltipEnabled(rendered, false);
             }
-            return setEdgeHidden(rendered, true);
+            var filteredOut = Boolean(allowedRelations && !allowedRelations[edgeRelation(edge)]);
+            return setEdgeHidden(rendered, filteredOut, foreground);
           }));
 
-          var fitIds = applyFoldedModuleOverlay(Object.keys(included), {
-            compact: scope === DisplayScope.CONTEXT
-          });
+          var fitIds = applyFoldedModuleOverlay(Object.keys(included), scope);
 
           // Cross-module edges pass below expanded module backgrounds. Within-
           // module edges remain in the normal foreground pass in both map modes.
-          visAdapter.setLayeredEdges(scope === DisplayScope.CONTEXT ? [] : edges.get().filter(function(edge) {
+          visAdapter.setLayeredEdges(!scope.includesBackground ? [] : edges.get().filter(function(edge) {
             if (!visibleGraphEdge(edge)) { return false; }
             var fromModule = moduleIdFromGraphNodeId(edge.from) || moduleIdForConcept(edge.from);
             var toModule = moduleIdFromGraphNodeId(edge.to) || moduleIdForConcept(edge.to);
@@ -5882,7 +5886,7 @@
 
           lastGraphRender = {
             selection: selection,
-            scope: scope,
+            scope: viewerState.displayScope,
             contextNodeIds: context.nodeIds.slice(),
             contextEdgeIds: context.edgeIds.slice(),
             includedNodeIds: Object.keys(included).sort(),
@@ -5890,7 +5894,7 @@
           };
           updateNodeDragLocks();
           updateNodeLabelPositions();
-          updateGraphContextControls();
+          updateGraphContextControls(context);
           return lastGraphRender;
         }
 
@@ -5898,11 +5902,9 @@
           return lastGraphRender ? JSON.parse(JSON.stringify(lastGraphRender)) : null;
         };
 
-        function applyFoldedModuleOverlay(baseVisibleIds, options) {
-          options = options || {};
-          var compact = options.compact === true;
+        function applyFoldedModuleOverlay(baseVisibleIds, scope) {
           var foldedIds = foldedModuleIdList();
-          if (foldedIds.length === 0 && viewerState.displayScope !== DisplayScope.OVERVIEW) {
+          if (foldedIds.length === 0 && !scope.overview) {
             return baseVisibleIds.slice();
           }
 
@@ -5925,7 +5927,7 @@
 
           foldedIds.forEach(function(moduleId) {
             var memberIds = moduleMemberIds(getModule(moduleId));
-            var represented = !compact || activeModuleId === moduleId;
+            var represented = scope.includesBackground || activeModuleId === moduleId;
             syncFoldedModulePosition(moduleId);
             memberIds.forEach(function(id) {
               hiddenMembers[String(id)] = true;
@@ -5969,7 +5971,7 @@
           // Expanded modules use transparent, non-interactive boxes only as
           // boundary endpoints. They never replace member concepts or enter fitIds.
           var moduleEndpointMembers = Object.assign({}, hiddenMembers);
-          if (viewerState.displayScope === DisplayScope.OVERVIEW) {
+          if (scope.overview) {
             moduleIdsWithMembers().forEach(function(moduleId) {
               moduleMemberIds(getModule(moduleId)).forEach(function(id) {
                 moduleEndpointMembers[String(id)] = true;
@@ -5991,7 +5993,7 @@
           }
           var moduleEdges = projectedModuleEdges(moduleEndpointMembers);
           edges.update(allEdges.filter(function(e) {
-            var crossesModules = viewerState.displayScope === DisplayScope.OVERVIEW &&
+            var crossesModules = scope.overview &&
               moduleIdForConcept(e.from) !== moduleIdForConcept(e.to);
             return crossesModules || hiddenMembers[String(e.from)] || hiddenMembers[String(e.to)];
           }).map(function(e) {
@@ -6118,7 +6120,7 @@
         network.on("beforeDrawing", function(ctx) {
           expandedModulesForFrame = expandedModuleOutlineSnapshot();
           updateRenderedEdgeWidths();
-          if (viewerState.displayScope !== DisplayScope.CONTEXT) {
+          if (graphScope().includesBackground) {
             visAdapter.drawLayeredEdges(ctx, graphPresentation.clipModuleEdgeEndpoints);
             graphPresentation.drawExpandedModuleBackgrounds(ctx, expandedModulesForFrame);
           }
@@ -6155,14 +6157,72 @@
         });
 
         var graphCanvas = visAdapter.canvasElement();
+        var graphInspectionSurface = document.getElementById("kg_graph_surface");
         var lockedDragProbe = null;
         var lockedLayoutNoticeShown = false;
-        function graphNodeAtPointerEvent(e) {
-          if (!network.getNodeAt || viewerState.view === "details") { return null; }
-          var surface = graphCanvas || graphContainer;
-          var rect = surface.getBoundingClientRect();
-          return network.getNodeAt({x: e.clientX - rect.left, y: e.clientY - rect.top});
+        function pointerOffset(event, element) {
+          var rect = element.getBoundingClientRect();
+          return {x: event.clientX - rect.left, y: event.clientY - rect.top};
         }
+        function graphNodeAtPointerEvent(e) {
+          if (!network.getNodeAt || !graphIsVisible()) { return null; }
+          return network.getNodeAt(pointerOffset(e, graphCanvas || graphContainer));
+        }
+        // The surface receives pointer motion while the locked canvas receives no input.
+        function clearTutorialGraphInspection() {
+          if (tutorialInspectionTarget !== null) { hideNodeTooltip(); }
+        }
+        function inspectTutorialGraph(e, toggle) {
+          var point = pointerOffset(e, graphCanvas || graphContainer);
+          var nodeId = network.getNodeAt(point);
+          var nodeInspectable = nodeId != null && visibleGraphNode(nodeId) &&
+            (getConcept(nodeId) || getModule(moduleIdFromGraphNodeId(nodeId)));
+          var edgeId = nodeId == null ? network.getEdgeAt(point) : null;
+          var edgeInspectable = edgeId != null && edgeHoverableInCurrentView(edges.get(edgeId));
+          if (!nodeInspectable && !edgeInspectable) {
+            clearTutorialGraphInspection();
+            return;
+          }
+          var target = nodeInspectable ? "node:" + nodeId : "edge:" + edgeId;
+          var pointer = {DOM: pointerOffset(e, graphContainer)};
+          if (tutorialInspectionTarget === target) {
+            if (toggle) { clearTutorialGraphInspection(); }
+            else { positionNodeTooltip(pointer); }
+            return;
+          }
+          tutorialInspectionTarget = target;
+          graphInspectionSurface.classList.add("kg-tutorial-inspect-graph");
+          if (nodeInspectable) { showNodeTooltip(nodeId, pointer); }
+          else { showEdgeTooltip(edgeId, pointer, true); }
+        }
+        function clearTutorialReferenceInspection() {
+          if (conceptPreviewInspection) { hideConceptPreview(true); }
+        }
+        function inspectTutorialTap(event, target, link) {
+          if (target === graphInspectionSurface && viewerState.view !== "details") {
+            clearTutorialReferenceInspection();
+            inspectTutorialGraph(event, true);
+            return;
+          }
+          clearTutorialGraphInspection();
+          if (link && !(conceptPreviewInspection && conceptPreviewAnchor === link)) {
+            showConceptPreview(link, {inspection: true});
+          } else {
+            clearTutorialReferenceInspection();
+          }
+        }
+        graphInspectionSurface.addEventListener("pointermove", function(e) {
+          if (e.pointerType !== "mouse") { return; }
+          if (e.target !== graphInspectionSurface || e.buttons ||
+              !graphIsVisible() || !guidedTutorial.canInspect()) {
+            clearTutorialGraphInspection();
+            return;
+          }
+          inspectTutorialGraph(e, false);
+        });
+        graphInspectionSurface.addEventListener("pointerleave", function(e) {
+          if (e.pointerType === "mouse") { clearTutorialGraphInspection(); }
+        });
         (graphCanvas || graphContainer).addEventListener("pointerdown", function(e) {
           var nodeId = graphNodeAtPointerEvent(e);
           if (!nodeId || nodeDraggingEnabled(nodeId)) {
@@ -6658,15 +6718,19 @@
         function bindPreviewTriggers(container) {
           function enter(e) {
             var link = conceptPreviewTriggerFromEventTarget(e.target);
-            if (link && e.pointerType !== "touch") { showConceptPreview(link, {pinned: false}); }
+            if (!link || e.pointerType === "touch") { return; }
+            var inspection = guidedTutorial.isGuiding();
+            if (inspection && (e.buttons || conceptPreviewAnchor === link)) { return; }
+            showConceptPreview(link, {inspection: inspection});
           }
 
           function leave(e) {
             var link = conceptPreviewTriggerFromEventTarget(e.target);
-            if (!link || conceptPreviewPinned) { return; }
+            if (!link || conceptPreviewPinned || (conceptPreviewInspection && e.pointerType === "touch")) { return; }
             var related = e.relatedTarget;
             if (related && (link.contains(related) || conceptPreview.contains(related))) { return; }
-            scheduleConceptPreviewHide();
+            if (conceptPreviewInspection) { hideConceptPreview(true); }
+            else { scheduleConceptPreviewHide(); }
           }
 
           container.addEventListener("pointerover", enter);
@@ -6762,10 +6826,11 @@
             var fullTreeToggle = relationshipSection
               ? relationshipSection.querySelector(".concept-full-tree-toggle input")
               : null;
-            showRelationshipSectionInGraph(
-              relationshipGraphButton.getAttribute("data-context-preset"),
-              Boolean(fullTreeToggle && fullTreeToggle.checked)
-            );
+            executeViewerCommand({
+              command: "show-relationship-in-graph",
+              preset: relationshipGraphButton.getAttribute("data-context-preset"),
+              full_tree: Boolean(fullTreeToggle && fullTreeToggle.checked)
+            }, {origin: "user"});
             return;
           }
 
@@ -7118,37 +7183,50 @@
         renderCustomContextRules();
         updateGraphContextControls();
         setControlsVisible(!shouldStartWithControlsHidden());
-        edges.update(allEdges.map(function(e) {
-          var o = Object.assign({}, e);
-          return setEdgeHidden(o, false);
-        }));
         // Context computation and relationship details retain the complete
         // authored edge set; rendering applies the selected display policy.
         renderGraphFromViewerState();
         initialGraphProjectionReady = true;
+        kgThemeInlineGraphics();
         network.redraw();
+        document.addEventListener("kg-appearance-change", function() {
+          graphPalette = kgCreateGraphPalette(document.documentElement.dataset.kgTheme === "dark");
+          var highlightedConcept = transientConceptHighlight && transientConceptHighlight.nodeId;
+          restoreHoveredEdge();
+          clearTransientConceptHighlight({skipEdgeRestore: true});
+          renderGraphFromViewerState();
+          if (highlightedConcept) { applyTransientConceptHighlight(highlightedConcept); }
+          network.redraw();
+        });
 
+        var directTutorialId = requestedTutorialId();
+        var startupParams = new URLSearchParams(window.location.search);
+        var macroName = startupParams.get("macro");
         var initialModuleId = moduleIdFromHash(window.location.hash);
         var initialNodeId = conceptIdFromHash(window.location.hash);
+        var startupCommands = Object.prototype.hasOwnProperty.call(homepageMacros, macroName)
+          ? homepageMacros[macroName] : null;
+        var focusDerivation = !startupCommands && startupParams.get("focus") === ContextPreset.DERIVATION &&
+          Boolean(initialNodeId && getConcept(initialNodeId));
+        if (focusDerivation) {
+          startupCommands = [
+            {command: "home"},
+            {command: "select", target: "concept:" + initialNodeId},
+            {command: "set-view", value: "both"},
+            {command: "set-context", preset: ContextPreset.DERIVATION, depth: ContextDepth.THREE_HOPS},
+            {command: "set-display-scope", value: DisplayScope.CONTEXT},
+            {command: "expand-context-modules"},
+            {command: "fit", value: "context"}
+          ];
+        }
+        startupMacroActive = !directTutorialId && Boolean(startupCommands);
         if (initialModuleId && getModule(initialModuleId)) {
-          window.history.replaceState(
-            {
-              objectType: "module",
-              moduleId: String(initialModuleId)
-            },
-            "",
-            moduleHash(initialModuleId)
-          );
+          var initialModuleEntry = selectionHistoryEntry("module", initialModuleId);
+          window.history.replaceState(initialModuleEntry.state, "", initialModuleEntry.hash);
           focusModule(initialModuleId, "Selected", {skipHistory: true});
         } else if (initialNodeId && getConcept(initialNodeId)) {
-          window.history.replaceState(
-            {
-              objectType: "concept",
-              nodeId: String(initialNodeId)
-            },
-            "",
-            conceptHash(initialNodeId)
-          );
+          var initialConceptEntry = selectionHistoryEntry("concept", initialNodeId);
+          window.history.replaceState(initialConceptEntry.state, "", initialConceptEntry.hash);
           focusConcept(initialNodeId, "Selected", {skipHistory: true});
         } else {
           selectDefaultViewerObject();
@@ -7158,13 +7236,12 @@
           requestAnimationFrame(function() {
             if (lastGraphRender && lastGraphRender.fitIds.length > 0) {
               fitNodesToAvailableRect(lastGraphRender.fitIds, {
-                maxScale: viewerState.displayScope === DisplayScope.CONTEXT ? 0.85 : 0.72,
+                maxScale: graphScope().includesBackground ? 0.72 : 0.85,
                 animation: false
               });
             }
           });
         });
-        var directTutorialId = requestedTutorialId();
         function launchRequestedTutorial() {
           var requestedRoute = directTutorialId && tutorialRouteById(directTutorialId);
           if (requestedRoute && tutorialLibrary.problems(requestedRoute).length) {
@@ -7177,11 +7254,36 @@
                 setTimeout(function() { startTutorialById(directTutorialId); }, 0);
               });
             });
-          } else {
-            showSplashOnFirstLoad();
           }
         }
-        if (directTutorialId && directTutorialId.indexOf("personal:") === 0) {
+        async function launchHomepageMacro(commands) {
+          document.body.inert = true;
+          try {
+            // The ordinary startup fit gives the concept link a usable fallback.
+            await nextAnimationFrames(2);
+            var fallback = captureTutorialPresentation();
+            try {
+              await replayPresentationCommands(commands, "macro");
+              if (focusDerivation && contextLayout.snapshot().primed) {
+                await replayPresentationCommands([{command: "fit", value: "context"}], "macro");
+              }
+              var selected = viewerSelectionSnapshot();
+              var entry = selectionHistoryEntry(selected.type, selected.id);
+              window.history.replaceState(navigationHistoryState(entry.state), "", entry.hash);
+            } catch (error) {
+              await restoreTutorialPresentation(fallback);
+              tutorialSelectedDetails = false;
+              console.warn("Could not open the homepage macro:", error);
+            }
+          } finally {
+            startupMacroActive = false;
+            document.body.inert = false;
+          }
+        }
+
+        if (startupMacroActive) {
+          launchHomepageMacro(startupCommands);
+        } else if (directTutorialId && directTutorialId.indexOf("personal:") === 0) {
           tutorialLibrary.ready.then(launchRequestedTutorial);
         } else { launchRequestedTutorial(); }
       }

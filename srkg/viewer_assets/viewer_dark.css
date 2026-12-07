@@ -1,0 +1,264 @@
+/* Dark surfaces, text and accents shared across the workspace. */
+html[data-kg-theme="light"] { color-scheme: light; }
+
+html[data-kg-theme="dark"] {
+    color-scheme: dark;
+    --kg-dark-graph: #101821;
+    --kg-dark-graph-surface: #26384a;
+    --kg-dark-panel: #182330;
+    --kg-dark-raised: #233345;
+    --kg-dark-hover: #304961;
+    --kg-dark-border: #516479;
+    --kg-dark-text: #e6edf5;
+    --kg-dark-muted: #b2c2d2;
+    --kg-dark-link: #a2ccff;
+    --kg-dark-focus: #83c2ff;
+    --kg-dark-warning: #ffe0a0;
+    --kg-dark-warning-bg: #473718;
+    --kg-dark-success: #a3e7b3;
+    --kg-dark-success-bg: #203b2d;
+    --kg-dark-error: #ffc0bd;
+    --kg-dark-error-bg: #49292e;
+    --kg-prose-color: var(--kg-dark-text);
+}
+
+html[data-kg-theme="dark"] body {
+    background-color: var(--kg-dark-graph);
+    color: var(--kg-dark-text);
+}
+
+html[data-kg-theme="dark"] a { color: var(--kg-dark-link); }
+html :is(.kg-tooltip-relation, #info_panel .edge-detail-phrase[style], .edge-key-relation) {
+    color: var(--edge-color);
+}
+html[data-kg-theme="dark"] :is(.kg-tooltip-relation, #info_panel .edge-detail-phrase[style], .edge-key-relation) {
+    color: color-mix(in srgb, var(--edge-color), var(--kg-dark-text) 52%);
+}
+html[data-kg-theme="dark"] :focus-visible {
+    outline: 2px solid var(--kg-dark-focus);
+    outline-offset: 2px;
+}
+
+html[data-kg-theme="dark"] :is(
+    #kg_app_header, #kg_controls, #kg_search_section, #kg_history_controls,
+    #info_panel, #info_panel .concept-sticky-header, #info_panel .edge-key-header,
+    #kg_node_tooltip, #kg_concept_preview, div.vis-tooltip,
+    .kg-graph-context-panel, .kg-graph-status > :not([hidden]),
+    .kg-splash, .kg-inspection, .kg-personal-data-dialog, .kg-tutorial-editor,
+    #kg_tutorial_editor_footer, #info_panel .kg-equation-scroll-hint,
+    #info_panel .kg-reading-tree-body, #info_panel .kg-reading-concept-container,
+    #kg_notes_list .kg-note-list-item, .kg-study-row
+) {
+    background-color: var(--kg-dark-panel);
+    border-color: var(--kg-dark-border);
+    color: var(--kg-dark-text);
+}
+
+html[data-kg-theme="dark"] :is(#kg_workspace, .kg-workspace-pane, #kg_workspace #mynetwork) {
+    background-color: var(--kg-dark-graph) !important;
+}
+
+html[data-kg-theme="dark"] #kg_pane_splitter,
+html[data-kg-theme="dark"] #kg_pane_splitter::after {
+    background-color: var(--kg-dark-border);
+}
+
+html[data-kg-theme="dark"] :is(
+    .kg-shell-button, .kg-shell-control, .kg-canvas-select, .kg-context-control-group,
+    .kg-tutorial-list button, .kg-tutorial-actions button, .kg-tutorial-editor button,
+    .kg-module-actions button, .kg-module-corner-control > span,
+    .kg-tutorial-recording-strip button, .kg-content-fold-controls button,
+    #info_panel .content-block-read-toggle, #info_panel .kg-content-refold,
+    #info_panel .concept-next-button, #info_panel .concept-toc-link,
+    #info_panel .module-domain-label, #info_panel .module-boundary-pair,
+    #info_panel .module-boundary-relation-count, .kg-search-type-label,
+    #info_panel .study-option, #info_panel .concept-relationship-show-graph,
+    #info_panel .edge-key-table th, #info_panel .edge-detail-statement,
+    #info_panel .edge-detail-concept, #kg_concept_preview .concept-preview-go,
+    #info_panel .user-note-close, #info_panel .user-note-insert-maths,
+    #info_panel .kg-note-placement-cancel, .kg-study-reset-question
+) {
+    background-color: var(--kg-dark-raised);
+    border-color: var(--kg-dark-border);
+    color: var(--kg-dark-text);
+}
+
+html[data-kg-theme="dark"] :is(
+    #kg_app_header .kg-canvas-select, .kg-graph-context-controls .kg-canvas-select,
+    .kg-tutorial-editor input, .kg-tutorial-editor textarea, .kg-tutorial-editor select
+) {
+    background-color: var(--kg-dark-graph);
+    border-color: var(--kg-dark-border);
+    color: var(--kg-dark-text);
+}
+
+html[data-kg-theme="dark"] :is(
+    #kg_view_title, .kg-shell-control label, .kg-graph-context-controls label,
+    #kg_history_controls button, .kg-concept-item, .kg-module-item,
+    .kg-study-question-link, #info_panel .edge-detail-phrase:not([style]),
+    #info_panel .kg-reading-concept-toggle
+) { color: var(--kg-dark-text); }
+
+html[data-kg-theme="dark"] :is(
+    #kg_status, #kg_search_status, #kg_notes_count, #kg_study_summary,
+    #kg_personal_data_status, #kg_tutorial_progress, #kg_tutorial_editor_advanced > summary,
+    .kg-product-tagline, .kg-product-version, .kg-context-summary, .kg-release-history time,
+    .kg-study-badge, .kg-study-question-prompt, .kg-study-question-meta,
+    .kg-tutorial-list-group, .kg-tutorial-list-summary, .kg-tutorial-length,
+    .kg-tutorial-narration-meta, .kg-search-snippet, .kg-search-field, .kg-concept-id,
+    .kg-module-domain, .kg-module-count, .kg-cloud-sync p, .kg-muted-label,
+    .kg-layout-status, .kg-splash-brand span, .kg-splash-version,
+    #kg_notes_list :is(.kg-note-list-empty, .kg-note-list-concept, .kg-note-list-title),
+    #kg_concept_preview :is(.concept-preview-module, .concept-preview-close),
+    #info_panel :is(.concept-module-context, .concept-module-chip, .concept-toc-title,
+        .module-support-note, .module-boundary-note, .user-note-editor label,
+        .user-note-saved, .user-note-maths-help, .concept-derived-from-note,
+        .concept-backlink-group-title, .concept-full-tree-toggle, .concept-backlink-note,
+        .concept-reference-note, .concept-graphic-caption, .edge-detail-arrow,
+        .edge-detail-meta dt, .edge-detail-relation-code, .derivation-trace-relation,
+        .derivation-trace-note, .kg-shared-source, .kg-shared-unavailable,
+        .kg-reading-legacy-reference, .study-review-prompt)
+) { color: var(--kg-dark-muted); }
+
+html[data-kg-theme="dark"] :is(
+    .kg-shell-brand, .kg-product-name, .kg-fold summary:hover, .kg-fold summary:focus,
+    #kg_graph_selection:not([hidden]), #info_panel .concept-link,
+    #info_panel :is(.module-member-concept, .module-support-target, .module-detail-link,
+        .module-boundary-module-link, .kg-content-return, .content-block-read-toggle,
+        .content-read-complete-indicator)
+) { color: var(--kg-dark-link); }
+
+html[data-kg-theme="dark"] :is(
+    .kg-shell-button, .kg-shell-brand, .kg-canvas-select, .kg-module-actions button,
+    .kg-concept-item, .kg-module-item, .kg-study-question-link, .kg-tutorial-list button,
+    .kg-module-corner-control > span, #kg_notes_list .kg-note-list-item,
+    #info_panel :is(.concept-next-button, .concept-module-chip, .concept-toc-link,
+        .concept-relationship-show-graph)
+):is(:hover, :focus-visible),
+html[data-kg-theme="dark"] :is(
+    .kg-concept-item.active, .kg-module-item.active, .kg-tutorial-list button[aria-current="true"],
+    #info_panel .concept-toc-link.active, #info_panel .study-option:has(input:checked)
+) {
+    background-color: var(--kg-dark-hover);
+    color: var(--kg-dark-text);
+}
+
+html[data-kg-theme="dark"] .kg-node-label {
+    color: var(--kg-dark-text);
+    text-shadow: 0 0 2px var(--kg-dark-graph), 0 0 3px var(--kg-dark-graph);
+}
+html[data-kg-theme="dark"] .kg-node-label-id { color: var(--kg-dark-muted); }
+html[data-kg-theme="dark"] .kg-node-label-transient,
+html[data-kg-theme="dark"] .kg-node-label-transient .kg-node-label-id {
+    color: var(--kg-dark-link);
+}
+
+/* Symbols search, notation rows and linked MathJax glyphs. */
+html[data-kg-theme="dark"] #kg_symbol_list thead {
+    background-color: var(--kg-dark-panel);
+}
+html[data-kg-theme="dark"] #kg_symbol_list :is(th, td),
+html[data-kg-theme="dark"] #info_panel .kg-block-symbols {
+    border-color: var(--kg-dark-border);
+}
+html[data-kg-theme="dark"] #kg_search_symbols[aria-pressed="true"] {
+    background-color: var(--kg-dark-hover);
+    color: var(--kg-dark-text);
+}
+html[data-kg-theme="dark"] #info_panel .kg-block-symbols > span {
+    color: var(--kg-dark-muted);
+}
+html[data-kg-theme="dark"] :is(
+    #kg_symbol_list .kg-symbol-name, #info_panel .kg-block-symbols .kg-block-symbol,
+    #info_panel a.concept-math-link, #kg_concept_preview a.concept-math-link
+) { color: var(--kg-dark-link); }
+html[data-kg-theme="dark"] :is(
+    #kg_search_toggle, #kg_search_section button, #kg_symbol_list a,
+    #info_panel .kg-block-symbol, a.concept-math-link
+):focus-visible { outline-color: var(--kg-dark-focus); }
+
+html[data-kg-theme="dark"] #info_panel .kg-content-framed {
+    --block-bg: color-mix(in srgb, var(--kg-dark-panel) 86%, var(--block-accent));
+    --block-border: var(--kg-dark-border);
+    --block-accent-dark: color-mix(in srgb, var(--kg-dark-text) 70%, var(--block-accent));
+    --block-label-bg: color-mix(in srgb, var(--kg-dark-panel) 68%, var(--block-accent));
+    --block-label-color: var(--block-accent-dark);
+    --block-mark-bg: var(--block-label-bg);
+    --block-mark-color: var(--block-accent-dark);
+    --disclosure-color: var(--kg-dark-link);
+}
+html[data-kg-theme="dark"] #info_panel :is(.concept-figure, .study-question) {
+    border-color: var(--kg-dark-border);
+}
+html[data-kg-theme="dark"] #info_panel .concept-figure > summary { color: var(--kg-dark-link); }
+html[data-kg-theme="dark"] #info_panel :is(.module-members, .module-supports, .module-boundary) > summary {
+    color: var(--kg-dark-warning);
+}
+html[data-kg-theme="dark"] #info_panel .edge-key-table :is(th, td) { border-color: var(--kg-dark-border); }
+html[data-kg-theme="dark"] #info_panel .kg-reading-tree {
+    --kg-reading-tree-edge: #344d6c;
+    background: linear-gradient(120deg, #263a59, var(--kg-dark-panel));
+    box-shadow: 0 4px 0 var(--kg-reading-tree-edge), 0 9px 16px #080e1799;
+}
+html[data-kg-theme="dark"] #info_panel .kg-reading-tree.kg-reading-teaching {
+    --kg-reading-tree-edge: #366958;
+    background: linear-gradient(120deg, #244538, var(--kg-dark-panel));
+}
+html[data-kg-theme="dark"] #info_panel .kg-reading-tree > summary { color: var(--kg-dark-link); }
+html[data-kg-theme="dark"] #info_panel .kg-reading-teaching > summary { color: var(--kg-dark-success); }
+
+html[data-kg-theme="dark"] :is(
+    .kg-cloud-sync-attention, .kg-context-notice, .kg-layout-warning, .kg-status-badge,
+    .kg-tutorial-recording-strip, #info_panel .kg-unmatched-notes,
+    #info_panel [data-note-placement="active"] .kg-note-placement-instruction,
+    #info_panel [data-note-placement="active"] .kg-note-placement-target:is(:hover, :focus-visible)
+) { background-color: var(--kg-dark-warning-bg); color: var(--kg-dark-warning); }
+
+html[data-kg-theme="dark"] :is(
+    #kg_tutorial_editor_validation, #info_panel .kg-unmatched-note-location,
+    #info_panel .kg-unmatched-notes > summary, #info_panel .user-note-edit,
+    #info_panel .kg-reading-position, #info_panel .kg-reading-boundary, #info_panel .kg-reading-gap,
+    #info_panel .kg-note-block-action[data-note-state="present"]
+) { color: var(--kg-dark-warning); }
+html[data-kg-theme="dark"] #info_panel .kg-note-block-action { color: var(--kg-dark-muted); }
+html[data-kg-theme="dark"] #info_panel .kg-note-bubble-glyph,
+html[data-kg-theme="dark"] #info_panel .kg-note-bubble-glyph::after {
+    background-color: var(--kg-dark-panel);
+}
+
+html[data-kg-theme="dark"] :is(
+    .kg-tutorial-error, .kg-study-reset-question:is(:hover, :focus-visible), #info_panel .user-note-delete,
+    #info_panel .study-option:is([data-result="incorrect"], [data-result="unknown"]),
+    #info_panel .study-question-status:is([data-outcome="incorrect"], [data-outcome="unknown"])
+) { background-color: var(--kg-dark-error-bg); color: var(--kg-dark-error); }
+html[data-kg-theme="dark"] :is(
+    #kg_tutorial_editor_status[data-state="error"], #kg_notes_list .kg-note-list-warning,
+    .kg-study-question-meta:is([data-outcome="incorrect"], [data-outcome="unknown"]),
+    #info_panel .study-option-result:is([data-outcome="incorrect"], [data-outcome="unknown"]),
+    #info_panel .study-response-validation, #info_panel .study-question-result
+) { color: var(--kg-dark-error); }
+html[data-kg-theme="dark"] :is(
+    #info_panel .study-option[data-result="correct"], #info_panel .study-question-status[data-outcome="correct"]
+) { background-color: var(--kg-dark-success-bg); color: var(--kg-dark-success); }
+html[data-kg-theme="dark"] :is(
+    .kg-study-question-meta[data-outcome="correct"], #info_panel .study-question-complete-indicator,
+    #info_panel .study-option-result[data-outcome="correct"], #info_panel .study-question-result[data-outcome="correct"]
+) { color: var(--kg-dark-success); }
+
+html[data-kg-theme="dark"] :is(.kg-tutorial-narration, body.kg-device-landscape #kg_portrait_notice) {
+    background-color: #2b233d;
+    border-color: #75638b;
+    color: var(--kg-dark-text);
+}
+html[data-kg-theme="dark"] :is(.kg-tutorial-commentary, .kg-tutorial-label, .kg-tutorial-narration h3) {
+    color: #e7d5ff;
+}
+html[data-kg-theme="dark"] .kg-tutorial-guidance { background-color: var(--kg-dark-raised); color: var(--kg-dark-text); }
+html[data-kg-theme="dark"] .kg-tutorial-pointer path { fill: #e6edf5; stroke: #347cac; }
+html[data-kg-theme="dark"] #info_panel .kg-tutorial-block-spotlight { background-color: #24527499; }
+
+html[data-kg-theme="dark"] :is(.kg-splash-actions .kg-splash-primary, .kg-tutorial-editor button.kg-tutorial-primary) {
+    background-color: #30638c;
+    border-color: #7ba9ce;
+    color: #fff;
+}

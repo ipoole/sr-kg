@@ -7,6 +7,7 @@ venv/
 env/
 
 .pytest_cache/
+/.test-runs/
 .mypy_cache/
 .ruff_cache/
 

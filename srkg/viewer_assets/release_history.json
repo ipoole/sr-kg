@@ -1,4 +1,7 @@
 [
+  {"version": "5.3.1", "date": "2026-12-06", "summary": "During guided tutorials you can now hover or tap to inspect graph concepts, edges and glossary symbols"},
+  {"version": "5.3.0", "date": "2026-12-04", "summary": "Choose Light, Dark or System appearance for the graph, reading panes and teaching diagrams."},
+  {"version": "5.2.1", "date": "2026-12-03", "summary": "Open focused graph views from the homepage. Quick Start is available from Tools."},
   {"version": "5.2.0", "date": "2026-12-02", "summary": "Searchable symbols glossary covering all content (Maths, SR, GR) with definitions in place as you read."},
   {"version": "5.1.1", "date": "2026-11-30", "summary": "Fixes to personal data backups including voice recordings and minor UI improvements"},
   {"version": "5.1.0", "date": "2026-11-28", "summary": "Create and share personal tutorials with voice narration and optional Google Drive sync. Try three shorter built-in tutorials and more compact controls on phones."},

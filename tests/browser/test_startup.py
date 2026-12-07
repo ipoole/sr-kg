@@ -675,7 +675,7 @@ def test_module_controls_can_collapse_and_expand_all_modules(browser_graph):
 
 
 @pytest.mark.browser
-def test_expand_all_restores_members_around_moved_module_node(browser_graph):
+def test_repeated_collapse_keeps_moved_module_position_for_expand_all(browser_graph):
     page = browser_graph.page
     module_node_id = "module::test.m02_applications"
 
@@ -685,6 +685,7 @@ def test_expand_all_restores_members_around_moved_module_node(browser_graph):
     page.locator("#kg_layout_edit_toggle").check()
     offset = page.evaluate("() => kgModuleFootprint('test.m02_applications').offset")
     page.evaluate("""moduleNodeId => network.moveNode(moduleNodeId, 900, 600)""", module_node_id)
+    page.locator("#kg_modules_collapse_all").click()
     page.locator("#kg_modules_expand_all").click()
 
     positions = page.evaluate(
@@ -769,6 +770,12 @@ def test_context_only_hides_collapse_control_for_concept_selection(browser_graph
 
     set_selected_module_representation(page, "folded")
     browser_graph.click_concept("2.1")
+    assert expand.is_visible()
+    view = page.locator("#kg_view_select")
+    view.select_option("details")
+    assert not expand.is_visible()
+    view.select_option("both")
+    assert display_scope.input_value() == "context"
     assert expand.is_visible()
 
 
@@ -1742,14 +1749,15 @@ def test_concept_masthead_shares_one_row_until_contents_open(repo_browser_graph,
 
 
 @pytest.mark.browser
-def test_phone_module_masthead_places_contents_to_right_until_open(repo_browser_graph):
-    page = repo_browser_graph.page
+def test_phone_module_masthead_places_contents_to_right_until_open(mobile_repo_browser_graph):
+    page = mobile_repo_browser_graph.page
     page.set_viewport_size({"width": 390, "height": 800})
     page.goto(
-        repo_browser_graph.output_path.as_uri() + "#module-sr.spacetime_foundations",
+        mobile_repo_browser_graph.output_path.as_uri() + "#module-sr.spacetime_foundations",
         wait_until="domcontentloaded",
     )
     page.wait_for_selector("#info_panel .module-sticky-header .module-title")
+    assert page.locator("#kg_controls").is_hidden()
 
     masthead = page.locator("#info_panel .module-sticky-header")
     title = masthead.locator(".module-title")
@@ -2542,15 +2550,17 @@ def test_context_controls_group_semantics_and_default_fit_target(browser_graph):
 
 @pytest.mark.browser
 @pytest.mark.parametrize('width', [1280, 390])
-def test_splash_dialog_shows_once_and_can_be_reopened(browser_graph, width):
+def test_quick_start_opens_from_tools_and_stays_closed_on_first_visit(browser_graph, width):
     page = browser_graph.page
     page.set_viewport_size({'width': width, 'height': 900})
 
-    page.evaluate("""() => localStorage.removeItem("srkg.splash.dismissed.v1")""")
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_selector("#kg_splash_dialog[open]")
-
+    page.wait_for_function("typeof kgViewerStateSnapshot === 'function'")
     dialog = page.locator("#kg_splash_dialog")
+    assert not dialog.is_visible()
+    if not page.locator("#kg_controls").is_visible():
+        page.locator("#kg_controls_toggle").click()
+    page.locator("#kg_features_button").click()
     assert dialog.get_attribute("open") is not None
     assert dialog.locator("#kg_splash_title").is_visible()
     assert dialog.locator("#kg_splash_title").bounding_box()['y'] >= dialog.bounding_box()['y']
@@ -2576,7 +2586,6 @@ def test_splash_dialog_shows_once_and_can_be_reopened(browser_graph, width):
     assert page.locator("#kg_info_toggle").count() == 0
 
     page.locator("#kg_splash_dismiss").click()
-    assert page.evaluate("""() => localStorage.getItem("srkg.splash.dismissed.v1")""") == "true"
     page.reload(wait_until="domcontentloaded")
     page.wait_for_selector("#kg_controls", state="attached")
     assert page.locator("#kg_splash_dialog[open]").count() == 0
