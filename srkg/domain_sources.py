@@ -9,7 +9,7 @@ import pandas as pd
 
 from srkg.layout_persistence import PublishedLayout, load_published_layout
 from srkg.schema import KnowledgeBaseLoadError
-from srkg.text_macros import parse_two_arg_macro_calls
+from srkg.text_macros import parse_concept_reference_calls
 from srkg.domain_references import domain_namespace, ReferenceResolver
 
 
@@ -197,7 +197,7 @@ def _resolve_targets(package, tables, resolver, relation_ids):
                 location = f"{getattr(package.paths, role)} row {index + 2} {column}"
                 if "\\cref" not in text:
                     continue
-                calls, errors = parse_two_arg_macro_calls(text, "cref")
+                calls, errors = parse_concept_reference_calls(text)
                 if errors:
                     raise KnowledgeBaseLoadError(errors[0] + ": " + location)
                 for call in calls:

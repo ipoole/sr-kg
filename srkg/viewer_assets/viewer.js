@@ -1727,7 +1727,7 @@
         /* Search and tooltip indexing. */
         function searchDisplayText(s) {
           return String(s || "")
-            .replace(/\\cref\{([^{}]*)\}\{([^{}]*)\}/g, "$1")
+            .replace(/\\cref(?:_excursion)?\{([^{}]*)\}\{([^{}]*)\}/g, "$1")
             .replace(/\s+/g, " ")
             .trim();
         }
@@ -3481,7 +3481,7 @@
             var name = command[1];
             cursor += command[0].length;
             var arity = name === "explain" ? 4 : name === "explanation" ? 3 :
-              /^(frac|dfrac|tfrac|overset|underset|cref|optional_details)$/.test(name) ? 2 :
+              /^(frac|dfrac|tfrac|overset|underset|cref|cref_excursion|optional_details)$/.test(name) ? 2 :
               /^(sqrt|text|textrm|mathrm|mathbf|mathit|mathcal|mathbb|operatorname|hat|bar|vec)$/.test(name) ? 1 : 0;
             var args = [];
             for (var i = 0; i < arity; i++) {
@@ -3494,7 +3494,7 @@
             if (args.length === arity && arity > 0) {
               if (/^(frac|dfrac|tfrac)$/.test(name)) { output += "(" + args[0] + ")/(" + args[1] + ")"; }
               else if (name === "sqrt") { output += "sqrt(" + args[0] + ")"; }
-              else if (name === "cref") { output += args[0]; }
+              else if (name === "cref" || name === "cref_excursion") { output += args[0]; }
               else if (name === "optional_details") { output += args[0] + ": " + args[1]; }
               else if (name === "explanation") { output += args[1] + ": " + args[2]; }
               else if (name === "explain") { output += args[2] + ": " + args[3]; }

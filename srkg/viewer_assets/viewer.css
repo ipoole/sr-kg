@@ -2732,6 +2732,15 @@
         outline-offset: 2px;
     }
 
+    :is(#info_panel, #kg_concept_preview) a.concept-link.kg-cref-excursion {
+        color: #800000;
+        text-decoration: underline dotted;
+    }
+
+    html[data-kg-theme="dark"] :is(#info_panel, #kg_concept_preview) a.concept-link.kg-cref-excursion {
+        color: #f2a0b1;
+    }
+
     #info_panel .kg-block-symbols {
         margin: 0 0 .65em;
         padding: .2em 0 .45em;

@@ -16,7 +16,7 @@ def block_cref_output(tmp_path_factory):
     rows = pd.read_csv(path).fillna('')
     rows['statement'] = ''
     rows.loc[rows.block_id == '2.1.explanation', 'body'] = (
-        r'Given \cref{this particular argument}{2.2.intuition}, continue here. '
+        r'Given \cref_excursion{this particular argument}{2.2.intuition}, continue here. '
         r'\cref{own definition}{2.1.definition} '
         r'\cref{unavailable}{absent.example.block}')
     rows.loc[rows.block_id == '2.2.intuition', 'statement'] = r'The pairing is \(x^2\).'
@@ -56,6 +56,10 @@ def test_block_cref_preview_and_explicit_navigation(block_cref_output, playwrigh
         personal = page.evaluate('kgPersonalData.getSnapshot()')
         link = source.locator('a[data-block-id="2.2.intuition"]')
         assert link.count() == 1
+        assert link.inner_text() == 'this particular argument'
+        assert link.evaluate("el => el.classList.contains('kg-cref-excursion')")
+        assert link.evaluate("el => getComputedStyle(el).color") == 'rgb(128, 0, 0)'
+        assert source.locator('a[data-block-id="2.1.definition"]:not(.kg-cref-excursion)').count() == 1
         if phone:
             link.tap()
         else:

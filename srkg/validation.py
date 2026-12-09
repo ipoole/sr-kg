@@ -14,7 +14,9 @@ from typing import Iterable, Literal
 
 import pandas as pd
 
-from srkg.text_macros import MacroCall, parse_two_arg_macro_calls
+from srkg.text_macros import (
+    CONCEPT_REFERENCE_MACROS, MacroCall, parse_concept_reference_calls, parse_two_arg_macro_calls,
+)
 from srkg.config import EDGE_COLUMNS
 from srkg.dag import build_dag_reports
 from srkg.data import normalise_edges
@@ -36,7 +38,7 @@ NODE_REQUIRED_COLUMNS = (
     "domain",
     "domain_title",
 )
-SUPPORTED_CUSTOM_MACROS = {"cref", "optional_details", "explanation", "explain"}
+SUPPORTED_CUSTOM_MACROS = {*CONCEPT_REFERENCE_MACROS, "optional_details", "explanation", "explain"}
 CONTROL_CHARS = tuple(chr(code) for code in range(32) if chr(code) not in ("\r", "\n"))
 
 
@@ -312,7 +314,8 @@ def _validate_custom_macro_typos(text: str, location: str) -> list[ValidationIss
 
 
 def _parse_two_arg_macro_calls(text, name, location):
-    calls, errors = parse_two_arg_macro_calls(text, name)
+    calls, errors = (parse_concept_reference_calls(text) if name == "cref"
+                     else parse_two_arg_macro_calls(text, name))
     return calls, [_issue("error", f"{name}-syntax", message, location) for message in errors]
 
 

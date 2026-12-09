@@ -58,6 +58,7 @@ function kgCreateContentMarkup(options) {
   // Insert the navigation fragment only after MathJax has parsed the equation.
   // TeX can interpret a hash in a link argument as a macro parameter.
   var mathReferencePrefix = "kg-math-ref/";
+  var mathExcursionPrefix = mathReferencePrefix + "excursion/";
 
   function referenceTarget(id) {
     var concept = getConcept(id);
@@ -78,11 +79,13 @@ function kgCreateContentMarkup(options) {
       var href = link.getAttribute("href") || link.getAttributeNS(xlink, "href") || "";
       if (!href.startsWith(mathReferencePrefix)) { return; }
       // The renderer only emits semantic IDs after this prefix.
-      var target = referenceTarget(href.slice(mathReferencePrefix.length));
+      var excursion = href.startsWith(mathExcursionPrefix);
+      var target = referenceTarget(href.slice((excursion ? mathExcursionPrefix : mathReferencePrefix).length));
       if (!target) { return; }
       link.setAttribute("href", target.href);
       if (link.hasAttributeNS(xlink, "href")) { link.setAttributeNS(xlink, "href", target.href); }
       link.classList.add("concept-link", "concept-math-link");
+      if (excursion) { link.classList.add("kg-cref-excursion"); }
       link.setAttribute("data-concept-id", target.ownerId);
       if (target.blockId) { link.setAttribute("data-block-id", target.blockId); }
       link.setAttribute("aria-label", target.title || target.ownerId);
@@ -94,10 +97,10 @@ function kgCreateContentMarkup(options) {
 
   function renderSimpleConceptText(s) {
     var text = String(s || ""), html = "", cursor = 0;
-    var macro = "\\cref";
-    var mathEnd = "", tokens = /\\\\|\\cref(?![A-Za-z0-9_])|\\[()[\]]/g, token;
+    var mathEnd = "", tokens = /\\\\|\\cref(?:_excursion)?(?![A-Za-z0-9_])|\\[()[\]]/g, token;
     while ((token = tokens.exec(text))) {
-      if (token[0] !== macro) {
+      var macro = token[0];
+      if (macro !== "\\cref" && macro !== "\\cref_excursion") {
         if (token[0] === mathEnd) { mathEnd = ""; }
         else if (!mathEnd && token[0] === "\\(") { mathEnd = "\\)"; }
         else if (!mathEnd && token[0] === "\\[") { mathEnd = "\\]"; }
@@ -114,16 +117,18 @@ function kgCreateContentMarkup(options) {
         continue;
       }
       var targetId = target.value.trim();
+      var excursion = macro === "\\cref_excursion";
       var labelHtml = escapeHtml(label.value);
       var reference = referenceTarget(targetId);
       if (!reference) {
         html += labelHtml;
       } else if (mathEnd) {
         html += /^[a-zA-Z0-9_.-]+$/.test(targetId)
-          ? "\\href{" + mathReferencePrefix + targetId + "}{" + labelHtml + "}" : labelHtml;
+          ? "\\href{" + (excursion ? mathExcursionPrefix : mathReferencePrefix) + targetId + "}{" + labelHtml + "}" : labelHtml;
       } else {
         html += '<a href="' + escapeHtml(reference.href) +
-          '" class="concept-link" data-concept-id="' + escapeHtml(reference.ownerId) + '"' +
+          '" class="concept-link' + (excursion ? ' kg-cref-excursion' : '') +
+          '" data-concept-id="' + escapeHtml(reference.ownerId) + '"' +
           (reference.blockId ? ' data-block-id="' + escapeHtml(reference.blockId) + '"' : "") +
           ' aria-haspopup="dialog" aria-controls="kg_concept_preview"><strong>' +
           labelHtml + "</strong></a>";

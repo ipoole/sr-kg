@@ -1,6 +1,8 @@
 """Brace-aware authored-text macro parsing, without KB or diagnostic dependencies."""
 from dataclasses import dataclass
 
+CONCEPT_REFERENCE_MACROS = ("cref", "cref_excursion")
+
 
 @dataclass(frozen=True)
 class MacroCall:
@@ -17,6 +19,15 @@ def parse_two_arg_macro_calls(
     name: str,
 ) -> tuple[list[MacroCall], list[str]]:
     return parse_macro_calls(text, name, 2)
+
+
+def parse_concept_reference_calls(text: str) -> tuple[list[MacroCall], list[str]]:
+    calls, issues = [], []
+    for name in CONCEPT_REFERENCE_MACROS:
+        found, errors = parse_two_arg_macro_calls(text, name)
+        calls.extend(found)
+        issues.extend(errors)
+    return sorted(calls, key=lambda call: call.start), issues
 
 
 def parse_macro_calls(

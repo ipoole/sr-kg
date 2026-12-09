@@ -1,4 +1,5 @@
 [
+  {"version": "5.3.3", "date": "2026-12-09", "summary": "Preview: Mark 20 out-of-graph references and review them from a note in SR-1.1 Inertial frames."},
   {"version": "5.3.1", "date": "2026-12-06", "summary": "During guided tutorials you can now hover or tap to inspect graph concepts, edges and glossary symbols"},
   {"version": "5.3.0", "date": "2026-12-04", "summary": "Choose Light, Dark or System appearance for the graph, reading panes and teaching diagrams."},
   {"version": "5.2.1", "date": "2026-12-03", "summary": "Open focused graph views from the homepage. Quick Start is available from Tools."},
