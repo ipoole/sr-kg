@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layout workbench</title>
+  <link rel="stylesheet" href="workbench.css">
+  <script defer src="layout.js"></script>
+  <script defer src="examples.js"></script>
+  <script defer src="workbench.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <h1>Layout workbench</h1>
+    <div class="controls">
+      <button id="open-case">Open case</button>
+      <button id="save-case">Save case</button>
+      <input type="file" id="case-file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <div class="input-group">
+        <label for="example">Example</label>
+        <select id="example"></select>
+      </div>
+      <div class="input-group source">
+        <label for="dot">DOT source</label>
+        <textarea id="dot" spellcheck="false" wrap="off"></textarea>
+      </div>
+      <div class="controls">
+        <button id="load-dot" class="primary">Load DOT</button>
+        <button id="open-dot">Open DOT</button>
+        <input type="file" id="dot-file" accept=".dot,.gv,.txt,text/plain" hidden>
+      </div>
+    </aside>
+    <section class="workspace" aria-label="Graph workspace">
+      <div class="graph-toolbar">
+        <div class="controls">
+          <div class="tabs" role="group" aria-label="Layout shown">
+            <button id="show-start" aria-pressed="true">Start</button>
+            <button id="show-result" aria-pressed="false" disabled>Result</button>
+          </div>
+          <label for="anchor">Anchor</label>
+          <select id="anchor"></select>
+        </div>
+        <div class="controls">
+          <button id="save-start">Save start</button>
+          <button id="reset">Reset</button>
+          <div class="tabs" role="group" aria-label="Graph zoom">
+            <button id="zoom-out" aria-label="Zoom out">−</button>
+            <button id="zoom-in" aria-label="Zoom in">+</button>
+          </div>
+          <button id="fit">Fit</button>
+        </div>
+      </div>
+      <svg id="graph" aria-label="Directed graph. Drag a node to move it or the background to pan. Select the anchor with the graph or the Anchor menu.">
+        <defs>
+          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e1eaf0" stroke-width="1"/>
+          </pattern>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#58778a"/>
+          </marker>
+        </defs>
+        <rect id="grid-background" fill="url(#grid)"/>
+        <g id="edges"></g>
+        <g id="nodes"></g>
+      </svg>
+      <div class="run-bar">
+        <label for="algorithm">Algorithm</label>
+        <select id="algorithm"></select>
+        <button id="run" class="primary">Run layout</button>
+        <span id="status" role="status"></span>
+      </div>
+      <div class="measurements">
+        <table aria-label="Layout measurements">
+          <thead><tr><th scope="col">Measurement</th><th scope="col">Start</th><th scope="col">Result</th></tr></thead>
+          <tbody id="measurements"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
