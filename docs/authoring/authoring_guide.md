@@ -139,6 +139,17 @@ owning concept and reveals the block. Previewing leaves the current reading tree
 and selection in place. Neither reference creates a branch or dependency edge:
 actual prerequisite supports still belong in the graph.
 
+Use out-of-graph references and references against the direction of an edge
+only for tangential material the reader can skip. A reference is out of graph
+when its source and destination concepts have no directed path in either
+direction and no direct `RELATED` edge. For a block link, check the concept
+that owns the destination block.
+
+Make the optional role clear in the surrounding prose. “We will use this later
+in …” signals a later application, and “For a worked comparison, see …”
+signals an optional example. If the current argument relies on a premise or
+derivation step, state what it uses and represent that dependency in the graph.
+
 Here “concept:block” describes the destination, not literal colon syntax: use
 the exact `block_id` from the content table. Link the needed result by name
 (“Given the invariant norm, …”), rather than “click here”. Prefer a block target

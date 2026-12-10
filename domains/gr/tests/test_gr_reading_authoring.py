@@ -42,6 +42,12 @@ def test_reviewed_gr_units_retain_canonical_content_and_clarifications(kb):
     for old in BASELINE['blocks']:
         if old['owner'] not in owners | set(reviewed):
             continue
+        if old['block_id'] == 'gr.freely_falling_observer.authored_5':
+            # The reference review moved the test-body caveat into the definition.
+            assert not old['local_slots']
+            definition = next(b for b in kb.content_blocks_for(old['owner']) if b.kind == 'definition')
+            assert 'spin, finite size, radiation reaction and self-gravity' in definition.body
+            continue
         parts = kb.content_units[old['block_id']].parts
         paths = {path+(p.slot,) for p, path in walk(parts) if isinstance(p, ContentExplanation)}
         assert {tuple(p) for p in old['local_slots']} <= paths, old['block_id']

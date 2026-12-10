@@ -26,6 +26,7 @@ gr.proper_time,sr.proper_time,RELATED,Curved-spacetime proper time generalises t
 gr.proper_time,math.worldline,REQUIRES,Proper time is accumulated along a timelike worldline.
 gr.null_curve,gr.line_element,DERIVES_FROM,A null curve is defined by the vanishing line element along its tangent directions.
 gr.null_curve,sr.light_cone,RELATED,Null curves are the curved-spacetime version of the lightlike directions shown by SR light cones.
+gr.null_curve,gr.geodesic,RELATED,A null geodesic is both null and geodesic. Nullness alone leaves the equation of motion unspecified.
 gr.causal_structure,gr.null_curve,CONSTRUCTED_FROM,Null directions form the local light cone boundaries that define causal structure.
 gr.causal_structure,gr.line_element,CONSTRUCTED_FROM,"The line element classifies directions as timelike, null, or spacelike."
 gr.causal_structure,sr.light_cone,RELATED,The SR light cone is the flat-spacetime model for the local causal structure of GR.
@@ -46,6 +47,7 @@ gr.metric_compatibility,gr.metric_tensor,REQUIRES,The condition requires the met
 gr.torsion_free_connection,gr.connection,CONSTRUCTED_FROM,Torsion is the antisymmetric part of a connection in a coordinate basis.
 gr.torsion_free_connection,gr.christoffel_symbols,RELATED,Zero torsion makes the lower Christoffel indices symmetric.
 gr.parallel_transport,gr.connection,CONSTRUCTED_FROM,Parallel transport is defined by the connection along a curve.
+gr.parallel_transport,gr.covariant_derivative,CONSTRUCTED_FROM,Parallel transport sets the covariant derivative along the curve to zero.
 gr.parallel_transport,math.worldline,REQUIRES,Transport is performed along a parametrized curve through spacetime.
 gr.geodesic,gr.parallel_transport,CONSTRUCTED_FROM,A geodesic has a tangent that is parallel transported along itself.
 gr.geodesic,gr.freely_falling_observer,RELATED,Timelike geodesics model freely falling test observers.
@@ -101,7 +103,7 @@ gr.vacuum_field_equations,gr.ricci_tensor,CONSTRUCTED_FROM,For zero cosmological
 gr.weak_field_metric,gr.metric_tensor,CONSTRUCTED_FROM,The weak-field split perturbs the spacetime metric about a flat background.
 gr.weak_field_metric,gr.local_flatness,RELATED,Both compare curved geometry with Minkowski form at different scopes.
 gr.newtonian_limit,gr.weak_field_metric,DERIVES_FROM,The Newtonian approximation uses the weak metric perturbation.
-gr.newtonian_limit,gr.einstein_field_equations,DERIVES_FROM,Poisson's equation arises as the weak slow-motion limit of Einstein's equations.
+gr.newtonian_limit,gr.trace_reversed_equations,DERIVES_FROM,The time-time component of the trace-reversed field equations reduces to the Poisson equation for weak fields and slow matter.
 gr.newtonian_limit,gr.geodesic_equation,DERIVES_FROM,The spatial geodesic equation reduces to Newtonian acceleration.
 gr.gravitational_redshift,gr.proper_time,DERIVES_FROM,The effect compares proper-time rates of stationary clocks.
 gr.gravitational_redshift,gr.weak_field_metric,REQUIRES,Weak-field clock-rate differences give the leading redshift formula.
@@ -123,6 +125,7 @@ gr.schwarzschild_metric,gr.vacuum_field_equations,DERIVES_FROM,"Solving the zero
 gr.schwarzschild_radius,gr.schwarzschild_metric,CONSTRUCTED_FROM,The mass parameter defines the metric's characteristic radius.
 gr.event_horizon,gr.schwarzschild_metric,CONSTRUCTED_FROM,The Schwarzschild horizon occurs at the characteristic radius in the extended solution.
 gr.event_horizon,gr.causal_structure,REQUIRES,A horizon is defined by the global reach of future-directed causal curves.
+gr.schwarzschild_radius,gr.event_horizon,RELATED,The Schwarzschild radius locates the horizon in the extended Schwarzschild solution. The causal structure gives the horizon its physical meaning.
 gr.coordinate_singularity,gr.schwarzschild_metric,REQUIRES,The Schwarzschild chart provides the worked example of a removable coordinate failure; a coordinate singularity is not a kind of metric.
 gr.coordinate_singularity,gr.curvature_invariants,REQUIRES,Invariant diagnostics distinguish chart pathology from curvature divergence.
 gr.black_hole_singularity,gr.schwarzschild_metric,CONSTRUCTED_FROM,The central singularity belongs to the extended Schwarzschild black-hole geometry.

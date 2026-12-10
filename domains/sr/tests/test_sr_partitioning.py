@@ -21,5 +21,5 @@ def test_proposed_sr_partition_is_complete_cohesive_and_acyclic():
     assert candidate.module_count == 5
     assert candidate.module_sizes == (13, 6, 9, 13, 8)
     assert candidate.internal_edge_count == 70
-    assert candidate.boundary_edge_count == 34  # Genuine field-variation and source prerequisites.
+    assert candidate.boundary_edge_count == 35  # Includes the Euler–Lagrange derivation of the force law.
     assert candidate.is_dag is True
