@@ -14,7 +14,6 @@ gr.metric_tensor,sr.metric_tensor,RELATED,The GR metric generalises the fixed Mi
 gr.metric_tensor,gr.local_inertial_frame,REQUIRES,Local inertial frames explain how the metric can resemble the Minkowski metric near one freely falling observer.
 gr.metric_tensor,math.tensor_transformation_law,REQUIRES,The metric components must transform tensorially under changes of coordinates.
 gr.inverse_metric,gr.metric_tensor,CONSTRUCTED_FROM,The inverse metric is fixed by the algebraic inverse relation with the metric.
-gr.inverse_metric,math.index_notation,REQUIRES,Raising and lowering indices requires careful distinction between upper and lower index positions.
 gr.volume_element,gr.metric_tensor,CONSTRUCTED_FROM,The invariant volume element is built from the determinant of the metric.
 gr.volume_element,math.coordinate_transformation,REQUIRES,The need for the metric volume factor is understood by how coordinate volumes change under transformations.
 gr.line_element,gr.metric_tensor,DERIVES_FROM,The line element is the metric contraction of an infinitesimal coordinate displacement.
@@ -44,7 +43,6 @@ gr.metric_compatibility,gr.covariant_derivative,REQUIRES,Metric compatibility is
 gr.metric_compatibility,gr.metric_tensor,REQUIRES,The condition requires the metric to be preserved by the connection.
 gr.torsion_free_connection,gr.connection,CONSTRUCTED_FROM,Torsion is the antisymmetric part of a connection in a coordinate basis.
 gr.torsion_free_connection,gr.christoffel_symbols,RELATED,Zero torsion makes the lower Christoffel indices symmetric.
-gr.parallel_transport,gr.connection,CONSTRUCTED_FROM,Parallel transport is defined by the connection along a curve.
 gr.parallel_transport,gr.covariant_derivative,CONSTRUCTED_FROM,Parallel transport sets the covariant derivative along the curve to zero.
 gr.geodesic,gr.parallel_transport,CONSTRUCTED_FROM,A geodesic has a tangent that is parallel transported along itself.
 gr.geodesic,gr.freely_falling_observer,RELATED,Timelike geodesics model freely falling test observers.
@@ -96,9 +94,7 @@ gr.einstein_hilbert_action,sr.action_principle,RELATED,"Stationary variation pro
 gr.stress_energy_variation,gr.stress_energy_tensor,REQUIRES,The physical source tensor motivates its variational construction; the construction is not derived from a prior tensor formula.
 gr.stress_energy_variation,gr.einstein_hilbert_action,RELATED,Matter variation accompanies metric variation of the total action.
 gr.trace_reversed_equations,gr.einstein_field_equations,DERIVES_FROM,Contracting and substituting the trace gives the Ricci form.
-gr.trace_reversed_equations,gr.ricci_tensor,CONSTRUCTED_FROM,The trace-reversed form is written directly for Ricci curvature.
 gr.vacuum_field_equations,gr.einstein_field_equations,DERIVES_FROM,Setting ordinary stress-energy and the cosmological constant to zero gives the vacuum equations.
-gr.vacuum_field_equations,gr.ricci_tensor,CONSTRUCTED_FROM,For zero cosmological constant the vacuum condition is Ricci flatness.
 gr.weak_field_metric,gr.metric_tensor,CONSTRUCTED_FROM,The weak-field split perturbs the spacetime metric about a flat background.
 gr.weak_field_metric,gr.local_flatness,RELATED,Both compare curved geometry with Minkowski form at different scopes.
 gr.newtonian_limit,gr.weak_field_metric,DERIVES_FROM,The Newtonian approximation uses the weak metric perturbation.

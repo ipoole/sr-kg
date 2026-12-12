@@ -33,7 +33,6 @@ sr.action_principle,sr.lorentz_transformations,RELATED,"Relativistic actions mus
 sr.action_principle,sr.lagrangian,REQUIRES,The chosen Lagrangian assigns an action to each trial path before stationarity can select its dynamical histories.
 sr.lagrangian,sr.proper_time,REQUIRES,The relativistic free-particle example writes the action as proportional to elapsed proper time and uses its rate to obtain the coordinate-time Lagrangian.
 sr.lagrangian,sr.four_vectors,REQUIRES,Lorentz-invariant terms are often formed by contracting four-vector quantities into scalars.
-sr.euler_lagrange_equations,sr.lagrangian,REQUIRES,The equations are not standalone laws; they are generated from a specified Lagrangian.
 sr.euler_lagrange_equations,sr.action_principle,DERIVES_FROM,Varying the action and setting the first variation to zero gives the Euler-Lagrange equations.
 sr.hamiltonian_formalism,sr.canonical_momentum,DERIVES_FROM,Canonical momenta are the variables introduced by the Legendre transform into phase space.
 sr.canonical_momentum,sr.lagrangian,DERIVES_FROM,"Differentiating the Lagrangian by a coordinate velocity constructs its conjugate momentum, which also appears as the endpoint-variation coefficient."
@@ -83,7 +82,6 @@ sr.energy_momentum_tensor,sr.field_tensor,RELATED,"The connection is the electro
 sr.electromagnetic_waves,sr.four_current,RELATED,"Source-free waves are described in regions where this current vanishes, even though the current is not part of the wave."
 sr.wave_equation,sr.vector_potential,DERIVES_FROM,Writing the field tensor as the antisymmetric derivative of the four-potential in Maxwell’s equation gives the wave operator and a divergence term.
 sr.wave_equation,sr.lorenz_gauge,DERIVES_FROM,The zero-divergence gauge condition removes the longitudinal derivative term from Maxwell’s potential equation.
-sr.wave_equation,sr.four_current,REQUIRES,The sourced version includes the current as the driving term.
 sr.electromagnetic_waves,sr.wave_equation,DERIVES_FROM,The vacuum wave operator fixes plane-wave dispersion; its Maxwell origin also supplies the divergence and curl constraints on the field amplitudes.
 sr.radiation_reaction,sr.lorentz_force_law,REQUIRES,"It is a correction to the external-field force picture, so the baseline force law must be understood first."
 sr.radiation_reaction,sr.energy_momentum_tensor,DERIVES_FROM,Integrating total local energy–momentum balance relates particle and bound-field changes to outgoing radiative flux; a unique self-force needs further modelling.
