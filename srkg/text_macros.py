@@ -1,7 +1,6 @@
 """Brace-aware authored-text macro parsing, without KB or diagnostic dependencies."""
 from dataclasses import dataclass
 
-
 @dataclass(frozen=True)
 class MacroCall:
     """A parsed macro call with its original source span."""

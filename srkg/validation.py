@@ -14,7 +14,7 @@ from typing import Iterable, Literal
 
 import pandas as pd
 
-from srkg.text_macros import MacroCall, parse_two_arg_macro_calls
+from srkg.text_macros import parse_two_arg_macro_calls
 from srkg.config import EDGE_COLUMNS
 from srkg.dag import build_dag_reports
 from srkg.data import normalise_edges

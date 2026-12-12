@@ -1727,7 +1727,7 @@
         /* Search and tooltip indexing. */
         function searchDisplayText(s) {
           return String(s || "")
-            .replace(/\\cref\{([^{}]*)\}\{([^{}]*)\}/g, "$1")
+            .replace(/\\cref(?:_excursion)?\{([^{}]*)\}\{([^{}]*)\}/g, "$1")
             .replace(/\s+/g, " ")
             .trim();
         }

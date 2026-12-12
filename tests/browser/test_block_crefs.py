@@ -16,12 +16,13 @@ def block_cref_output(tmp_path_factory):
     rows = pd.read_csv(path).fillna('')
     rows['statement'] = ''
     rows.loc[rows.block_id == '2.1.explanation', 'body'] = (
-        r'Given \cref{this particular argument}{2.2.intuition}, continue here. '
+        r'For a worked comparison, see \cref{this particular argument}{2.2.intuition}. '
         r'\cref{own definition}{2.1.definition} '
         r'\cref{unavailable}{absent.example.block}')
     rows.loc[rows.block_id == '2.2.intuition', 'statement'] = r'The pairing is \(x^2\).'
     rows.loc[rows.block_id == '2.1.definition', 'body'] = (
-        r'Beta definition. \cref{module overview}{test.m01_foundations.overview}')
+        r'Beta definition. \cref{module overview}{test.m01_foundations.overview} '
+        r'\(\cref{x^2}{2.2.intuition}\).')
     rows.loc[rows.block_id == '2.2.intuition', 'body'] = (
         r'A canonical explanation \(x^2+y^2\). '
         r'\explanation{detail}{More detail}{A local clarification.} '
@@ -56,6 +57,13 @@ def test_block_cref_preview_and_explicit_navigation(block_cref_output, playwrigh
         personal = page.evaluate('kgPersonalData.getSnapshot()')
         link = source.locator('a[data-block-id="2.2.intuition"]')
         assert link.count() == 1
+        assert link.inner_text() == 'this particular argument'
+        own_definition = source.locator('a[data-block-id="2.1.definition"]')
+        assert own_definition.count() == 1
+        assert link.get_attribute('class') == own_definition.get_attribute('class') == 'concept-link'
+        assert link.evaluate('el => getComputedStyle(el).color') == own_definition.evaluate(
+            'el => getComputedStyle(el).color'
+        )
         if phone:
             link.tap()
         else:
@@ -84,6 +92,25 @@ def test_block_cref_preview_and_explicit_navigation(block_cref_output, playwrigh
         native = page.locator('#info_panel > [data-content-block-id="2.2.intuition"]')
         assert native.evaluate('e=>e.open')
         assert page.locator('#kg_concept_preview').is_hidden()
+        assert not graph.page_errors
+
+
+@pytest.mark.browser
+def test_reference_in_equation_opens_the_target_block(block_cref_output, playwright_browser):
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, block_cref_output) as graph:
+        graph.click_concept('2.1')
+        page = graph.page
+        page.locator('#kg_view_select').select_option('details')
+        definition = page.locator('#info_panel > [data-content-block-id="2.1.definition"]')
+        definition.evaluate('el => el.open = true')
+        link = definition.locator('a.concept-math-link[data-block-id="2.2.intuition"]')
+        link.wait_for()
+        assert definition.locator('mjx-merror').count() == 0
+        link.press('Enter')
+        preview = page.locator('#kg_concept_preview [data-preview-block-id="2.2.intuition"]')
+        assert preview.is_visible()
+        assert page.evaluate('kgViewerStateSnapshot().selection.id') == '2.1'
         assert not graph.page_errors
 
 

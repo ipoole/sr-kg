@@ -94,10 +94,10 @@ function kgCreateContentMarkup(options) {
 
   function renderSimpleConceptText(s) {
     var text = String(s || ""), html = "", cursor = 0;
-    var macro = "\\cref";
     var mathEnd = "", tokens = /\\\\|\\cref(?![A-Za-z0-9_])|\\[()[\]]/g, token;
     while ((token = tokens.exec(text))) {
-      if (token[0] !== macro) {
+      var macro = token[0];
+      if (macro !== "\\cref") {
         if (token[0] === mathEnd) { mathEnd = ""; }
         else if (!mathEnd && token[0] === "\\(") { mathEnd = "\\)"; }
         else if (!mathEnd && token[0] === "\\[") { mathEnd = "\\]"; }
