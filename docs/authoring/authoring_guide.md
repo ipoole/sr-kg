@@ -131,6 +131,10 @@ Never rely on an omitted block to supply an unstated premise.
 
 ## References and block glossaries
 
+An **edge** is a formal graph relation. A **prose reference** is an authored
+`\cref` and a **Symbols reference** is an entry in a block glossary.
+Use **link** for the clickable element in the viewer.
+
 Use `\cref{label}{concept.id}` for terminology or excursions; it previews the
 canonical Definition. To point to a particular argument, use its stable block ID,
 e.g. `\cref{the boost}{sr.lorentz_transformations.boost_formula}`. A block preview
@@ -142,7 +146,7 @@ actual prerequisite supports still belong in the graph.
 Use out-of-graph references and references against the direction of an edge
 only for tangential material the reader can skip. A reference is out of graph
 when its source and destination concepts have no directed path in either
-direction and no direct `RELATED` edge. For a block link, check the concept
+direction and no direct `RELATED` edge. For a block reference, check the concept
 that owns the destination block.
 
 Make the optional role clear in the surrounding prose. “We will use this later
@@ -151,7 +155,7 @@ signals an optional example. If the current argument relies on a premise or
 derivation step, state what it uses and represent that dependency in the graph.
 
 Here “concept:block” describes the destination, not literal colon syntax: use
-the exact `block_id` from the content table. Link the needed result by name
+the exact `block_id` from the content table. Refer to the needed result by name
 (“Given the invariant norm, …”), rather than “click here”. Prefer a block target
 when the reader needs a particular proof or qualification; use a concept target
 for a definition. Keep the surrounding argument understandable without opening

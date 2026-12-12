@@ -147,7 +147,7 @@ gr.newtonian_limit.regime_definition,gr.newtonian_potential sr.light_speed gr.co
 gr.gravitational_redshift.overview,sr.light_speed
 gr.gravitational_redshift.definition,gr.signal_frequency sr.time_coordinate_length sr.light_speed sr.coordinate_time_symbol gr.spacetime_metric sr.proper_time_symbol
 gr.gravitational_redshift.authored_3,gr.signal_frequency gr.spacetime_metric sr.coordinate_time_symbol sr.proper_time_symbol
-gr.gravitational_redshift.authored_4,gr.gravitational_acceleration gr.signal_frequency gr.newtonian_potential sr.light_speed
+gr.gravitational_redshift.authored_4,gr.spacetime_metric gr.gravitational_acceleration gr.signal_frequency gr.newtonian_potential sr.light_speed
 gr.gravitational_redshift.pulse_tick_rates,sr.light_speed
 gr.light_deflection.definition,sr.invariant_mass gr.light_deflection_angle gr.newton_constant gr.impact_parameter sr.light_speed
 gr.light_deflection.authored_3,gr.line_element_squared sr.light_speed sr.coordinate_time_symbol gr.newtonian_potential gr.local_spatial_distance

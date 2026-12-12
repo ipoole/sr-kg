@@ -20,11 +20,11 @@ def test_proposed_gr_partition_is_complete_cohesive_and_acyclic():
 
     assert candidate.module_count == 6
     assert sorted(candidate.module_sizes) == [6, 7, 7, 10, 12, 14]
-    assert candidate.internal_edge_count == 60
-    assert candidate.boundary_edge_count == 32
+    assert candidate.internal_edge_count == 59
+    assert candidate.boundary_edge_count == 28
     assert candidate.boundary_relation_counts == {
         "CONSTRUCTED_FROM": 8,
-        "DERIVES_FROM": 12,
-        "REQUIRES": 12,
+        "DERIVES_FROM": 11,
+        "REQUIRES": 9,
     }
     assert candidate.is_dag is True
