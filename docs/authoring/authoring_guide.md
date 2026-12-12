@@ -149,10 +149,10 @@ when its source and destination concepts have no directed path in either
 direction and no direct `RELATED` edge. For a block reference, check the concept
 that owns the destination block.
 
-Make the optional role clear in the surrounding prose. “We will use this later
-in …” signals a later application, and “For a worked comparison, see …”
-signals an optional example. If the current argument relies on a premise or
-derivation step, state what it uses and represent that dependency in the graph.
+Use `\cref` for optional detours. Explain what the reader needs in the source
+block first, then offer the reference as a refresher, a worked comparison, or
+a later application. If the current argument relies on a premise or derivation
+step, state what it uses and represent that dependency in the graph.
 
 Here “concept:block” describes the destination, not literal colon syntax: use
 the exact `block_id` from the content table. Refer to the needed result by name
@@ -204,17 +204,27 @@ the type answers the same question as the corresponding preset.
 | `INSTANCE_OF` | Example or special case. |
 | `RELATED` | A useful connection without a sharper relation. |
 
-Derivation trees follow the first two; Teaching also follows `REQUIRES`.
+The first three are Foundation edges. Derivation trees follow the first two,
+and Teaching also follows `REQUIRES`.
 Derivation/construction imply prerequisite understanding, so do not duplicate
 these with `REQUIRES`. Taxonomic and Related edges imply no prerequisite, though
 an independently justified Requires edge can coexist with taxonomy.
 
+For each Foundation edge, show where the source concept uses the destination
+with a forward prose reference or Symbols reference. A Symbols reference is
+enough when it identifies the actual input. Use prose when the reader needs
+to know which result is applied or how it enters the argument.
+
 Write each justification as a self-contained sentence saying how the source
-uses the destination. The viewer supplies the relationship introduction; avoid
-repeating “because” or assuming one particular reading path. Review prose and
-graph together, keep routes traceable to foundations, and distinguish alternative
-arguments from jointly necessary premises. Do not add shortcut dependencies for
-convenient reading-tree access.
+uses the destination. The viewer supplies the relationship introduction, so
+start with the specific use. Keep routes traceable to foundations and distinguish
+alternative arguments from jointly necessary premises. Where an indirect path
+explains the dependency, use that path. Keep a direct edge when it identifies a
+distinct input or proof route used by the source.
+
+Prefer prerequisites earlier in the numbered reading order (Maths, SR, GR,
+then module and concept number). Allow a later prerequisite when the argument
+needs it. Check that cross-module dependencies leave the module graph acyclic.
 
 ## Equations, questions and graphics
 
