@@ -20,8 +20,7 @@ def test_proposed_gr_partition_is_complete_cohesive_and_acyclic():
 
     assert candidate.module_count == 6
     assert sorted(candidate.module_sizes) == [6, 7, 7, 10, 12, 14]
-    # Includes the covariant derivative used to define parallel transport.
-    assert candidate.internal_edge_count == 62
+    assert candidate.internal_edge_count == 60
     assert candidate.boundary_edge_count == 32
     assert candidate.boundary_relation_counts == {
         "CONSTRUCTED_FROM": 8,

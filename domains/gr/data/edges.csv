@@ -31,10 +31,9 @@ gr.causal_structure,gr.line_element,CONSTRUCTED_FROM,"The line element classifie
 gr.causal_structure,sr.light_cone,RELATED,The SR light cone is the flat-spacetime model for the local causal structure of GR.
 gr.local_flatness,gr.local_inertial_frame,DERIVES_FROM,Local flatness is the metric expression of recovering SR in a local inertial frame.
 gr.local_flatness,gr.metric_tensor,REQUIRES,Local flatness is stated as a coordinate choice for the metric at an event.
-gr.local_flatness,gr.tidal_gravity,REQUIRES,Tidal gravity is the reminder that local flatness does not remove curvature over a region.
+gr.local_flatness,gr.tidal_gravity,RELATED,Tidal effects show why first-order flatness at an event leaves curvature observable over a region.
 gr.metric_signature,sr.metric_tensor,RELATED,Both SR and GR metric formulas depend on a consistent signature convention.
 gr.connection,math.tangent_space,REQUIRES,A connection compares vectors belonging to tangent spaces at neighbouring events.
-gr.connection,math.tensor_field,REQUIRES,Connections provide the differentiation rule for tensor fields.
 gr.christoffel_symbols,gr.connection,CONSTRUCTED_FROM,Christoffel symbols are the coordinate coefficients representing a connection.
 gr.christoffel_symbols,gr.metric_tensor,CONSTRUCTED_FROM,The Levi-Civita Christoffel symbols are built from the metric and its first derivatives.
 gr.christoffel_symbols,gr.metric_compatibility,DERIVES_FROM,Expanding metric compatibility and combining cyclic permutations provides the metric-derivative terms in the Levi-Civita formula.
@@ -47,14 +46,14 @@ gr.torsion_free_connection,gr.connection,CONSTRUCTED_FROM,Torsion is the antisym
 gr.torsion_free_connection,gr.christoffel_symbols,RELATED,Zero torsion makes the lower Christoffel indices symmetric.
 gr.parallel_transport,gr.connection,CONSTRUCTED_FROM,Parallel transport is defined by the connection along a curve.
 gr.parallel_transport,gr.covariant_derivative,CONSTRUCTED_FROM,Parallel transport sets the covariant derivative along the curve to zero.
-gr.parallel_transport,math.worldline,REQUIRES,Transport is performed along a parametrized curve through spacetime.
 gr.geodesic,gr.parallel_transport,CONSTRUCTED_FROM,A geodesic has a tangent that is parallel transported along itself.
 gr.geodesic,gr.freely_falling_observer,RELATED,Timelike geodesics model freely falling test observers.
 gr.geodesic_equation,gr.geodesic,DERIVES_FROM,The coordinate equation expresses the geodesic autoparallel condition.
 gr.geodesic_equation,gr.christoffel_symbols,CONSTRUCTED_FROM,Christoffel symbols supply the connection term in coordinates.
 gr.geodesic_action,gr.proper_time,CONSTRUCTED_FROM,The massive-particle action integrates proper time along a path.
 gr.geodesic_action,sr.action_principle,RELATED,"Its variation uses the stationary-action principle, which provides useful general context rather than essential prior knowledge."
-gr.geodesic_action,gr.geodesic_equation,REQUIRES,The equation identifies the free paths whose variational description is developed here; it is not the derivation of the action.
+gr.geodesic_action,gr.geodesic_equation,RELATED,Varying the geodesic action recovers the same affine equation as the parallel-transport description.
+gr.geodesic_action,gr.christoffel_symbols,REQUIRES,The variation groups derivatives of the metric into the Levi-Civita coefficients.
 gr.four_velocity,math.worldline,CONSTRUCTED_FROM,Four-velocity is the proper-time tangent to a timelike worldline.
 gr.four_velocity,sr.velocity_four_vector,RELATED,It generalises SR four-velocity to curved spacetime tangent spaces.
 gr.four_acceleration,gr.four_velocity,CONSTRUCTED_FROM,Four-acceleration is the covariant derivative of four-velocity along the worldline.
@@ -132,7 +131,6 @@ gr.black_hole_singularity,gr.curvature_invariants,REQUIRES,Invariant curvature d
 gr.effective_potential_orbits,gr.schwarzschild_metric,CONSTRUCTED_FROM,The metric symmetries reduce geodesic motion to an effective radial problem.
 gr.effective_potential_orbits,gr.geodesic_equation,DERIVES_FROM,The radial potential form follows from Schwarzschild geodesics and conserved quantities.
 gr.effective_potential_orbits,gr.perihelion_precession,RELATED,The effective radial dynamics explains relativistic orbital precession.
-gr.einstein_tensor,gr.bianchi_identity,DERIVES_FROM,The contracted differential Bianchi identity fixes the half-trace term that makes the Einstein tensor divergence-free.
 gr.perfect_fluid,gr.stress_energy_tensor,REQUIRES,Rest-frame energy density and isotropic momentum flux determine the coefficients in the covariant perfect-fluid tensor.
 gr.cosmological_constant,gr.einstein_field_equations,REQUIRES,Moving the constant metric term across the field equation identifies its equivalent vacuum-energy source.
-gr.perfect_fluid,gr.covariant_conservation,REQUIRES,Projecting the total fluid conservation law along its four-velocity yields energy balance and perpendicular projection yields pressure acceleration.
+gr.covariant_conservation,gr.perfect_fluid,REQUIRES,The fluid projection applies covariant conservation to the perfect-fluid tensor to obtain energy balance and pressure acceleration.
