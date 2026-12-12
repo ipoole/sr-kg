@@ -1629,17 +1629,17 @@ sr.inertial_frames.excursion_review,sr.inertial_frames,80,explanation,Out-of-gra
 
 1. \cref{SR-1.5 Principle of locality — Local dependence versus causal propagation}{sr.principle_of_locality.finite_propagation} (explanation). Link text “light cone” → \cref{SR-1.11 Light cone}{sr.light_cone}.
 
-2. \cref{SR-1.8 Lorentz transformations — A linear map preserving the metric}{sr.lorentz_transformations.matrix_form} (advanced). Link text “repeated upper/lower index is summed” → \cref{MATHS-2.2 Abstract and component indices — Repeated and free indices}{math.index_notation.summation}.
+2. \cref{SR-1.6 Lorentz transformations — A linear map preserving the metric}{sr.lorentz_transformations.matrix_form} (advanced). Link text “repeated upper/lower index is summed” → \cref{MATHS-2.2 Abstract and component indices — Repeated and free indices}{math.index_notation.summation}.
 
 3. \cref{SR-1.12 Minkowski diagram — Different simultaneity slices}{sr.minkowski_diagram.what_it_reveals} (explanation). Link text “clock-rate comparison” → \cref{SR-1.9 Time dilation — One travelling clock and a lab clock network}{sr.time_dilation.measurement}.
 
 4. \cref{SR-2.2 Four-vectors — The metric associates a covector}{sr.four_vectors.lowering_indices} (explanation). Link text “dual-space readout” → \cref{MATHS-1.6 Cotangent space — Do not assume the metric too soon}{math.cotangent_space.metric_warning}.
 
-5. \cref{SR-2.3 Position four-vector — Subtracting events removes the origin choice}{sr.position_four_vector.displacements} (explanation). Link text “invariant interval” → \cref{SR-1.7 Spacetime interval — The metric square of a separation}{sr.spacetime_interval.definition}.
+5. \cref{SR-2.3 Position four-vector — Subtracting events removes the origin choice}{sr.position_four_vector.displacements} (explanation). Link text “invariant interval” → \cref{SR-1.8 Spacetime interval — The metric square of a separation}{sr.spacetime_interval.definition}.
 
 6. \cref{SR-3.6 Scalar field — Deriving the gradient’s transformation rule}{sr.scalar_field.derivatives} (derivation). Link text “covector readout” → \cref{MATHS-1.6 Cotangent space — A direction asks a temperature question}{math.cotangent_space.gradient_example}.
 
-7. \cref{SR-4.5 Electromagnetic field — The field participates in energy–momentum accounting}{sr.electromagnetic_field.energy_momentum_preview} (example). Link text “electromagnetic stress–energy tensor” → \cref{SR-4.11 Stress–energy of EM field — The physical electromagnetic accounting tensor}{sr.em_stress_energy.definition}.
+7. \cref{SR-4.5 Electromagnetic field — The field participates in energy–momentum accounting}{sr.electromagnetic_field.energy_momentum_preview} (example). Link text “electromagnetic stress–energy tensor” → \cref{SR-4.10 Stress–energy of EM field — The physical electromagnetic accounting tensor}{sr.em_stress_energy.definition}.
 
 8. \cref{SR-4.7 Minimal coupling — Canonical versus mechanical momentum}{sr.minimal_coupling.canonical_momentum} (example). Link text “canonical momentum” → \cref{SR-3.4 Canonical momentum — Velocity-dependent interactions}{sr.canonical_momentum.velocity_dependent}.
 

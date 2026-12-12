@@ -14,10 +14,10 @@ gr.causal_structure,GR-1.12,Causal structure,gr,General Relativity
 gr.local_flatness,GR-1.13,Local flatness,gr,General Relativity
 gr.metric_signature,GR-1.14,Metric signature convention,gr,General Relativity
 gr.connection,GR-2.1,Connection,gr,General Relativity
-gr.christoffel_symbols,GR-2.2,Christoffel symbols,gr,General Relativity
+gr.christoffel_symbols,GR-2.5,Christoffel symbols,gr,General Relativity
 gr.covariant_derivative,GR-2.3,Covariant derivative,gr,General Relativity
 gr.metric_compatibility,GR-2.4,Metric compatibility,gr,General Relativity
-gr.torsion_free_connection,GR-2.5,Torsion-free connection,gr,General Relativity
+gr.torsion_free_connection,GR-2.2,Torsion-free connection,gr,General Relativity
 gr.parallel_transport,GR-2.6,Parallel transport,gr,General Relativity
 gr.geodesic,GR-2.7,Geodesic,gr,General Relativity
 gr.geodesic_equation,GR-2.8,Geodesic equation,gr,General Relativity

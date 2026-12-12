@@ -14,10 +14,10 @@ gr.foundations_and_spacetime_geometry,gr.causal_structure,120
 gr.foundations_and_spacetime_geometry,gr.local_flatness,130
 gr.foundations_and_spacetime_geometry,gr.metric_signature,140
 gr.connections_transport_and_motion,gr.connection,10
-gr.connections_transport_and_motion,gr.christoffel_symbols,20
+gr.connections_transport_and_motion,gr.torsion_free_connection,20
 gr.connections_transport_and_motion,gr.covariant_derivative,30
 gr.connections_transport_and_motion,gr.metric_compatibility,40
-gr.connections_transport_and_motion,gr.torsion_free_connection,50
+gr.connections_transport_and_motion,gr.christoffel_symbols,50
 gr.connections_transport_and_motion,gr.parallel_transport,60
 gr.connections_transport_and_motion,gr.geodesic,70
 gr.connections_transport_and_motion,gr.geodesic_equation,80

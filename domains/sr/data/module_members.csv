@@ -4,9 +4,9 @@ sr.spacetime_foundations,sr.constancy_of_speed_of_light,20
 sr.spacetime_foundations,sr.principle_of_relativity,30
 sr.spacetime_foundations,sr.spacetime_event,40
 sr.spacetime_foundations,sr.principle_of_locality,50
-sr.spacetime_foundations,sr.metric_tensor,60
-sr.spacetime_foundations,sr.spacetime_interval,70
-sr.spacetime_foundations,sr.lorentz_transformations,80
+sr.spacetime_foundations,sr.lorentz_transformations,60
+sr.spacetime_foundations,sr.metric_tensor,70
+sr.spacetime_foundations,sr.spacetime_interval,80
 sr.spacetime_foundations,sr.time_dilation,90
 sr.spacetime_foundations,sr.length_contraction,100
 sr.spacetime_foundations,sr.light_cone,110
@@ -36,8 +36,8 @@ sr.electromagnetic_structure_gauge_and_stress_energy,sr.gauge_invariance,60
 sr.electromagnetic_structure_gauge_and_stress_energy,sr.minimal_coupling,70
 sr.electromagnetic_structure_gauge_and_stress_energy,sr.lorentz_force_law,80
 sr.electromagnetic_structure_gauge_and_stress_energy,sr.lorenz_gauge,90
-sr.electromagnetic_structure_gauge_and_stress_energy,sr.poynting_vector,100
-sr.electromagnetic_structure_gauge_and_stress_energy,sr.em_stress_energy,110
+sr.electromagnetic_structure_gauge_and_stress_energy,sr.em_stress_energy,100
+sr.electromagnetic_structure_gauge_and_stress_energy,sr.poynting_vector,110
 sr.electromagnetic_structure_gauge_and_stress_energy,sr.em_energy_density,120
 sr.electromagnetic_structure_gauge_and_stress_energy,sr.gauge_fixing,130
 sr.field_dynamics_conservation_and_radiation,sr.noether_theorem,10
