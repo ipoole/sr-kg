@@ -634,3 +634,31 @@ A row is one typed edge. The source and target columns preserve its stored endpo
 - Exclude same-concept references, module endpoints, bibliography, tutorial navigation and edge hover notes. The scope excludes 532 same-concept reference occurrences and 21 reference occurrences with a module endpoint.
 - Direct edges cover either reference direction. An explicit edge has a reference if the endpoints are linked in either order by a qualifying authored reference.
 - Follow only the declared direction of REQUIRES, DERIVES_FROM and CONSTRUCTED_FROM for indirect coverage. This is the viewer’s Foundations relation set. Paths establish reachability, and the report leaves the editorial value of each reference or edge for review.
+
+## Preview review index
+
+These are the original 20 cases listed in the audit preview. Source and
+destination IDs refer to the reviewed blocks or concepts.
+
+| Case | Source | Destination |
+| --- | --- | --- |
+| 1 | `sr.principle_of_locality.finite_propagation` | `sr.light_cone` |
+| 2 | `sr.lorentz_transformations.matrix_form` | `math.index_notation.summation` |
+| 3 | `sr.minkowski_diagram.what_it_reveals` | `sr.time_dilation.measurement` |
+| 4 | `sr.four_vectors.lowering_indices` | `math.cotangent_space.metric_warning` |
+| 5 | `sr.position_four_vector.displacements` | `sr.spacetime_interval.definition` |
+| 6 | `sr.scalar_field.derivatives` | `math.cotangent_space.gradient_example` |
+| 7 | `sr.electromagnetic_field.energy_momentum_preview` | `sr.em_stress_energy.definition` |
+| 8 | `sr.minimal_coupling.canonical_momentum` | `sr.canonical_momentum.velocity_dependent` |
+| 9 | `sr.lorentz_force_law.derivative_combination` | `sr.euler_lagrange_equations.definition` |
+| 10 | `gr.freely_falling_observer.definition` | `gr.four_acceleration` |
+| 11 | `gr.gravity_as_geometry.authored_5` | `gr.metric_tensor` |
+| 12 | `gr.inverse_metric.not_new_geometry` | `gr.parallel_transport` |
+| 13 | `gr.null_curve.not_zero_motion` | `gr.geodesic` |
+| 14 | `gr.covariant_derivative.authored_5` | `gr.parallel_transport` |
+| 15 | `gr.geodesic_equation.authored_5` | `gr.four_acceleration` |
+| 16 | `gr.ricci_scalar.overview` | `gr.curvature_invariants.authored_3` |
+| 17 | `gr.ricci_scalar.authored_5` | `gr.volume_element.why_needed` |
+| 18 | `gr.newtonian_limit.authored_3` | `gr.trace_reversed_equations.definition` |
+| 19 | `gr.light_deflection.authored_5` | `gr.newtonian_limit` |
+| 20 | `gr.schwarzschild_radius.authored_5` | `gr.event_horizon` |
