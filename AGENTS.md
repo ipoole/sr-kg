@@ -54,10 +54,10 @@ When fixing a reported defect, prefer a test-first workflow: add or update a
 focused regression test that fails against the current behaviour, confirm the
 failure when practical, then patch the code and rerun the test to make it pass.
 
-Run the Python unit suite after every significant code change. Chromium tests
-take longer. For viewer changes, start with focused Playwright cases that cover
-the changed behaviour. The synthetic-data lane is useful for broader checks
-during development:
+Except for workbench-only changes described below, run the Python unit suite
+after every significant code change. Chromium tests take longer. For viewer
+changes, start with focused Playwright cases that cover the changed behaviour.
+The synthetic-data lane is useful for broader checks during development:
 
 ```bash
 conda run -n sr-kg pytest -q tests/browser -m "not browser_full"
@@ -87,6 +87,20 @@ measured time and memory costs.
 
 Browser tests require Playwright and browser binaries in the `sr-kg`
 environment. In managed Codex sessions, Chromium may require command escalation.
+
+### Standalone layout workbench
+
+For changes confined to `tools/layout_workbench/`, use its standalone tests
+from the repository root:
+
+```bash
+node --test tools/layout_workbench/layout.test.js
+```
+
+For workbench UI changes, also check the affected flow in Chromium by opening
+`tools/layout_workbench/index.html`. Workbench-only changes are exempt from the
+PhysicsKG Python and viewer Chromium suites. Changes to viewer code, shared
+tooling, or Fit++ integration follow the usual test lanes above.
 
 ## Design Principles
 

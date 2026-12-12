@@ -1,0 +1,97 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const {test} = require("node:test");
+const {
+  parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
+  algorithms, edgeSegment, measure
+} = require("./layout.js");
+
+const graph = parseDot("digraph { A -> B -> C; A -> C; }");
+const bounds = {A: nodeBounds(36), B: nodeBounds(115), C: nodeBounds(36)};
+const positions = {A: {x: 120, y: 50}, B: {x: 360, y: 200}, C: {x: 50, y: 360}};
+
+test("parses directed edge chains, quoted labels, and isolated nodes", () => {
+  const source = `strict digraph sample {
+    // An edge can introduce implicit nodes
+    "A-1" -> B -> C [color=blue]
+    B -> C;
+    "A-1" [label="A \\"quoted\\" example"]
+    D
+  }`;
+  const parsed = parseDot(source);
+  assert.deepEqual(parsed.nodes, [
+    {id: "A-1", label: 'A "quoted" example'},
+    {id: "B", label: "Node B"},
+    {id: "C", label: "Node C"},
+    {id: "D", label: "Node D"}
+  ]);
+  assert.deepEqual(parsed.edges, [{from: "A-1", to: "B"}, {from: "B", to: "C"}]);
+});
+
+test("rejects invalid graphs with actionable errors", () => {
+  assert.throws(() => parseDot("digraph { A -> }"), /Expected a DOT identifier/);
+  assert.throws(() => parseDot("digraph { A -- B }"), /Unsupported DOT syntax on line 1/);
+  assert.throws(() => parseDot("digraph { A -> A }"), /Self-edges/);
+  assert.throws(() => parseDot("digraph { }"), /at least one node/);
+});
+
+test("case round trips the graph, saved start and anchor independently of draft edits", () => {
+  const dot = "digraph { A -> B -> C; A -> C; }";
+  const start = captureStart(positions, "B");
+  const draft = captureStart(start.positions, start.anchor);
+  draft.positions.B.x += 80;
+  draft.anchor = "C";
+  const restored = decodeCase(encodeCase(dot, start));
+  assert.deepEqual(restored, {dot, graph, start: {positions, anchor: "B"}});
+  assert.notDeepEqual(restored.start, draft);
+  assert.throws(() => decodeCase(encodeCase(dot, {...start, anchor: "Z"})), /anchor/);
+  assert.throws(() => decodeCase(encodeCase(dot, {...start, positions: {}})), /position for A/);
+});
+
+test("the initial grid reserves the space occupied by long labels", () => {
+  assert.ok(bounds.B.right > bounds.A.right);
+  assert.ok(bounds.B.bottom > bounds.B.top);
+  const grid = gridPositions(graph, bounds);
+  assert.equal(measure(graph, grid, bounds).overlaps, 0);
+  assert.ok(measure(graph, grid, bounds).width > 2 * bounds.B.right);
+});
+
+test("reference layouts are repeatable and keep the anchor fixed", () => {
+  for (const {layout} of algorithms) {
+    const input = {graph, positions, bounds, anchor: "B"};
+    const result = layout(input);
+    assert.deepEqual(result, layout(input));
+    assert.deepEqual(result.B, positions.B);
+    assert.equal(measure(graph, result, bounds, positions).overlaps, 0);
+    assert.equal(positions.B.x, 360);
+  }
+  const compact = algorithms[0].layout({graph, positions, bounds, anchor: "B"});
+  const layered = algorithms[1].layout({graph, positions, bounds, anchor: "B"});
+  assert.ok(measure(graph, compact, bounds).height < measure(graph, positions, bounds).height);
+  assert.ok(layered.A.y < layered.B.y && layered.B.y < layered.C.y);
+});
+
+test("layers handle cycles and disconnected nodes deterministically", () => {
+  const cycle = parseDot("digraph { A -> B -> A; C }");
+  const input = {graph: cycle, positions, bounds, anchor: "C"};
+  const result = algorithms[1].layout(input);
+  assert.deepEqual(result, algorithms[1].layout(input));
+  assert.deepEqual(result.C, positions.C);
+  assert.equal(measure(cycle, result, bounds).upward, 1);
+});
+
+test("counts geometry consistently with clipped straight edges", () => {
+  const crossed = parseDot("digraph { A -> B; C -> D; B -> F; E }");
+  const points = {
+    A: {x: 0, y: 0}, B: {x: 200, y: 200}, C: {x: 200, y: 0},
+    D: {x: 0, y: 200}, E: {x: 100, y: 98}, F: {x: 300, y: 200}
+  };
+  const extents = Object.fromEntries(crossed.nodes.map(({id}) => [id, nodeBounds(30)]));
+  const before = {...points, F: {x: 270, y: 200}};
+  assert.deepEqual(edgeSegment({x: 0, y: 0}, {x: 80, y: 0}), [{x: 18, y: 0}, {x: 62, y: 0}]);
+  assert.deepEqual(measure(crossed, points, extents, before), {
+    movement: 5, overlaps: 0, upward: 0, crossings: 1, edgeThroughNode: 2,
+    width: 336, height: 255
+  });
+});

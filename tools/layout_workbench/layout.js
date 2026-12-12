@@ -1,0 +1,270 @@
+"use strict";
+
+const workbench = (() => {
+  const GAP = 16;
+
+  function parseDot(source) {
+    const tokens = [];
+    const lexer = /\s+|\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\[^]|[^"\\])*"|->|[{}\[\];=,]|[A-Za-z_\u0080-\uffff][\w\u0080-\uffff]*|-?(?:\d+(?:\.\d*)?|\.\d+)/y;
+    let offset = 0;
+    while (offset < source.length) {
+      const match = lexer.exec(source);
+      if (!match) {
+        const line = source.slice(0, offset).split("\n").length;
+        throw new Error(`Unsupported DOT syntax on line ${line}.`);
+      }
+      const token = match[0];
+      if (!/^(?:\s|\/\/|\/\*|#)/.test(token)) tokens.push(token);
+      offset = lexer.lastIndex;
+    }
+
+    let index = 0;
+    const nodes = new Map();
+    const edges = [];
+    const edgeKeys = new Set();
+    const keywords = /^(?:strict|digraph|graph|node|edge|subgraph)$/i;
+    const peek = () => tokens[index];
+    function accept(token) {
+      if (peek()?.toLowerCase() !== token) return false;
+      index += 1;
+      return true;
+    }
+    function expect(token) {
+      if (!accept(token)) throw new Error(`Expected ${token}, found ${peek() ?? "end of DOT"}.`);
+    }
+    function readId() {
+      const token = peek();
+      if (!token || /^(?:[{}\[\];=,]|->)$/.test(token) || keywords.test(token)) {
+        throw new Error(`Expected a DOT identifier, found ${token ?? "end of DOT"}.`);
+      }
+      index += 1;
+      return token.startsWith('"')
+        ? token.slice(1, -1).replace(/\\(["\\])/g, "$1").replace(/\\[\r\n]+/g, "")
+        : token;
+    }
+    function addNode(id) {
+      if (!nodes.has(id)) nodes.set(id, {id, label: `Node ${id}`});
+    }
+
+    const strict = accept("strict");
+    expect("digraph");
+    if (peek() !== "{") readId();
+    expect("{");
+    while (!accept("}")) {
+      if (accept(";") || accept(",")) continue;
+      const first = readId();
+      let from = first;
+      let isEdge = false;
+      addNode(from);
+      while (accept("->")) {
+        isEdge = true;
+        const to = readId();
+        addNode(to);
+        if (from === to) throw new Error("Self-edges are outside the supported DOT subset.");
+        const key = JSON.stringify([from, to]);
+        if (!strict || !edgeKeys.has(key)) edges.push({from, to});
+        edgeKeys.add(key);
+        from = to;
+      }
+      while (accept("[")) {
+        while (!accept("]")) {
+          if (accept(",") || accept(";")) continue;
+          const key = readId();
+          expect("=");
+          const value = readId();
+          if (!isEdge && key === "label") nodes.get(first).label = value;
+        }
+      }
+    }
+    if (index !== tokens.length) throw new Error("Expected the end of DOT after }.");
+    if (!nodes.size) throw new Error("Add at least one node.");
+    return {nodes: [...nodes.values()], edges};
+  }
+
+  function gridPositions(graph, bounds) {
+    const columns = Math.ceil(Math.sqrt(graph.nodes.length));
+    const width = Math.max(...Object.values(bounds).map(b => b.left + b.right));
+    const height = Math.max(...Object.values(bounds).map(b => b.top + b.bottom));
+    return Object.fromEntries(graph.nodes.map(({id}, index) => [id, {
+      x: index % columns * (width + 3 * GAP),
+      y: Math.floor(index / columns) * (height + 3 * GAP)
+    }]));
+  }
+
+  function nodeBounds(labelWidth, radius = 18) {
+    const halfWidth = Math.max(radius, labelWidth / 2);
+    return {left: halfWidth, right: halfWidth, top: radius, bottom: radius + 19};
+  }
+
+  function captureStart(positions, anchor) {
+    return {
+      positions: Object.fromEntries(Object.entries(positions).map(([id, p]) => [id, {...p}])),
+      anchor
+    };
+  }
+
+  function decodeCase(source) {
+    const data = JSON.parse(source);
+    if (data?.version !== 1 || typeof data.dot !== "string") {
+      throw new Error("Expected a version 1 layout case with DOT source.");
+    }
+    const graph = parseDot(data.dot);
+    if (!graph.nodes.some(({id}) => id === data.anchor)) {
+      throw new Error("The case anchor must be a node in the graph.");
+    }
+    const positions = Object.fromEntries(graph.nodes.map(({id}) => {
+      const p = data.positions && Object.hasOwn(data.positions, id) && data.positions[id];
+      if (!p || ![p.x, p.y].every(n => Number.isFinite(n) && Math.abs(n) <= 1e6)) {
+        throw new Error(`Invalid starting position for ${id}.`);
+      }
+      return [id, {x: p.x, y: p.y}];
+    }));
+    return {dot: data.dot, graph, start: captureStart(positions, data.anchor)};
+  }
+
+  function encodeCase(dot, start) {
+    return JSON.stringify({version: 1, dot, ...start}, null, 2) + "\n";
+  }
+
+  function compact({graph, positions, anchor, bounds}) {
+    const origin = positions[anchor];
+    const result = captureStart(positions, anchor).positions;
+    const distance = id => Math.hypot(positions[id].x - origin.x, positions[id].y - origin.y);
+    const movable = graph.nodes.map(({id}) => id).filter(id => id !== anchor)
+      .sort((a, b) => distance(a) - distance(b));
+    for (const id of movable) {
+      const {x, y} = positions[id];
+      for (const step of [0.45, 0.3, 0.15]) {
+        const candidate = {x: x + (origin.x - x) * step, y: y + (origin.y - y) * step};
+        const box = rectangle(candidate, bounds[id]);
+        if (graph.nodes.some(({id: other}) => other !== id &&
+            overlaps(box, rectangle(result[other], bounds[other]), GAP))) continue;
+        result[id] = candidate;
+        break;
+      }
+    }
+    return result;
+  }
+
+  function layered({graph, positions, anchor, bounds}) {
+    const remaining = new Set(graph.nodes.map(({id}) => id));
+    const incoming = new Map(graph.nodes.map(({id}) => [id, []]));
+    for (const {from, to} of graph.edges) incoming.get(to).push(from);
+    const rank = new Map();
+    const rows = [];
+    while (remaining.size) {
+      const ready = [...remaining].find(id => incoming.get(id).every(parent => rank.has(parent)));
+      // Break cycles in DOT order. Their backward edges remain visible in the result.
+      const id = ready ?? remaining.values().next().value;
+      const row = Math.max(0, ...incoming.get(id).map(parent => (rank.get(parent) ?? -1) + 1));
+      rank.set(id, row);
+      (rows[row] ??= []).push(id);
+      remaining.delete(id);
+    }
+
+    const placed = Object.create(null);
+    let y = 0;
+    for (const row of rows) {
+      row.sort((a, b) => positions[a].x - positions[b].x);
+      y += Math.max(...row.map(id => bounds[id].top));
+      const totalWidth = row.reduce((sum, id) => sum + bounds[id].left + bounds[id].right + GAP, -GAP);
+      let x = -totalWidth / 2;
+      for (const id of row) {
+        placed[id] = {x: x + bounds[id].left, y};
+        x += bounds[id].left + bounds[id].right + GAP;
+      }
+      y += Math.max(...row.map(id => bounds[id].bottom)) + GAP * 2;
+    }
+    const dx = positions[anchor].x - placed[anchor].x;
+    const dy = positions[anchor].y - placed[anchor].y;
+    return Object.fromEntries(graph.nodes.map(({id}) => [id, {
+      x: placed[id].x + dx, y: placed[id].y + dy
+    }]));
+  }
+
+  const algorithms = [
+    {id: "compact", label: "Compact starting layout", layout: compact},
+    {id: "layered", label: "Top-down layers", layout: layered}
+  ];
+
+  function rectangle(position, bounds) {
+    return {
+      left: position.x - bounds.left, right: position.x + bounds.right,
+      top: position.y - bounds.top, bottom: position.y + bounds.bottom
+    };
+  }
+
+  function overlaps(a, b, gap = 0) {
+    return Math.max(a.left, b.left) < Math.min(a.right, b.right) + gap &&
+      Math.max(a.top, b.top) < Math.min(a.bottom, b.bottom) + gap;
+  }
+
+  function edgeSegment(from, to, radius = 18) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance <= 2 * radius) return null;
+    const x = radius * dx / distance;
+    const y = radius * dy / distance;
+    return [{x: from.x + x, y: from.y + y}, {x: to.x - x, y: to.y - y}];
+  }
+
+  function intersectRectangle([a, b], rect) {
+    let start = 0;
+    let end = 1;
+    for (const [axis, low, high] of [["x", rect.left, rect.right], ["y", rect.top, rect.bottom]]) {
+      const delta = b[axis] - a[axis];
+      if (!delta) {
+        if (a[axis] <= low || a[axis] >= high) return false;
+        continue;
+      }
+      const first = (low - a[axis]) / delta;
+      const second = (high - a[axis]) / delta;
+      start = Math.max(start, Math.min(first, second));
+      end = Math.min(end, Math.max(first, second));
+      if (start >= end) return false;
+    }
+    return true;
+  }
+
+  function crosses([a, b], [c, d]) {
+    const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+    return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+  }
+
+  function measure(graph, positions, bounds, startPositions = positions) {
+    const boxes = graph.nodes.map(({id}) => [id, rectangle(positions[id], bounds[id])]);
+    let overlapCount = 0;
+    boxes.forEach(([, a], index) => {
+      for (const [, b] of boxes.slice(index + 1)) {
+        if (overlaps(a, b)) overlapCount += 1;
+      }
+    });
+    const segments = graph.edges.map(edge => ({...edge,
+      segment: edgeSegment(positions[edge.from], positions[edge.to])
+    })).filter(edge => edge.segment);
+    let edgeThroughNode = 0;
+    let crossings = 0;
+    segments.forEach(({from, to, segment}, index) => {
+      for (const [id, box] of boxes) {
+        if (id !== from && id !== to && intersectRectangle(segment, box)) edgeThroughNode += 1;
+      }
+      for (const other of segments.slice(index + 1)) {
+        if ([other.from, other.to].some(id => id === from || id === to)) continue;
+        if (crosses(segment, other.segment)) crossings += 1;
+      }
+    });
+    const movement = graph.nodes.reduce((sum, {id}) => sum + Math.hypot(
+      positions[id].x - startPositions[id].x, positions[id].y - startPositions[id].y
+    ), 0) / graph.nodes.length;
+    const upward = graph.edges.filter(({from, to}) => positions[to].y < positions[from].y - 1e-6).length;
+    const width = Math.max(...boxes.map(([, b]) => b.right)) - Math.min(...boxes.map(([, b]) => b.left));
+    const height = Math.max(...boxes.map(([, b]) => b.bottom)) - Math.min(...boxes.map(([, b]) => b.top));
+    return {movement, overlaps: overlapCount, upward, crossings, edgeThroughNode, width, height};
+  }
+
+  return {parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
+    algorithms, rectangle, edgeSegment, measure};
+})();
+
+if (typeof module !== "undefined") module.exports = workbench;
