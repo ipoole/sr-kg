@@ -31,7 +31,7 @@ sr.momentum_four_vector,sr.velocity_four_vector,DERIVES_FROM,Multiplying four-ve
 sr.mass_energy_equivalence,sr.momentum_four_vector,DERIVES_FROM,"Physically identified, conserved four-momentum supplies the invariant norm and radiation energy transformation. Zero total momentum gives rest energy; comparing light-emission balances gives the associated change in inertia."
 sr.action_principle,sr.lorentz_transformations,RELATED,"Relativistic actions must respect Lorentz covariance, but the variational idea itself is more general."
 sr.action_principle,sr.lagrangian,REQUIRES,The chosen Lagrangian assigns an action to each trial path before stationarity can select its dynamical histories.
-sr.lagrangian,sr.spacetime_interval,REQUIRES,Relativistic particle Lagrangians commonly use invariant interval or proper-time structure.
+sr.lagrangian,sr.proper_time,REQUIRES,The relativistic free-particle example writes the action as proportional to elapsed proper time and uses its rate to obtain the coordinate-time Lagrangian.
 sr.lagrangian,sr.four_vectors,REQUIRES,Lorentz-invariant terms are often formed by contracting four-vector quantities into scalars.
 sr.euler_lagrange_equations,sr.lagrangian,REQUIRES,The equations are not standalone laws; they are generated from a specified Lagrangian.
 sr.euler_lagrange_equations,sr.action_principle,DERIVES_FROM,Varying the action and setting the first variation to zero gives the Euler-Lagrange equations.
@@ -46,9 +46,7 @@ sr.vector_field,sr.four_vectors,REQUIRES,At each event the components of the fie
 sr.field_lagrangian,sr.action_principle,DERIVES_FROM,The particle action idea is extended from paths to fields through an integral of a Lagrangian density.
 sr.field_lagrangian,sr.principle_of_locality,REQUIRES,The density is built from fields and derivatives evaluated at the same event.
 sr.field_equations,sr.field_lagrangian,DERIVES_FROM,The chosen density supplies both explicit-field and derivative coefficients in the first variation; integration by parts gives the local field equations.
-sr.field_equations,sr.lorentz_transformations,REQUIRES,Relativistic field equations must transform covariantly between inertial frames.
 sr.field_equations,sr.euler_lagrange_equations,DERIVES_FROM,The same arbitrary-variation and boundary-term argument extends from a time path to independent field variations throughout spacetime.
-sr.vector_potential,sr.spacetime_event,REQUIRES,"The potential is a spacetime field, so its components are attached to events."
 sr.vector_potential,sr.vector_field,INSTANCE_OF,It is the electromagnetic example of a relativistic vector field.
 sr.vector_potential,sr.field_lagrangian,RELATED,"It often serves as the electromagnetic field variable in Lagrangian formulations, though it is not produced by the idea of a Lagrangian."
 sr.field_tensor,sr.vector_potential,CONSTRUCTED_FROM,Taking the antisymmetric derivative of the potential removes pure-gradient gauge parts.
@@ -62,10 +60,8 @@ sr.maxwells_equations,sr.electromagnetic_field,REQUIRES,The equations govern the
 sr.maxwells_equations,sr.euler_lagrange_equations,RELATED,The particle variational method is the antecedent of the field Euler–Lagrange calculation used here.
 sr.maxwells_equations,sr.field_lagrangian,DERIVES_FROM,The electromagnetic Lagrangian density supplies the expression whose variation gives Maxwell's equations.
 sr.lorenz_gauge,sr.vector_potential,REQUIRES,The condition is imposed on the potential; without a potential variable there is no gauge condition to choose.
-sr.lorenz_gauge,sr.electromagnetic_field,REQUIRES,Its physical role is understood by separating gauge-dependent potentials from the unchanged field strength.
 sr.lorenz_gauge,sr.maxwells_equations,RELATED,"It is useful because it simplifies the potential form of Maxwell's equations, not because it is one of Maxwell's laws."
 sr.gauge_invariance,sr.field_tensor,DERIVES_FROM,The antisymmetric derivative cancels pure-gradient additions to the potential.
-sr.gauge_invariance,sr.electromagnetic_field,REQUIRES,The redundancy matters because different potentials can describe the same physical field.
 sr.lorenz_gauge,sr.gauge_invariance,REQUIRES,Choosing this gauge presupposes the existence of gauge-equivalent potentials.
 sr.four_current,sr.four_vectors,INSTANCE_OF,It is the charge-current member of the broader four-vector family.
 sr.maxwells_equations,sr.four_current,REQUIRES,The sourced covariant equation uses the four-current as its local source term.
@@ -74,20 +70,16 @@ sr.minimal_coupling,sr.vector_potential,CONSTRUCTED_FROM,The interaction is buil
 sr.minimal_coupling,sr.gauge_invariance,REQUIRES,"Gauge equivalence constrains the chosen coupling through its endpoint variation, but does not uniquely derive minimal coupling or exclude nonminimal terms."
 sr.lorentz_force_law,sr.velocity_four_vector,REQUIRES,The covariant equation uses four-velocity to state how the particle moves through spacetime.
 sr.lorentz_force_law,sr.momentum_four_vector,REQUIRES,The law describes the proper-time rate of change of four-momentum.
-sr.lorentz_force_law,sr.action_principle,DERIVES_FROM,Varying a charged-particle action gives the force law.
 sr.lorentz_force_law,sr.euler_lagrange_equations,DERIVES_FROM,The Euler–Lagrange equations combine the derivatives of the charged-particle Lagrangian into the force equation.
 sr.lorentz_force_law,sr.field_tensor,REQUIRES,The field tensor supplies the electromagnetic field-strength object appearing in the covariant force equation.
 sr.lorentz_force_law,sr.minimal_coupling,DERIVES_FROM,The minimally coupled action produces the antisymmetric field-strength term in the final equation of motion.
 sr.charge_conservation,sr.maxwells_equations,DERIVES_FROM,Taking the divergence of the sourced equation forces the current divergence to vanish.
 sr.em_energy_density,sr.electric_field,CONSTRUCTED_FROM,The electric contribution enters through the squared field magnitude.
 sr.em_energy_density,sr.magnetic_field,CONSTRUCTED_FROM,The magnetic contribution enters through the squared field magnitude.
-sr.em_energy_density,sr.electromagnetic_field,REQUIRES,Energy density is a property assigned to electromagnetic field configurations.
 sr.em_energy_density,sr.em_stress_energy,COMPONENT_OF,In a chosen frame it is the time-time component of the electromagnetic stress-energy tensor.
-sr.poynting_vector,sr.electromagnetic_field,REQUIRES,The vector is meaningful as the energy-flow and momentum-flow quantity of an electromagnetic field configuration.
 sr.em_stress_energy,sr.metric_tensor,CONSTRUCTED_FROM,The formula uses the metric to contract indices and raise or lower field-tensor components.
 sr.em_stress_energy,sr.field_tensor,CONSTRUCTED_FROM,The tensor is built quadratically from the electromagnetic field strength.
 sr.energy_momentum_tensor,sr.field_tensor,RELATED,"The connection is the electromagnetic example: the EM stress-energy tensor is built from field-strength tensors, while the general concept is broader."
-sr.electromagnetic_waves,sr.electromagnetic_field,REQUIRES,"A wave is a propagating disturbance of the unified field, not a separate substance."
 sr.electromagnetic_waves,sr.four_current,RELATED,"Source-free waves are described in regions where this current vanishes, even though the current is not part of the wave."
 sr.wave_equation,sr.vector_potential,REQUIRES,One electromagnetic wave equation is written for the potential components.
 sr.wave_equation,sr.lorenz_gauge,DERIVES_FROM,The zero-divergence gauge condition removes the longitudinal derivative term from Maxwell’s potential equation.
@@ -95,14 +87,12 @@ sr.wave_equation,sr.four_current,REQUIRES,The sourced version includes the curre
 sr.electromagnetic_waves,sr.wave_equation,DERIVES_FROM,The vacuum wave operator fixes plane-wave dispersion; its Maxwell origin also supplies the divergence and curl constraints on the field amplitudes.
 sr.radiation_reaction,sr.lorentz_force_law,REQUIRES,"It is a correction to the external-field force picture, so the baseline force law must be understood first."
 sr.radiation_reaction,sr.energy_momentum_tensor,DERIVES_FROM,Integrating total local energy–momentum balance relates particle and bound-field changes to outgoing radiative flux; a unique self-force needs further modelling.
-sr.radiation_reaction,sr.electromagnetic_waves,DERIVES_FROM,Outgoing electromagnetic radiation carries energy and momentum that must be included alongside the retained particle and near-field contributions.
+sr.radiation_reaction,sr.electromagnetic_waves,REQUIRES,The particle–field balance includes the energy and momentum carried away by outgoing electromagnetic waves.
 sr.lorentz_invariance,sr.lorentz_transformations,DERIVES_FROM,Consistent Lorentz transformation rules on the complete law preserve its validity between inertial descriptions while allowing component values to change.
 sr.lorentz_invariance,sr.four_vectors,RELATED,Four-vector notation is a standard way of making Lorentz-covariant laws visible.
 sr.lorentz_invariance,sr.field_tensor,RELATED,The electromagnetic field tensor is a central example of a Lorentz-covariant object.
 sr.lorentz_invariance,sr.energy_momentum_tensor,RELATED,The tensor records energy and momentum in a form that transforms consistently between frames.
 sr.gauge_fixing,sr.vector_potential,REQUIRES,Gauge fixing chooses a representative from the potential descriptions.
-sr.gauge_fixing,sr.field_tensor,REQUIRES,The point of the choice is that the field tensor stays unchanged while the potential representation is restricted.
-sr.gauge_fixing,sr.electromagnetic_field,REQUIRES,The procedure is meaningful because the same physical field can have many potential representatives.
 sr.lorenz_gauge,sr.gauge_fixing,INSTANCE_OF,It is the covariant named example of the general act of choosing a gauge.
 sr.gauge_fixing,sr.gauge_invariance,DERIVES_FROM,Gauge-equivalent descriptions are what make an additional representative-fixing condition possible.
 sr.principle_of_relativity,sr.lorentz_invariance,RELATED,Lorentz invariance is the later mathematical expression of the same no-preferred-inertial-frame idea.
