@@ -23,7 +23,7 @@ gr.line_element,gr.metric_signature,RELATED,The sign of the line element depends
 gr.proper_time,gr.line_element,DERIVES_FROM,Proper time along a timelike worldline is obtained by integrating the line element.
 gr.proper_time,sr.proper_time,RELATED,Curved-spacetime proper time generalises the SR clock-time concept.
 gr.proper_time,math.worldline,REQUIRES,Proper time is accumulated along a timelike worldline.
-gr.null_curve,gr.line_element,DERIVES_FROM,A null curve is defined by the vanishing line element along its tangent directions.
+gr.null_curve,gr.line_element,CONSTRUCTED_FROM,A null curve is defined by requiring the line element to vanish along its tangent.
 gr.null_curve,sr.light_cone,RELATED,Null curves are the curved-spacetime version of the lightlike directions shown by SR light cones.
 gr.null_curve,gr.geodesic,RELATED,A null geodesic is both null and geodesic. Nullness alone leaves the equation of motion unspecified.
 gr.causal_structure,gr.null_curve,CONSTRUCTED_FROM,Null directions form the local light cone boundaries that define causal structure.
@@ -59,11 +59,12 @@ gr.four_velocity,sr.velocity_four_vector,RELATED,It generalises SR four-velocity
 gr.four_acceleration,gr.four_velocity,CONSTRUCTED_FROM,Four-acceleration is the covariant derivative of four-velocity along the worldline.
 gr.four_acceleration,gr.covariant_derivative,REQUIRES,Its definition uses covariant differentiation.
 gr.geodesic_deviation,gr.geodesic,CONSTRUCTED_FROM,The equation compares neighbouring geodesics.
-gr.geodesic_deviation,gr.tidal_gravity,REQUIRES,The tidal comparison supplies the physical question quantified by deviation; the mathematical proof additionally uses the Riemann commutator.
+gr.geodesic_deviation,gr.tidal_gravity,REQUIRES,The tidal comparison identifies the relative acceleration that the deviation equation quantifies.
+gr.geodesic_deviation,gr.torsion_free_connection,REQUIRES,With zero torsion and commuting family directions the derivative of each tangent field along the other is the same.
 gr.riemann_tensor,gr.connection,DERIVES_FROM,Riemann curvature is built from the connection and its derivatives.
 gr.riemann_tensor,gr.covariant_derivative,DERIVES_FROM,It measures the commutator of covariant derivatives.
 gr.riemann_tensor,gr.parallel_transport,RELATED,Closed-loop transport detects Riemann curvature.
-gr.riemann_tensor,gr.geodesic_deviation,RELATED,The tensor controls relative geodesic acceleration.
+gr.geodesic_deviation,gr.riemann_tensor,DERIVES_FROM,The Riemann commutator gives the relative acceleration of neighbouring geodesics.
 gr.ricci_tensor,gr.riemann_tensor,CONSTRUCTED_FROM,The Ricci tensor is a contraction of the Riemann tensor.
 gr.ricci_scalar,gr.ricci_tensor,CONSTRUCTED_FROM,The scalar is the metric trace of the Ricci tensor.
 gr.ricci_scalar,gr.inverse_metric,REQUIRES,The contraction uses the inverse metric.
@@ -111,7 +112,7 @@ gr.perihelion_precession,gr.effective_potential_orbits,DERIVES_FROM,The exact ti
 gr.post_newtonian_approximation,gr.newtonian_limit,CONSTRUCTED_FROM,Post-Newtonian theory systematically extends the Newtonian limit.
 gr.post_newtonian_approximation,gr.einstein_field_equations,DERIVES_FROM,The expansion is obtained by solving Einstein's equations order by order.
 gr.gravitational_waves,gr.weak_field_metric,DERIVES_FROM,"In the introductory treatment, gravitational waves are propagating weak metric perturbations."
-gr.gravitational_waves,gr.vacuum_field_equations,DERIVES_FROM,Source-free wave propagation is a nontrivial vacuum solution of Einstein's equations.
+gr.gravitational_waves,gr.vacuum_field_equations,DERIVES_FROM,Setting the first-order Einstein tensor to zero in vacuum with zero cosmological constant gives the source-free wave equation.
 gr.gravitational_waves,gr.geodesic_deviation,RELATED,Passing waves are detected through tidal changes in separations between freely falling test masses.
 gr.gravitational_waves,gr.post_newtonian_approximation,RELATED,Compact-binary inspiral connects near-zone post-Newtonian motion to far-zone wave radiation.
 gr.schwarzschild_metric,gr.vacuum_field_equations,INSTANCE_OF,The exterior metric is an exact spherically symmetric vacuum solution.

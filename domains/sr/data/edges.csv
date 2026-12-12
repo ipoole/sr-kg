@@ -81,7 +81,7 @@ sr.em_stress_energy,sr.metric_tensor,CONSTRUCTED_FROM,The formula uses the metri
 sr.em_stress_energy,sr.field_tensor,CONSTRUCTED_FROM,The tensor is built quadratically from the electromagnetic field strength.
 sr.energy_momentum_tensor,sr.field_tensor,RELATED,"The connection is the electromagnetic example: the EM stress-energy tensor is built from field-strength tensors, while the general concept is broader."
 sr.electromagnetic_waves,sr.four_current,RELATED,"Source-free waves are described in regions where this current vanishes, even though the current is not part of the wave."
-sr.wave_equation,sr.vector_potential,REQUIRES,One electromagnetic wave equation is written for the potential components.
+sr.wave_equation,sr.vector_potential,DERIVES_FROM,Writing the field tensor as the antisymmetric derivative of the four-potential in Maxwell’s equation gives the wave operator and a divergence term.
 sr.wave_equation,sr.lorenz_gauge,DERIVES_FROM,The zero-divergence gauge condition removes the longitudinal derivative term from Maxwell’s potential equation.
 sr.wave_equation,sr.four_current,REQUIRES,The sourced version includes the current as the driving term.
 sr.electromagnetic_waves,sr.wave_equation,DERIVES_FROM,The vacuum wave operator fixes plane-wave dispersion; its Maxwell origin also supplies the divergence and curl constraints on the field amplitudes.

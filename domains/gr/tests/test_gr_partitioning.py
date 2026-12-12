@@ -19,12 +19,12 @@ def test_proposed_gr_partition_is_complete_cohesive_and_acyclic():
     candidate = analyse_partition(graph, assignment, origin="editorial proposal")
 
     assert candidate.module_count == 6
-    assert sorted(candidate.module_sizes) == [6, 7, 7, 10, 12, 14]
+    assert sorted(candidate.module_sizes) == [6, 7, 8, 10, 11, 14]
     assert candidate.internal_edge_count == 59
-    assert candidate.boundary_edge_count == 28
+    assert candidate.boundary_edge_count == 30
     assert candidate.boundary_relation_counts == {
-        "CONSTRUCTED_FROM": 8,
+        "CONSTRUCTED_FROM": 9,
         "DERIVES_FROM": 11,
-        "REQUIRES": 9,
+        "REQUIRES": 10,
     }
     assert candidate.is_dag is True

@@ -24,7 +24,6 @@ gr.connections_transport_and_motion,gr.geodesic_equation
 gr.connections_transport_and_motion,gr.geodesic_action
 gr.connections_transport_and_motion,gr.four_velocity
 gr.connections_transport_and_motion,gr.four_acceleration
-gr.connections_transport_and_motion,gr.geodesic_deviation
 gr.curvature_and_gravitational_action,gr.riemann_tensor
 gr.curvature_and_gravitational_action,gr.ricci_tensor
 gr.curvature_and_gravitational_action,gr.ricci_scalar
@@ -32,6 +31,7 @@ gr.curvature_and_gravitational_action,gr.einstein_tensor
 gr.curvature_and_gravitational_action,gr.bianchi_identity
 gr.curvature_and_gravitational_action,gr.curvature_invariants
 gr.curvature_and_gravitational_action,gr.einstein_hilbert_action
+gr.curvature_and_gravitational_action,gr.geodesic_deviation
 gr.matter_and_einstein_equations,gr.stress_energy_tensor
 gr.matter_and_einstein_equations,gr.perfect_fluid
 gr.matter_and_einstein_equations,gr.energy_conditions

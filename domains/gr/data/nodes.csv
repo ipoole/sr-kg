@@ -24,7 +24,7 @@ gr.geodesic_equation,GR-2.8,Geodesic equation,gr,General Relativity
 gr.geodesic_action,GR-2.9,Geodesic action,gr,General Relativity
 gr.four_velocity,GR-2.10,Four-velocity in curved spacetime,gr,General Relativity
 gr.four_acceleration,GR-2.11,Four-acceleration,gr,General Relativity
-gr.geodesic_deviation,GR-2.12,Geodesic deviation,gr,General Relativity
+gr.geodesic_deviation,GR-3.8,Geodesic deviation,gr,General Relativity
 gr.riemann_tensor,GR-3.1,Riemann curvature tensor,gr,General Relativity
 gr.ricci_tensor,GR-3.2,Ricci tensor,gr,General Relativity
 gr.ricci_scalar,GR-3.3,Ricci scalar,gr,General Relativity
