@@ -7,9 +7,6 @@ sr.electromagnetic_fields,module,sr.spacetime_foundations,prerequisite,"The pote
 sr.electromagnetic_fields,module,sr.relativistic_mechanics,prerequisite,The four-current uses the transformation law for four-vectors.
 sr.electromagnetic_fields,module,sr.variational_and_field_theory,prerequisite,"The potential is a relativistic vector field, and varying the field action gives the sourced Maxwell equation."
 sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.spacetime_foundations,prerequisite,The electromagnetic stress–energy tensor uses the Minkowski metric to contract field indices.
-sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.electromagnetic_fields,prerequisite,Gauge freedom and field energy both start from the potential and its field strength.
+sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.electromagnetic_fields,prerequisite,Gauge freedom and field energy use the potential and field strength. Maxwell’s equations give charge conservation and electromagnetic waves carry away energy and momentum.
 sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.relativistic_mechanics,prerequisite,The Lorentz force couples the field to four-velocity and four-momentum.
-sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.variational_and_field_theory,prerequisite,Minimal coupling and the Lorentz force use the action formulation.
-sr.field_dynamics_conservation_and_radiation,module,sr.variational_and_field_theory,prerequisite,Noether’s theorem uses the action and the field equations to derive conserved currents.
-sr.field_dynamics_conservation_and_radiation,module,sr.electromagnetic_structure_gauge_and_stress_energy,prerequisite,The potential wave equation uses the Lorenz condition and radiation reaction starts from the Lorentz force.
-sr.field_dynamics_conservation_and_radiation,module,sr.electromagnetic_fields,prerequisite,Charge conservation and the potential wave equation follow from Maxwell’s equations.
+sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.variational_and_field_theory,prerequisite,Minimal coupling and Noether’s theorem use the action and the field equations.

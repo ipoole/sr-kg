@@ -11,7 +11,6 @@ MODULES = [
     "sr.variational_and_field_theory",
     "sr.electromagnetic_fields",
     "sr.electromagnetic_structure_gauge_and_stress_energy",
-    "sr.field_dynamics_conservation_and_radiation",
 ]
 @pytest.fixture(scope='module')
 def kb():return load_knowledge_base(ROOT/'data',domains=['sr','math'],include_graphics=False)

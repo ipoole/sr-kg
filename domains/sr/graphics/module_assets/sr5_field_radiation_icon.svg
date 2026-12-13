@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title-sr5-icon">
-<title id="title-sr5-icon">SR-5 Field Dynamics and Radiation icon</title>
+<title id="title-sr5-icon">SR-6 Fields, Matter and Conservation icon</title>
 <defs><marker id="sr5-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 8 5 0 10Z" fill="#248a3d"/></marker><radialGradient id="sr5-source"><stop stop-color="#fff8d5"/><stop offset="1" stop-color="#c78a00"/></radialGradient></defs>
 <circle cx="256" cy="256" r="226" fill="#f9fbff"/>
 <circle cx="120" cy="256" r="31" fill="url(#sr5-source)" stroke="#222" stroke-width="5"/>

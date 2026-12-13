@@ -4,5 +4,4 @@ sr.reading_spacetime,sr,SR-2 Reading Spacetime,20,true
 sr.relativistic_mechanics,sr,SR-3 Relativistic Particle Mechanics,30,true
 sr.variational_and_field_theory,sr,SR-4 Action and Field Theory,40,true
 sr.electromagnetic_fields,sr,SR-5 Electromagnetic Fields,50,true
-sr.electromagnetic_structure_gauge_and_stress_energy,sr,"SR-6 Gauge, Coupling and Field Energy",60,true
-sr.field_dynamics_conservation_and_radiation,sr,SR-7 Field Dynamics and Radiation,70,true
+sr.electromagnetic_structure_gauge_and_stress_energy,sr,"SR-6 Fields, Matter and Conservation",60,true

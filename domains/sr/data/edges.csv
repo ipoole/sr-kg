@@ -78,8 +78,6 @@ sr.em_stress_energy,sr.metric_tensor,CONSTRUCTED_FROM,The formula uses the metri
 sr.em_stress_energy,sr.field_tensor,CONSTRUCTED_FROM,The tensor is built quadratically from the electromagnetic field strength.
 sr.energy_momentum_tensor,sr.field_tensor,RELATED,"The connection is the electromagnetic example: the EM stress-energy tensor is built from field-strength tensors, while the general concept is broader."
 sr.electromagnetic_waves,sr.four_current,RELATED,"Source-free waves are described in regions where this current vanishes, even though the current is not part of the wave."
-sr.wave_equation,sr.vector_potential,DERIVES_FROM,Writing the field tensor as the antisymmetric derivative of the four-potential in Maxwell’s equation gives the wave operator and a divergence term.
-sr.wave_equation,sr.lorenz_gauge,DERIVES_FROM,The zero-divergence gauge condition removes the longitudinal derivative term from Maxwell’s potential equation.
 sr.electromagnetic_waves,sr.wave_equation,DERIVES_FROM,The vacuum wave operator fixes plane-wave dispersion; its Maxwell origin also supplies the divergence and curl constraints on the field amplitudes.
 sr.radiation_reaction,sr.lorentz_force_law,REQUIRES,"It is a correction to the external-field force picture, so the baseline force law must be understood first."
 sr.radiation_reaction,sr.energy_momentum_tensor,DERIVES_FROM,Integrating total local energy–momentum balance relates particle and bound-field changes to outgoing radiative flux; a unique self-force needs further modelling.
@@ -102,7 +100,7 @@ sr.em_stress_energy,sr.energy_momentum_tensor,INSTANCE_OF,It is the electromagne
 sr.gauge_fixing,sr.lorentz_invariance,RELATED,The Lorenz gauge is useful partly because it respects Lorentz-covariant form.
 sr.poynting_vector,sr.electric_field,CONSTRUCTED_FROM,The electric factor is one side of the cross product defining field energy flux.
 sr.poynting_vector,sr.magnetic_field,CONSTRUCTED_FROM,The magnetic factor is the other side of the cross product defining field energy flux.
-sr.wave_equation,sr.maxwells_equations,DERIVES_FROM,The sourced tensor equation expands into the d’Alembertian of the potential minus the gradient of its divergence.
+sr.wave_equation,sr.maxwells_equations,DERIVES_FROM,Contracting a derivative into the homogeneous identity and using the source-free divergence law gives the wave equation for the field tensor.
 sr.light_cone,sr.lorentz_transformations,RELATED,"Lorentz transformations preserve light-cone structure, although the cone is defined by the interval."
 sr.position_four_vector,sr.metric_tensor,RELATED,"The metric contracts differences of position four-vectors, but the position vector concept itself does not come from the metric."
 sr.lagrangian,sr.proper_time,RELATED,"Proper time is a common invariant ingredient in relativistic particle actions, not part of the general definition of a Lagrangian."

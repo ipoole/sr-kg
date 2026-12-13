@@ -6,9 +6,8 @@ from test_sr1_reading_content import sr1_reading_output
 from test_maths_reading_trees import _reveal_tree
 MODULES = [
     ("sr.variational_and_field_theory", "sr.field_equations"),
-    ("sr.electromagnetic_fields", "sr.maxwells_equations"),
-    ("sr.electromagnetic_structure_gauge_and_stress_energy", "sr.lorentz_force_law"),
-    ("sr.field_dynamics_conservation_and_radiation", "sr.radiation_reaction"),
+    ("sr.electromagnetic_fields", "sr.electromagnetic_waves"),
+    ("sr.electromagnetic_structure_gauge_and_stress_energy", "sr.radiation_reaction"),
 ]
 @pytest.mark.browser
 @pytest.mark.browser_full

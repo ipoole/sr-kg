@@ -18,8 +18,8 @@ def test_proposed_sr_partition_is_complete_cohesive_and_acyclic():
 
     candidate = analyse_partition(graph, assignment, origin="editorial proposal")
 
-    assert candidate.module_count == 7
-    assert candidate.module_sizes == (7, 5, 6, 10, 7, 8, 6)
-    assert candidate.internal_edge_count == 43
-    assert candidate.boundary_edge_count == 48
+    assert candidate.module_count == 6
+    assert candidate.module_sizes == (7, 5, 6, 10, 9, 12)
+    assert candidate.internal_edge_count == 44
+    assert candidate.boundary_edge_count == 45
     assert candidate.is_dag is True

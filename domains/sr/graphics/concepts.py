@@ -1974,24 +1974,16 @@ def create_10_2_electromagnetic_waves(variant: str = "icon") -> str:
 
 
 def create_10_1_wave_equation(variant: str = "icon") -> str:
-    """Wave equation: operator acting on A_mu produces propagating waves."""
+    """Wave equation: the field tensor obeys the vacuum wave equation."""
     node_id = "10.1"
     arrow = f"{_sid(node_id)}_arrow"
     defs = [_arrow_marker(arrow, colour=BLUE, size=6)]
     body: list[str] = []
     body.append(_rect(78, 204, 112, 86, rx=12, fill="#f7f7f7",
                       stroke=BLACK, stroke_width=3))
-    body.append(_math_text(134, 258, "□A", sub="μ", font_size=42,
+    body.append(_math_text(134, 258, "□F", sub="μν", font_size=38,
                            font_family=FONT, font_style="italic",
                            fill=BLACK, text_anchor="middle"))
-    if variant == "detail":
-        body.append(_rect(92, 96, 84, 62, rx=12, fill="#ffeaea",
-                          stroke=RED, stroke_width=3))
-        body.append(_math_text(134, 136, "j", sub="μ", font_size=27,
-                               font_family=FONT, font_style="italic",
-                               fill=RED, text_anchor="middle"))
-        body.append(_line(134, 164, 134, 198, stroke=RED, stroke_width=5,
-                          stroke_linecap="round", marker_end=f"url(#{arrow})"))
     body.append(_line(202, 246, 282, 246, stroke=BLUE, stroke_width=7,
                       stroke_linecap="round", marker_end=f"url(#{arrow})"))
     body.append(_path("M296,246 C330,200 364,292 398,246 C420,216 442,248 458,230",

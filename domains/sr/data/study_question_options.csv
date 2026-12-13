@@ -1016,10 +1016,10 @@ sr.wave_equation.q1,sr.wave_equation.q1.a,10,The d'Alembertian \(\Box\coloneqq\p
 sr.wave_equation.q1,sr.wave_equation.q1.b,20,Only the ordinary gradient,false
 sr.wave_equation.q1,sr.wave_equation.q1.c,30,Only the curl of velocity,false
 sr.wave_equation.q1,sr.wave_equation.q1.d,40,The mass-energy invariant,false
-sr.wave_equation.q2,sr.wave_equation.q2.a,10,"It forces \(A^\mu=0\), so the potential equation is satisfied trivially.",false
-sr.wave_equation.q2,sr.wave_equation.q2.b,20,"It sets \(\partial_\mu A^\mu=0\), removing the extra divergence term from the potential equation.",true
-sr.wave_equation.q2,sr.wave_equation.q2.c,30,"It removes every source, requiring \(j^\mu=0\) even when charges are present.",false
-sr.wave_equation.q2,sr.wave_equation.q2.d,40,It changes the invariant light speed so time and spatial derivatives can be matched.,false
+sr.wave_equation.q2,sr.wave_equation.q2.a,10,Every field component vanishes wherever there is no current.,false
+sr.wave_equation.q2,sr.wave_equation.q2.b,20,Each term contains a field divergence that vanishes by the source-free Maxwell equation.,true
+sr.wave_equation.q2,sr.wave_equation.q2.c,30,Every time derivative vanishes in a source-free region.,false
+sr.wave_equation.q2,sr.wave_equation.q2.d,40,The homogeneous identity permits only time-independent electric fields.,false
 sr.wave_equation.q3,sr.wave_equation.q3.b,10,"\(\omega=1.5\times10^8\,\mathrm{s^{-1}}\)",false
 sr.wave_equation.q3,sr.wave_equation.q3.a,20,"\(\omega=6.0\times10^8\,\mathrm{s^{-1}}\)",true
 sr.wave_equation.q3,sr.wave_equation.q3.c,30,"\(\omega=6.0\times10^{16}\,\mathrm{s^{-1}}\)",false

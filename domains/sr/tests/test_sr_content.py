@@ -86,11 +86,7 @@ def test_runtime_sr_modules_match_the_reviewed_partition_candidate():
         ("sr.electromagnetic_fields", "SR-5 Electromagnetic Fields"),
         (
             "sr.electromagnetic_structure_gauge_and_stress_energy",
-            "SR-6 Gauge, Coupling and Field Energy",
-        ),
-        (
-            "sr.field_dynamics_conservation_and_radiation",
-            "SR-7 Field Dynamics and Radiation",
+            "SR-6 Fields, Matter and Conservation",
         ),
     ]
     sr_concept_ids = set(candidate_members["concept_id"])
@@ -115,7 +111,6 @@ def test_runtime_sr_modules_match_the_reviewed_partition_candidate():
         ("sr.electromagnetic_fields", "sr.relativistic_mechanics"),
         ("sr.electromagnetic_fields", "sr.variational_and_field_theory"),
         ("sr.electromagnetic_structure_gauge_and_stress_energy", "sr.electromagnetic_fields"),
-        ("sr.field_dynamics_conservation_and_radiation", "sr.electromagnetic_fields"),
         (
             "sr.electromagnetic_structure_gauge_and_stress_energy",
             "sr.spacetime_foundations",
@@ -127,14 +122,6 @@ def test_runtime_sr_modules_match_the_reviewed_partition_candidate():
         (
             "sr.electromagnetic_structure_gauge_and_stress_energy",
             "sr.variational_and_field_theory",
-        ),
-        (
-            "sr.field_dynamics_conservation_and_radiation",
-            "sr.variational_and_field_theory",
-        ),
-        (
-            "sr.field_dynamics_conservation_and_radiation",
-            "sr.electromagnetic_structure_gauge_and_stress_energy",
         ),
     }
 

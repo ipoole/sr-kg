@@ -96,7 +96,7 @@ View changes never initiate layout changes or automatic fitting.
 
 ## Startup and history
 
-Startup selects SR-7 Field Dynamics and Radiation in the full atlas. Other
+Startup selects SR-6 Fields, Matter and Conservation in the full atlas. Other
 collections use their configured selection or the first available module or
 concept. The default controls are Both, Overview, 2-hop Derivation and Frame
 Context, with authored module folding and layout editing off. Initial load fits
