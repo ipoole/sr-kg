@@ -175,7 +175,7 @@ def test_graphical_folded_module_places_rounded_landscape_above_smaller_text(
     assert maths['font']['size'] == 80
 
     sr4 = page.evaluate(
-        "() => nodes.get('module::sr.electromagnetic_structure_gauge_and_stress_energy')"
+        "() => nodes.get('module::sr.electromagnetic_fields')"
     )
     assert 72 <= sr4['font']['bold']['size'] <= 128
     assert sr4['font']['size'] == 52
@@ -194,7 +194,7 @@ def test_graphical_folded_module_places_rounded_landscape_above_smaller_text(
       return {calls, box:{left:shape.left, top:shape.top, width:shape.width, height:shape.height}};
     }""")
     box = result['box']
-    assert len(result['calls']) == 11  # Every SR and GR module has artwork.
+    assert len(result['calls']) == 11  # Modules with authored artwork.
     sr1 = next(call for call in result['calls'] if (
         call['x'] >= box['left'] and call['y'] >= box['top'] and
         call['x'] + call['width'] <= box['left'] + box['width'] and

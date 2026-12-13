@@ -1736,8 +1736,8 @@ def test_concept_masthead_shares_one_row_until_contents_open(repo_browser_graph,
     boxes = [item.bounding_box() for item in (title, module_chip, toc_summary)]
 
     assert max(box["y"] for box in boxes) - min(box["y"] for box in boxes) <= 6
-    assert module_chip.inner_text() == "SR-6"
-    assert module_chip.get_attribute("aria-label") == "Module: SR-6 Field Dynamics and Radiation"
+    assert module_chip.inner_text() == "SR-7"
+    assert module_chip.get_attribute("aria-label") == "Module: SR-7 Field Dynamics and Radiation"
     assert not toc.evaluate("element => element.open")
 
     title_row_bottom = page.locator("#info_panel .concept-title-row").bounding_box()["y"] + (
@@ -2224,7 +2224,7 @@ def test_constructed_from_edge_click_shows_readable_relationship_sentence(clean_
 
     clean_repo_browser_graph.open_control_section("kg_modules_section")
     page.locator(
-        '.kg-module-item[data-module-id="sr.electromagnetic_structure_gauge_and_stress_energy"]'
+        '.kg-module-item[data-module-id="sr.electromagnetic_fields"]'
     ).click()
     set_selected_module_representation(page, "expanded")
 

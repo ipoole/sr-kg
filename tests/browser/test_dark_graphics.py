@@ -68,7 +68,7 @@ def test_viewer_recolours_inline_graphics_in_place_and_refreshes_canvas_images(r
     light = graphic.evaluate("svg => svg.outerHTML")
     graphic.evaluate("svg => { window.originalClock = svg; }")
     was_open = block.evaluate("block => block.open")
-    module_image = """() => kgModuleGraphicImage('sr.electromagnetic_structure_gauge_and_stress_energy').src"""
+    module_image = """() => kgModuleGraphicImage('sr.electromagnetic_fields').src"""
     light_icon = page.evaluate(module_image)
 
     page.emulate_media(color_scheme="dark")

@@ -83,13 +83,14 @@ def test_runtime_sr_modules_match_the_reviewed_partition_candidate():
         ("sr.reading_spacetime", "SR-2 Reading Spacetime"),
         ("sr.relativistic_mechanics", "SR-3 Relativistic Particle Mechanics"),
         ("sr.variational_and_field_theory", "SR-4 Action and Field Theory"),
+        ("sr.electromagnetic_fields", "SR-5 Electromagnetic Fields"),
         (
             "sr.electromagnetic_structure_gauge_and_stress_energy",
-            "SR-5 Covariant Electromagnetism",
+            "SR-6 Gauge, Coupling and Field Energy",
         ),
         (
             "sr.field_dynamics_conservation_and_radiation",
-            "SR-6 Field Dynamics and Radiation",
+            "SR-7 Field Dynamics and Radiation",
         ),
     ]
     sr_concept_ids = set(candidate_members["concept_id"])
@@ -110,6 +111,11 @@ def test_runtime_sr_modules_match_the_reviewed_partition_candidate():
         ("sr.relativistic_mechanics", "sr.spacetime_foundations"),
         ("sr.variational_and_field_theory", "sr.spacetime_foundations"),
         ("sr.variational_and_field_theory", "sr.relativistic_mechanics"),
+        ("sr.electromagnetic_fields", "sr.spacetime_foundations"),
+        ("sr.electromagnetic_fields", "sr.relativistic_mechanics"),
+        ("sr.electromagnetic_fields", "sr.variational_and_field_theory"),
+        ("sr.electromagnetic_structure_gauge_and_stress_energy", "sr.electromagnetic_fields"),
+        ("sr.field_dynamics_conservation_and_radiation", "sr.electromagnetic_fields"),
         (
             "sr.electromagnetic_structure_gauge_and_stress_energy",
             "sr.spacetime_foundations",

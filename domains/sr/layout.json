@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "11",
+  "revision": "12",
   "concepts": {
     "sr.action_principle": {
       "x": 1918.07541,
@@ -19,12 +19,12 @@
       "y": 10596.567749
     },
     "sr.electric_field": {
-      "x": 2306.330021,
-      "y": 4552.927496
+      "x": 2290,
+      "y": 5100
     },
     "sr.electromagnetic_field": {
-      "x": 2659.009218,
-      "y": 4373.016496
+      "x": 2660,
+      "y": 4730
     },
     "sr.electromagnetic_waves": {
       "x": 3983.11864,
@@ -55,12 +55,12 @@
       "y": 6709.218569
     },
     "sr.field_tensor": {
-      "x": 2589.713963,
-      "y": 4875.961327
+      "x": 2660,
+      "y": 5470
     },
     "sr.four_current": {
-      "x": 4081.391042,
-      "y": 3687.284754
+      "x": 3140,
+      "y": 4730
     },
     "sr.four_vectors": {
       "x": 3816.753029,
@@ -111,16 +111,16 @@
       "y": 3595.450126
     },
     "sr.magnetic_field": {
-      "x": 2942.513605,
-      "y": 4542.295258
+      "x": 3030,
+      "y": 5100
     },
     "sr.mass_energy_equivalence": {
       "x": 4152.769532,
       "y": 7142.167817
     },
     "sr.maxwells_equations": {
-      "x": 4282.677029,
-      "y": 3291.817329
+      "x": 2900,
+      "y": 4360
     },
     "sr.metric_tensor": {
       "x": 3552.894019,
@@ -187,8 +187,8 @@
       "y": 7318.872581
     },
     "sr.vector_potential": {
-      "x": 2127.733301,
-      "y": 4991.913879
+      "x": 2660,
+      "y": 5840
     },
     "sr.velocity_four_vector": {
       "x": 4130.968395,
@@ -200,6 +200,12 @@
     }
   },
   "modules": {
+    "sr.electromagnetic_fields": {
+      "anchor": {
+        "x": 2640,
+        "y": 5020
+      }
+    },
     "sr.electromagnetic_structure_gauge_and_stress_energy": {
       "anchor": {
         "x": 1855.35113,
