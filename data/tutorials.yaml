@@ -188,12 +188,12 @@ tutorials:
       mimeType: audio/webm;codecs=opus
   - step_id: find-by-search
     title: Jump to a concept with Search
-    commentary: Search for SR-2.6 and choose Mass-energy equivalence. Fit++ frames
+    commentary: Search for SR-3.6 and choose Mass-energy equivalence. Fit++ frames
       the new selection and its foundations.
     actions:
     - action:
         command: search
-        query: SR-2.6
+        query: SR-3.6
       pause_ms: 1200
       pointer:
         target: control:search
@@ -228,12 +228,6 @@ tutorials:
       pointer:
         target: control:fit
     demonstrate: true
-    audio:
-      assetId: c479859e1a3e6312e0a1a806e6811a153af5622cb83879b26926ca3273bb124d
-      duration: 13.35739999999106
-      commentaryHash: 003fc7c98cfde6230550bc29ab9ccef253b4685a61c6f0e91186246f57ca6291
-      actionsHash: 1d342c348ba65ff5ba77476aae26a7fb157808d20f8d23bbe724985062750899
-      mimeType: audio/webm;codecs=opus
   - step_id: inspect-details
     title: Open a graphic in Details
     commentary: Switch to Details and open the graphic. It shows why the energy term

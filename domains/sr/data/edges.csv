@@ -5,8 +5,6 @@ sr.lorentz_transformations,sr.principle_of_relativity,DERIVES_FROM,"In the postu
 sr.lorentz_transformations,sr.constancy_of_speed_of_light,DERIVES_FROM,The same forward and backward vacuum light speeds constrain the linear time-space mixing before its scale is fixed by reciprocity and isotropy.
 sr.lorentz_transformations,sr.inertial_frames,REQUIRES,"The boost uses homogeneous standard inertial charts with shared origins, parallel axes and commonly calibrated Einstein-synchronised clocks."
 sr.spacetime_event,sr.inertial_frames,REQUIRES,An event is usually labelled by coordinates assigned within a chosen inertial frame.
-sr.principle_of_locality,sr.spacetime_event,REQUIRES,A local differential law evaluates its fields and limiting derivatives at the same event.
-sr.principle_of_locality,sr.constancy_of_speed_of_light,REQUIRES,"The discussion of relativistic causality uses c as the signal-cone scale, while distinguishing that requirement from local dependence itself."
 sr.principle_of_locality,sr.light_cone,RELATED,The light cone bounds causal propagation in a relativistic theory. Local dependence alone does not establish that bound.
 sr.spacetime_interval,sr.spacetime_event,REQUIRES,A pair of events supplies the coordinate displacement on which the interval is evaluated.
 sr.position_four_vector,sr.spacetime_event,REQUIRES,A position vector assigns coordinates to one spacetime event relative to a chosen origin event.

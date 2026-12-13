@@ -3,7 +3,7 @@
 Generate a standalone SVG graphics review sheet.
 
 Examples:
-    python tools/show_graphics.py SR-1.9
+    python tools/show_graphics.py SR-2.1
     python tools/show_graphics.py 'SR-1.*'
     python tools/show_graphics.py 'sr.*'
 

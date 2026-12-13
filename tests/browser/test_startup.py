@@ -1736,8 +1736,8 @@ def test_concept_masthead_shares_one_row_until_contents_open(repo_browser_graph,
     boxes = [item.bounding_box() for item in (title, module_chip, toc_summary)]
 
     assert max(box["y"] for box in boxes) - min(box["y"] for box in boxes) <= 6
-    assert module_chip.inner_text() == "SR-5"
-    assert module_chip.get_attribute("aria-label") == "Module: SR-5 Field Dynamics and Radiation"
+    assert module_chip.inner_text() == "SR-6"
+    assert module_chip.get_attribute("aria-label") == "Module: SR-6 Field Dynamics and Radiation"
     assert not toc.evaluate("element => element.open")
 
     title_row_bottom = page.locator("#info_panel .concept-title-row").bounding_box()["y"] + (
@@ -1819,8 +1819,8 @@ def test_explicit_startup_hash_overrides_default_concept(shared_repo_browser_gra
     )
     page.wait_for_function("""() => window.location.hash === '#concept-sr.electric_field'""")
 
-    assert page.locator("#info_panel h2").inner_text() == "SR-4.3 Electric field"
-    assert page.locator("#kg_view_title").inner_text() == "SR-4.3 Electric field"
+    assert page.locator("#info_panel h2").inner_text() == "SR-5.3 Electric field"
+    assert page.locator("#kg_view_title").inner_text() == "SR-5.3 Electric field"
 
 
 @pytest.mark.browser
@@ -1835,7 +1835,7 @@ def test_masthead_title_typesets_concept_label_equations(shared_repo_browser_gra
     page.wait_for_selector("#kg_view_title mjx-container")
 
     masthead_text = page.locator("#kg_view_title").inner_text()
-    assert masthead_text.startswith("SR-4.2 Field tensor")
+    assert masthead_text.startswith("SR-5.2 Field tensor")
     assert "\\(" not in masthead_text
     assert "\\)" not in masthead_text
 

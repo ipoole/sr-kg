@@ -80,15 +80,16 @@ def test_runtime_sr_modules_match_the_reviewed_partition_candidate():
     sr_modules = modules.loc[modules["domain"] == "sr", ["module_id", "title"]]
     assert list(sr_modules.itertuples(index=False, name=None)) == [
         ("sr.spacetime_foundations", "SR-1 Spacetime and Lorentz Symmetry"),
-        ("sr.relativistic_mechanics", "SR-2 Relativistic Particle Mechanics"),
-        ("sr.variational_and_field_theory", "SR-3 Action and Field Theory"),
+        ("sr.reading_spacetime", "SR-2 Reading Spacetime"),
+        ("sr.relativistic_mechanics", "SR-3 Relativistic Particle Mechanics"),
+        ("sr.variational_and_field_theory", "SR-4 Action and Field Theory"),
         (
             "sr.electromagnetic_structure_gauge_and_stress_energy",
-            "SR-4 Covariant Electromagnetism",
+            "SR-5 Covariant Electromagnetism",
         ),
         (
             "sr.field_dynamics_conservation_and_radiation",
-            "SR-5 Field Dynamics and Radiation",
+            "SR-6 Field Dynamics and Radiation",
         ),
     ]
     sr_concept_ids = set(candidate_members["concept_id"])
@@ -105,6 +106,7 @@ def test_runtime_sr_modules_match_the_reviewed_partition_candidate():
     sr_supports = supports[supports["module_id"].str.startswith("sr.")]
     actual_supports = set(zip(sr_supports["module_id"], sr_supports["target_id"]))
     assert actual_supports == {
+        ("sr.reading_spacetime", "sr.spacetime_foundations"),
         ("sr.relativistic_mechanics", "sr.spacetime_foundations"),
         ("sr.variational_and_field_theory", "sr.spacetime_foundations"),
         ("sr.variational_and_field_theory", "sr.relativistic_mechanics"),

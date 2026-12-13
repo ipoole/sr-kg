@@ -1,6 +1,7 @@
 module_id,target_type,target_id,role,note
-sr.relativistic_mechanics,module,sr.spacetime_foundations,prerequisite,Relativistic particle quantities use invariant spacetime geometry and Lorentz transformations.
-sr.variational_and_field_theory,module,sr.spacetime_foundations,prerequisite,Relativistic actions and fields are formulated on Minkowski spacetime.
+sr.reading_spacetime,module,sr.spacetime_foundations,prerequisite,Boosts relate clock and ruler measurements; the interval supplies an independent clock-rate derivation and defines the light cone.
+sr.relativistic_mechanics,module,sr.spacetime_foundations,prerequisite,Particle quantities use Lorentz boosts; proper time uses the interval and four-vector scalar products use the metric.
+sr.variational_and_field_theory,module,sr.spacetime_foundations,prerequisite,Relativistic fields assign values to spacetime events and use inertial frames to compare components.
 sr.variational_and_field_theory,module,sr.relativistic_mechanics,prerequisite,Particle and vector examples supply the first relativistic variables used by the variational formalism.
 sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.spacetime_foundations,prerequisite,"Covariant electromagnetic structures use events, the metric, and Lorentz transformations."
 sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.relativistic_mechanics,prerequisite,The Lorentz force couples the field to four-velocity and four-momentum.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "9",
+  "revision": "10",
   "concepts": {
     "sr.action_principle": {
       "x": 2008.702369,
@@ -87,20 +87,20 @@
       "y": 7940.230768
     },
     "sr.length_contraction": {
-      "x": 3641.994562,
-      "y": 9161.991429
+      "x": 3100,
+      "y": 8820
     },
     "sr.light_cone": {
-      "x": 3820.296276,
-      "y": 9441.27883
+      "x": 3470,
+      "y": 8820
     },
     "sr.lorentz_force_law": {
       "x": 2700.283858,
       "y": 3693.224997
     },
     "sr.lorentz_invariance": {
-      "x": 3038.714259,
-      "y": 9183.397975
+      "x": 3300,
+      "y": 9160
     },
     "sr.lorentz_transformations": {
       "x": 3242.921725,
@@ -123,16 +123,16 @@
       "y": 3291.817329
     },
     "sr.metric_tensor": {
-      "x": 3840.689413,
-      "y": 9797.814451
+      "x": 3760,
+      "y": 9880
     },
     "sr.minimal_coupling": {
       "x": 2275.564425,
       "y": 3975.875286
     },
     "sr.minkowski_diagram": {
-      "x": 2706.684824,
-      "y": 9444.357063
+      "x": 2860,
+      "y": 9160
     },
     "sr.momentum_four_vector": {
       "x": 3795.576888,
@@ -151,8 +151,8 @@
       "y": 4349.152606
     },
     "sr.principle_of_locality": {
-      "x": 2696.967603,
-      "y": 10109.989061
+      "x": 3095,
+      "y": 7540
     },
     "sr.principle_of_relativity": {
       "x": 3505.38186,
@@ -175,12 +175,12 @@
       "y": 10237.84644
     },
     "sr.spacetime_interval": {
-      "x": 3528.185674,
-      "y": 9967.614206
+      "x": 4130,
+      "y": 9750
     },
     "sr.time_dilation": {
-      "x": 2706.513055,
-      "y": 9163.393446
+      "x": 2720,
+      "y": 8820
     },
     "sr.vector_field": {
       "x": 2721.613909,
@@ -210,6 +210,12 @@
       "anchor": {
         "x": 2924.41584,
         "y": 2178.07975
+      }
+    },
+    "sr.reading_spacetime": {
+      "anchor": {
+        "x": 2975,
+        "y": 8680
       }
     },
     "sr.relativistic_mechanics": {
