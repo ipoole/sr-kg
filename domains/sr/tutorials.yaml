@@ -252,14 +252,14 @@ tutorials:
 - tutorial_id: time-dilation-short
   title: Time dilation in ten cards
   category: physics
-  summary: Start in Reading Spacetime and follow the teaching tree to compare a travelling
+  summary: Start in Clocks, Rulers and Signals and follow the teaching tree to compare a travelling
     clock with the lab clocks that time its ticks.
   sequence: 31
   domains: [sr]
   steps:
   - step_id: frame-sr1
-    title: Find Reading Spacetime
-    commentary: Open Reading Spacetime to find Time dilation. Keep the graph and
+    title: Find Clocks, Rulers and Signals
+    commentary: Open Clocks, Rulers and Signals to find Time dilation. Keep the graph and
       Details open as we follow the argument.
     demonstrate: false
     actions:

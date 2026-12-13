@@ -80,7 +80,7 @@ def test_runtime_sr_modules_match_the_reviewed_partition_candidate():
     sr_modules = modules.loc[modules["domain"] == "sr", ["module_id", "title"]]
     assert list(sr_modules.itertuples(index=False, name=None)) == [
         ("sr.spacetime_foundations", "SR-1 Spacetime and Lorentz Symmetry"),
-        ("sr.reading_spacetime", "SR-2 Reading Spacetime"),
+        ("sr.reading_spacetime", "SR-2 Clocks, Rulers and Signals"),
         ("sr.relativistic_mechanics", "SR-3 Relativistic Particle Mechanics"),
         ("sr.variational_and_field_theory", "SR-4 Action and Field Theory"),
         ("sr.electromagnetic_fields", "SR-5 Electromagnetic Fields"),

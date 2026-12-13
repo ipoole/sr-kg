@@ -1,6 +1,6 @@
 module_id,domain,title,sequence,default_collapsed
 sr.spacetime_foundations,sr,SR-1 Spacetime and Lorentz Symmetry,10,true
-sr.reading_spacetime,sr,SR-2 Reading Spacetime,20,true
+sr.reading_spacetime,sr,"SR-2 Clocks, Rulers and Signals",20,true
 sr.relativistic_mechanics,sr,SR-3 Relativistic Particle Mechanics,30,true
 sr.variational_and_field_theory,sr,SR-4 Action and Field Theory,40,true
 sr.electromagnetic_fields,sr,SR-5 Electromagnetic Fields,50,true
