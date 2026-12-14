@@ -17,7 +17,7 @@ def render_review(data_root):
     examples = [
         ("SR-2.1 Time dilation", kb.concept("sr.time_dilation")),
         ("SR-5 Electromagnetic Fields", kb.module("sr.electromagnetic_fields")),
-        ("GR-6 Schwarzschild Black Holes", kb.module("gr.schwarzschild_geometry_and_black_holes")),
+        ("GR-7 Schwarzschild Black Holes", kb.module("gr.schwarzschild_geometry_and_black_holes")),
     ]
     samples = []
     for title, artwork in examples:

@@ -12,7 +12,7 @@ def gr_reading_output(tmp_path_factory):
 
 @pytest.mark.browser
 @pytest.mark.browser_full
-@pytest.mark.parametrize('number', [1, 2, 3, 4, 5, 6])
+@pytest.mark.parametrize('number', [1, 2, 3, 4, 5, 6, 7])
 @pytest.mark.parametrize('width', [390, 1280], ids=['phone', 'desktop'])
 def test_gr_module_math_and_canonical_blocks(gr_reading_output, playwright_browser, number, width):
     with (REPO_ROOT/'domains/gr/data/modules.csv').open() as f:
@@ -44,7 +44,7 @@ def test_gr_module_math_and_canonical_blocks(gr_reading_output, playwright_brows
 
 @pytest.mark.browser
 @pytest.mark.browser_full
-@pytest.mark.parametrize('root', ['gr.einstein_field_equations', 'gr.gravitational_waves', 'gr.effective_potential_orbits'])
+@pytest.mark.parametrize('root', ['gr.einstein_field_equations', 'gr.gravitational_waves', 'gr.perihelion_precession'])
 def test_gr_reading_routes_follow_registered_dependencies(gr_reading_output, playwright_browser, root):
     from test_maths_reading_trees import _reveal_tree
     api, browser = playwright_browser

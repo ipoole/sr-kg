@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title-gr2-detail">
-<title id="title-gr2-detail">GR-2 Connections and Geodesics detail graphic</title>
+<title id="title-gr2-detail">GR-3 Connections and Geodesics detail graphic</title>
 <defs>
   <linearGradient id="gr2d-space" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#e9f4ee"/><stop offset=".55" stop-color="#f7fbff"/><stop offset="1" stop-color="#e7eef9"/></linearGradient>
   <marker id="gr2d-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#248a3d"/></marker>

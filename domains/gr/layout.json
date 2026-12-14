@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "9",
+  "revision": "11",
   "concepts": {
     "gr.bianchi_identity": {
       "x": 6117.853141,
@@ -11,8 +11,8 @@
       "y": 3064.755623
     },
     "gr.causal_structure": {
-      "x": 6890.733761,
-      "y": 7168.795531
+      "x": 7510,
+      "y": 6675
     },
     "gr.christoffel_symbols": {
       "x": 7916.880157,
@@ -107,7 +107,7 @@
       "y": 2682.207473
     },
     "gr.gravitational_waves": {
-      "x": 7480.156336,
+      "x": 7370,
       "y": 2318.26366
     },
     "gr.gravity_as_geometry": {
@@ -123,8 +123,8 @@
       "y": 2666.014393
     },
     "gr.line_element": {
-      "x": 6907.847299,
-      "y": 7615.0
+      "x": 7240,
+      "y": 7435
     },
     "gr.local_flatness": {
       "x": 6305.270501,
@@ -143,16 +143,16 @@
       "y": 8385.082002
     },
     "gr.metric_tensor": {
-      "x": 6572.299255,
-      "y": 7950.901802
+      "x": 6560,
+      "y": 7167
     },
     "gr.newtonian_limit": {
       "x": 6885.727148,
       "y": 2672.638519
     },
     "gr.null_curve": {
-      "x": 6480.328562,
-      "y": 7167.134447
+      "x": 7510,
+      "y": 7055
     },
     "gr.parallel_transport": {
       "x": 8236.075954,
@@ -163,16 +163,16 @@
       "y": 4695.589523
     },
     "gr.perihelion_precession": {
-      "x": 7173.438696,
-      "y": 2307.628233
+      "x": 6300,
+      "y": 2930
     },
     "gr.post_newtonian_approximation": {
-      "x": 6891.189546,
+      "x": 6990,
       "y": 2298.838613
     },
     "gr.proper_time": {
-      "x": 6130.328562,
-      "y": 7167.134447
+      "x": 6940,
+      "y": 6675
     },
     "gr.ricci_scalar": {
       "x": 5685.107047,
@@ -228,6 +228,12 @@
     }
   },
   "modules": {
+    "gr.clocks_and_causal_structure": {
+      "anchor": {
+        "x": 7240,
+        "y": 7060
+      }
+    },
     "gr.connections_transport_and_motion": {
       "anchor": {
         "x": 7117.566782,

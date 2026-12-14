@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title-gr3-icon">
-<title id="title-gr3-icon">GR-3 Curvature and Gravitational Action icon</title>
+<title id="title-gr3-icon">GR-4 Curvature and Gravitational Action icon</title>
 <defs>
   <radialGradient id="gr3-space"><stop stop-color="#fffdf6"/><stop offset=".55" stop-color="#f2f6fb"/><stop offset="1" stop-color="#e5edf8"/></radialGradient>
   <filter id="gr3-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
