@@ -194,7 +194,7 @@ def test_graphical_folded_module_places_rounded_landscape_above_smaller_text(
       return {calls, box:{left:shape.left, top:shape.top, width:shape.width, height:shape.height}};
     }""")
     box = result['box']
-    assert len(result['calls']) == 12  # SR and GR modules have authored artwork.
+    assert len(result['calls']) == 13  # SR and GR modules have authored artwork.
     sr1 = next(call for call in result['calls'] if (
         call['x'] >= box['left'] and call['y'] >= box['top'] and
         call['x'] + call['width'] <= box['left'] + box['width'] and

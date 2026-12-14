@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="gr2-causality-icon-title">
+  <title id="gr2-causality-icon-title">Clocks and Causal Structure icon</title>
+  <circle cx="256" cy="256" r="226" fill="#f8fbff"/>
+  <g fill="#b9d3ef" fill-opacity=".42" stroke="#416eaa" stroke-width="6" stroke-linejoin="round">
+    <path d="M172 356 119 299Q175 287 229 302ZM172 356 225 413Q172 425 115 410Z"/>
+    <path d="M250 256 188 190Q258 180 331 198ZM250 256 312 322Q240 327 169 314Z"/>
+    <path d="M320 157 282 101Q335 93 382 126ZM320 157 358 213Q304 221 258 188Z"/>
+  </g>
+  <path d="M142 422C151 393 158 375 172 356S232 288 250 256S300 190 320 157S342 108 350 83"
+        fill="none" stroke="#a66b00" stroke-width="12" stroke-linecap="round"/>
+  <path d="m353 73-19 27 23 6Z" fill="#a66b00"/>
+  <g fill="#fff2bf" stroke="#a66b00" stroke-width="5">
+    <circle cx="172" cy="356" r="12"/>
+    <circle cx="250" cy="256" r="12"/>
+    <circle cx="320" cy="157" r="12"/>
+  </g>
+</svg>
