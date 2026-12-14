@@ -2584,7 +2584,15 @@
         }
 
         function moduleEdgeColourForRelations(relations) {
-          return relations.length === 1 ? relationColour(relations[0]) : "#4b5563";
+          if (relations.length === 1) {
+            return relationColour(relations[0]);
+          }
+
+          var foundationOrder = ["CONSTRUCTED_FROM", "DERIVES_FROM", "REQUIRES"];
+          if (relations.length && relations.every(relation => foundationOrder.includes(relation))) {
+            return relationColour(foundationOrder.find(relation => relations.includes(relation)));
+          }
+          return "#4b5563";
         }
 
         function projectedModuleEdgeFromGroup(group) {

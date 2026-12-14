@@ -24,9 +24,9 @@ tutorials:
       actionsHash: e99386ca292b13fefe5ef2f65824f0178a974f25a9825eae4e7b0c3f3e483d32
       mimeType: audio/webm;codecs=opus
   - step_id: reveal-the-concepts
-    title: Select, expand and fit SR-2
-    commentary: Select SR-2, then expand it to reveal its concepts. Fit selection
-      brings the whole module into view.
+    title: Expand Relativistic Particle Mechanics
+    commentary: Select Relativistic Particle Mechanics, then expand it to reveal
+      its concepts. Fit selection brings the whole module into view.
     actions:
     - action:
         command: set-view
@@ -54,12 +54,6 @@ tutorials:
       pointer:
         target: control:fit
     demonstrate: true
-    audio:
-      assetId: bfe7565652ae47c49821fd3bcfa7761a4ce3d7f8c50175da44ccef4a46614499
-      duration: 10.38959999999404
-      commentaryHash: 0aedf04932afc2c728f197d354e211d047cb0cda36bfc9de0b23359c98cf60e8
-      actionsHash: 37b7d86a06f517807ff8f929f45ccd0909d404d6a0f8c0aa203dd22168d77132
-      mimeType: audio/webm;codecs=opus
   - step_id: choose-the-pane
     title: Both, Graph or Details
     commentary: View changes what you can see. Watch the same selection in Both, Graph
@@ -188,12 +182,12 @@ tutorials:
       mimeType: audio/webm;codecs=opus
   - step_id: find-by-search
     title: Jump to a concept with Search
-    commentary: Search for SR-2.6 and choose Mass-energy equivalence. Fit++ frames
+    commentary: Search for SR-3.6 and choose Mass-energy equivalence. Fit++ frames
       the new selection and its foundations.
     actions:
     - action:
         command: search
-        query: SR-2.6
+        query: SR-3.6
       pause_ms: 1200
       pointer:
         target: control:search
@@ -228,12 +222,6 @@ tutorials:
       pointer:
         target: control:fit
     demonstrate: true
-    audio:
-      assetId: c479859e1a3e6312e0a1a806e6811a153af5622cb83879b26926ca3273bb124d
-      duration: 13.35739999999106
-      commentaryHash: 003fc7c98cfde6230550bc29ab9ccef253b4685a61c6f0e91186246f57ca6291
-      actionsHash: 1d342c348ba65ff5ba77476aae26a7fb157808d20f8d23bbe724985062750899
-      mimeType: audio/webm;codecs=opus
   - step_id: inspect-details
     title: Open a graphic in Details
     commentary: Switch to Details and open the graphic. It shows why the energy term

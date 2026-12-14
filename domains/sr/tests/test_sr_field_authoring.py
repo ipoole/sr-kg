@@ -1,4 +1,4 @@
-"""Stable authored field units and acyclic teaching supports across SR-3–5."""
+"""Stable authored field units and acyclic teaching supports across the SR field modules."""
 import json
 from pathlib import Path
 import pytest
@@ -7,7 +7,11 @@ from srkg.schema import AUTHORING_BLOCK_KINDS
 from srkg.content_units import ContentReference,ContentExplanation
 ROOT=Path(__file__).resolve().parents[3]
 BASELINE=json.loads((ROOT/'domains/sr/docs/reading_tree_authoring_baseline.json').read_text())
-MODULES=['sr.variational_and_field_theory','sr.electromagnetic_structure_gauge_and_stress_energy','sr.field_dynamics_conservation_and_radiation']
+MODULES = [
+    "sr.variational_and_field_theory",
+    "sr.electromagnetic_fields",
+    "sr.electromagnetic_structure_gauge_and_stress_energy",
+]
 @pytest.fixture(scope='module')
 def kb():return load_knowledge_base(ROOT/'data',domains=['sr','math'],include_graphics=False)
 def walk(parts,path=()):

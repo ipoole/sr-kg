@@ -671,7 +671,7 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
     personal = page.evaluate("kgPersonalData.getSnapshot()")
     steps = page.evaluate("id => tutorialData.find(t => t.tutorial_id === id).steps", tutorial_id)
     short_routes = {
-        "time-dilation-short": (10, "sr.spacetime_foundations", "sr.time_dilation", "two-hops"),
+        "time-dilation-short": (10, "sr.reading_spacetime", "sr.time_dilation", "two-hops"),
         "mass-energy-short": (14, "sr.relativistic_mechanics", "sr.mass_energy_equivalence", "three-hops"),
     }
     short_route = short_routes.get(tutorial_id)

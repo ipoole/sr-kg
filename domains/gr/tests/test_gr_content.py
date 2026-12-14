@@ -24,25 +24,26 @@ def test_runtime_gr_modules_match_the_reviewed_partition_candidate():
             "gr.foundations_and_spacetime_geometry",
             "GR-1 Foundations of Curved Spacetime",
         ),
+        ("gr.clocks_and_causal_structure", "GR-2 Clocks and Causal Structure"),
         (
             "gr.connections_transport_and_motion",
-            "GR-2 Connections and Geodesics",
+            "GR-3 Connections and Geodesics",
         ),
         (
             "gr.curvature_and_gravitational_action",
-            "GR-3 Curvature and Gravitational Action",
+            "GR-4 Curvature and Gravitational Action",
         ),
         (
             "gr.matter_and_einstein_equations",
-            "GR-4 Matter and Einstein Equations",
+            "GR-5 Matter and Einstein Equations",
         ),
         (
             "gr.weak_field_and_classical_tests",
-            "GR-5 Weak-Field Gravity",
+            "GR-6 Weak-Field Gravity",
         ),
         (
             "gr.schwarzschild_geometry_and_black_holes",
-            "GR-6 Schwarzschild Black Holes",
+            "GR-7 Schwarzschild Black Holes",
         ),
     ]
     gr_concept_ids = set(candidate_members["concept_id"])
@@ -59,6 +60,10 @@ def test_runtime_gr_modules_match_the_reviewed_partition_candidate():
     gr_supports = supports[supports["module_id"].str.startswith("gr.")]
     actual_supports = set(zip(gr_supports["module_id"], gr_supports["target_id"]))
     assert actual_supports == {
+        ("gr.clocks_and_causal_structure", "gr.foundations_and_spacetime_geometry"),
+        ("gr.connections_transport_and_motion", "gr.clocks_and_causal_structure"),
+        ("gr.weak_field_and_classical_tests", "gr.clocks_and_causal_structure"),
+        ("gr.schwarzschild_geometry_and_black_holes", "gr.clocks_and_causal_structure"),
         (
             "gr.connections_transport_and_motion",
             "gr.foundations_and_spacetime_geometry",
@@ -70,10 +75,6 @@ def test_runtime_gr_modules_match_the_reviewed_partition_candidate():
         (
             "gr.curvature_and_gravitational_action",
             "gr.connections_transport_and_motion",
-        ),
-        (
-            "gr.matter_and_einstein_equations",
-            "gr.foundations_and_spacetime_geometry",
         ),
         (
             "gr.matter_and_einstein_equations",

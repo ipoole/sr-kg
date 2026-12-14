@@ -15,9 +15,9 @@ from srkg.kb import load_knowledge_base
 def render_review(data_root):
     kb = load_knowledge_base(data_root)
     examples = [
-        ("SR-1.9 Time dilation", kb.concept("sr.time_dilation")),
-        ("SR-4 Covariant Electromagnetism", kb.module("sr.electromagnetic_structure_gauge_and_stress_energy")),
-        ("GR-6 Schwarzschild Black Holes", kb.module("gr.schwarzschild_geometry_and_black_holes")),
+        ("SR-2.1 Time dilation", kb.concept("sr.time_dilation")),
+        ("SR-5 Electromagnetic Fields", kb.module("sr.electromagnetic_fields")),
+        ("GR-7 Schwarzschild Black Holes", kb.module("gr.schwarzschild_geometry_and_black_holes")),
     ]
     samples = []
     for title, artwork in examples:

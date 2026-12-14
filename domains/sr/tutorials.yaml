@@ -3,14 +3,14 @@ tutorials:
 - tutorial_id: mass-energy-short
   title: Mass–energy equivalence (voiced)
   category: physics
-  summary: Start in SR-2 and use the teaching tree to find out why a resting body
-    has energy and how heating it changes its mass.
+  summary: Start in Relativistic Particle Mechanics and use the teaching tree to
+    find out why a resting body has energy and how heating it changes its mass.
   sequence: 21
   domains:
   - sr
   steps:
   - step_id: frame-sr2
-    title: Find SR-2
+    title: Find Relativistic Particle Mechanics
     commentary: Start with Relativistic Particle Mechanics. Keep the graph and Details
       open as we follow the argument.
     actions:
@@ -148,7 +148,7 @@ tutorials:
       mimeType: audio/webm;codecs=opus
   - step_id: read-four-momentum
     title: Put energy and momentum together
-    commentary: Notice the gold reading marker move to SR-2.5. In this block, find
+    commentary: Notice the gold reading marker move to Momentum four-vector. In this block, find
       energy divided by the speed of light alongside the three momentum components.
     action:
       command: open-reading-tree
@@ -156,12 +156,6 @@ tutorials:
       target: concept:sr.momentum_four_vector
       block: block:sr.momentum_four_vector.definition
     demonstrate: true
-    audio:
-      assetId: e1a08ea008f5e0f0bff68ee880d3f6961e9e167091058c88416fd2bca22ca460
-      duration: 16.23220000000298
-      commentaryHash: 8a30a590649d33b5ac20a37d9c5c42bce02fc2d85d67f68d2c625cfe6817ef63
-      actionsHash: 5b83c416b72f4242e961842d8ff6f11b967038f1f7ef20800ab7e00db8bff329
-      mimeType: audio/webm;codecs=opus
   - step_id: connect-to-physical-energy
     title: What does work tell us?
     commentary: Work tells us how energy changes. Conservation and the transformation
@@ -258,29 +252,29 @@ tutorials:
 - tutorial_id: time-dilation-short
   title: Time dilation in ten cards
   category: physics
-  summary: Start in SR-1 and follow the teaching tree to compare a travelling
+  summary: Start in Clocks, Rulers and Signals and follow the teaching tree to compare a travelling
     clock with the lab clocks that time its ticks.
   sequence: 31
   domains: [sr]
   steps:
   - step_id: frame-sr1
-    title: Find SR-1
-    commentary: SR-1 is where we’ll look for Time dilation. Keep the graph and
+    title: Find Clocks, Rulers and Signals
+    commentary: Open Clocks, Rulers and Signals to find Time dilation. Keep the graph and
       Details open as we follow the argument.
     demonstrate: false
     actions:
     - action: {command: set-view, value: both}
     - action: {command: set-display-scope, value: overview}
-    - action: {command: select, target: 'module:sr.spacetime_foundations'}
-    - action: {command: set-module-representation, target: 'module:sr.spacetime_foundations', value: folded}
+    - action: {command: select, target: 'module:sr.reading_spacetime'}
+    - action: {command: set-module-representation, target: 'module:sr.reading_spacetime', value: folded}
     - action: {command: fit, value: selection}
   - step_id: expand-sr1
     title: Open up the module
-    commentary: The expanded module shows Time dilation alongside Lorentz
-      transformations and Spacetime interval.
+    commentary: The expanded chapter shows Time dilation alongside other applications.
+      Its teaching tree will lead us to Lorentz transformations and Spacetime interval.
     demonstrate: false
     actions:
-    - action: {command: set-module-representation, target: 'module:sr.spacetime_foundations', value: expanded}
+    - action: {command: set-module-representation, target: 'module:sr.reading_spacetime', value: expanded}
     - action: {command: fit, value: selection}
   - step_id: select-time-dilation
     title: Pick Time dilation

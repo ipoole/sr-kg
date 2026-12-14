@@ -1,9 +1,12 @@
 module_id,target_type,target_id,role,note
-sr.relativistic_mechanics,module,sr.spacetime_foundations,prerequisite,Relativistic particle quantities use invariant spacetime geometry and Lorentz transformations.
-sr.variational_and_field_theory,module,sr.spacetime_foundations,prerequisite,Relativistic actions and fields are formulated on Minkowski spacetime.
+sr.reading_spacetime,module,sr.spacetime_foundations,prerequisite,Boosts relate clock and ruler measurements; the interval supplies an independent clock-rate derivation and defines the light cone.
+sr.relativistic_mechanics,module,sr.spacetime_foundations,prerequisite,Particle quantities use Lorentz boosts; proper time uses the interval and four-vector scalar products use the metric.
+sr.variational_and_field_theory,module,sr.spacetime_foundations,prerequisite,Relativistic fields assign values to spacetime events and use inertial frames to compare components.
 sr.variational_and_field_theory,module,sr.relativistic_mechanics,prerequisite,Particle and vector examples supply the first relativistic variables used by the variational formalism.
-sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.spacetime_foundations,prerequisite,"Covariant electromagnetic structures use events, the metric, and Lorentz transformations."
+sr.electromagnetic_fields,module,sr.spacetime_foundations,prerequisite,"The potential and field strength use the Minkowski metric, while boosts mix electric and magnetic components."
+sr.electromagnetic_fields,module,sr.relativistic_mechanics,prerequisite,The four-current uses the transformation law for four-vectors.
+sr.electromagnetic_fields,module,sr.variational_and_field_theory,prerequisite,"The potential is a relativistic vector field, and varying the field action gives the sourced Maxwell equation."
+sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.spacetime_foundations,prerequisite,The electromagnetic stress–energy tensor uses the Minkowski metric to contract field indices.
+sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.electromagnetic_fields,prerequisite,Gauge freedom and field energy use the potential and field strength. Maxwell’s equations give charge conservation and electromagnetic waves carry away energy and momentum.
 sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.relativistic_mechanics,prerequisite,The Lorentz force couples the field to four-velocity and four-momentum.
-sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.variational_and_field_theory,prerequisite,Minimal coupling and the Lorentz force use the action formulation.
-sr.field_dynamics_conservation_and_radiation,module,sr.variational_and_field_theory,prerequisite,Noether and Euler-Lagrange machinery underpin conservation laws and Maxwell dynamics.
-sr.field_dynamics_conservation_and_radiation,module,sr.electromagnetic_structure_gauge_and_stress_energy,prerequisite,Maxwell equations waves and radiation use the electromagnetic field structures and interaction law.
+sr.electromagnetic_structure_gauge_and_stress_energy,module,sr.variational_and_field_theory,prerequisite,Minimal coupling and Noether’s theorem use the action and the field equations.

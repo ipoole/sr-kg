@@ -18,7 +18,8 @@ def sr1_reading_output(tmp_path_factory):
 @pytest.mark.parametrize('width', [390, 1280], ids=['phone', 'desktop'])
 def test_sr1_native_content_and_generated_routes(sr1_reading_output, playwright_browser, width):
     members = csv.DictReader((REPO_ROOT / 'domains/sr/data/module_members.csv').open())
-    owners = [r['concept_id'] for r in members if r['module_id'] == 'sr.spacetime_foundations']
+    sr1_modules = {'sr.spacetime_foundations', 'sr.reading_spacetime'}
+    owners = [r['concept_id'] for r in members if r['module_id'] in sr1_modules]
     api, browser = playwright_browser
     with _open_browser_graph(api, browser, sr1_reading_output,
                              {'viewport': {'width': width, 'height': 900}}) as graph:
