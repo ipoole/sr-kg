@@ -57,3 +57,39 @@ def test_real_full_graph_filters_internal_and_projected_edges(shared_repo_browse
     page.locator('#kg_display_scope_select').select_option('context')
     actual = page.evaluate('() => edges.get().filter(e => !e.hidden).map(e => e.id).sort()')
     assert actual == expected
+
+
+@pytest.mark.browser
+def test_projected_module_edge_colour_uses_filtered_foundation_precedence(clean_repo_browser_graph):
+    page = clean_repo_browser_graph.page
+    page.emulate_media(color_scheme="light")
+    context = page.locator("#kg_context_preset_select")
+
+    def curvature_to_connections():
+        return page.evaluate("""() => {
+            const edge = edges.get().find(item => item.isModuleEdge && !item.hidden &&
+              item.from === 'module::gr.curvature_and_gravitational_action' &&
+              item.to === 'module::gr.connections_transport_and_motion');
+            return {colour: edge.color.color, relations: Object.keys(edge.relationCounts)};
+        }""")
+
+    context.select_option("foundations")
+    edge = curvature_to_connections()
+    assert set(edge["relations"]) == KEY_RELATIONS
+    assert edge["colour"] == "#d62728"
+
+    page.evaluate("""() => kgExecuteViewerCommand({
+      command: "set-context", preset: "custom", depth: "two-hops",
+      customTraversals: ["REQUIRES", "DERIVES_FROM"].map(relation => ({relation, direction: "outgoing"}))
+    })""")
+    edge = curvature_to_connections()
+    assert set(edge["relations"]) == {"REQUIRES", "DERIVES_FROM"}
+    assert edge["colour"] == "#2ca02c"
+
+    context.select_option("prerequisites")
+    assert curvature_to_connections() == {"colour": "#ff7f0e", "relations": ["REQUIRES"]}
+
+    context.select_option("connections")
+    edge = curvature_to_connections()
+    assert set(edge["relations"]) >= KEY_RELATIONS | {"RELATED"}
+    assert edge["colour"] == "#4b5563"
