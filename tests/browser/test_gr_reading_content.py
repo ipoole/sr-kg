@@ -1,6 +1,7 @@
 """Real GR statements, local explanations and mathematics render in both pane widths."""
 import csv
 import pytest
+from playwright.sync_api import expect
 from conftest import REPO_ROOT, _prepare_browser_output, _open_browser_graph
 
 
@@ -130,12 +131,11 @@ def test_gr_glossary_short_definitions_render_without_math_errors(gr_reading_out
         page = graph.page
         graph.open_search()
         page.get_by_role('button', name='Symbols', exact=True).click()
-        page.wait_for_function('window.MathJax && typeof MathJax.typesetPromise === "function"')
-        page.evaluate('MathJax.startup.promise')
-        page.evaluate('MathJax.typesetPromise([document.getElementById("kg_symbol_list")])')
         for entry in entries:
             row = page.locator(f'#kg_symbol_list tr:has([data-symbol-id="{entry["symbol_id"]}"])')
             short_definition = row.locator('td').nth(2)
-            assert short_definition.locator('mjx-container').count() == entry['definition'].count(r'\('), entry
+            expect(short_definition.locator('mjx-container'), entry['symbol_id']).to_have_count(
+                entry['definition'].count(r'\(')
+            )
             assert short_definition.locator('[data-mml-node="merror"]').count() == 0, entry
         assert not graph.page_errors
