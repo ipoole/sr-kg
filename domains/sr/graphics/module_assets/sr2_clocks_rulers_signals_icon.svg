@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="sr2-signal-icon-title">
+  <title id="sr2-signal-icon-title">Clocks, Rulers and Signals icon</title>
+  <circle cx="256" cy="256" r="226" fill="#f9fbff"/>
+  <path d="M120 408H412M120 408V103" fill="none" stroke="#666" stroke-width="6" stroke-linecap="round"/>
+  <path d="M164 108V383M352 108V383" fill="none" stroke="#1f4fbf" stroke-width="8" stroke-linecap="round"/>
+  <path d="M164 340 352 152" fill="none" stroke="#c78a00" stroke-width="12" stroke-linecap="round"/>
+  <path d="m274 230-8 25-17-17Z" fill="#c78a00"/>
+  <g fill="#fff0bd" stroke="#a66700" stroke-width="6">
+    <circle cx="164" cy="340" r="15"/>
+    <circle cx="352" cy="152" r="15"/>
+  </g>
+</svg>

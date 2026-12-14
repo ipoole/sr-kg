@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="sr2-signal-detail-title">
+  <title id="sr2-signal-detail-title">Clocks, Rulers and Signals detail</title>
+  <path d="M92 166H350M92 344H172" fill="none" stroke="#8f9cb1" stroke-width="3" stroke-dasharray="7 7"/>
+  <path d="M92 429H445M92 429V71" fill="none" stroke="#373737" stroke-width="4"/>
+  <path d="M449 429l-14-7v14ZM92 66l-7 14h14Z" fill="#373737"/>
+  <path d="M172 102V405M350 102V405" fill="none" stroke="#1f4fbf" stroke-width="6" stroke-linecap="round"/>
+  <path d="M161 166H183M161 225H183M161 284H183M161 344H183M339 166H361M339 225H361M339 284H361M339 344H361"
+        stroke="#1f4fbf" stroke-width="4" stroke-linecap="round"/>
+  <path d="M172 344 350 166" fill="none" stroke="#c78a00" stroke-width="8" stroke-linecap="round"/>
+  <path d="m277 239-8 24-16-16Z" fill="#c78a00"/>
+  <g fill="#fff0bd" stroke="#a66700" stroke-width="4">
+    <circle cx="172" cy="344" r="12"/>
+    <circle cx="350" cy="166" r="12"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="25">
+    <text x="192" y="373" fill="#564016">Emission</text>
+    <text x="369" y="161" fill="#564016">Arrival</text>
+  </g>
+  <g font-family="STIX Two Math, Cambria Math, serif" font-size="30" font-style="italic">
+    <text x="58" y="84" fill="#373737">ct</text>
+    <text x="447" y="458" fill="#373737">x</text>
+  </g>
+</svg>

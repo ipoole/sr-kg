@@ -1503,6 +1503,29 @@ def create_7_5_electromagnetic_field(variant: str = "icon") -> str:
 def create_7_7_maxwells_equations(variant: str = "icon") -> str:
     """Maxwell equations: local source-field law and propagation."""
     node_id = "7.7"
+    if variant == "detail":
+        subscript_zero = '<tspan baseline-shift="-8px" font-size="70%">0</tspan>'
+        laws = (
+            ("Gauss’s law", f"∇ · 𝐄 = ρ/ε{subscript_zero}"),
+            ("Gauss’s law for magnetism", "∇ · 𝐁 = 0"),
+            ("Faraday’s law", "∇ × 𝐄 = −∂ₜ𝐁"),
+            ("Ampère–Maxwell law",
+             f"∇ × 𝐁 = μ{subscript_zero} 𝐣 + μ{subscript_zero} ε{subscript_zero} ∂ₜ𝐄"),
+        )
+        body = []
+        for index, (label, equation) in enumerate(laws):
+            top = 42 + 109 * index
+            accent = BLUE if index % 2 == 0 else GREEN
+            body.append(_rect(28, top, 456, 94, rx=14, fill="#f5f8fc",
+                              stroke=LIGHT_GREY, stroke_width=2))
+            body.append(_line(46, top + 17, 46, top + 77, stroke=accent,
+                              stroke_width=5, stroke_linecap="round"))
+            body.append(_text(66, top + 32, label, font_size=23,
+                              font_family="system-ui, sans-serif", fill=GREY))
+            body.append(_text(66, top + 75, equation, font_size=36,
+                              font_family="STIX Two Math, Cambria Math, serif", fill=BLACK))
+        return _svg(node_id, "Maxwell's equations", body)
+
     arrow = f"{_sid(node_id)}_arrow"
     defs = [_arrow_marker(arrow, colour=BLUE, size=6)]
     body: list[str] = []
@@ -1512,24 +1535,12 @@ def create_7_7_maxwells_equations(variant: str = "icon") -> str:
                       stroke_linecap="round", marker_end=f"url(#{arrow})"))
     body.extend(_label_tile(226, 196, 112, 112, "F", fill="#edf3ff",
                             stroke=BLUE, text_colour=BLUE, font_size=62))
-    if variant == "detail":
-        body.append(_text(282, 178, "∂", font_size=38, font_family=FONT,
-                          fill=GREY, text_anchor="middle"))
-        body.append(_math_text(100, 322, "J", sub="μ", font_size=30,
-                               font_family=FONT, font_style="italic",
-                               fill=RED, text_anchor="middle"))
-        body.append(_math_text(282, 340, "F", sub="μν", font_size=31,
-                               font_family=FONT, font_style="italic",
-                               fill=BLUE, text_anchor="middle"))
     body.append(_line(346, 252, 394, 252, stroke=BLUE, stroke_width=7,
                       stroke_linecap="round", marker_end=f"url(#{arrow})"))
     for r in [18, 34, 50]:
         body.append(_path(f"M410,{252-r} C456,{232-r} 456,{272+r} 410,{252+r}",
                           fill="none", stroke=BLUE, stroke_width=4,
                           stroke_linecap="round", opacity="0.82"))
-    if variant == "detail":
-        body.append(_text(438, 332, "wave", font_size=27, font_family=FONT,
-                          font_style="italic", fill=BLUE, text_anchor="middle"))
     return _svg(node_id, "Maxwell's equations", body, defs)
 
 
