@@ -3,14 +3,14 @@ tutorials:
 - tutorial_id: mass-energy-short
   title: Mass–energy equivalence (voiced)
   category: physics
-  summary: Start in SR-2 and use the teaching tree to find out why a resting body
-    has energy and how heating it changes its mass.
+  summary: Start in Relativistic Particle Mechanics and use the teaching tree to
+    find out why a resting body has energy and how heating it changes its mass.
   sequence: 21
   domains:
   - sr
   steps:
   - step_id: frame-sr2
-    title: Find SR-2
+    title: Find Relativistic Particle Mechanics
     commentary: Start with Relativistic Particle Mechanics. Keep the graph and Details
       open as we follow the argument.
     actions:
