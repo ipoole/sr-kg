@@ -1,5 +1,5 @@
 [
-  {"version": "5.4.0", "date": "2026-12-14", "summary": "Substantial review of SR and GR content, concept links and references.  Modules are now focused around key concepts with clearer dependency graphs and tidier layouts."},
+  {"version": "5.4.0", "date": "2026-12-14", "summary": "Substantial review of SR and GR content, concept graph and the in-text links.  Modules are now focused around key concepts with clearer dependency graphs and tidier layouts."},
   {"version": "5.3.1", "date": "2026-12-06", "summary": "During guided tutorials you can now hover or tap to inspect graph concepts, edges and glossary symbols"},
   {"version": "5.3.0", "date": "2026-12-04", "summary": "Choose Light, Dark or System appearance for the graph, reading panes and teaching diagrams."},
   {"version": "5.2.1", "date": "2026-12-03", "summary": "Open focused graph views from the homepage. Quick Start is available from Tools."},
