@@ -91,9 +91,8 @@ a:focus-visible {
   grid-template-areas:
     "heading copy"
     "heading actions"
-    "stats stats"
-    "capture capture";
-  padding-block: 48px 64px;
+    "stats stats";
+  padding-block: 48px 40px;
 }
 
 .hero-heading {
@@ -208,17 +207,20 @@ h1 {
   font-weight: 700;
 }
 
-.hero-capture {
-  grid-area: capture;
-  background: white;
+.about-capture {
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: var(--shadow);
-  margin: 0;
+  margin: 32px 0 0;
   overflow: hidden;
 }
 
-.hero-capture img {
+.about-capture > a {
+  display: block;
+}
+
+.about-capture img {
   display: block;
   height: auto;
   width: 100%;
@@ -393,8 +395,8 @@ code {
 
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "heading" "primary" "stats" "capture" "followup" "copy";
-    padding-block: 36px 56px;
+    grid-template-areas: "heading" "primary" "stats" "followup" "copy";
+    padding-block: 36px 32px;
   }
 
   .hero > .hero-actions {
@@ -410,8 +412,8 @@ code {
     grid-area: followup;
   }
 
-  .hero-capture {
-    justify-self: center;
+  .about-capture {
+    margin-inline: auto;
     width: min(100%, 392px);
   }
 
@@ -524,10 +526,72 @@ code {
 .release-highlight .eyebrow { margin-bottom: 8px; }
 .release-highlight h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.15; margin: 0; }
 .release-highlight > div > p:not(.eyebrow) { max-width: 60ch; }
-.release-highlight figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: white; box-shadow: var(--shadow); }
+.release-highlight figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
 .release-highlight figure > a { display: block; }
 .release-highlight img { display: block; width: 100%; height: auto; }
 .release-highlight figcaption { padding: 12px 16px; color: var(--muted); font-size: .9rem; }
 @media (max-width: 760px) {
   .release-highlight--illustrated { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
+.homepage {
+  color-scheme: dark;
+  --ink: #dce6ed;
+  --ink-deep: #f2f7fb;
+  --muted: #b4c3d0;
+  --paper: #111922;
+  --surface: #192633;
+  --line: #3e5162;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+}
+
+.homepage body {
+  background:
+    radial-gradient(ellipse at 75% 0%, #1b3043, transparent 38rem),
+    var(--paper);
+}
+
+.homepage a { color: #a3d9f4; }
+.homepage a:hover,
+.homepage a:focus-visible { color: #d3f1ff; }
+.homepage a:focus-visible { outline: 2px solid #f3cd82; outline-offset: 3px; }
+.homepage figure:focus-within { outline: 2px solid #f3cd82; outline-offset: 3px; }
+.homepage .brand { color: var(--ink-deep); }
+.homepage .eyebrow { color: #9ac5e0; }
+.homepage .button {
+  background: var(--surface);
+  border-color: #658097;
+  color: var(--ink-deep);
+}
+.homepage .button:hover,
+.homepage .button:focus-visible { background: #293e51; color: var(--ink-deep); }
+.homepage .hero-primary {
+  background: #a6d9f2;
+  border-color: #a6d9f2;
+  color: #112534;
+}
+.homepage .hero-primary:hover,
+.homepage .hero-primary:focus-visible { background: #d3f1ff; color: #112534; }
+.homepage .release-badge {
+  background: #342b20;
+  border-color: #997649;
+  color: #ffdb9e;
+}
+.homepage .release-badge:hover,
+.homepage .release-badge:focus-visible { background: #493927; color: #ffedcb; }
+.homepage .release-highlight--current { padding-block: 28px 0; }
+.homepage .release-highlight--current .eyebrow { color: #ffdb9e; }
+.homepage .release-highlight--current h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
+.homepage .data-panel { background: var(--surface); border: 1px solid var(--line); }
+.homepage code { background: #2a3c4d; }
+
+@media (max-width: 760px) {
+  .homepage .site-header { padding-block: 14px; }
+  .homepage .hero { gap: 18px; padding-block-start: 24px; }
+  .homepage .hero-tagline { margin-top: 8px; }
+  .homepage .hero-followup .button { font-size: .94rem; padding-inline: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homepage { scroll-behavior: auto; }
 }
