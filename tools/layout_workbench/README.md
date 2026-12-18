@@ -26,10 +26,20 @@ scaled from the authored SR layout.
 
 Each algorithm receives the directed graph, the saved positions, the selected
 node ID, and rectangular bounds measured from the circle and its label. It
-returns a position per node in the same coordinate space. The two reference
-algorithms either move nodes toward the anchor in steps that keep their
-bounds clear or arrange them in deterministic top-down layers, breaking
-cycles in input order.
+returns a position per node in the same coordinate space.
+
+- **Compact starting layout** moves nodes toward the anchor in steps that
+  keep their bounds clear.
+- **Top-down layers** arranges nodes in deterministic layers, breaking cycles
+  in input order.
+- **PhysicsKG Fit++** ports the v5.4.0 placement algorithm. It follows edges
+  in both directions, working outwards from the anchor one hop at a time.
+  Each node moves towards its nearest placed shortest-path parent until it
+  meets an obstacle. A node starting inside the clearance zone can move
+  outwards instead. Disconnected nodes stay at their starting positions.
+  The port uses the workbench's circle and label bounds and the viewer's
+  original clearance constants. Viewer zoom, folded modules and fixed module
+  footers can produce different results in PhysicsKG.
 
 The comparison shows mean displacement in graph units, bounding-box overlaps,
 upward edges, proper edge crossings, and intersections between clipped straight

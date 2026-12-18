@@ -72,6 +72,33 @@ test("reference layouts are repeatable and keep the anchor fixed", () => {
   assert.ok(layered.A.y < layered.B.y && layered.B.y < layered.C.y);
 });
 
+const fitPlusPlus = algorithms.find(candidate => candidate.id === "fit-plus-plus").layout;
+
+test("Fit++ follows incoming edges and picks the nearest placed shortest-path parent", () => {
+  const diamond = parseDot("digraph { B -> A; A -> C; B -> D; D -> C; E }");
+  const initial = {
+    A: {x: 0, y: 0}, B: {x: -300, y: 0}, C: {x: 300, y: 0},
+    D: {x: 280, y: 300}, E: {x: 40, y: 30}
+  };
+  const sizes = Object.fromEntries(diamond.nodes.map(({id}) => [id, nodeBounds(40)]));
+  const result = fitPlusPlus({graph: diamond, positions: initial, bounds: sizes, anchor: "A"});
+  // Reference positions from the v5.4.0 contraction with these same footprints.
+  assert.ok(Math.abs(result.B.x + 96.03) < 1e-6);
+  assert.ok(Math.abs(result.C.x - 96.03) < 1e-6);
+  assert.ok(Math.abs(result.D.x - 164.301267) < 1e-6);
+  assert.ok(Math.abs(result.D.y - 111.33) < 1e-6);
+  assert.deepEqual(result.E, initial.E);
+});
+
+test("Fit++ pushes a crowded node past previously placed obstacles", () => {
+  const star = parseDot("digraph { A -> C; A -> B }");
+  const initial = {A: {x: 0, y: 0}, B: {x: 10, y: 0}, C: {x: 20, y: 0}};
+  const sizes = {A: nodeBounds(40), B: nodeBounds(40), C: nodeBounds(40)};
+  const result = fitPlusPlus({graph: star, positions: initial, bounds: sizes, anchor: "A"});
+  assert.deepEqual(result.B, {x: 96.5, y: 0});
+  assert.deepEqual(result.C, {x: 193, y: 0});
+});
+
 test("layers handle cycles and disconnected nodes deterministically", () => {
   const cycle = parseDot("digraph { A -> B -> A; C }");
   const input = {graph: cycle, positions, bounds, anchor: "C"};
