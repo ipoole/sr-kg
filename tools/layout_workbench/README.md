@@ -24,6 +24,11 @@ self-edges are outside the subset. The PhysicsKG example includes 15 concepts
 from SR-1 and SR-2, their prerequisite and derivation edges, and starting positions
 scaled from the authored SR layout.
 
+**Show bounds** outlines each circle and label with the same rectangle used
+to count overlaps. Algorithms apply their own spacing to these bounds.
+Fit++ reduces the side and bottom extents by 10% and adds clearance for
+each pair of nodes.
+
 Each algorithm receives the directed graph, the saved positions, the selected
 node ID, and rectangular bounds measured from the circle and its label. It
 returns a position per node in the same coordinate space.

@@ -51,6 +51,12 @@ function showGraph() {
       transform: `translate(${x} ${y})`,
       class: id === draft.anchor ? "anchor" : ""
     });
+    if (byId("show-bounds").checked) {
+      const {left, right, top, bottom} = bounds[id];
+      group.append(svgElement("rect", {
+        x: -left, y: -top, width: left + right, height: top + bottom
+      }));
+    }
     const circle = svgElement("circle", {r: 18});
     const text = svgElement("text", {y: 32});
     text.textContent = label;
@@ -275,6 +281,7 @@ onFile(byId("case-file"), text => {
 byId("save-case").addEventListener("click", downloadCase);
 anchorInput.addEventListener("change", () => selectAnchor(anchorInput.value));
 byId("fit").addEventListener("click", fit);
+byId("show-bounds").addEventListener("change", showGraph);
 byId("zoom-out").addEventListener("click", () => zoom(1.25));
 byId("zoom-in").addEventListener("click", () => zoom(0.8));
 byId("show-start").addEventListener("click", () => { view = "start"; refresh(); });
