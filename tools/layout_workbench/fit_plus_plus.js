@@ -1,7 +1,6 @@
 "use strict";
 
-// PhysicsKG v5.4.0 Fit++ baseline. The workbench supplies graph-space footprints
-// directly in place of viewer-specific label measurement and module projection.
+// PhysicsKG v5.4.0 placement using the workbench's visible collision boxes.
 function fitPlusPlus({graph, positions, anchor, bounds}) {
   const neighbours = new Map(graph.nodes.map(({id}) => [id, new Set()]));
   for (const {from, to} of graph.edges) {
@@ -13,7 +12,7 @@ function fitPlusPlus({graph, positions, anchor, bounds}) {
   // shortest-path parent before choosing the closest one in the placed layout.
   const result = Object.fromEntries(graph.nodes.map(({id}) => [id, {...positions[id]}]));
   const visited = new Set([anchor]);
-  const placed = [{point: result[anchor], size: reducedSize(bounds[anchor])}];
+  const placed = [{point: result[anchor], size: bounds[anchor]}];
   let frontier = [anchor];
   while (frontier.length) {
     const parents = new Map();
@@ -33,7 +32,7 @@ function fitPlusPlus({graph, positions, anchor, bounds}) {
     layer.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
     frontier = [];
     for (const {id, target} of layer) {
-      const size = reducedSize(bounds[id]);
+      const size = bounds[id];
       const obstacles = placed.map(other => obstacleBounds(size, other));
       const point = contract(positions[id], target, obstacles);
       result[id] = point;
@@ -44,22 +43,13 @@ function fitPlusPlus({graph, positions, anchor, bounds}) {
   }
   return result;
 
-  function reducedSize({left, right, top, bottom}) {
-    return {left: left * 0.9, right: right * 0.9, top, bottom: bottom * 0.9};
-  }
-
-  function shortSide(size) {
-    return Math.min(size.left + size.right, size.top + size.bottom);
-  }
-
   // Expand each obstacle by the moving footprint so we can trace its centre.
   function obstacleBounds(size, {point, size: other}) {
-    const clearance = Math.max(60, Math.min(240, 0.18 * Math.max(shortSide(size), shortSide(other))));
     return {
-      left: point.x - other.left - clearance - size.right,
-      right: point.x + other.right + clearance + size.left,
-      top: point.y - other.top - clearance - size.bottom,
-      bottom: point.y + other.bottom + clearance + size.top
+      left: point.x - other.left - size.right,
+      right: point.x + other.right + size.left,
+      top: point.y - other.top - size.bottom,
+      bottom: point.y + other.bottom + size.top
     };
   }
 

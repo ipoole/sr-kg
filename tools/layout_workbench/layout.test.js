@@ -32,7 +32,7 @@ test("parses directed edge chains, quoted labels, and isolated nodes", () => {
 test("DOT label breaks extend the collision box below the circle", () => {
   const parsed = parseDot('digraph { A [label="SR-1.11\\nLight cone"] }');
   assert.equal(parsed.nodes[0].label, "SR-1.11\nLight cone");
-  assert.deepEqual(nodeBounds(80, 18, 2), {left: 40, right: 40, top: 18, bottom: 53});
+  assert.deepEqual(nodeBounds(80, 18, 2), {left: 53, right: 53, top: 33, bottom: 65.35});
 });
 
 test("rejects invalid graphs with actionable errors", () => {
@@ -88,11 +88,13 @@ test("Fit++ follows incoming edges and picks the nearest placed shortest-path pa
   };
   const sizes = Object.fromEntries(diamond.nodes.map(({id}) => [id, nodeBounds(40)]));
   const result = fitPlusPlus({graph: diamond, positions: initial, bounds: sizes, anchor: "A"});
-  // Reference positions from the v5.4.0 contraction with these same footprints.
-  assert.ok(Math.abs(result.B.x + 96.03) < 1e-6);
-  assert.ok(Math.abs(result.C.x - 96.03) < 1e-6);
-  assert.ok(Math.abs(result.D.x - 164.301267) < 1e-6);
-  assert.ok(Math.abs(result.D.y - 111.33) < 1e-6);
+  // Halfway between the original 40-unit box and Fit++'s 96-unit separation.
+  assert.ok(Math.abs(result.B.x + 68) < 0.05);
+  assert.ok(Math.abs(result.C.x - 68) < 0.05);
+  const gap = result.D.y - sizes.D.top - (result.C.y + sizes.C.bottom);
+  assert.ok(gap >= 0 && gap < 0.05);
+  const fraction = result.D.y / initial.D.y;
+  assert.ok(Math.abs(result.D.x - (result.C.x + (initial.D.x - result.C.x) * fraction)) < 1e-6);
   assert.deepEqual(result.E, initial.E);
 });
 
@@ -101,8 +103,8 @@ test("Fit++ pushes a crowded node past previously placed obstacles", () => {
   const initial = {A: {x: 0, y: 0}, B: {x: 10, y: 0}, C: {x: 20, y: 0}};
   const sizes = {A: nodeBounds(40), B: nodeBounds(40), C: nodeBounds(40)};
   const result = fitPlusPlus({graph: star, positions: initial, bounds: sizes, anchor: "A"});
-  assert.deepEqual(result.B, {x: 96.5, y: 0});
-  assert.deepEqual(result.C, {x: 193, y: 0});
+  assert.deepEqual(result.B, {x: 68.5, y: 0});
+  assert.deepEqual(result.C, {x: 137, y: 0});
 });
 
 test("layers handle cycles and disconnected nodes deterministically", () => {
@@ -120,7 +122,8 @@ test("counts geometry consistently with clipped straight edges", () => {
     A: {x: 0, y: 0}, B: {x: 200, y: 200}, C: {x: 200, y: 0},
     D: {x: 0, y: 200}, E: {x: 100, y: 98}, F: {x: 300, y: 200}
   };
-  const extents = Object.fromEntries(crossed.nodes.map(({id}) => [id, nodeBounds(30)]));
+  const footprint = {left: 18, right: 18, top: 18, bottom: 37};
+  const extents = Object.fromEntries(crossed.nodes.map(({id}) => [id, footprint]));
   const before = {...points, F: {x: 270, y: 200}};
   assert.deepEqual(edgeSegment({x: 0, y: 0}, {x: 80, y: 0}), [{x: 18, y: 0}, {x: 62, y: 0}]);
   assert.deepEqual(measure(crossed, points, extents, before), {

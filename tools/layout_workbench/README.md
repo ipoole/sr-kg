@@ -26,10 +26,11 @@ self-edges are outside the subset. The PhysicsKG example includes 15 concepts
 from SR-1 and SR-2, their prerequisite and derivation edges, and starting positions
 scaled from the authored SR layout.
 
-**Show bounds** outlines each circle and label with the same rectangle used
-to count overlaps. Algorithms apply their own spacing to these bounds.
-Fit++ reduces the side and bottom extents by 10% and adds clearance for
-each pair of nodes.
+**Show bounds** displays the collision rectangles used by Fit++ and the
+overlap count. They sit halfway between the original circle-and-label bounds
+and the previous Fit++ spacing. Each side and the bottom use 95% of the
+original extent plus 15 units, with a minimum of the original extent for
+very long labels. The top adds 15 units. Other layouts can leave extra space.
 
 Each algorithm receives the directed graph, the saved positions, the selected
 node ID, and rectangular bounds measured from the circle and its label. It
@@ -44,9 +45,8 @@ returns a position per node in the same coordinate space.
   Each node moves towards its nearest placed shortest-path parent until it
   meets an obstacle. A node starting inside the clearance zone can move
   outwards instead. Disconnected nodes stay at their starting positions.
-  The port uses the workbench's circle and label bounds and the viewer's
-  original clearance constants. Viewer zoom, folded modules and fixed module
-  footers can produce different results in PhysicsKG.
+  PhysicsKG uses different clearance rules and accounts for viewer zoom,
+  folded modules and fixed module footers.
 
 The comparison shows mean displacement in graph units, bounding-box overlaps,
 upward edges, proper edge crossings, and intersections between clipped straight

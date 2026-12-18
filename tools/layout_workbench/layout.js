@@ -99,7 +99,10 @@ const workbench = (() => {
   function nodeBounds(labelWidth, radius = 18, lineCount = 1) {
     const halfWidth = Math.max(radius, labelWidth / 2);
     const bottom = radius + 19 + (lineCount - 1) * labelLineHeight;
-    return {left: halfWidth, right: halfWidth, top: radius, bottom};
+    // The old Fit++ reduced sides and bottom by 10% and added 60 per pair.
+    // Halve the reduction and split half the clearance between the two boxes.
+    const padded = extent => Math.max(extent, extent * 0.95 + 15);
+    return {left: padded(halfWidth), right: padded(halfWidth), top: radius + 15, bottom: padded(bottom)};
   }
 
   function captureStart(positions, anchor) {
