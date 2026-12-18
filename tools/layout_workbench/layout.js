@@ -184,7 +184,9 @@ const workbench = (() => {
 
   const algorithms = [
     {id: "compact", label: "Compact starting layout", layout: compact},
-    {id: "layered", label: "Top-down layers", layout: layered}
+    {id: "layered", label: "Top-down layers", layout: layered},
+    {id: "fit-plus-plus", label: "PhysicsKG Fit++",
+      layout: typeof module === "undefined" ? fitPlusPlus : require("./fit_plus_plus.js")}
   ];
 
   function rectangle(position, bounds) {
