@@ -29,6 +29,12 @@ test("parses directed edge chains, quoted labels, and isolated nodes", () => {
   assert.deepEqual(parsed.edges, [{from: "A-1", to: "B"}, {from: "B", to: "C"}]);
 });
 
+test("DOT label breaks extend the collision box below the circle", () => {
+  const parsed = parseDot('digraph { A [label="SR-1.11\\nLight cone"] }');
+  assert.equal(parsed.nodes[0].label, "SR-1.11\nLight cone");
+  assert.deepEqual(nodeBounds(80, 18, 2), {left: 40, right: 40, top: 18, bottom: 53});
+});
+
 test("rejects invalid graphs with actionable errors", () => {
   assert.throws(() => parseDot("digraph { A -> }"), /Expected a DOT identifier/);
   assert.throws(() => parseDot("digraph { A -- B }"), /Unsupported DOT syntax on line 1/);

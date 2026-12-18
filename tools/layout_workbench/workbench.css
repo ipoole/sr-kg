@@ -105,6 +105,7 @@ textarea {
 #nodes .anchor circle { fill: #4b3e31; stroke: #f1c77d; stroke-width: 3; }
 #nodes text {
   font: 600 13px system-ui, sans-serif;
+  text-rendering: geometricPrecision;
   text-anchor: middle;
   paint-order: stroke;
   stroke: var(--graph);

@@ -2,7 +2,7 @@
 
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, rectangle, edgeSegment, measure
+  algorithms, rectangle, edgeSegment, measure, labelLineHeight
 } = workbench;
 const byId = id => document.getElementById(id);
 const svg = byId("graph");
@@ -58,9 +58,12 @@ function showGraph() {
       }));
     }
     const circle = svgElement("circle", {r: 18});
-    const text = svgElement("text", {y: 32});
-    text.textContent = label;
-    group.append(circle, text);
+    group.append(circle);
+    label.split("\n").forEach((line, index) => {
+      const text = svgElement("text", {y: 32 + index * labelLineHeight});
+      text.textContent = line;
+      group.append(text);
+    });
     return group;
   });
   byId("nodes").replaceChildren(...items);
@@ -145,8 +148,11 @@ function zoom(factor) {
 
 function load(dot, data = {}) {
   const nextGraph = data.graph ?? parseDot(dot);
-  const nextBounds = Object.fromEntries(nextGraph.nodes.map(({id, label}) =>
-    [id, nodeBounds(context.measureText(label).width + 4)]));
+  const nextBounds = Object.fromEntries(nextGraph.nodes.map(({id, label}) => {
+    const lines = label.split("\n");
+    const width = Math.max(...lines.map(line => context.measureText(line).width));
+    return [id, nodeBounds(width + 4, 18, lines.length)];
+  }));
   const nextStart = data.start ?? captureStart(
     gridPositions(nextGraph, nextBounds), nextGraph.nodes[0].id
   );
@@ -159,7 +165,7 @@ function load(dot, data = {}) {
   dirty = false;
   view = "start";
   byId("dot").value = dot;
-  anchorInput.replaceChildren(...graph.nodes.map(({id, label}) => new Option(label || id, id)));
+  anchorInput.replaceChildren(...graph.nodes.map(({id, label}) => new Option(label.replaceAll("\n", " ") || id, id)));
   fit();
   refresh();
   status(`${graph.nodes.length} nodes · ${graph.edges.length} edges`);

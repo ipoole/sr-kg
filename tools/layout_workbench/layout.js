@@ -32,14 +32,17 @@ const workbench = (() => {
     function expect(token) {
       if (!accept(token)) throw new Error(`Expected ${token}, found ${peek() ?? "end of DOT"}.`);
     }
-    function readId() {
+    function readId(isLabel = false) {
       const token = peek();
       if (!token || /^(?:[{}\[\];=,]|->)$/.test(token) || keywords.test(token)) {
         throw new Error(`Expected a DOT identifier, found ${token ?? "end of DOT"}.`);
       }
       index += 1;
       return token.startsWith('"')
-        ? token.slice(1, -1).replace(/\\(["\\])/g, "$1").replace(/\\[\r\n]+/g, "")
+        ? token.slice(1, -1).replace(/\\(["\\n])/g, (match, char) => {
+          if (char === "n") return isLabel ? "\n" : match;
+          return char;
+        }).replace(/\\[\r\n]+/g, "")
         : token;
     }
     function addNode(id) {
@@ -71,7 +74,7 @@ const workbench = (() => {
           if (accept(",") || accept(";")) continue;
           const key = readId();
           expect("=");
-          const value = readId();
+          const value = readId(key === "label");
           if (!isEdge && key === "label") nodes.get(first).label = value;
         }
       }
@@ -91,9 +94,12 @@ const workbench = (() => {
     }]));
   }
 
-  function nodeBounds(labelWidth, radius = 18) {
+  const labelLineHeight = 16;
+
+  function nodeBounds(labelWidth, radius = 18, lineCount = 1) {
     const halfWidth = Math.max(radius, labelWidth / 2);
-    return {left: halfWidth, right: halfWidth, top: radius, bottom: radius + 19};
+    const bottom = radius + 19 + (lineCount - 1) * labelLineHeight;
+    return {left: halfWidth, right: halfWidth, top: radius, bottom};
   }
 
   function captureStart(positions, anchor) {
@@ -265,7 +271,7 @@ const workbench = (() => {
     return {movement, overlaps: overlapCount, upward, crossings, edgeThroughNode, width, height};
   }
 
-  return {parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
+  return {parseDot, gridPositions, nodeBounds, labelLineHeight, captureStart, decodeCase, encodeCase,
     algorithms, rectangle, edgeSegment, measure};
 })();
 

@@ -9,22 +9,22 @@ const layoutExamples = [
   {
     title: "PhysicsKG · Special relativity",
     anchor: "SR-1.9",
-    dot: `digraph {
-  "SR-1.3" [label="SR-1.3 Principle of relativity"];
-  "SR-1.2" [label="SR-1.2 Constancy of the speed of light"];
-  "SR-1.1" [label="SR-1.1 Inertial frames"];
-  "SR-1.4" [label="SR-1.4 Spacetime event"];
-  "SR-1.5" [label="SR-1.5 Principle of locality"];
-  "SR-1.8" [label="SR-1.8 Lorentz transformations"];
-  "SR-1.7" [label="SR-1.7 Spacetime interval"];
-  "SR-1.6" [label="SR-1.6 Metric tensor"];
-  "SR-1.11" [label="SR-1.11 Light cone"];
-  "SR-1.12" [label="SR-1.12 Minkowski diagram"];
-  "SR-1.9" [label="SR-1.9 Time dilation"];
-  "SR-1.10" [label="SR-1.10 Length contraction"];
-  "SR-2.1" [label="SR-2.1 Proper time"];
-  "SR-2.2" [label="SR-2.2 Four-vectors"];
-  "SR-2.3" [label="SR-2.3 Position four-vector"];
+    dot: String.raw`digraph {
+  "SR-1.3" [label="SR-1.3\nPrinciple of relativity"];
+  "SR-1.2" [label="SR-1.2\nConstancy of the speed of light"];
+  "SR-1.1" [label="SR-1.1\nInertial frames"];
+  "SR-1.4" [label="SR-1.4\nSpacetime event"];
+  "SR-1.5" [label="SR-1.5\nPrinciple of locality"];
+  "SR-1.8" [label="SR-1.8\nLorentz transformations"];
+  "SR-1.7" [label="SR-1.7\nSpacetime interval"];
+  "SR-1.6" [label="SR-1.6\nMetric tensor"];
+  "SR-1.11" [label="SR-1.11\nLight cone"];
+  "SR-1.12" [label="SR-1.12\nMinkowski diagram"];
+  "SR-1.9" [label="SR-1.9\nTime dilation"];
+  "SR-1.10" [label="SR-1.10\nLength contraction"];
+  "SR-2.1" [label="SR-2.1\nProper time"];
+  "SR-2.2" [label="SR-2.2\nFour-vectors"];
+  "SR-2.3" [label="SR-2.3\nPosition four-vector"];
   "SR-1.3" -> "SR-1.1";
   "SR-1.2" -> "SR-1.1";
   "SR-1.8" -> "SR-1.3";
