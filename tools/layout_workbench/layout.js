@@ -230,9 +230,9 @@ const workbench = (() => {
       length / 110 + (m.width + m.height) / 80;
   }
 
-  function angular(input) {
+  function angular(input, fullScan = false) {
     const {positions} = input;
-    return fitBaseline(input, (id, target, obstacles, points, contract) => {
+    return fitBaseline(input, (id, target, obstacles, points, contract, scanRay) => {
       const start = positions[id];
       const dx = start.x - target.x;
       const dy = start.y - target.y;
@@ -240,8 +240,7 @@ const workbench = (() => {
       const radius = Math.max(1, Math.hypot(dx, dy));
       let best = start;
       let bestScore = Infinity;
-      // Keep unplaced nodes at their starting positions for scoring. Only
-      // already placed nodes block a ray, as in the original contraction.
+      // Unplaced nodes participate in scoring but do not block candidates.
       function consider(point, turn) {
         if (obstacles.some(box => point.x > box.left && point.x < box.right &&
             point.y > box.top && point.y < box.bottom)) return;
@@ -259,6 +258,7 @@ const workbench = (() => {
         const end = contract(ray, target, obstacles);
         consider(end, turn);
         consider({x: (end.x + ray.x) / 2, y: (end.y + ray.y) / 2}, turn);
+        if (fullScan) scanRay(ray, target, obstacles, point => consider(point, turn));
       }
       return best;
     });
@@ -337,6 +337,7 @@ const workbench = (() => {
     {id: "layered", label: "Top-down layers", layout: layered},
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
     {id: "angular", label: "A · Angular Fit++", layout: angular},
+    {id: "angular-scan", label: "A2 · Full ray scan", layout: input => angular(input, true)},
     {id: "hierarchy", label: "B · Ordered hierarchy", layout: hierarchy}
   ];
 

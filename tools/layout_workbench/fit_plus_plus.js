@@ -35,7 +35,7 @@ function fitPlusPlus({graph, positions, anchor, bounds}, choosePosition) {
       const size = bounds[id];
       const obstacles = placed.map(other => obstacleBounds(size, other));
       const point = choosePosition
-        ? choosePosition(id, target, obstacles, result, contract)
+        ? choosePosition(id, target, obstacles, result, contract, scanRay)
         : contract(positions[id], target, obstacles);
       result[id] = point;
       placed.push({point, size});
@@ -55,7 +55,7 @@ function fitPlusPlus({graph, positions, anchor, bounds}, choosePosition) {
     };
   }
 
-  function entryFraction(start, end, box) {
+  function blockedInterval(start, end, box) {
     let entry = 0;
     let exit = 1;
     for (const [axis, low, high] of [["x", box.left, box.right], ["y", box.top, box.bottom]]) {
@@ -70,7 +70,35 @@ function fitPlusPlus({graph, positions, anchor, bounds}, choosePosition) {
       exit = Math.min(exit, Math.max(a, b));
       if (entry > exit) return null;
     }
-    return entry;
+    return {entry, exit};
+  }
+
+  // Walk the gaps in the union of the blocked intervals. Sample both ends
+  // and the interior so even a gap narrower than the sample spacing is tried.
+  function scanRay(start, end, obstacles, visit) {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const length = Math.hypot(dx, dy);
+    if (!length) return;
+    const blocked = obstacles.map(box => blockedInterval(start, end, box))
+      .filter(Boolean).sort((a, b) => a.entry - b.entry);
+    let cursor = 0;
+    function sample(until) {
+      if (until <= cursor) return;
+      const inset = Math.min(0.01 / length, (until - cursor) / 3);
+      const first = cursor === 0 ? 0 : cursor + inset;
+      const last = until - inset;
+      const steps = Math.min(128, Math.max(2, Math.ceil((last - first) * length / 20)));
+      for (let i = 0; i <= steps; i++) {
+        const t = first + (last - first) * i / steps;
+        visit({x: start.x + t * dx, y: start.y + t * dy});
+      }
+    }
+    for (const {entry, exit} of blocked) {
+      sample(entry);
+      cursor = Math.max(cursor, exit);
+    }
+    sample(1);
   }
 
   function exitDistance(position, direction, low, high) {
@@ -105,8 +133,8 @@ function fitPlusPlus({graph, positions, anchor, bounds}, choosePosition) {
 
     let stop = 1;
     for (const box of obstacles) {
-      const entry = entryFraction(start, target, box);
-      if (entry !== null) stop = Math.min(stop, entry);
+      const interval = blockedInterval(start, target, box);
+      if (interval) stop = Math.min(stop, interval.entry);
     }
     stop = Math.max(0, stop - 0.0001);
     return {x: start.x - dx * stop, y: start.y - dy * stop};

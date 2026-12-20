@@ -126,6 +126,21 @@ test("angular placement can spread collinear siblings without reversing them", (
   assert.equal(metrics.reversals, 0);
 });
 
+test("full ray scan reaches narrow gaps beyond overlapping obstacles", () => {
+  const pair = parseDot("digraph { A -> B }");
+  const samples = [];
+  const obstacles = [[0, 50], [53, 90], [75, 120], [175, 210]].map(([left, right]) =>
+    ({left, right, top: -10, bottom: 10}));
+  fitPlusPlus({graph: pair, positions, bounds, anchor: "A"},
+    (id, target, boxes, points, contract, scanRay) => {
+      scanRay({x: 200, y: 0}, {x: 0, y: 0}, obstacles, point => samples.push(point.x));
+      return points[id];
+    });
+  assert.ok(samples.some(x => x > 50 && x < 53));
+  assert.ok(samples.some(x => x > 120 && x < 175));
+  assert.ok(samples.every(x => obstacles.every(box => x < box.left || x > box.right)));
+});
+
 test("ordered hierarchy keeps independent chains on their original sides", () => {
   const chains = parseDot("digraph { A -> B; C -> D }");
   const initial = {A: {x: 300, y: 0}, B: {x: 300, y: -100},
