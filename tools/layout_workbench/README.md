@@ -30,9 +30,22 @@ wrap at the word boundary that minimises the wider line. Explicit breaks are
 preserved. Automatic wrapping adds at most one line, up to three lines total
 including the identifier. Bounds use the widest line and the full label height.
 Styling attributes are ignored. Subgraphs, ports, HTML labels and
-self-edges are outside the subset. The PhysicsKG example includes 15 concepts
-from SR-1 and SR-2, their prerequisite and derivation edges, and starting positions
-scaled from the authored SR layout.
+self-edges are outside the subset. The original 15-node SR example retains
+its earlier numbering for comparisons with prior experiments.
+
+The four larger examples are standalone snapshots from the SR and GR
+domains. Each follows all outgoing Foundations edges within its own domain
+from the named anchor, merging duplicate endpoint pairs. Labels and IDs
+come from each domain's `data/nodes.csv`, edges from `data/edges.csv` using
+the prerequisite and derivation roles in `data/edges_key.csv`. Coordinates
+from each `layout.json` are relative to the anchor, halved and rounded.
+
+| Anchor | Example | Nodes | Edges |
+| --- | --- | ---: | ---: |
+| SR-6.6 | Noether's theorem | 17 | 25 |
+| SR-6.12 | Radiation reaction | 35 | 63 |
+| GR-5.6 | Einstein field equations | 17 | 24 |
+| GR-7.7 | Perihelion precession | 27 | 40 |
 
 **Show bounds** displays the collision rectangles used by Fit++ and the
 overlap count. They sit halfway between the original circle-and-label bounds

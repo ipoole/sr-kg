@@ -11,6 +11,19 @@ const graph = parseDot("digraph { A -> B -> C; A -> C; }");
 const bounds = {A: nodeBounds(36), B: nodeBounds(115), C: nodeBounds(36)};
 const positions = {A: {x: 120, y: 50}, B: {x: 360, y: 200}, C: {x: 50, y: 360}};
 
+test("larger SR and GR snapshots open with their entire context reachable and positioned", () => {
+  const examples = require("./examples.js");
+  for (const [anchor, nodes, edges] of [
+    ["SR-6.6", 17, 25], ["SR-6.12", 35, 63], ["GR-5.6", 17, 24], ["GR-7.7", 27, 40]
+  ]) {
+    const example = examples.find(item => item.anchor === anchor);
+    const data = decodeCase(encodeCase(example.dot, captureStart(example.positions, anchor)));
+    assert.equal(data.graph.nodes.length, nodes);
+    assert.equal(data.graph.edges.length, edges);
+    assert.deepEqual(reachableGraph(data.graph, anchor), data.graph);
+  }
+});
+
 test("anchor context follows outgoing paths, including cycles and shared descendants", () => {
   const full = parseDot("digraph { A -> B -> C -> B; A -> C; D -> C; E }");
   const fromA = reachableGraph(full, "A");
