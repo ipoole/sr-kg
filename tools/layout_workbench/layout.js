@@ -209,6 +209,63 @@ const workbench = (() => {
     }]));
   }
 
+  function staggered(input) {
+    const {graph, positions, anchor, bounds} = input;
+    const rows = directedRows(graph);
+    const points = layered(input, rows); // Also sorts each row by starting x.
+    for (const point of Object.values(points)) point.y = (point.y + positions[anchor].y) / 2;
+    const placed = [];
+    for (const [level, row] of rows.entries()) {
+      const middle = Math.floor(row.length / 2);
+      // Place the centre first, then grow each half outwards in row order.
+      if (row.length % 2) {
+        const id = row[middle];
+        const parent = graph.edges.find(edge =>
+          edge.to === id && rows[level - 1]?.includes(edge.from))?.from;
+        const left = clearX(id, false);
+        const right = clearX(id, true);
+        // Prefer the original side of the parent. If both are on that
+        // side (or neither is), take the smaller displacement.
+        const straddles = parent !== undefined && left < points[parent].x && points[parent].x < right;
+        const preferLeft = straddles ? positions[id].x < positions[parent].x :
+          points[id].x - left < right - points[id].x;
+        place(id, preferLeft ? left : right);
+      }
+      for (let i = middle - 1; i >= 0; i--) {
+        place(row[i], clearX(row[i], false, row[i + 1]));
+      }
+      for (let i = Math.ceil(row.length / 2); i < row.length; i++) {
+        place(row[i], clearX(row[i], true, row[i - 1]));
+      }
+    }
+
+    function clearX(id, right, inner) {
+      const point = {...points[id]};
+      const box = rectangle(point, bounds[id]);
+      function beyond(other) {
+        return right ? other.right + bounds[id].left + GAP : other.left - bounds[id].right - GAP;
+      }
+      if (inner !== undefined) {
+        const limit = beyond(rectangle(points[inner], bounds[inner]));
+        point.x = right ? Math.max(point.x, limit) : Math.min(point.x, limit);
+      }
+      const obstacles = placed.filter(other => other.top < box.bottom && other.bottom > box.top);
+      obstacles.sort((a, b) => right ? a.left - b.left : b.right - a.right);
+      for (const other of obstacles) {
+        if (overlaps(rectangle(point, bounds[id]), other)) point.x = beyond(other);
+      }
+      return point.x;
+    }
+
+    function place(id, x) {
+      points[id].x = x;
+      placed.push(rectangle(points[id], bounds[id]));
+    }
+    const shift = positions[anchor].x - points[anchor].x;
+    for (const point of Object.values(points)) point.x += shift;
+    return points;
+  }
+
   const fitBaseline = typeof module === "undefined" ? fitPlusPlus : require("./fit_plus_plus.js");
 
   // Save each outgoing fan once. Rotating the whole fan across ±π is free.
@@ -416,7 +473,8 @@ const workbench = (() => {
     {id: "angular-scan", label: "A2 · Full ray scan", layout: input => angular(input, {fullScan: true})},
     {id: "angular-order", label: "A3 · Compact sibling order", layout: compactSiblings},
     {id: "progressive", label: "A4 · Progressive scoring", layout: input => compactSiblings(input, true)},
-    {id: "hierarchy", label: "B · Ordered hierarchy", layout: hierarchy}
+    {id: "hierarchy", label: "B · Ordered hierarchy", layout: hierarchy},
+    {id: "staggered", label: "C · Staggered layers", layout: staggered}
   ];
 
   function rectangle(position, bounds) {

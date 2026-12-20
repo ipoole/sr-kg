@@ -75,9 +75,15 @@ returns a position per node in the same coordinate space.
   sweeps align nodes with neighbours above and below, keeping a preference
   for their original horizontal positions. Each row can also swap adjacent
   nodes. The layout packs each row with space for the labels.
+- **C · Staggered layers** starts with Top-down layers and halves the vertical
+  distance between row centres. It works downwards, spreading each row from
+  the centre out to clear earlier rectangles while keeping the original
+  left-to-right order. A centre node favours its original side of a parent
+  in the preceding row when choosing between two clear positions. Edges
+  that skip rows can still pass through intermediate nodes.
 
 A, A2 and B favour fewer left–right reversals, with an extra penalty
-for changing sides of the anchor. All four penalise overlaps, edge hits,
+for changing sides of the anchor. A through A4 and B penalise overlaps, edge hits,
 crossings, edges pointing upwards, incident edges less than 15° apart,
 long edges and large layouts. The weights are experimental. A reversal
 counts once for each pair whose horizontal order flips between Start and

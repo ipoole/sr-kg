@@ -87,6 +87,30 @@ test("reference layouts are repeatable and keep the anchor fixed", () => {
   assert.ok(layered.A.y < layered.B.y && layered.B.y < layered.C.y);
 });
 
+const staggered = algorithms.find(candidate => candidate.id === "staggered").layout;
+
+test("staggered layers halve the vertical step and respect the original side of the parent", () => {
+  const input = {graph, positions, bounds, anchor: "A"};
+  const regular = algorithms.find(candidate => candidate.id === "layered").layout(input);
+  const result = staggered(input);
+  assert.equal(result.B.y - result.A.y, (regular.B.y - regular.A.y) / 2);
+  assert.ok(result.B.x > result.A.x);
+  assert.ok(result.C.x < result.B.x);
+  assert.equal(measure(graph, result, bounds).upward, 0);
+});
+
+test("staggered layers preserve order across wide odd and even rows", () => {
+  const fan = parseDot("digraph { A -> B -> G; A -> C -> H; A -> D -> I; A -> E -> J; A -> F }");
+  const initial = Object.fromEntries(fan.nodes.map(({id}, i) => [id, {x: -i * 50, y: i * 10}]));
+  const sizes = Object.fromEntries(fan.nodes.map(({id}) => [id, nodeBounds(id === "D" ? 520 : 80)]));
+  const result = staggered({graph: fan, positions: initial, bounds: sizes, anchor: "A"});
+  for (const row of ["BCDEF", "GHIJ"]) {
+    for (let i = 1; i < row.length; i++) assert.ok(result[row[i]].x < result[row[i - 1]].x);
+  }
+  assert.equal(measure(fan, result, sizes).overlaps, 0);
+  for (const {from, to} of fan.edges) assert.ok(result[from].y < result[to].y);
+});
+
 const fitPlusPlus = algorithms.find(candidate => candidate.id === "fit-plus-plus").layout;
 
 test("Fit++ follows incoming edges and picks the nearest placed shortest-path parent", () => {
