@@ -35,8 +35,12 @@ function svgElement(name, attributes) {
   return element;
 }
 
+function visiblePositions() {
+  return view === "result" ? result : draft.positions;
+}
+
 function showGraph() {
-  const positions = view === "result" ? result : draft.positions;
+  const positions = visiblePositions();
   const lines = graph.edges.flatMap(({from, to}) => {
     const segment = edgeSegment(positions[from], positions[to]);
     if (!segment) return [];
@@ -116,15 +120,16 @@ function refresh() {
 }
 
 function fit() {
-  const positions = result ? [draft.positions, result] : [draft.positions];
-  const boxes = positions.flatMap(layout => graph.nodes.map(({id}) => rectangle(layout[id], bounds[id])));
-  const left = Math.min(...boxes.map(box => box.left)) - 44;
-  const right = Math.max(...boxes.map(box => box.right)) + 44;
-  const top = Math.min(...boxes.map(box => box.top)) - 44;
-  const bottom = Math.max(...boxes.map(box => box.bottom)) + 44;
-  const width = Math.max(240, right - left);
-  const height = Math.max(190, bottom - top);
-  setCamera({x: (left + right - width) / 2, y: (top + bottom - height) / 2, width, height});
+  const positions = visiblePositions();
+  const boxes = graph.nodes.map(({id}) => rectangle(positions[id], bounds[id]));
+  const left = Math.min(...boxes.map(box => box.left));
+  const right = Math.max(...boxes.map(box => box.right));
+  const top = Math.min(...boxes.map(box => box.top));
+  const bottom = Math.max(...boxes.map(box => box.bottom));
+  // Leave a small margin at any scale. SVG centres the unused dimension.
+  const width = right - left;
+  const height = bottom - top;
+  setCamera({x: left - width * 0.03, y: top - height * 0.03, width: width * 1.06, height: height * 1.06});
 }
 
 function setCamera(next) {
@@ -299,8 +304,14 @@ byId("fit").addEventListener("click", fit);
 byId("show-bounds").addEventListener("change", showGraph);
 byId("zoom-out").addEventListener("click", () => zoom(1.25));
 byId("zoom-in").addEventListener("click", () => zoom(0.8));
-byId("show-start").addEventListener("click", () => { view = "start"; refresh(); });
-byId("show-result").addEventListener("click", () => { view = "result"; refresh(); });
+for (const next of ["start", "result"]) {
+  byId(`show-${next}`).addEventListener("click", () => {
+    if (view === next) return;
+    view = next;
+    fit();
+    refresh();
+  });
+}
 byId("save-start").addEventListener("click", () => {
   start = captureStart(draft.positions, draft.anchor);
   dirty = false;

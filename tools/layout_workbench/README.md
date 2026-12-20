@@ -12,9 +12,9 @@ and needs no viewer build, package install, server, or network access.
    After dragging nodes, use **Save start** to keep the edits or **Reset** to
    restore saved coordinates. Both keep the current anchor.
 3. Choose an algorithm and click **Run layout**. Each run starts from the saved
-   coordinates. Use **Start** and **Result** to toggle at the same zoom. **Fit**
-   frames both arrangements when a result is available. Use + and − to zoom
-   and drag the background to pan.
+   coordinates. Switching between **Start** and **Result** fits each layout
+   independently. Use + and − to zoom and drag the background to pan.
+   **Fit** recentres and scales the visible layout to fill the available space.
 4. Use **Save case** to download the full DOT, all saved coordinates (including
    hidden nodes) and current anchor as one JSON file. **Open case** restores
    it for another session.
