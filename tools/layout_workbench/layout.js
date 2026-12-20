@@ -197,16 +197,53 @@ const workbench = (() => {
 
   const fitBaseline = typeof module === "undefined" ? fitPlusPlus : require("./fit_plus_plus.js");
 
-  // Compare alternatives against the saved horizontal order, including pairs
-  // on different layers. A uniform horizontal compression costs no reversals.
-  function candidateScore({graph, positions, bounds, anchor}, points) {
-    const m = measure(graph, points, bounds, positions);
+  // Save each outgoing fan once. Rotating the whole fan across ±π is free.
+  function siblingOrder(graph, start) {
+    const children = new Map(graph.nodes.map(({id}) => [id, new Set()]));
+    for (const {from, to} of graph.edges) children.get(from).add(to);
+    const checks = [];
+    for (const [parent, ids] of children) {
+      if (ids.size < 2) continue;
+      const angle = (points, id) => Math.atan2(points[id].y - points[parent].y,
+        points[id].x - points[parent].x);
+      const order = [...ids].sort((a, b) => angle(start, a) - angle(start, b));
+      if (order.length === 2) {
+        // Two rays have no cyclic permutation. Preserve their shorter turn.
+        const turn = points => Math.sin(angle(points, order[1]) - angle(points, order[0]));
+        const original = turn(start);
+        if (Math.abs(original) > 1e-8) checks.push(points => original * turn(points) < -1e-10);
+      } else {
+        // The saved sequence should wrap exactly once around the parent.
+        function keepsOrder(points) {
+          let previous = angle(points, order.at(-1));
+          let count = 0;
+          for (const id of order) {
+            const next = angle(points, id);
+            if (Math.abs(next - previous) < 1e-8) return false;
+            if (next < previous) count++;
+            previous = next;
+          }
+          return count === 1;
+        }
+        if (keepsOrder(start)) checks.push(points => !keepsOrder(points));
+      }
+    }
+    return points => checks.reduce((sum, changed) => sum + Number(changed(points)), 0);
+  }
+
+  function horizontalPenalty({graph, positions, anchor}, points, reversals) {
     let sideChanges = 0;
     for (const {id} of graph.nodes) {
       if ((positions[id].x - positions[anchor].x) * (points[id].x - points[anchor].x) < -1e-6) {
         sideChanges++;
       }
     }
+    return 4 * reversals + 12 * sideChanges;
+  }
+
+  function candidateScore(input, points, siblingChanges) {
+    const {graph, positions, bounds} = input;
+    const m = geometry(graph, points, bounds, positions);
     const rays = new Map(graph.nodes.map(({id}) => [id, []]));
     let length = 0;
     let crowded = 0;
@@ -225,12 +262,15 @@ const workbench = (() => {
         }
       });
     }
+    const span = (m.width + m.height) / 80;
+    const preference = siblingChanges ?
+      40 * siblingChanges(points) + 3 * length / 110 + 9 * span :
+      horizontalPenalty(input, points, m.reversals) + length / 110 + span;
     return 1000 * m.overlaps + 10 * m.edgeThroughNode + 5 * m.crossings +
-      6 * crowded + 6 * m.upward + 4 * m.reversals + 12 * sideChanges +
-      length / 110 + (m.width + m.height) / 80;
+      6 * crowded + 6 * m.upward + preference;
   }
 
-  function angular(input, fullScan = false) {
+  function angular(input, {fullScan = false, siblingChanges} = {}) {
     const {positions} = input;
     return fitBaseline(input, (id, target, obstacles, points, contract, scanRay) => {
       const start = positions[id];
@@ -245,7 +285,7 @@ const workbench = (() => {
         if (obstacles.some(box => point.x > box.left && point.x < box.right &&
             point.y > box.top && point.y < box.bottom)) return;
         points[id] = point;
-        const score = candidateScore(input, points) + Math.abs(turn) / 20;
+        const score = candidateScore(input, points, siblingChanges) + Math.abs(turn) / 20;
         if (score < bestScore) {
           bestScore = score;
           best = point;
@@ -262,6 +302,16 @@ const workbench = (() => {
       }
       return best;
     });
+  }
+
+  function compactSiblings(input) {
+    const siblingChanges = siblingOrder(input.graph, input.positions);
+    let positions = input.positions;
+    // Revisit early placements once the more distant nodes have moved in.
+    for (let pass = 0; pass < 3; pass++) {
+      positions = angular({...input, positions}, {fullScan: true, siblingChanges});
+    }
+    return positions;
   }
 
   function hierarchy(input) {
@@ -337,7 +387,8 @@ const workbench = (() => {
     {id: "layered", label: "Top-down layers", layout: layered},
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
     {id: "angular", label: "A · Angular Fit++", layout: angular},
-    {id: "angular-scan", label: "A2 · Full ray scan", layout: input => angular(input, true)},
+    {id: "angular-scan", label: "A2 · Full ray scan", layout: input => angular(input, {fullScan: true})},
+    {id: "angular-order", label: "A3 · Compact sibling order", layout: compactSiblings},
     {id: "hierarchy", label: "B · Ordered hierarchy", layout: hierarchy}
   ];
 
@@ -387,6 +438,11 @@ const workbench = (() => {
   }
 
   function measure(graph, positions, bounds, startPositions = positions) {
+    return {...geometry(graph, positions, bounds, startPositions),
+      siblingChanges: siblingOrder(graph, startPositions)(positions)};
+  }
+
+  function geometry(graph, positions, bounds, startPositions) {
     const boxes = graph.nodes.map(({id}) => [id, rectangle(positions[id], bounds[id])]);
     let overlapCount = 0;
     let reversals = 0;

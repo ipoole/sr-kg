@@ -72,6 +72,7 @@ function showGraph() {
 const measurements = [
   ["Mean node movement", "movement", value => value.toFixed(1)],
   ["Left–right reversals", "reversals"],
+  ["Parents with reordered children", "siblingChanges"],
   ["Node and label overlaps", "overlaps"],
   ["Upward edges", "upward"],
   ["Edge crossings", "crossings"],

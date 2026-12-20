@@ -55,13 +55,20 @@ returns a position per node in the same coordinate space.
   intervening nodes. It checks both ends and the interior of each gap, with
   samples every 20 graph units or closer, capped at 128 steps per gap for
   very large coordinates. It uses the same scoring as A.
+- **A3 · Compact sibling order** runs three full scans so early placements
+  can close gaps left by later moves. It weights short edges and a small
+  footprint more heavily, keeping the same collision rectangles. It favours
+  the original clockwise order of each parent's outgoing DOT neighbours.
+  The whole group can rotate freely. For two children it favours keeping
+  the shorter turn between them clockwise or anticlockwise, ignoring pairs
+  that started collinear. The comparison counts affected parents once each.
 - **B · Ordered hierarchy** starts with directed layers. Four alternating
   sweeps align nodes with neighbours above and below, keeping a preference
   for their original horizontal positions. Each row can also swap adjacent
   nodes. The layout packs each row with space for the labels.
 
-All three candidates favour fewer left–right reversals, with an extra penalty
-for changing sides of the anchor. They also penalise overlaps, edge hits,
+A, A2 and B favour fewer left–right reversals, with an extra penalty
+for changing sides of the anchor. All four penalise overlaps, edge hits,
 crossings, edges pointing upwards, incident edges less than 15° apart,
 long edges and large layouts. The weights are experimental. A reversal
 counts once for each pair whose horizontal order flips between Start and

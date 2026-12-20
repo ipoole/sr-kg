@@ -115,6 +115,31 @@ test("horizontal order ignores compression and tied starting coordinates", () =>
   assert.equal(measure(graph, compressed, bounds, original).reversals, 1);
 });
 
+test("sibling order allows rotation across the angle wrap but detects swaps", () => {
+  const fan = parseDot("digraph { A -> B; A -> C; A -> D; A -> D }");
+  const initial = {A: {x: 0, y: 0}, B: {x: 300, y: 0}, C: {x: 0, y: 300}, D: {x: -300, y: 0}};
+  const rotated = {A: initial.A, B: initial.D, C: {x: 0, y: -300}, D: initial.B};
+  const boxes = {...bounds, D: bounds.A};
+  const changes = points => measure(fan, points, boxes, initial).siblingChanges;
+  assert.equal(changes(rotated), 0);
+  assert.equal(changes({...rotated, B: rotated.C, C: rotated.B}), 1);
+
+  const a3 = algorithms.find(candidate => candidate.id === "angular-order");
+  const result = a3.layout({graph: fan, positions: initial, bounds: boxes, anchor: "A"});
+  const metrics = measure(fan, result, boxes, initial);
+  assert.equal(metrics.siblingChanges, 0);
+  assert.equal(metrics.overlaps, 0);
+  assert.ok(metrics.width < measure(fan, initial, boxes).width);
+});
+
+test("two children preserve the shorter turn unless initially collinear", () => {
+  const pair = parseDot("digraph { A -> B; A -> C }");
+  const swapped = {...positions, B: positions.C, C: positions.B};
+  assert.equal(measure(pair, swapped, bounds, positions).siblingChanges, 1);
+  const line = {...positions, A: {x: 205, y: 280}};
+  assert.equal(measure(pair, swapped, bounds, line).siblingChanges, 0);
+});
+
 test("angular placement can spread collinear siblings without reversing them", () => {
   const star = parseDot("digraph { A -> B; A -> C }");
   const initial = {A: {x: 0, y: 0}, B: {x: 200, y: 0}, C: {x: 400, y: 0}};
@@ -174,7 +199,7 @@ test("counts geometry consistently with clipped straight edges", () => {
   const before = {...points, F: {x: 270, y: 200}};
   assert.deepEqual(edgeSegment({x: 0, y: 0}, {x: 80, y: 0}), [{x: 18, y: 0}, {x: 62, y: 0}]);
   assert.deepEqual(measure(crossed, points, extents, before), {
-    movement: 5, reversals: 0, overlaps: 0, upward: 0, crossings: 1, edgeThroughNode: 2,
+    movement: 5, reversals: 0, siblingChanges: 0, overlaps: 0, upward: 0, crossings: 1, edgeThroughNode: 2,
     width: 336, height: 255
   });
 });
