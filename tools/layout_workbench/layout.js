@@ -155,7 +155,7 @@ const workbench = (() => {
     return result;
   }
 
-  function layered({graph, positions, anchor, bounds}) {
+  function directedRows(graph) {
     const remaining = new Set(graph.nodes.map(({id}) => id));
     const incoming = new Map(graph.nodes.map(({id}) => [id, []]));
     for (const {from, to} of graph.edges) incoming.get(to).push(from);
@@ -171,6 +171,10 @@ const workbench = (() => {
       remaining.delete(id);
     }
 
+    return rows;
+  }
+
+  function layered({graph, positions, anchor, bounds}, rows = directedRows(graph)) {
     const placed = Object.create(null);
     let y = 0;
     for (const row of rows) {
@@ -191,11 +195,149 @@ const workbench = (() => {
     }]));
   }
 
+  const fitBaseline = typeof module === "undefined" ? fitPlusPlus : require("./fit_plus_plus.js");
+
+  // Compare alternatives against the saved horizontal order, including pairs
+  // on different layers. A uniform horizontal compression costs no reversals.
+  function candidateScore({graph, positions, bounds, anchor}, points) {
+    const m = measure(graph, points, bounds, positions);
+    let sideChanges = 0;
+    for (const {id} of graph.nodes) {
+      if ((positions[id].x - positions[anchor].x) * (points[id].x - points[anchor].x) < -1e-6) {
+        sideChanges++;
+      }
+    }
+    const rays = new Map(graph.nodes.map(({id}) => [id, []]));
+    let length = 0;
+    let crowded = 0;
+    for (const {from, to} of graph.edges) {
+      const dx = points[to].x - points[from].x;
+      const dy = points[to].y - points[from].y;
+      length += Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+      rays.get(from).push(angle);
+      rays.get(to).push(angle + Math.PI);
+    }
+    for (const angles of rays.values()) {
+      angles.forEach((angle, index) => {
+        for (let i = 0; i < index; i++) {
+          if (Math.cos(angle - angles[i]) > Math.cos(Math.PI / 12)) crowded++;
+        }
+      });
+    }
+    return 1000 * m.overlaps + 10 * m.edgeThroughNode + 5 * m.crossings +
+      6 * crowded + 6 * m.upward + 4 * m.reversals + 12 * sideChanges +
+      length / 110 + (m.width + m.height) / 80;
+  }
+
+  function angular(input) {
+    const {positions} = input;
+    return fitBaseline(input, (id, target, obstacles, points, contract) => {
+      const start = positions[id];
+      const dx = start.x - target.x;
+      const dy = start.y - target.y;
+      const direction = Math.atan2(dy, dx);
+      const radius = Math.max(1, Math.hypot(dx, dy));
+      let best = start;
+      let bestScore = Infinity;
+      // Keep unplaced nodes at their starting positions for scoring. Only
+      // already placed nodes block a ray, as in the original contraction.
+      function consider(point, turn) {
+        if (obstacles.some(box => point.x > box.left && point.x < box.right &&
+            point.y > box.top && point.y < box.bottom)) return;
+        points[id] = point;
+        const score = candidateScore(input, points) + Math.abs(turn) / 20;
+        if (score < bestScore) {
+          bestScore = score;
+          best = point;
+        }
+      }
+      consider(start, 0);
+      for (const turn of [0, -15, 15, -30, 30, -45, 45, -60, 60]) {
+        const angle = direction + turn * Math.PI / 180;
+        const ray = {x: target.x + radius * Math.cos(angle), y: target.y + radius * Math.sin(angle)};
+        const end = contract(ray, target, obstacles);
+        consider(end, turn);
+        consider({x: (end.x + ray.x) / 2, y: (end.y + ray.y) / 2}, turn);
+      }
+      return best;
+    });
+  }
+
+  function hierarchy(input) {
+    const {graph, positions, bounds, anchor} = input;
+    const rows = directedRows(graph);
+    const neighbours = new Map(graph.nodes.map(({id}) => [id, new Set()]));
+    for (const {from, to} of graph.edges) {
+      neighbours.get(from).add(to);
+      neighbours.get(to).add(from);
+    }
+    const points = layered(input, rows);
+    const originalX = id => (positions[id].x - positions[anchor].x) * 0.65;
+
+    // Pack a row around its desired centres. Merge colliding groups and
+    // centre each merged group on its mean preferred position.
+    function pack(row, desired) {
+      const blocks = [];
+      let offset = 0;
+      for (const id of row) {
+        offset += bounds[id].left;
+        let block = {items: [{id, offset}], mean: desired(id) - offset};
+        while (blocks.length && blocks.at(-1).mean > block.mean) {
+          const prev = blocks.pop();
+          const count = block.items.length + prev.items.length;
+          const mean = (prev.mean * prev.items.length + block.mean * block.items.length) / count;
+          block = {items: prev.items.concat(block.items), mean};
+        }
+        blocks.push(block);
+        offset += bounds[id].right + GAP;
+      }
+      for (const {items, mean} of blocks) {
+        for (const {id, offset} of items) points[id].x = mean + offset;
+      }
+    }
+    for (const row of rows) pack(row, originalX);
+    let score = candidateScore(input, points);
+    for (const downward of [true, false, true, false]) {
+      for (const row of downward ? rows : rows.slice().reverse()) {
+        const desired = new Map();
+        for (const id of row) {
+          const adjacent = [...neighbours.get(id)].filter(other =>
+            downward ? points[other].y < points[id].y : points[other].y > points[id].y);
+          const sum = adjacent.reduce((total, other) => total + points[other].x, 0);
+          desired.set(id, (sum + 2 * originalX(id)) / (adjacent.length + 2));
+        }
+        function tryOrder(order) {
+          const previous = row.map(id => points[id].x);
+          pack(order, id => desired.get(id));
+          const next = candidateScore(input, points);
+          if (next < score) {
+            row.splice(0, row.length, ...order);
+            score = next;
+          } else {
+            row.forEach((id, i) => { points[id].x = previous[i]; });
+          }
+        }
+        tryOrder(row.slice().sort((a, b) => desired.get(a) - desired.get(b)));
+        for (let i = 1; i < row.length; i++) {
+          const swapped = row.slice();
+          [swapped[i - 1], swapped[i]] = [swapped[i], swapped[i - 1]];
+          tryOrder(swapped);
+        }
+      }
+    }
+    const shift = positions[anchor].x - points[anchor].x;
+    for (const {id} of graph.nodes) points[id].x += shift;
+    points[anchor] = {...positions[anchor]};
+    return points;
+  }
+
   const algorithms = [
     {id: "compact", label: "Compact starting layout", layout: compact},
     {id: "layered", label: "Top-down layers", layout: layered},
-    {id: "fit-plus-plus", label: "PhysicsKG Fit++",
-      layout: typeof module === "undefined" ? fitPlusPlus : require("./fit_plus_plus.js")}
+    {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
+    {id: "angular", label: "A · Angular Fit++", layout: angular},
+    {id: "hierarchy", label: "B · Ordered hierarchy", layout: hierarchy}
   ];
 
   function rectangle(position, bounds) {
@@ -246,9 +388,13 @@ const workbench = (() => {
   function measure(graph, positions, bounds, startPositions = positions) {
     const boxes = graph.nodes.map(({id}) => [id, rectangle(positions[id], bounds[id])]);
     let overlapCount = 0;
-    boxes.forEach(([, a], index) => {
-      for (const [, b] of boxes.slice(index + 1)) {
+    let reversals = 0;
+    boxes.forEach(([left, a], index) => {
+      for (const [right, b] of boxes.slice(index + 1)) {
         if (overlaps(a, b)) overlapCount += 1;
+        const before = startPositions[left].x - startPositions[right].x;
+        const after = positions[left].x - positions[right].x;
+        if (Math.abs(before) > 1e-6 && Math.abs(after) > 1e-6 && before * after < 0) reversals++;
       }
     });
     const segments = graph.edges.map(edge => ({...edge,
@@ -271,7 +417,7 @@ const workbench = (() => {
     const upward = graph.edges.filter(({from, to}) => positions[to].y < positions[from].y - 1e-6).length;
     const width = Math.max(...boxes.map(([, b]) => b.right)) - Math.min(...boxes.map(([, b]) => b.left));
     const height = Math.max(...boxes.map(([, b]) => b.bottom)) - Math.min(...boxes.map(([, b]) => b.top));
-    return {movement, overlaps: overlapCount, upward, crossings, edgeThroughNode, width, height};
+    return {movement, reversals, overlaps: overlapCount, upward, crossings, edgeThroughNode, width, height};
   }
 
   return {parseDot, gridPositions, nodeBounds, labelLineHeight, captureStart, decodeCase, encodeCase,

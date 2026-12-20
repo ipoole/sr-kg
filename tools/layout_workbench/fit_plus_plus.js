@@ -1,7 +1,7 @@
 "use strict";
 
 // PhysicsKG v5.4.0 placement using the workbench's visible collision boxes.
-function fitPlusPlus({graph, positions, anchor, bounds}) {
+function fitPlusPlus({graph, positions, anchor, bounds}, choosePosition) {
   const neighbours = new Map(graph.nodes.map(({id}) => [id, new Set()]));
   for (const {from, to} of graph.edges) {
     neighbours.get(from).add(to);
@@ -34,7 +34,9 @@ function fitPlusPlus({graph, positions, anchor, bounds}) {
     for (const {id, target} of layer) {
       const size = bounds[id];
       const obstacles = placed.map(other => obstacleBounds(size, other));
-      const point = contract(positions[id], target, obstacles);
+      const point = choosePosition
+        ? choosePosition(id, target, obstacles, result, contract)
+        : contract(positions[id], target, obstacles);
       result[id] = point;
       placed.push({point, size});
       visited.add(id);

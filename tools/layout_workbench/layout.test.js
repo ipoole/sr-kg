@@ -107,6 +107,38 @@ test("Fit++ pushes a crowded node past previously placed obstacles", () => {
   assert.deepEqual(result.C, {x: 137, y: 0});
 });
 
+test("horizontal order ignores compression and tied starting coordinates", () => {
+  const original = {A: {x: -300, y: 0}, B: {x: 100, y: 0}, C: {x: 100, y: 300}};
+  const compressed = {A: {x: 0, y: 0}, B: {x: 90, y: 0}, C: {x: 50, y: 300}};
+  assert.equal(measure(graph, compressed, bounds, original).reversals, 0);
+  compressed.A.x = 60;
+  assert.equal(measure(graph, compressed, bounds, original).reversals, 1);
+});
+
+test("angular placement can spread collinear siblings without reversing them", () => {
+  const star = parseDot("digraph { A -> B; A -> C }");
+  const initial = {A: {x: 0, y: 0}, B: {x: 200, y: 0}, C: {x: 400, y: 0}};
+  const angular = algorithms.find(candidate => candidate.id === "angular");
+  const result = angular.layout({graph: star, positions: initial, bounds, anchor: "A"});
+  const metrics = measure(star, result, bounds, initial);
+  assert.equal(metrics.overlaps, 0);
+  assert.equal(metrics.edgeThroughNode, 0);
+  assert.equal(metrics.reversals, 0);
+});
+
+test("ordered hierarchy keeps independent chains on their original sides", () => {
+  const chains = parseDot("digraph { A -> B; C -> D }");
+  const initial = {A: {x: 300, y: 0}, B: {x: 300, y: -100},
+    C: {x: -300, y: 100}, D: {x: -300, y: 0}};
+  const sizes = {...bounds, D: nodeBounds(100)};
+  const ordered = algorithms.find(candidate => candidate.id === "hierarchy");
+  const result = ordered.layout({graph: chains, positions: initial, bounds: sizes, anchor: "B"});
+  assert.deepEqual(result.B, initial.B);
+  assert.ok(result.A.y < result.B.y && result.C.y < result.D.y);
+  assert.ok(result.A.x > result.D.x && result.B.x > result.C.x);
+  assert.equal(measure(chains, result, sizes, initial).overlaps, 0);
+});
+
 test("layers handle cycles and disconnected nodes deterministically", () => {
   const cycle = parseDot("digraph { A -> B -> A; C }");
   const input = {graph: cycle, positions, bounds, anchor: "C"};
@@ -127,7 +159,7 @@ test("counts geometry consistently with clipped straight edges", () => {
   const before = {...points, F: {x: 270, y: 200}};
   assert.deepEqual(edgeSegment({x: 0, y: 0}, {x: 80, y: 0}), [{x: 18, y: 0}, {x: 62, y: 0}]);
   assert.deepEqual(measure(crossed, points, extents, before), {
-    movement: 5, overlaps: 0, upward: 0, crossings: 1, edgeThroughNode: 2,
+    movement: 5, reversals: 0, overlaps: 0, upward: 0, crossings: 1, edgeThroughNode: 2,
     width: 336, height: 255
   });
 });

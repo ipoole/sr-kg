@@ -47,6 +47,20 @@ returns a position per node in the same coordinate space.
   outwards instead. Disconnected nodes stay at their starting positions.
   PhysicsKG uses different clearance rules and accounts for viewer zoom,
   folded modules and fixed module footers.
+- **A · Angular Fit++** visits nodes in Fit++ hop order. It tests directions
+  up to 60° either side of the original ray at 15° intervals, considering both
+  the contracted point and a halfway point. Each choice is final for that run.
+- **B · Ordered hierarchy** starts with directed layers. Four alternating
+  sweeps align nodes with neighbours above and below, keeping a preference
+  for their original horizontal positions. Each row can also swap adjacent
+  nodes. The layout packs each row with space for the labels.
+
+Both candidates favour fewer left–right reversals, with an extra penalty
+for changing sides of the anchor. They also penalise overlaps, edge hits,
+crossings, edges pointing upwards, incident edges less than 15° apart,
+long edges and large layouts. The weights are experimental. A reversal
+counts once for each pair whose horizontal order flips between Start and
+Result. Pairs tied in either view contribute zero.
 
 The comparison shows mean displacement in graph units, bounding-box overlaps,
 upward edges, proper edge crossings, and intersections between clipped straight
