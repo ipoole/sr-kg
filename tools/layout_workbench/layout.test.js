@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const {test} = require("node:test");
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, edgeSegment, measure, reachableGraph, labelLines
+  algorithms, edgeSegment, measure, reachableGraph, labelLines, nudge
 } = require("./layout.js");
 
 const graph = parseDot("digraph { A -> B -> C; A -> C; }");
@@ -117,6 +117,39 @@ test("staggered layers preserve order across wide odd and even rows", () => {
   }
   assert.equal(measure(fan, result, sizes).overlaps, 0);
   for (const {from, to} of fan.edges) assert.ok(result[from].y < result[to].y);
+});
+
+test("nudging clears a direct edge with the smallest move and leaves the anchor fixed", () => {
+  const line = {A: {x: 0, y: 0}, B: {x: 200, y: 5}, C: {x: 400, y: 0}};
+  const input = {graph: parseDot("digraph { A -> C; B }"), bounds, anchor: "A"};
+  assert.equal(measure(input.graph, line, bounds).circleHits, 1);
+  const result = nudge(input, structuredClone(line));
+  assert.deepEqual(result.B, {x: 200, y: 33});
+  assert.equal(measure(input.graph, result, bounds).circleHits, 0);
+  assert.deepEqual(nudge({...input, anchor: "B"}, structuredClone(line)), line);
+});
+
+test("nudging allows shallow box overlap but rejects deeper overlap and new upward edges", () => {
+  const boxes = {...bounds, D: bounds.A};
+  const input = {graph: parseDot("digraph { A -> C; B; D }"), bounds: boxes, anchor: "A"};
+  const gap = boxes.B.bottom + boxes.D.top;
+  const run = overlap => nudge(input, {
+    A: {x: 0, y: 0}, B: {x: 200, y: 5}, C: {x: 400, y: 0}, D: {x: 200, y: 33 + gap - overlap}
+  });
+  assert.equal(run(5).B.y, 33);
+  assert.equal(run(15).B.y, -33);
+  input.graph = parseDot("digraph { A -> C; A -> B; D }");
+  assert.equal(run(15).B.y, 5);
+});
+
+test("nudging cannot trade an edge hit for one on a different edge", () => {
+  const input = {graph: parseDot("digraph { A -> C; D -> E; B }"),
+    bounds: {...bounds, D: bounds.A, E: bounds.A}, anchor: "A"};
+  const result = nudge(input, {
+    A: {x: 0, y: 0}, B: {x: 250, y: 5}, C: {x: 500, y: 0},
+    D: {x: 100, y: 50}, E: {x: 400, y: 50}
+  });
+  assert.equal(result.B.y, -33);
 });
 
 const fitPlusPlus = algorithms.find(candidate => candidate.id === "fit-plus-plus").layout;
@@ -253,7 +286,7 @@ test("counts geometry consistently with clipped straight edges", () => {
   const before = {...points, F: {x: 270, y: 200}};
   assert.deepEqual(edgeSegment({x: 0, y: 0}, {x: 80, y: 0}), [{x: 27, y: 0}, {x: 53, y: 0}]);
   assert.deepEqual(measure(crossed, points, extents, before), {
-    movement: 5, reversals: 0, siblingChanges: 0, overlaps: 0, upward: 0, crossings: 1, edgeThroughNode: 2,
+    movement: 5, reversals: 0, siblingChanges: 0, overlaps: 0, upward: 0, crossings: 1, circleHits: 2, edgeThroughNode: 2,
     width: 336, height: 255
   });
 });

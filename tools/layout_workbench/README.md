@@ -84,6 +84,14 @@ returns a position per node in the same coordinate space.
   left-to-right order. A centre node favours its original side of a parent
   in the preceding row when choosing between two clear positions. Edges
   that skip rows can still pass through intermediate nodes.
+- **C2 · Staggered + nudge** runs C unchanged, then visits each non-anchor
+  node once. If an unrelated edge comes within 6 units of its circle, it
+  tries perpendicular, horizontal and vertical moves in increasing order
+  of distance. Moves are limited to twice the target centre clearance.
+  A move must clear a conflict without introducing a new one, turning a
+  near miss into a circle hit or turning a downward edge upwards. Boxes may
+  overlap by up to 10% of the smaller width or height on the corresponding
+  axis. The original boxes and overlap count still show these intersections.
 
 A, A2 and B favour fewer left–right reversals, with an extra penalty
 for changing sides of the anchor. A through A4 and B penalise overlaps, edge hits,
@@ -94,8 +102,9 @@ Result. Pairs tied in either view contribute zero.
 
 The comparison shows mean displacement in graph units, bounding-box overlaps,
 upward edges, proper edge crossings, and intersections between clipped straight
-edges and other node/label bounds. Counts use rectangular footprints as a
-conservative approximation. Parallel or coincident edges are visible in the
+edges and other nodes. Circle hits count actual intersections with the circles.
+The broader node/label count uses rectangular footprints as a conservative
+approximation. Parallel or coincident edges are visible in the
 graph but have no separate score here. Layout width and height include labels.
 
 Add a candidate to the algorithm list in `layout.js`. The page and the

@@ -286,6 +286,77 @@ const workbench = (() => {
     return points;
   }
 
+  // Track individual edge/node pairs so clearing one cannot hide a new hit.
+  function circleConflicts(graph, points, clearance) {
+    const conflicts = [];
+    for (const edge of graph.edges) {
+      const segment = edgeSegment(points[edge.from], points[edge.to]);
+      if (!segment) continue;
+      const [a, b] = segment;
+      const length = Math.hypot(b.x - a.x, b.y - a.y);
+      const nx = (a.y - b.y) / length;
+      const ny = (b.x - a.x) / length;
+      for (const {id} of graph.nodes) {
+        if (id === edge.from || id === edge.to) continue;
+        const dx = points[id].x - a.x;
+        const dy = points[id].y - a.y;
+        const along = dx * ny - dy * nx;
+        const distance = dx * nx + dy * ny;
+        const gap = Math.hypot(distance, Math.max(0, -along, along - length));
+        if (gap < clearance - 1e-6) {
+          conflicts.push({edge, id, nx, ny, distance, gap});
+        }
+      }
+    }
+    return conflicts;
+  }
+
+  function excessiveOverlap(a, b) {
+    const width = Math.min(a.right - a.left, b.right - b.left);
+    const height = Math.min(a.bottom - a.top, b.bottom - b.top);
+    return Math.min(a.right, b.right) - Math.max(a.left, b.left) > width * 0.1 &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > height * 0.1;
+  }
+
+  function nudge({graph, bounds, anchor}, points) {
+    const clearance = nodeRadius + 6;
+    let conflicts = circleConflicts(graph, points, clearance);
+    for (const {id} of graph.nodes) {
+      if (id === anchor) continue;
+      const moves = [];
+      for (const hit of conflicts) {
+        if (hit.id !== id) continue;
+        const {nx, ny, distance} = hit;
+        for (const offset of [clearance - distance, -clearance - distance]) {
+          moves.push({x: nx * offset, y: ny * offset});
+          // Avoid large sideways jumps for nearly axis-aligned edges.
+          if (Math.abs(offset) <= 2 * clearance * Math.abs(nx)) moves.push({x: offset / nx, y: 0});
+          if (Math.abs(offset) <= 2 * clearance * Math.abs(ny)) moves.push({x: 0, y: offset / ny});
+        }
+      }
+      moves.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+      for (const move of moves) {
+        const next = {...points, [id]: {x: points[id].x + move.x, y: points[id].y + move.y}};
+        const box = rectangle(next[id], bounds[id]);
+        if (graph.nodes.some(node => node.id !== id &&
+            excessiveOverlap(box, rectangle(points[node.id], bounds[node.id])))) continue;
+        if (graph.edges.some(({from, to}) => points[from].y <= points[to].y &&
+            next[from].y > next[to].y)) continue;
+        const remaining = circleConflicts(graph, next, clearance);
+        if (remaining.length >= conflicts.length) continue;
+        const createsHit = remaining.some(hit => {
+          const old = conflicts.find(item => item.id === hit.id && item.edge === hit.edge);
+          return !old || (old.gap >= nodeRadius && hit.gap < nodeRadius);
+        });
+        if (createsHit) continue;
+        points[id] = next[id];
+        conflicts = remaining;
+        break;
+      }
+    }
+    return points;
+  }
+
   const fitBaseline = typeof module === "undefined" ? fitPlusPlus : require("./fit_plus_plus.js");
 
   // Save each outgoing fan once. Rotating the whole fan across ±π is free.
@@ -494,7 +565,8 @@ const workbench = (() => {
     {id: "angular-order", label: "A3 · Compact sibling order", layout: compactSiblings},
     {id: "progressive", label: "A4 · Progressive scoring", layout: input => compactSiblings(input, true)},
     {id: "hierarchy", label: "B · Ordered hierarchy", layout: hierarchy},
-    {id: "staggered", label: "C · Staggered layers", layout: staggered}
+    {id: "staggered", label: "C · Staggered layers", layout: staggered},
+    {id: "nudged", label: "C2 · Staggered + nudge", layout: input => nudge(input, staggered(input))}
   ];
 
   function rectangle(position, bounds) {
@@ -544,6 +616,7 @@ const workbench = (() => {
 
   function measure(graph, positions, bounds, startPositions = positions) {
     return {...geometry(graph, positions, bounds, startPositions),
+      circleHits: circleConflicts(graph, positions, nodeRadius).length,
       siblingChanges: siblingOrder(graph, startPositions)(positions)};
   }
 
@@ -583,7 +656,7 @@ const workbench = (() => {
   }
 
   return {parseDot, gridPositions, nodeBounds, nodeRadius, labelLines, labelLineHeight, captureStart, decodeCase, encodeCase,
-    algorithms, rectangle, edgeSegment, measure, reachableGraph};
+    algorithms, rectangle, edgeSegment, measure, reachableGraph, nudge};
 })();
 
 if (typeof module !== "undefined") module.exports = workbench;

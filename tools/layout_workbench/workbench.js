@@ -78,6 +78,7 @@ const measurements = [
   ["Node and label overlaps", "overlaps"],
   ["Upward edges", "upward"],
   ["Edge crossings", "crossings"],
+  ["Edge hits on circles", "circleHits"],
   ["Edge hits on nodes or labels", "edgeThroughNode"],
   ["Layout width × height", "size", data => `${Math.round(data.width)} × ${Math.round(data.height)}`]
 ];
