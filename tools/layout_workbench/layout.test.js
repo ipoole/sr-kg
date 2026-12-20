@@ -4,12 +4,21 @@ const assert = require("node:assert/strict");
 const {test} = require("node:test");
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, edgeSegment, measure
+  algorithms, edgeSegment, measure, reachableGraph
 } = require("./layout.js");
 
 const graph = parseDot("digraph { A -> B -> C; A -> C; }");
 const bounds = {A: nodeBounds(36), B: nodeBounds(115), C: nodeBounds(36)};
 const positions = {A: {x: 120, y: 50}, B: {x: 360, y: 200}, C: {x: 50, y: 360}};
+
+test("anchor context follows outgoing paths, including cycles and shared descendants", () => {
+  const full = parseDot("digraph { A -> B -> C -> B; A -> C; D -> C; E }");
+  const fromA = reachableGraph(full, "A");
+  assert.deepEqual(fromA.nodes.map(node => node.id), ["A", "B", "C"]);
+  assert.deepEqual(fromA.edges, full.edges.slice(0, 4));
+  assert.deepEqual(reachableGraph(full, "D").nodes.map(node => node.id), ["B", "C", "D"]);
+  assert.deepEqual(reachableGraph(full, "E"), {nodes: [full.nodes[4]], edges: []});
+});
 
 test("parses directed edge chains, quoted labels, and isolated nodes", () => {
   const source = `strict digraph sample {

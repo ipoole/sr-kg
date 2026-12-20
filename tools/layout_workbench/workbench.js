@@ -2,7 +2,7 @@
 
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, rectangle, edgeSegment, measure, labelLineHeight
+  algorithms, rectangle, edgeSegment, measure, labelLineHeight, reachableGraph
 } = workbench;
 const byId = id => document.getElementById(id);
 const svg = byId("graph");
@@ -11,6 +11,7 @@ const context = document.createElement("canvas").getContext("2d");
 context.font = "600 13px system-ui, sans-serif";
 
 let loadedDot;
+let fullGraph;
 let graph;
 let bounds;
 let start;
@@ -21,9 +22,10 @@ let view = "start";
 let camera;
 let drag;
 
-function status(text, error = false) {
+function status(text = dirty ? "Save the starting layout before running an algorithm." : "", error = false) {
   const output = byId("status");
-  output.textContent = text;
+  const counts = `Context: ${graph.nodes.length} of ${fullGraph.nodes.length} nodes · ${graph.edges.length} edges`;
+  output.textContent = error ? text : [counts, text].filter(Boolean).join(" · ");
   output.classList.toggle("error", error);
 }
 
@@ -102,7 +104,6 @@ function showMeasurements() {
 function refresh() {
   svg.dataset.view = view;
   anchorInput.value = draft.anchor;
-  anchorInput.disabled = view === "result";
   byId("show-start").setAttribute("aria-pressed", String(view === "start"));
   byId("show-result").setAttribute("aria-pressed", String(view === "result"));
   byId("show-result").disabled = !result;
@@ -158,7 +159,8 @@ function load(dot, data = {}) {
   const nextStart = data.start ?? captureStart(
     gridPositions(nextGraph, nextBounds), nextGraph.nodes[0].id
   );
-  graph = nextGraph;
+  fullGraph = nextGraph;
+  graph = reachableGraph(fullGraph, nextStart.anchor);
   bounds = nextBounds;
   loadedDot = dot;
   start = nextStart;
@@ -167,10 +169,10 @@ function load(dot, data = {}) {
   dirty = false;
   view = "start";
   byId("dot").value = dot;
-  anchorInput.replaceChildren(...graph.nodes.map(({id, label}) => new Option(label.replaceAll("\n", " ") || id, id)));
+  anchorInput.replaceChildren(...fullGraph.nodes.map(({id, label}) => new Option(label.replaceAll("\n", " ") || id, id)));
   fit();
   refresh();
-  status(`${graph.nodes.length} nodes · ${graph.edges.length} edges`);
+  status();
 }
 
 function loadExample() {
@@ -179,17 +181,16 @@ function loadExample() {
   load(example.dot, {start});
 }
 
-function changeStart() {
-  dirty = true;
-  result = null;
-  refresh();
-  status("Save the starting layout before running an algorithm.");
-}
-
 function selectAnchor(id) {
   if (draft.anchor === id) return;
+  start.anchor = id;
   draft.anchor = id;
-  changeStart();
+  graph = reachableGraph(fullGraph, id);
+  result = null;
+  view = "start";
+  fit();
+  refresh();
+  status();
 }
 
 function onFile(input, useText) {
@@ -261,8 +262,12 @@ function endDrag(event) {
   drag = null;
   svg.classList.remove("dragging");
   if (pan) return;
-  if (moved) changeStart();
-  else if (event.type === "pointerup") selectAnchor(id);
+  if (moved) {
+    dirty = true;
+    result = null;
+    refresh();
+    status();
+  } else if (event.type === "pointerup") selectAnchor(id);
 }
 svg.addEventListener("pointerup", endDrag);
 svg.addEventListener("pointercancel", endDrag);
@@ -305,12 +310,15 @@ byId("reset").addEventListener("click", () => {
   result = null;
   dirty = false;
   view = "start";
+  fit();
   refresh();
   status("Starting layout restored.");
 });
 byId("run").addEventListener("click", () => {
   const algorithm = algorithms.find(({id}) => id === byId("algorithm").value);
-  result = algorithm.layout({graph, bounds, ...captureStart(start.positions, start.anchor)});
+  const positions = Object.fromEntries(graph.nodes.map(({id}) => [id, {...start.positions[id]}]));
+  const visibleBounds = Object.fromEntries(graph.nodes.map(({id}) => [id, bounds[id]]));
+  result = algorithm.layout({graph, bounds: visibleBounds, positions, anchor: start.anchor});
   view = "result";
   fit();
   refresh();

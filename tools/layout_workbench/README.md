@@ -4,15 +4,20 @@ Open [index.html](index.html) directly in a browser. The workbench runs locally
 and needs no viewer build, package install, server, or network access.
 
 1. Pick an example, open a DOT file, or paste DOT and click **Load DOT**.
-2. Drag nodes and click a node or use the **Anchor** menu to choose the fixed
-   node. Use **Save start** to keep those edits, or **Reset** to restore the last
-   saved coordinates and anchor.
+2. Click a node in **Start** or use the **Anchor** menu to choose the fixed
+   node. The workbench immediately fits the anchor and everything reachable
+   by following outgoing arrows to any depth. Only this context participates
+   in layout and measurements. The menu always lists the full graph, even
+   in **Result**. Changing the anchor clears the result and returns to **Start**.
+   After dragging nodes, use **Save start** to keep the edits or **Reset** to
+   restore saved coordinates. Both keep the current anchor.
 3. Choose an algorithm and click **Run layout**. Each run starts from the saved
    coordinates. Use **Start** and **Result** to toggle at the same zoom. **Fit**
    frames both arrangements when a result is available. Use + and − to zoom
    and drag the background to pan.
-4. Use **Save case** to download the DOT, saved coordinates and anchor as one
-   JSON file. **Open case** restores it for another session.
+4. Use **Save case** to download the full DOT, all saved coordinates (including
+   hidden nodes) and current anchor as one JSON file. **Open case** restores
+   it for another session.
 
 ## Input and measurements
 

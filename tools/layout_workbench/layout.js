@@ -84,6 +84,20 @@ const workbench = (() => {
     return {nodes: [...nodes.values()], edges};
   }
 
+  function reachableGraph(graph, anchor) {
+    const outgoing = new Map(graph.nodes.map(({id}) => [id, []]));
+    for (const {from, to} of graph.edges) outgoing.get(from).push(to);
+    const reachable = new Set([anchor]);
+    // Set iteration also visits newly added nodes, once each.
+    for (const id of reachable) {
+      for (const child of outgoing.get(id)) reachable.add(child);
+    }
+    return {
+      nodes: graph.nodes.filter(({id}) => reachable.has(id)),
+      edges: graph.edges.filter(({from}) => reachable.has(from))
+    };
+  }
+
   function gridPositions(graph, bounds) {
     const columns = Math.ceil(Math.sqrt(graph.nodes.length));
     const width = Math.max(...Object.values(bounds).map(b => b.left + b.right));
@@ -491,7 +505,7 @@ const workbench = (() => {
   }
 
   return {parseDot, gridPositions, nodeBounds, labelLineHeight, captureStart, decodeCase, encodeCase,
-    algorithms, rectangle, edgeSegment, measure};
+    algorithms, rectangle, edgeSegment, measure, reachableGraph};
 })();
 
 if (typeof module !== "undefined") module.exports = workbench;
