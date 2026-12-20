@@ -25,7 +25,10 @@ The DOT subset supports a single directed graph, named nodes, directed edge
 chains, comments, optional separators, and node or edge attributes. The tool
 uses a node's `label` attribute if present and otherwise displays “Node A”
 for ID `A`. Use `\n` in a label to start a new line, as in `"SR-1.11\nLight cone"`.
-Bounds use the widest line and the full label height.
+Circles have a radius of 27 graph units. Names wider than two circle diameters
+wrap at the word boundary that minimises the wider line. Explicit breaks are
+preserved. Automatic wrapping adds at most one line, up to three lines total
+including the identifier. Bounds use the widest line and the full label height.
 Styling attributes are ignored. Subgraphs, ports, HTML labels and
 self-edges are outside the subset. The PhysicsKG example includes 15 concepts
 from SR-1 and SR-2, their prerequisite and derivation edges, and starting positions

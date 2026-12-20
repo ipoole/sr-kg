@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const {test} = require("node:test");
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, edgeSegment, measure, reachableGraph
+  algorithms, edgeSegment, measure, reachableGraph, labelLines
 } = require("./layout.js");
 
 const graph = parseDot("digraph { A -> B -> C; A -> C; }");
@@ -42,6 +42,14 @@ test("DOT label breaks extend the collision box below the circle", () => {
   const parsed = parseDot('digraph { A [label="SR-1.11\\nLight cone"] }');
   assert.equal(parsed.nodes[0].label, "SR-1.11\nLight cone");
   assert.deepEqual(nodeBounds(80, 18, 2), {left: 53, right: 53, top: 33, bottom: 65.35});
+});
+
+test("long names wrap once below the identifier and short names stay intact", () => {
+  const width = text => text.length * 8;
+  assert.deepEqual(labelLines("SR-1.2\nConstancy of the speed of light", width),
+    ["SR-1.2", "Constancy of the", "speed of light"]);
+  assert.deepEqual(labelLines("SR-1.11\nLight cone", width), ["SR-1.11", "Light cone"]);
+  assert.deepEqual(labelLines("SR-1.8\nTransformations", width), ["SR-1.8", "Transformations"]);
 });
 
 test("rejects invalid graphs with actionable errors", () => {
@@ -121,9 +129,8 @@ test("Fit++ follows incoming edges and picks the nearest placed shortest-path pa
   };
   const sizes = Object.fromEntries(diamond.nodes.map(({id}) => [id, nodeBounds(40)]));
   const result = fitPlusPlus({graph: diamond, positions: initial, bounds: sizes, anchor: "A"});
-  // Halfway between the original 40-unit box and Fit++'s 96-unit separation.
-  assert.ok(Math.abs(result.B.x + 68) < 0.05);
-  assert.ok(Math.abs(result.C.x - 68) < 0.05);
+  assert.ok(Math.abs(result.B.x + sizes.A.left + sizes.B.right) < 0.05);
+  assert.ok(Math.abs(result.C.x - sizes.A.right - sizes.C.left) < 0.05);
   const gap = result.D.y - sizes.D.top - (result.C.y + sizes.C.bottom);
   assert.ok(gap >= 0 && gap < 0.05);
   const fraction = result.D.y / initial.D.y;
@@ -136,8 +143,9 @@ test("Fit++ pushes a crowded node past previously placed obstacles", () => {
   const initial = {A: {x: 0, y: 0}, B: {x: 10, y: 0}, C: {x: 20, y: 0}};
   const sizes = {A: nodeBounds(40), B: nodeBounds(40), C: nodeBounds(40)};
   const result = fitPlusPlus({graph: star, positions: initial, bounds: sizes, anchor: "A"});
-  assert.deepEqual(result.B, {x: 68.5, y: 0});
-  assert.deepEqual(result.C, {x: 137, y: 0});
+  const step = sizes.A.right + sizes.B.left + 0.5;
+  assert.deepEqual(result.B, {x: step, y: 0});
+  assert.deepEqual(result.C, {x: 2 * step, y: 0});
 });
 
 test("horizontal order ignores compression and tied starting coordinates", () => {
@@ -243,7 +251,7 @@ test("counts geometry consistently with clipped straight edges", () => {
   const footprint = {left: 18, right: 18, top: 18, bottom: 37};
   const extents = Object.fromEntries(crossed.nodes.map(({id}) => [id, footprint]));
   const before = {...points, F: {x: 270, y: 200}};
-  assert.deepEqual(edgeSegment({x: 0, y: 0}, {x: 80, y: 0}), [{x: 18, y: 0}, {x: 62, y: 0}]);
+  assert.deepEqual(edgeSegment({x: 0, y: 0}, {x: 80, y: 0}), [{x: 27, y: 0}, {x: 53, y: 0}]);
   assert.deepEqual(measure(crossed, points, extents, before), {
     movement: 5, reversals: 0, siblingChanges: 0, overlaps: 0, upward: 0, crossings: 1, edgeThroughNode: 2,
     width: 336, height: 255

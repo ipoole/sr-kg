@@ -2,7 +2,7 @@
 
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, rectangle, edgeSegment, measure, labelLineHeight, reachableGraph
+  algorithms, rectangle, edgeSegment, measure, nodeRadius, labelLines, labelLineHeight, reachableGraph
 } = workbench;
 const byId = id => document.getElementById(id);
 const svg = byId("graph");
@@ -46,7 +46,7 @@ function showGraph() {
     })];
   });
   byId("edges").replaceChildren(...lines);
-  const items = graph.nodes.map(({id, label}) => {
+  const items = graph.nodes.map(({id, lines}) => {
     const {x, y} = positions[id];
     const group = svgElement("g", {
       "data-node": id,
@@ -59,10 +59,10 @@ function showGraph() {
         x: -left, y: -top, width: left + right, height: top + bottom
       }));
     }
-    const circle = svgElement("circle", {r: 18});
+    const circle = svgElement("circle", {r: nodeRadius});
     group.append(circle);
-    label.split("\n").forEach((line, index) => {
-      const text = svgElement("text", {y: 32 + index * labelLineHeight});
+    lines.forEach((line, index) => {
+      const text = svgElement("text", {y: nodeRadius + 14 + index * labelLineHeight});
       text.textContent = line;
       group.append(text);
     });
@@ -151,10 +151,11 @@ function zoom(factor) {
 
 function load(dot, data = {}) {
   const nextGraph = data.graph ?? parseDot(dot);
-  const nextBounds = Object.fromEntries(nextGraph.nodes.map(({id, label}) => {
-    const lines = label.split("\n");
-    const width = Math.max(...lines.map(line => context.measureText(line).width));
-    return [id, nodeBounds(width + 4, 18, lines.length)];
+  const textWidth = text => context.measureText(text).width;
+  const nextBounds = Object.fromEntries(nextGraph.nodes.map(node => {
+    node.lines = labelLines(node.label, textWidth);
+    const width = Math.max(...node.lines.map(textWidth));
+    return [node.id, nodeBounds(width + 4, nodeRadius, node.lines.length)];
   }));
   const nextStart = data.start ?? captureStart(
     gridPositions(nextGraph, nextBounds), nextGraph.nodes[0].id

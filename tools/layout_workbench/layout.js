@@ -108,9 +108,29 @@ const workbench = (() => {
     }]));
   }
 
+  const nodeRadius = 27;
   const labelLineHeight = 16;
 
-  function nodeBounds(labelWidth, radius = 18, lineCount = 1) {
+  function labelLines(label, width) {
+    const lines = label.split("\n");
+    const name = lines.at(-1);
+    if (lines.length >= 3 || width(name) <= 4 * nodeRadius) return lines;
+    // Keep explicit breaks and minimise the wider of the two name lines.
+    let best = [name];
+    let widest = width(name);
+    for (const match of name.matchAll(/\s+/g)) {
+      const first = name.slice(0, match.index);
+      const last = name.slice(match.index + match[0].length);
+      const span = Math.max(width(first), width(last));
+      if (first && last && span < widest) {
+        best = [first, last];
+        widest = span;
+      }
+    }
+    return [...lines.slice(0, -1), ...best];
+  }
+
+  function nodeBounds(labelWidth, radius = nodeRadius, lineCount = 1) {
     const halfWidth = Math.max(radius, labelWidth / 2);
     const bottom = radius + 19 + (lineCount - 1) * labelLineHeight;
     // The old Fit++ reduced sides and bottom by 10% and added 60 per pair.
@@ -204,7 +224,7 @@ const workbench = (() => {
     }
     const dx = positions[anchor].x - placed[anchor].x;
     const dy = positions[anchor].y - placed[anchor].y;
-    return Object.fromEntries(graph.nodes.map(({id}) => [id, {
+    return Object.fromEntries(graph.nodes.map(({id}) => [id, id === anchor ? {...positions[id]} : {
       x: placed[id].x + dx, y: placed[id].y + dy
     }]));
   }
@@ -489,7 +509,7 @@ const workbench = (() => {
       Math.max(a.top, b.top) < Math.min(a.bottom, b.bottom) + gap;
   }
 
-  function edgeSegment(from, to, radius = 18) {
+  function edgeSegment(from, to, radius = nodeRadius) {
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const distance = Math.hypot(dx, dy);
@@ -562,7 +582,7 @@ const workbench = (() => {
     return {movement, reversals, overlaps: overlapCount, upward, crossings, edgeThroughNode, width, height};
   }
 
-  return {parseDot, gridPositions, nodeBounds, labelLineHeight, captureStart, decodeCase, encodeCase,
+  return {parseDot, gridPositions, nodeBounds, nodeRadius, labelLines, labelLineHeight, captureStart, decodeCase, encodeCase,
     algorithms, rectangle, edgeSegment, measure, reachableGraph};
 })();
 
