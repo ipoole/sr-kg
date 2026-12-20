@@ -140,6 +140,19 @@ test("two children preserve the shorter turn unless initially collinear", () => 
   assert.equal(measure(pair, swapped, bounds, line).siblingChanges, 0);
 });
 
+test("progressive scoring contracts the first edge independently of later neighbours", () => {
+  const a4 = algorithms.find(candidate => candidate.id === "progressive");
+  const initial = {A: {x: 0, y: 0}, B: {x: 0, y: 840},
+    C: {x: -200, y: 900}, D: {x: 200, y: 900}};
+  const boxes = {...bounds, D: bounds.A};
+  const run = dot => a4.layout({graph: parseDot(dot), positions: initial, bounds: boxes, anchor: "A"});
+  const pair = run("digraph { A -> B }");
+  const cluster = run("digraph { A -> B; B -> C; D -> B }");
+  assert.deepEqual(cluster.B, pair.B);
+  const clearance = boxes.A.bottom + boxes.B.top;
+  assert.ok(cluster.B.y >= clearance && cluster.B.y < clearance + 1);
+});
+
 test("angular placement can spread collinear siblings without reversing them", () => {
   const star = parseDot("digraph { A -> B; A -> C }");
   const initial = {A: {x: 0, y: 0}, B: {x: 200, y: 0}, C: {x: 400, y: 0}};

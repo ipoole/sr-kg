@@ -62,6 +62,10 @@ returns a position per node in the same coordinate space.
   The whole group can rotate freely. For two children it favours keeping
   the shorter turn between them clockwise or anticlockwise, ignoring pairs
   that started collinear. The comparison counts affected parents once each.
+- **A4 · Progressive scoring** uses A3's three passes and weights. Each pass
+  starts with the anchor alone. A placement scores only the candidate, the
+  nodes already placed in this pass and all edges between them. Sibling
+  order is compared with the saved start for those children only.
 - **B · Ordered hierarchy** starts with directed layers. Four alternating
   sweeps align nodes with neighbours above and below, keeping a preference
   for their original horizontal positions. Each row can also swap adjacent

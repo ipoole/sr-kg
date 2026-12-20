@@ -270,9 +270,21 @@ const workbench = (() => {
       6 * crowded + 6 * m.upward + preference;
   }
 
-  function angular(input, {fullScan = false, siblingChanges} = {}) {
+  function angular(input, {fullScan = false, siblingChanges, progressiveStart} = {}) {
     const {positions} = input;
+    const placed = progressiveStart && new Set([input.anchor]);
     return fitBaseline(input, (id, target, obstacles, points, contract, scanRay) => {
+      // A4 scores just the placed nodes and this candidate, including all
+      // edges whose endpoints are now present. Reuse this graph on every ray.
+      let scoring = input;
+      let orderPenalty = siblingChanges;
+      if (placed) {
+        placed.add(id);
+        const nodes = input.graph.nodes.filter(node => placed.has(node.id));
+        const edges = input.graph.edges.filter(({from, to}) => placed.has(from) && placed.has(to));
+        scoring = {...input, graph: {nodes, edges}};
+        orderPenalty = siblingOrder(scoring.graph, progressiveStart);
+      }
       const start = positions[id];
       const dx = start.x - target.x;
       const dy = start.y - target.y;
@@ -280,12 +292,11 @@ const workbench = (() => {
       const radius = Math.max(1, Math.hypot(dx, dy));
       let best = start;
       let bestScore = Infinity;
-      // Unplaced nodes participate in scoring but do not block candidates.
       function consider(point, turn) {
         if (obstacles.some(box => point.x > box.left && point.x < box.right &&
             point.y > box.top && point.y < box.bottom)) return;
         points[id] = point;
-        const score = candidateScore(input, points, siblingChanges) + Math.abs(turn) / 20;
+        const score = candidateScore(scoring, points, orderPenalty) + Math.abs(turn) / 20;
         if (score < bestScore) {
           bestScore = score;
           best = point;
@@ -304,12 +315,13 @@ const workbench = (() => {
     });
   }
 
-  function compactSiblings(input) {
-    const siblingChanges = siblingOrder(input.graph, input.positions);
+  function compactSiblings(input, progressive = false) {
+    const order = progressive ? {progressiveStart: input.positions} :
+      {siblingChanges: siblingOrder(input.graph, input.positions)};
     let positions = input.positions;
     // Revisit early placements once the more distant nodes have moved in.
     for (let pass = 0; pass < 3; pass++) {
-      positions = angular({...input, positions}, {fullScan: true, siblingChanges});
+      positions = angular({...input, positions}, {fullScan: true, ...order});
     }
     return positions;
   }
@@ -389,6 +401,7 @@ const workbench = (() => {
     {id: "angular", label: "A · Angular Fit++", layout: angular},
     {id: "angular-scan", label: "A2 · Full ray scan", layout: input => angular(input, {fullScan: true})},
     {id: "angular-order", label: "A3 · Compact sibling order", layout: compactSiblings},
+    {id: "progressive", label: "A4 · Progressive scoring", layout: input => compactSiblings(input, true)},
     {id: "hierarchy", label: "B · Ordered hierarchy", layout: hierarchy}
   ];
 
