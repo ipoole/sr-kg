@@ -1,0 +1,29 @@
+id,display_id,label,domain,domain_title
+qm.blackbody,QM-1.1,Blackbody radiation,qm,Quantum Mechanics
+qm.planck,QM-1.2,Planck’s energy quanta,qm,Quantum Mechanics
+qm.photoelectric_effect,QM-1.3,Photoelectric effect,qm,Quantum Mechanics
+qm.compton_scattering,QM-1.4,Compton scattering,qm,Quantum Mechanics
+qm.photon,QM-1.5,Photon,qm,Quantum Mechanics
+qm.electron_diffraction,QM-1.6,Electron diffraction,qm,Quantum Mechanics
+qm.matter_waves,QM-1.7,De Broglie matter waves,qm,Quantum Mechanics
+qm.line_spectra,QM-1.8,Atomic line spectra,qm,Quantum Mechanics
+qm.double_slit,QM-1.9,Two-slit interference,qm,Quantum Mechanics
+qm.state,QM-2.1,Quantum state,qm,Quantum Mechanics
+qm.superposition,QM-2.2,Superposition,qm,Quantum Mechanics
+qm.wavefunction,QM-2.3,Wavefunction,qm,Quantum Mechanics
+qm.wave_packet,QM-2.4,Wave packet,qm,Quantum Mechanics
+qm.observable,QM-2.5,Observable,qm,Quantum Mechanics
+qm.eigenstate,QM-2.6,Eigenstates and eigenvalues,qm,Quantum Mechanics
+qm.born_rule,QM-2.7,Born rule,qm,Quantum Mechanics
+qm.expectation,QM-2.8,Expectation value,qm,Quantum Mechanics
+qm.position_momentum,QM-3.1,Position and momentum operators,qm,Quantum Mechanics
+qm.hamiltonian,QM-3.2,Quantum Hamiltonian,qm,Quantum Mechanics
+qm.schrodinger,QM-3.3,Schrödinger equation,qm,Quantum Mechanics
+qm.free_particle,QM-3.4,Free particle,qm,Quantum Mechanics
+qm.stationary_state,QM-3.5,Stationary states,qm,Quantum Mechanics
+qm.infinite_well,QM-3.6,Infinite square well,qm,Quantum Mechanics
+qm.spread,QM-4.1,Standard deviation,qm,Quantum Mechanics
+qm.commutator,QM-4.2,Commutator,qm,Quantum Mechanics
+qm.canonical_commutation,QM-4.3,Canonical commutation relation,qm,Quantum Mechanics
+qm.robertson,QM-4.4,Robertson uncertainty relation,qm,Quantum Mechanics
+qm.heisenberg,QM-4.5,Heisenberg uncertainty principle,qm,Quantum Mechanics

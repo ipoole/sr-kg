@@ -1,0 +1,20 @@
+id: qm
+title: Quantum Mechanics
+display_name: QM
+sequence: 40
+initial_selection: module:qm.origins
+shared_edge_types: REQUIRES DERIVES_FROM CONSTRUCTED_FROM RELATED
+files:
+  nodes: data/nodes.csv
+  edges: data/edges.csv
+  modules: data/modules.csv
+  module_members: data/module_members.csv
+  module_content_blocks: data/module_content_blocks.csv
+  module_supports: data/module_supports.csv
+  content_blocks: data/content_blocks.csv
+  references: data/references.csv
+  reference_links: data/reference_links.csv
+  study_questions: data/study_questions.csv
+  study_question_options: data/study_question_options.csv
+  edge_key: data/edges_key.csv
+  layout: layout.json

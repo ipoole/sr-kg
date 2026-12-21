@@ -1,0 +1,5 @@
+module_id,domain,title,sequence,default_collapsed
+qm.origins,qm,QM-1 Origins of Quantum Theory,10,true
+qm.states,qm,QM-2 Quantum States and Measurement,20,true
+qm.dynamics,qm,QM-3 Quantum Dynamics,30,true
+qm.uncertainty,qm,QM-4 Quantum Uncertainty,40,true

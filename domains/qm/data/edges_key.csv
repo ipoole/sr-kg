@@ -1,0 +1,2 @@
+relation,directed,category,meaning,example,label,phrase,context_role,colour
+qm.SUPPORTED_BY,true,evidence,An observation provides experimental support for a hypothesis.,Photon → Compton scattering,Supported by,is supported by,,#ac64ce

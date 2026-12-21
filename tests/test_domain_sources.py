@@ -62,8 +62,13 @@ def test_selected_domains_publish_only_their_declared_edge_types():
     root = Path(__file__).resolve().parents[1] / "data"
     combined = load_knowledge_base(root, include_graphics=False)
     maths = load_knowledge_base(root, domains=["math"], include_graphics=False)
+    qm = load_knowledge_base(root, domains=["qm"], include_graphics=False)
     assert set(combined.edge_key) == {
         "REQUIRES", "DERIVES_FROM", "CONSTRUCTED_FROM", "COMPONENT_OF", "INSTANCE_OF", "RELATED",
+        "qm.SUPPORTED_BY",
+    }
+    assert set(qm.edge_key) == {
+        "REQUIRES", "DERIVES_FROM", "CONSTRUCTED_FROM", "RELATED", "qm.SUPPORTED_BY",
     }
     assert set(maths.edge_key) == {"REQUIRES", "CONSTRUCTED_FROM", "RELATED"}
     full_colours = build_edge_colour_map(combined.edge_key)

@@ -2047,7 +2047,7 @@
           var owningModule = owningModuleId ? getModule(owningModuleId) : null;
           if (owningModule) {
             var owningModuleTitle = searchDisplayText(owningModule.title || owningModuleId);
-            var compactModuleMatch = owningModuleTitle.match(/^(?:SR|GR|MATHS)-\d+/);
+            var compactModuleMatch = owningModuleTitle.match(/^[A-Z][A-Z0-9]*-\d+(?=\s|$)/);
             var moduleLinkLabel = compactModuleMatch
               ? escapeHtml(compactModuleMatch[0])
               : renderConceptText(owningModule.title || owningModuleId);

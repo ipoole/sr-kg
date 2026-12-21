@@ -1,0 +1,5 @@
+module_id,target_type,target_id,role,note
+qm.states,module,qm.origins,prerequisite,Wave packets combine de Broglie waves of different momenta.
+qm.dynamics,module,qm.states,prerequisite,The evolution law acts on quantum states and uses the operator description of observables.
+qm.uncertainty,module,qm.states,prerequisite,Measurement probabilities determine the spreads in observed values.
+qm.uncertainty,module,qm.dynamics,prerequisite,The position and momentum operators give the canonical commutator.
