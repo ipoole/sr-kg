@@ -1,1 +1,113 @@
 question_id,option_id,sequence,text,is_correct
+qm.blackbody.q1,qm.blackbody.q1.a,10,More modes per frequency interval at unchanged mean mode energy,true
+qm.blackbody.q1,qm.blackbody.q1.b,20,Exponentially less energy in each successive mode,false
+qm.blackbody.q1,qm.blackbody.q1.c,30,Fewer modes at higher frequencies,false
+qm.blackbody.q1,qm.blackbody.q1.d,40,A decreasing temperature inside the cavity,false
+qm.planck.q1,qm.planck.q1.a,10,It quadruples,false
+qm.planck.q1,qm.planck.q1.b,20,It doubles,true
+qm.planck.q1,qm.planck.q1.c,30,It stays constant,false
+qm.planck.q1,qm.planck.q1.d,40,It halves,false
+qm.photoelectric_effect.q1,qm.photoelectric_effect.q1.a,10,Total optical power,false
+qm.photoelectric_effect.q1,qm.photoelectric_effect.q1.b,20,Number of emitted electrons per second,false
+qm.photoelectric_effect.q1,qm.photoelectric_effect.q1.c,30,Maximum electron kinetic energy per unit charge,true
+qm.photoelectric_effect.q1,qm.photoelectric_effect.q1.d,40,The frequency of the incident beam,false
+qm.compton_scattering.q1,qm.compton_scattering.q1.a,10,Backwards,true
+qm.compton_scattering.q1,qm.compton_scattering.q1.b,20,At 45 degrees,false
+qm.compton_scattering.q1,qm.compton_scattering.q1.c,30,At right angles,false
+qm.compton_scattering.q1,qm.compton_scattering.q1.d,40,Straight ahead,false
+qm.photon.q1,qm.photon.q1.a,10,5 eV,false
+qm.photon.q1,qm.photon.q1.b,20,15 eV,false
+qm.photon.q1,qm.photon.q1.c,30,2 eV,true
+qm.photon.q1,qm.photon.q1.d,40,8 eV,false
+qm.electron_diffraction.q1,qm.electron_diffraction.q1.a,10,The electron charge,false
+qm.electron_diffraction.q1,qm.electron_diffraction.q1.b,20,The total beam current,false
+qm.electron_diffraction.q1,qm.electron_diffraction.q1.c,30,The wavelength,true
+qm.electron_diffraction.q1,qm.electron_diffraction.q1.d,40,The number of scattering planes,false
+qm.matter_waves.q1,qm.matter_waves.q1.a,10,It triples,false
+qm.matter_waves.q1,qm.matter_waves.q1.b,20,It falls to one ninth,false
+qm.matter_waves.q1,qm.matter_waves.q1.c,30,It falls to one eighty-first,false
+qm.matter_waves.q1,qm.matter_waves.q1.d,40,It falls to one third,true
+qm.line_spectra.q1,qm.line_spectra.q1.a,10,They all increase,false
+qm.line_spectra.q1,qm.line_spectra.q1.b,20,They stay fixed,true
+qm.line_spectra.q1,qm.line_spectra.q1.c,30,They become equally spaced,false
+qm.line_spectra.q1,qm.line_spectra.q1.d,40,The frequencies all fall,false
+qm.double_slit.q1,qm.double_slit.q1.a,10,Doubling screen distance,true
+qm.double_slit.q1,qm.double_slit.q1.b,20,Doubling slit separation,false
+qm.double_slit.q1,qm.double_slit.q1.c,30,Halving the wavelength,false
+qm.double_slit.q1,qm.double_slit.q1.d,40,Doubling electron flux,false
+qm.state.q1,qm.state.q1.a,10,Replacing every component by its magnitude,false
+qm.state.q1,qm.state.q1.b,20,Flipping only its first component,false
+qm.state.q1,qm.state.q1.c,30,Adding a fixed vector to the state,false
+qm.state.q1,qm.state.q1.d,40,Multiplying the entire vector by minus one,true
+qm.superposition.q1,qm.superposition.q1.a,10,Four,false
+qm.superposition.q1,qm.superposition.q1.b,20,Two,false
+qm.superposition.q1,qm.superposition.q1.c,30,Zero,true
+qm.superposition.q1,qm.superposition.q1.d,40,One,false
+qm.wavefunction.q1,qm.wavefunction.q1.a,10,Remain unchanged,false
+qm.wavefunction.q1,qm.wavefunction.q1.b,20,Quarter,false
+qm.wavefunction.q1,qm.wavefunction.q1.c,30,Double,false
+qm.wavefunction.q1,qm.wavefunction.q1.d,40,Halve,true
+qm.wave_packet.q1,qm.wave_packet.q1.a,10,A single exact momentum,false
+qm.wave_packet.q1,qm.wave_packet.q1.b,20,A standing wave of a single frequency,false
+qm.wave_packet.q1,qm.wave_packet.q1.c,30,Two equal waves with distinct exact momenta,false
+qm.wave_packet.q1,qm.wave_packet.q1.d,40,A smooth band of momenta with suitable phases,true
+qm.observable.q1,qm.observable.q1.a,10,Linearity alone,false
+qm.observable.q1,qm.observable.q1.b,20,Having real matrix entries,false
+qm.observable.q1,qm.observable.q1.c,30,Being invertible,false
+qm.observable.q1,qm.observable.q1.d,40,Self-adjointness,true
+qm.eigenstate.q1,qm.eigenstate.q1.a,10,Only one normalised vector,false
+qm.eigenstate.q1,qm.eigenstate.q1.b,20,Every nonzero direction,true
+qm.eigenstate.q1,qm.eigenstate.q1.c,30,Only the coordinate axes,false
+qm.eigenstate.q1,qm.eigenstate.q1.d,40,Only the vector initially measured,false
+qm.born_rule.q1,qm.born_rule.q1.a,10,Squared length of the projection onto its whole eigenspace,true
+qm.born_rule.q1,qm.born_rule.q1.b,20,Sum of the magnitudes of all coefficients,false
+qm.born_rule.q1,qm.born_rule.q1.c,30,Squared amplitude along one chosen eigenvector,false
+qm.born_rule.q1,qm.born_rule.q1.d,40,The number of eigenvectors alone,false
+qm.expectation.q1,qm.expectation.q1.a,10,4,false
+qm.expectation.q1,qm.expectation.q1.b,20,1,false
+qm.expectation.q1,qm.expectation.q1.c,30,2,true
+qm.expectation.q1,qm.expectation.q1.d,40,0,false
+qm.position_momentum.q1,qm.position_momentum.q1.a,10,Taking the squared magnitude,false
+qm.position_momentum.q1,qm.position_momentum.q1.b,20,Multiplication by position,false
+qm.position_momentum.q1,qm.position_momentum.q1.c,30,Differentiation times negative i times reduced Planck’s constant,true
+qm.position_momentum.q1,qm.position_momentum.q1.d,40,Differentiation with no prefactor,false
+qm.hamiltonian.q1,qm.hamiltonian.q1.a,10,It changes at each node,false
+qm.hamiltonian.q1,qm.hamiltonian.q1.b,20,Negative,true
+qm.hamiltonian.q1,qm.hamiltonian.q1.c,30,Positive,false
+qm.hamiltonian.q1,qm.hamiltonian.q1.d,40,It depends on the sign of momentum,false
+qm.schrodinger.q1,qm.schrodinger.q1.a,10,A zero energy expectation,false
+qm.schrodinger.q1,qm.schrodinger.q1.b,20,Self-adjointness of the Hamiltonian,true
+qm.schrodinger.q1,qm.schrodinger.q1.c,30,Absence of a potential,false
+qm.schrodinger.q1,qm.schrodinger.q1.d,40,Time independence of every wavefunction,false
+qm.free_particle.q1,qm.free_particle.q1.a,10,It halves,false
+qm.free_particle.q1,qm.free_particle.q1.b,20,It quadruples,true
+qm.free_particle.q1,qm.free_particle.q1.c,30,It stays fixed,false
+qm.free_particle.q1,qm.free_particle.q1.d,40,It doubles,false
+qm.stationary_state.q1,qm.stationary_state.q1.a,10,Position density,false
+qm.stationary_state.q1,qm.stationary_state.q1.b,20,Relative phase between components of the same energy,false
+qm.stationary_state.q1,qm.stationary_state.q1.c,30,Energy distribution,false
+qm.stationary_state.q1,qm.stationary_state.q1.d,40,Overall phase,true
+qm.infinite_well.q1,qm.infinite_well.q1.a,10,Twice the square root of two,false
+qm.infinite_well.q1,qm.infinite_well.q1.b,20,2,false
+qm.infinite_well.q1,qm.infinite_well.q1.c,30,3,false
+qm.infinite_well.q1,qm.infinite_well.q1.d,40,4,true
+qm.spread.q1,qm.spread.q1.a,10,Mean squared reading,false
+qm.spread.q1,qm.spread.q1.b,20,Standard deviation,true
+qm.spread.q1,qm.spread.q1.c,30,Variance,false
+qm.spread.q1,qm.spread.q1.d,40,Probability of the most common outcome,false
+qm.commutator.q1,qm.commutator.q1.a,10,Projects onto their common eigenvectors,false
+qm.commutator.q1,qm.commutator.q1.b,20,Swaps the components,false
+qm.commutator.q1,qm.commutator.q1.c,30,Returns zero,true
+qm.commutator.q1,qm.commutator.q1.d,40,Returns the input,false
+qm.canonical_commutation.q1,qm.canonical_commutation.q1.a,10,A constant times its second derivative,false
+qm.canonical_commutation.q1,qm.canonical_commutation.q1.b,20,Zero for every smooth packet,false
+qm.canonical_commutation.q1,qm.canonical_commutation.q1.c,30,A constant times the original wavefunction,true
+qm.canonical_commutation.q1,qm.canonical_commutation.q1.d,40,A term proportional to position times the input,false
+qm.robertson.q1,qm.robertson.q1.a,10,The state is necessarily a common eigenstate,false
+qm.robertson.q1,qm.robertson.q1.b,20,Both spreads vanish,false
+qm.robertson.q1,qm.robertson.q1.c,30,The operators commute on every state,false
+qm.robertson.q1,qm.robertson.q1.d,40,The lower bound is zero,true
+qm.heisenberg.q1,qm.heisenberg.q1.a,10,The actual momentum spread exactly doubles,false
+qm.heisenberg.q1,qm.heisenberg.q1.b,20,The minimum permitted momentum spread doubles,true
+qm.heisenberg.q1,qm.heisenberg.q1.c,30,The mean momentum doubles,false
+qm.heisenberg.q1,qm.heisenberg.q1.d,40,The minimum permitted momentum spread halves,false

@@ -1,1 +1,141 @@
 question_id,concept_id,sequence,question_type,marking_mode,prompt,answer
+qm.blackbody.q1,qm.blackbody,10,multiple_choice,automatic,Which change drives the classical ultraviolet catastrophe?,"A. More modes per frequency interval at unchanged mean mode energy.
+
+Each added mode contributes positive energy, so the classical sum grows without bound."
+qm.blackbody.q2,qm.blackbody,20,short_answer,self_assessed,Why is a small hole in a hot cavity useful?,Repeated reflections give entering light many opportunities to be absorbed. The hole then behaves approximately as a perfect absorber.
+qm.blackbody.q3,qm.blackbody,30,short_answer,self_assessed,Why can a spectrum rise at first even when high frequencies are suppressed?,The number of modes increases with frequency. Initially this outweighs the decline in energy per mode. Eventually thermal suppression dominates.
+qm.planck.q1,qm.planck,10,multiple_choice,automatic,A mode doubles in frequency. What happens to its excitation step?,"B. It doubles.
+
+The step is Planck’s constant times frequency."
+qm.planck.q2,qm.planck,20,short_answer,self_assessed,Why does a large step matter at fixed temperature?,The thermal weight for climbing one step falls exponentially with its energy cost relative to the thermal scale.
+qm.planck.q3,qm.planck,30,short_answer,self_assessed,The relative weight for one step is 0.2. What is it at twice the frequency and the same temperature?,"The exponent doubles, so the weight is squared and becomes 0.04."
+qm.photoelectric_effect.q1,qm.photoelectric_effect,10,multiple_choice,automatic,What does the stopping voltage measure most directly?,"C. Maximum electron kinetic energy per unit charge.
+
+The last electrons to be stopped are the ones with most energy along the collection direction."
+qm.photoelectric_effect.q2,qm.photoelectric_effect,20,short_answer,self_assessed,What would brighter light generally change above threshold at fixed frequency?,More photons arrive per second and the current can increase. The maximum energy per electron stays fixed in the single-photon regime.
+qm.photoelectric_effect.q3,qm.photoelectric_effect,30,short_answer,self_assessed,Why specify weak illumination when describing the threshold?,At sufficiently high intensity several photons can contribute to one emission. A one-photon energy budget would then be incomplete.
+qm.compton_scattering.q1,qm.compton_scattering,10,multiple_choice,automatic,Where is the Compton wavelength increase greatest?,"A. Backwards.
+
+The factor one minus the cosine reaches two for a half-turn."
+qm.compton_scattering.q2,qm.compton_scattering,20,short_answer,self_assessed,Why can the outgoing wavelength increase?,Recoil carries energy into the electron. Lower photon energy corresponds to longer wavelength.
+qm.compton_scattering.q3,qm.compton_scattering,30,short_answer,self_assessed,At 90 degrees the shift is one unit. What shift do you predict at 60 degrees?,"The cosine is one half, giving half a unit. The incident wavelength cancels from the shift."
+qm.photon.q1,qm.photon,10,multiple_choice,automatic,A photon carries 5 eV and the metal work function is 3 eV. What is the maximum kinetic energy?,"C. 2 eV.
+
+The electron must spend at least 3 eV escaping the material."
+qm.photon.q2,qm.photon,20,short_answer,self_assessed,What changes if the wavelength halves in vacuum?,Both energy and momentum double because each is inversely proportional to wavelength.
+qm.photon.q3,qm.photon,30,short_answer,self_assessed,Why does recoil test more than the photon energy law?,The direction and magnitude of the transferred momentum determine the recoil. The angle dependence tests the momentum assigned to light as well.
+qm.electron_diffraction.q1,qm.electron_diffraction,10,multiple_choice,automatic,What does the first diffraction peak tell us given the plane spacing?,"C. The wavelength.
+
+The extra path at that angle equals one wavelength."
+qm.electron_diffraction.q2,qm.electron_diffraction,20,short_answer,self_assessed,Why does the path difference contain a factor of two?,The deeper reflection adds a distance on the incoming path and an equal distance on the outgoing path.
+qm.electron_diffraction.q3,qm.electron_diffraction,30,short_answer,self_assessed,How could you test the momentum law without using it twice?,"Infer wavelength from the angle and known spacing. Determine momentum independently from the accelerating voltage and electron mass, then compare their product across runs."
+qm.matter_waves.q1,qm.matter_waves,10,multiple_choice,automatic,A slow electron crosses nine times the original accelerating voltage. What happens to its wavelength?,"D. It falls to one third.
+
+Momentum grows as the square root of voltage and wavelength varies inversely with momentum."
+qm.matter_waves.q2,qm.matter_waves,20,short_answer,self_assessed,How do opposite momenta affect a matter wave?,The spatial phase winds in opposite directions. Equal momentum magnitudes give the same wavelength.
+qm.matter_waves.q3,qm.matter_waves,30,short_answer,self_assessed,Why is diffraction hard to see for a thrown ball?,Its macroscopic momentum makes its wavelength extremely small. Ordinary apertures then produce unresolvably small diffraction angles.
+qm.line_spectra.q1,qm.line_spectra,10,multiple_choice,automatic,All atomic energy levels rise by the same constant. What happens to line frequencies?,"B. They stay fixed.
+
+Each photon energy involves a difference, so the common shift cancels."
+qm.line_spectra.q2,qm.line_spectra,20,short_answer,self_assessed,Why might an energy difference fail to appear in an emission spectrum?,The upper level may be unoccupied or the transition may be forbidden or too weak to detect.
+qm.line_spectra.q3,qm.line_spectra,30,short_answer,self_assessed,Two successive emissions have frequencies 4 and 7 in common units. Predict the direct frequency if allowed.,The energies add and each equals the same constant times frequency. The direct frequency is 11.
+qm.double_slit.q1,qm.double_slit,10,multiple_choice,automatic,Which change doubles far-field fringe spacing at fixed wavelength?,"A. Doubling screen distance.
+
+Spacing scales as screen distance divided by slit separation."
+qm.double_slit.q2,qm.double_slit,20,short_answer,self_assessed,Why does a pattern of separate dots still provide evidence for interference?,Individual arrivals are local. With enough events the count distribution develops minima where both single-slit patterns contribute.
+qm.double_slit.q3,qm.double_slit,30,short_answer,self_assessed,What happens if slit separation and electron momentum both double?,"The wavelength halves and the separation doubles, reducing spacing to one quarter."
+qm.state.q1,qm.state,10,multiple_choice,automatic,Which operation always preserves a pure state?,"D. Multiplying the entire vector by minus one.
+
+A common sign is a global phase and preserves all squared overlaps."
+qm.state.q2,qm.state,20,short_answer,self_assessed,Normalise a real vector with components 3 and 4.,Its length is five. Divide both components by five to obtain 0.6 and 0.8.
+qm.state.q3,qm.state,30,short_answer,self_assessed,Why conjugate the first vector in a complex inner product?,Each diagonal term then contributes a nonnegative squared magnitude. Without conjugation the nonzero vector with components 1 and i would have zero squared length.
+qm.superposition.q1,qm.superposition,10,multiple_choice,automatic,Two paths contribute amplitudes 1 and −1 in common units. What is their combined intensity?,"C. Zero.
+
+The coherent sum vanishes before taking its squared magnitude."
+qm.superposition.q2,qm.superposition,20,short_answer,self_assessed,Why can equal component probabilities hide different states?,Relative phases affect overlaps with other bases. The normalised sum and difference of two orthogonal unit vectors are themselves orthogonal.
+qm.superposition.q3,qm.superposition,30,short_answer,self_assessed,Two equal amplitudes differ in phase by a quarter turn. Compare the intensity with one path.,The cross term vanishes because the relative phase has zero cosine. The total is twice the single-path intensity.
+qm.wavefunction.q1,qm.wavefunction,10,multiple_choice,automatic,A uniform amplitude occupies four times the width. How must its magnitude change to preserve normalisation?,"D. Halve.
+
+The integral multiplies the squared magnitude by the width."
+qm.wavefunction.q2,qm.wavefunction,20,short_answer,self_assessed,Why can a probability density exceed one?,Density has units of inverse length. Its integral over an interval is the dimensionless probability constrained to lie between zero and one.
+qm.wavefunction.q3,qm.wavefunction,30,short_answer,self_assessed,Why is an exact plane wave on the whole line a special case?,Its constant nonzero density has infinite integral. It can serve as a generalised basis component but cannot represent a normalised preparation by itself.
+qm.wave_packet.q1,qm.wave_packet,10,multiple_choice,automatic,Which combination can produce one localised packet on the line?,"D. A smooth band of momenta with suitable phases.
+
+Two ideal waves give recurring beats. A band can suppress distant repetitions."
+qm.wave_packet.q2,qm.wave_packet,20,short_answer,self_assessed,What controls where contributions reinforce?,Relative phases determine the location of agreement. A phase varying linearly with momentum can translate the peak.
+qm.wave_packet.q3,qm.wave_packet,30,short_answer,self_assessed,Two components differ by momentum q. At what distance from initial agreement do they first oppose one another?,Their phase difference is q times distance divided by reduced Planck’s constant. Setting it to pi gives half Planck’s constant divided by the magnitude of q.
+qm.observable.q1,qm.observable,10,multiple_choice,automatic,Which property ensures real eigenvalues for a sharp observable?,"D. Self-adjointness.
+
+Moving the operator across the inner product equates an eigenvalue to its complex conjugate."
+qm.observable.q2,qm.observable,20,short_answer,self_assessed,What does linearity tell you about acting on a superposition?,Act on each component separately and recombine with the original coefficients.
+qm.observable.q3,qm.observable,30,short_answer,self_assessed,Why can identical differential expressions describe different operators?,The domains can impose different boundary conditions. They affect allowed vectors and can change the spectrum.
+qm.eigenstate.q1,qm.eigenstate,10,multiple_choice,automatic,An operator doubles every vector in a plane. Which directions in that plane are eigenvectors?,"B. Every nonzero direction.
+
+Every nonzero vector in the plane is multiplied by the same scalar."
+qm.eigenstate.q2,qm.eigenstate,20,short_answer,self_assessed,Can the eigenvalue be zero?,Yes. A nonzero vector can be mapped to zero. The zero vector itself cannot identify an eigenvalue.
+qm.eigenstate.q3,qm.eigenstate,30,short_answer,self_assessed,When is a sum of two independent eigenvectors again an eigenvector?,For two nonzero coefficients the eigenvalues must coincide. Otherwise the operator changes their relative weights.
+qm.born_rule.q1,qm.born_rule,10,multiple_choice,automatic,What determines the probability of a degenerate outcome?,"A. Squared length of the projection onto its whole eigenspace.
+
+The entire subspace represents that reading. A basis choice within it cannot change the probability."
+qm.born_rule.q2,qm.born_rule,20,short_answer,self_assessed,A normalised state has amplitude 0.6 along one unit eigenvector for a nondegenerate outcome. Find its probability.,Squaring the magnitude gives 0.36. The other outcomes share 0.64.
+qm.born_rule.q3,qm.born_rule,30,short_answer,self_assessed,Why does a dark fringe not require either path amplitude to vanish?,Nonzero amplitudes can have equal magnitudes and opposite phases. Their sum then vanishes.
+qm.expectation.q1,qm.expectation,10,multiple_choice,automatic,A meter reads 0 or 4 with equal chances. Which mean is predicted?,"C. 2.
+
+The two weighted contributions are zero and two. The mean need never appear on the dial."
+qm.expectation.q2,qm.expectation,20,short_answer,self_assessed,Where do cross terms go when evaluating the mean in an orthonormal eigenbasis?,The inner products between different basis vectors vanish. The diagonal terms retain the eigenvalues weighted by squared amplitudes.
+qm.expectation.q3,qm.expectation,30,short_answer,self_assessed,A meter reads −2 or 3 with mean 2. What is the probability of 3?,Writing the mean as minus two plus five times the probability gives a probability of four fifths.
+qm.position_momentum.q1,qm.position_momentum,10,multiple_choice,automatic,Which operation represents momentum in position space?,"C. Differentiation times negative i times reduced Planck’s constant.
+
+Differentiation extracts the wave number and the prefactor converts it to momentum."
+qm.position_momentum.q2,qm.position_momentum,20,short_answer,self_assessed,Why does reversing the spatial phase reverse momentum?,The derivative brings down the signed wave number. Changing its sign reverses the eigenvalue.
+qm.position_momentum.q3,qm.position_momentum,30,short_answer,self_assessed,Why can equal position densities correspond to different momenta?,A spatially varying phase changes the derivative while leaving the magnitude fixed. A linear phase can shift every momentum by the same amount.
+qm.hamiltonian.q1,qm.hamiltonian,10,multiple_choice,automatic,What sign multiplies the second derivative in the usual kinetic operator for positive mass?,"B. Negative.
+
+Applying the momentum factor twice squares the imaginary unit and supplies the minus sign."
+qm.hamiltonian.q2,qm.hamiltonian,20,short_answer,self_assessed,Why does a more rapidly oscillating plane wave have greater kinetic energy?,The second derivative brings down minus the square of the wave number. The kinetic prefactor reverses the sign.
+qm.hamiltonian.q3,qm.hamiltonian,30,short_answer,self_assessed,What happens to energy eigenvalues if the potential everywhere increases by 3 eV?,Every eigenvalue increases by 3 eV. The added constant multiplies each eigenfunction by the same amount so the eigenfunctions still work.
+qm.schrodinger.q1,qm.schrodinger,10,multiple_choice,automatic,Which property makes the two contributions to the time derivative of total probability cancel?,"B. Self-adjointness of the Hamiltonian.
+
+Self-adjointness equates the inner products while complex conjugation gives opposite signs."
+qm.schrodinger.q2,qm.schrodinger,20,short_answer,self_assessed,What must be supplied to predict the state of a closed system at a later time?,The initial state and the Hamiltonian throughout the interval determine the evolution through the first-order equation.
+qm.schrodinger.q3,qm.schrodinger,30,short_answer,self_assessed,Does probability conservation require the density to stay fixed at each position?,No. A packet can move or spread while the integral of its density remains one.
+qm.free_particle.q1,qm.free_particle,10,multiple_choice,automatic,"For a free nonrelativistic particle, doubling wave number has what effect on angular frequency?","B. It quadruples.
+
+The free dispersion relation makes angular frequency proportional to the square of wave number."
+qm.free_particle.q2,qm.free_particle,20,short_answer,self_assessed,Why does a wave crest generally travel at a different speed from a packet peak?,"Crest speed is frequency divided by wave number. The envelope follows the slope of the dispersion curve, twice that ratio for quadratic dispersion."
+qm.free_particle.q3,qm.free_particle,30,short_answer,self_assessed,Two packets have the same mean momentum but one has a wider momentum distribution. How do their velocity spreads compare?,For fixed mass each momentum component travels with velocity equal to momentum divided by mass. The wider distribution has the larger velocity spread.
+qm.stationary_state.q1,qm.stationary_state,10,multiple_choice,automatic,Which quantity can change in an energy eigenstate of a fixed Hamiltonian?,"D. Overall phase.
+
+The time factor has unit magnitude and cancels from probabilities."
+qm.stationary_state.q2,qm.stationary_state,20,short_answer,self_assessed,What makes separation of variables possible for one stationary mode?,"A fixed Hamiltonian acts on the spatial part alone. Dividing by the product leaves a time-only expression equal to a space-only expression, so both are constant."
+qm.stationary_state.q3,qm.stationary_state,30,short_answer,self_assessed,Could a sum of two different eigenvectors still be stationary?,"Yes, if their energies coincide. Then the same time factor multiplies both and their relative phase stays fixed."
+qm.infinite_well.q1,qm.infinite_well,10,multiple_choice,automatic,What is the second energy level in units of the lowest well energy?,"D. 4.
+
+The energy grows as the square of the positive mode number. Three is the gap in these units."
+qm.infinite_well.q2,qm.infinite_well,20,short_answer,self_assessed,Why exclude the zero mode?,At zero energy the wavefunction is linear. To vanish at both walls it must be zero throughout and cannot be normalised.
+qm.infinite_well.q3,qm.infinite_well,30,short_answer,self_assessed,How can a ground state in one well match the energy of the third mode in a well of width L?,"Use width L divided by three. The half-wave lengths match, giving equal kinetic energies for equal masses."
+qm.spread.q1,qm.spread,10,multiple_choice,automatic,Which quantity has the same units as a measured reading?,"B. Standard deviation.
+
+The square root restores the original units after averaging squared deviations."
+qm.spread.q2,qm.spread,20,short_answer,self_assessed,Why square deviations instead of simply averaging them?,Positive and negative deviations cancel exactly when measured from the mean. Squaring preserves their contributions.
+qm.spread.q3,qm.spread,30,short_answer,self_assessed,A fixed calibration offset adds 7 to every reading. What happens to the spread?,"The mean also increases by 7. Every deviation stays unchanged, so the spread is unchanged."
+qm.commutator.q1,qm.commutator,10,multiple_choice,automatic,"If two operators commute, what does their commutator do on every vector in the common product domain?","C. Returns zero.
+
+Equal products cancel in the difference."
+qm.commutator.q2,qm.commutator,20,short_answer,self_assessed,Is one vector on which both orders agree enough to prove commutation?,No. Agreement is required on the full relevant domain. One counterexample suffices to disprove it.
+qm.commutator.q3,qm.commutator,30,short_answer,self_assessed,How does exchanging the two operators change their commutator?,"It reverses the order of subtraction, giving the negative of the original commutator."
+qm.canonical_commutation.q1,qm.canonical_commutation,10,multiple_choice,automatic,Which term survives when position times momentum minus momentum times position acts on a wavefunction?,"C. A constant times the original wavefunction.
+
+The derivative acting on the coordinate produces the extra term. The two terms containing the derivative of the wavefunction cancel."
+qm.canonical_commutation.q2,qm.canonical_commutation,20,short_answer,self_assessed,What is the sign of the commutator if momentum comes first?,It becomes negative i times reduced Planck’s constant times the identity because reversing the arguments negates the commutator.
+qm.canonical_commutation.q3,qm.canonical_commutation,30,short_answer,self_assessed,What would a common normalised eigenvector imply if both products were defined?,"Both orders would multiply it by the same pair of numbers. Their difference would vanish, contradicting the nonzero canonical action."
+qm.robertson.q1,qm.robertson,10,multiple_choice,automatic,The mean commutator vanishes in a particular state. What follows from Robertson alone?,"D. The lower bound is zero.
+
+A state-specific mean can vanish while the operator itself is nonzero. The inequality then supplies no positive minimum."
+qm.robertson.q2,qm.robertson,20,short_answer,self_assessed,Where does the factor of one half enter the proof?,Subtracting the conjugate overlap gives twice i times its imaginary part. Solving for the magnitude of that part divides by two.
+qm.robertson.q3,qm.robertson,30,short_answer,self_assessed,What two conditions make the overlap argument attain equality for nonzero centred vectors?,"They must be linearly dependent for equality in Cauchy–Schwarz, and their overlap must be purely imaginary so its imaginary part has the full magnitude."
+qm.heisenberg.q1,qm.heisenberg,10,multiple_choice,automatic,Halving position spread has which unavoidable consequence?,"B. The minimum permitted momentum spread doubles.
+
+The inequality fixes a lower limit. A preparation can already have a spread well above that limit."
+qm.heisenberg.q2,qm.heisenberg,20,short_answer,self_assessed,How would you test the bound without successive measurements on one particle?,Prepare many copies of the same state. Use separate groups for position and momentum and compare the product of the two sample spreads with the predicted limit.
+qm.heisenberg.q3,qm.heisenberg,30,short_answer,self_assessed,Two minimum-uncertainty Gaussian packets have position spreads in the ratio three to one. Compare their momentum spreads.,Both products equal half the reduced Planck constant. The momentum spreads are therefore in the inverse ratio one to three.
