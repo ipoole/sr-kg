@@ -2,7 +2,7 @@
 
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, rectangle, edgeSegment, measure
+  algorithms, rectangle, edgeSegment, measure, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack, reachableGraph
 } = workbench;
 const byId = id => document.getElementById(id);
 const svg = byId("graph");
@@ -11,6 +11,7 @@ const context = document.createElement("canvas").getContext("2d");
 context.font = "600 13px system-ui, sans-serif";
 
 let loadedDot;
+let fullGraph;
 let graph;
 let bounds;
 let start;
@@ -21,9 +22,10 @@ let view = "start";
 let camera;
 let drag;
 
-function status(text, error = false) {
+function status(text = dirty ? "Save the starting layout before running an algorithm." : "", error = false) {
   const output = byId("status");
-  output.textContent = text;
+  const counts = `Context: ${graph.nodes.length} of ${fullGraph.nodes.length} nodes · ${graph.edges.length} edges`;
+  output.textContent = error ? text : [counts, text].filter(Boolean).join(" · ");
   output.classList.toggle("error", error);
 }
 
@@ -33,8 +35,12 @@ function svgElement(name, attributes) {
   return element;
 }
 
+function visiblePositions() {
+  return view === "result" ? result : draft.positions;
+}
+
 function showGraph() {
-  const positions = view === "result" ? result : draft.positions;
+  const positions = visiblePositions();
   const lines = graph.edges.flatMap(({from, to}) => {
     const segment = edgeSegment(positions[from], positions[to]);
     if (!segment) return [];
@@ -44,17 +50,26 @@ function showGraph() {
     })];
   });
   byId("edges").replaceChildren(...lines);
-  const items = graph.nodes.map(({id, label}) => {
+  const items = graph.nodes.map(({id, lines}) => {
     const {x, y} = positions[id];
     const group = svgElement("g", {
       "data-node": id,
       transform: `translate(${x} ${y})`,
       class: id === draft.anchor ? "anchor" : ""
     });
-    const circle = svgElement("circle", {r: 18});
-    const text = svgElement("text", {y: 32});
-    text.textContent = label;
-    group.append(circle, text);
+    if (byId("show-bounds").checked) {
+      const {left, right, top, bottom} = bounds[id];
+      group.append(svgElement("rect", {
+        x: -left, y: -top, width: left + right, height: top + bottom
+      }));
+    }
+    const circle = svgElement("circle", {r: nodeRadius});
+    group.append(circle);
+    lines.forEach((line, index) => {
+      const text = svgElement("text", {y: nodeRadius + labelOffset + index * labelLineHeight});
+      text.textContent = line;
+      group.append(text);
+    });
     return group;
   });
   byId("nodes").replaceChildren(...items);
@@ -62,9 +77,12 @@ function showGraph() {
 
 const measurements = [
   ["Mean node movement", "movement", value => value.toFixed(1)],
+  ["Left–right reversals", "reversals"],
+  ["Parents with reordered children", "siblingChanges"],
   ["Node and label overlaps", "overlaps"],
   ["Upward edges", "upward"],
   ["Edge crossings", "crossings"],
+  ["Edge hits on circles", "circleHits"],
   ["Edge hits on nodes or labels", "edgeThroughNode"],
   ["Layout width × height", "size", data => `${Math.round(data.width)} × ${Math.round(data.height)}`]
 ];
@@ -91,7 +109,6 @@ function showMeasurements() {
 function refresh() {
   svg.dataset.view = view;
   anchorInput.value = draft.anchor;
-  anchorInput.disabled = view === "result";
   byId("show-start").setAttribute("aria-pressed", String(view === "start"));
   byId("show-result").setAttribute("aria-pressed", String(view === "result"));
   byId("show-result").disabled = !result;
@@ -103,15 +120,16 @@ function refresh() {
 }
 
 function fit() {
-  const positions = result ? [draft.positions, result] : [draft.positions];
-  const boxes = positions.flatMap(layout => graph.nodes.map(({id}) => rectangle(layout[id], bounds[id])));
-  const left = Math.min(...boxes.map(box => box.left)) - 44;
-  const right = Math.max(...boxes.map(box => box.right)) + 44;
-  const top = Math.min(...boxes.map(box => box.top)) - 44;
-  const bottom = Math.max(...boxes.map(box => box.bottom)) + 44;
-  const width = Math.max(240, right - left);
-  const height = Math.max(190, bottom - top);
-  setCamera({x: (left + right - width) / 2, y: (top + bottom - height) / 2, width, height});
+  const positions = visiblePositions();
+  const boxes = graph.nodes.map(({id}) => rectangle(positions[id], bounds[id]));
+  const left = Math.min(...boxes.map(box => box.left));
+  const right = Math.max(...boxes.map(box => box.right));
+  const top = Math.min(...boxes.map(box => box.top));
+  const bottom = Math.max(...boxes.map(box => box.bottom));
+  // Leave a small margin at any scale. SVG centres the unused dimension.
+  const width = right - left;
+  const height = bottom - top;
+  setCamera({x: left - width * 0.03, y: top - height * 0.03, width: width * 1.06, height: height * 1.06});
 }
 
 function setCamera(next) {
@@ -139,12 +157,17 @@ function zoom(factor) {
 
 function load(dot, data = {}) {
   const nextGraph = data.graph ?? parseDot(dot);
-  const nextBounds = Object.fromEntries(nextGraph.nodes.map(({id, label}) =>
-    [id, nodeBounds(context.measureText(label).width + 4)]));
+  const textWidth = text => context.measureText(text).width;
+  const nextBounds = Object.fromEntries(nextGraph.nodes.map(node => {
+    node.lines = labelLines(node.label, textWidth);
+    const width = Math.max(...node.lines.map(textWidth));
+    return [node.id, nodeBounds(width + labelWidthSlack, nodeRadius, node.lines.length)];
+  }));
   const nextStart = data.start ?? captureStart(
     gridPositions(nextGraph, nextBounds), nextGraph.nodes[0].id
   );
-  graph = nextGraph;
+  fullGraph = nextGraph;
+  graph = reachableGraph(fullGraph, nextStart.anchor);
   bounds = nextBounds;
   loadedDot = dot;
   start = nextStart;
@@ -153,10 +176,10 @@ function load(dot, data = {}) {
   dirty = false;
   view = "start";
   byId("dot").value = dot;
-  anchorInput.replaceChildren(...graph.nodes.map(({id, label}) => new Option(label || id, id)));
+  anchorInput.replaceChildren(...fullGraph.nodes.map(({id, label}) => new Option(label.replaceAll("\n", " ") || id, id)));
   fit();
   refresh();
-  status(`${graph.nodes.length} nodes · ${graph.edges.length} edges`);
+  status();
 }
 
 function loadExample() {
@@ -165,17 +188,16 @@ function loadExample() {
   load(example.dot, {start});
 }
 
-function changeStart() {
-  dirty = true;
-  result = null;
-  refresh();
-  status("Save the starting layout before running an algorithm.");
-}
-
 function selectAnchor(id) {
   if (draft.anchor === id) return;
+  start.anchor = id;
   draft.anchor = id;
-  changeStart();
+  graph = reachableGraph(fullGraph, id);
+  result = null;
+  view = "start";
+  fit();
+  refresh();
+  status();
 }
 
 function onFile(input, useText) {
@@ -247,8 +269,12 @@ function endDrag(event) {
   drag = null;
   svg.classList.remove("dragging");
   if (pan) return;
-  if (moved) changeStart();
-  else if (event.type === "pointerup") selectAnchor(id);
+  if (moved) {
+    dirty = true;
+    result = null;
+    refresh();
+    status();
+  } else if (event.type === "pointerup") selectAnchor(id);
 }
 svg.addEventListener("pointerup", endDrag);
 svg.addEventListener("pointercancel", endDrag);
@@ -256,6 +282,7 @@ svg.addEventListener("lostpointercapture", endDrag);
 
 byId("example").replaceChildren(...layoutExamples.map(({title}, i) => new Option(title, i)));
 byId("algorithm").replaceChildren(...algorithms.map(({label, id}) => new Option(label, id)));
+byId("algorithm").value = "nudged";
 byId("example").addEventListener("change", loadExample);
 byId("load-dot").addEventListener("click", () => {
   try {
@@ -275,10 +302,17 @@ onFile(byId("case-file"), text => {
 byId("save-case").addEventListener("click", downloadCase);
 anchorInput.addEventListener("change", () => selectAnchor(anchorInput.value));
 byId("fit").addEventListener("click", fit);
+byId("show-bounds").addEventListener("change", showGraph);
 byId("zoom-out").addEventListener("click", () => zoom(1.25));
 byId("zoom-in").addEventListener("click", () => zoom(0.8));
-byId("show-start").addEventListener("click", () => { view = "start"; refresh(); });
-byId("show-result").addEventListener("click", () => { view = "result"; refresh(); });
+for (const next of ["start", "result"]) {
+  byId(`show-${next}`).addEventListener("click", () => {
+    if (view === next) return;
+    view = next;
+    fit();
+    refresh();
+  });
+}
 byId("save-start").addEventListener("click", () => {
   start = captureStart(draft.positions, draft.anchor);
   dirty = false;
@@ -290,12 +324,15 @@ byId("reset").addEventListener("click", () => {
   result = null;
   dirty = false;
   view = "start";
+  fit();
   refresh();
   status("Starting layout restored.");
 });
 byId("run").addEventListener("click", () => {
   const algorithm = algorithms.find(({id}) => id === byId("algorithm").value);
-  result = algorithm.layout({graph, bounds, ...captureStart(start.positions, start.anchor)});
+  const positions = Object.fromEntries(graph.nodes.map(({id}) => [id, {...start.positions[id]}]));
+  const visibleBounds = Object.fromEntries(graph.nodes.map(({id}) => [id, bounds[id]]));
+  result = algorithm.layout({graph, bounds: visibleBounds, positions, anchor: start.anchor});
   view = "result";
   fit();
   refresh();

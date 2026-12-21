@@ -4,37 +4,108 @@ Open [index.html](index.html) directly in a browser. The workbench runs locally
 and needs no viewer build, package install, server, or network access.
 
 1. Pick an example, open a DOT file, or paste DOT and click **Load DOT**.
-2. Drag nodes and click a node or use the **Anchor** menu to choose the fixed
-   node. Use **Save start** to keep those edits, or **Reset** to restore the last
-   saved coordinates and anchor.
+2. Click a node in **Start** or use the **Anchor** menu to choose the fixed
+   node. The workbench immediately fits the anchor and everything reachable
+   by following outgoing arrows to any depth. Only this context participates
+   in layout and measurements. The menu always lists the full graph, even
+   in **Result**. Changing the anchor clears the result and returns to **Start**.
+   After dragging nodes, use **Save start** to keep the edits or **Reset** to
+   restore saved coordinates. Both keep the current anchor.
 3. Choose an algorithm and click **Run layout**. Each run starts from the saved
-   coordinates. Use **Start** and **Result** to toggle at the same zoom. **Fit**
-   frames both arrangements when a result is available. Use + and − to zoom
-   and drag the background to pan.
-4. Use **Save case** to download the DOT, saved coordinates and anchor as one
-   JSON file. **Open case** restores it for another session.
+   coordinates. Switching between **Start** and **Result** fits each layout
+   independently. Use + and − to zoom and drag the background to pan.
+   **Fit** recentres and scales the visible layout to fill the available space.
+4. Use **Save case** to download the full DOT, all saved coordinates (including
+   hidden nodes) and current anchor as one JSON file. **Open case** restores
+   it for another session.
 
 ## Input and measurements
 
 The DOT subset supports a single directed graph, named nodes, directed edge
 chains, comments, optional separators, and node or edge attributes. The tool
 uses a node's `label` attribute if present and otherwise displays “Node A”
-for ID `A`. Styling attributes are ignored. Subgraphs, ports, HTML labels and
-self-edges are outside the subset. The PhysicsKG example includes 15 concepts
-from SR-1 and SR-2, their prerequisite and derivation edges, and starting positions
-scaled from the authored SR layout.
+for ID `A`. Use `\n` in a label to start a new line, as in `"SR-1.11\nLight cone"`.
+Circles have a radius of 27 graph units. Names wider than two circle diameters
+wrap at the word boundary that minimises the wider line. Explicit breaks are
+preserved. Automatic wrapping adds at most one line, up to three lines total
+including the identifier. Bounds use the widest line and the full label height.
+Styling attributes are ignored. Subgraphs, ports, HTML labels and
+self-edges are outside the subset. The original 15-node SR example retains
+its earlier numbering for comparisons with prior experiments.
+
+The four larger examples are standalone snapshots from the SR and GR
+domains. Each follows all outgoing Foundations edges within its own domain
+from the named anchor, merging duplicate endpoint pairs. Labels and IDs
+come from each domain's `data/nodes.csv`, edges from `data/edges.csv` using
+the prerequisite and derivation roles in `data/edges_key.csv`. Coordinates
+from each `layout.json` are relative to the anchor, halved and rounded.
+
+| Anchor | Example | Nodes | Edges |
+| --- | --- | ---: | ---: |
+| SR-6.6 | Noether's theorem | 17 | 25 |
+| SR-6.12 | Radiation reaction | 35 | 63 |
+| GR-5.6 | Einstein field equations | 17 | 24 |
+| GR-7.7 | Perihelion precession | 27 | 40 |
+
+**Show bounds** displays the collision rectangles used by Fit++ and the
+overlap count. They sit halfway between the original circle-and-label bounds
+and the previous Fit++ spacing. Each side and the bottom use 95% of the
+original extent plus 15 units, with a minimum of the original extent for
+very long labels. The top adds 15 units. Other layouts can leave extra space.
 
 Each algorithm receives the directed graph, the saved positions, the selected
 node ID, and rectangular bounds measured from the circle and its label. It
-returns a position per node in the same coordinate space. The two reference
-algorithms either move nodes toward the anchor in steps that keep their
-bounds clear or arrange them in deterministic top-down layers, breaking
-cycles in input order.
+returns a position per node in the same coordinate space.
+
+## Layout algorithms
+
+- **PhysicsKG Fit++** follows the v5.4.0 viewer's placement order. It walks
+  outwards from the anchor in hops, traversing edges in either direction.
+  Each node contracts towards the nearest placed parent on a shortest path
+  until it meets an obstacle. A node inside an obstacle can move outwards.
+  The workbench uses its own visible collision boxes and omits viewer zoom,
+  folded modules and module footers.
+- **Progressive Fit++ (A4)** uses the same traversal. It searches clear gaps
+  along nine rays, including gaps beyond intervening obstacles. Each placement
+  scores only the candidate and the nodes already placed in the current pass.
+  Three passes use the saved start as the reference for sibling order.
+- **Staggered hierarchy (C2)** is the default. Each node sits one rank below
+  its deepest parent. Cycles are broken in DOT order. Rows start in their
+  original horizontal order, with half the usual vertical separation. Nodes
+  spread outwards to clear earlier boxes. A single pass then nudges nodes
+  away from unrelated edges, trying the shortest moves first. The anchor
+  stays fixed. A nudge cannot create a new circle conflict or upward edge.
+  The visible boxes and overlap count include permitted shallow overlaps.
+
+## Layout tuning
+
+Edit the commented settings at the tops of the two source files and reload
+the page. Distances are in graph units unless specified.
+
+- [layout.js](layout.js) defines the shared circle, label and padding geometry.
+  `layers` controls C2 spacing and nudging. Its 10% overlap limit applies to
+  the smaller box dimension on either axis. The default target clearance is
+  the circle radius plus 6 units. Axis moves are capped at twice that distance.
+  `progressive` controls A4 passes, turns, angle threshold and scoring. Larger
+  weights discourage a feature more strongly. Larger length, span or turn
+  units reduce their corresponding cost.
+- [fit_plus_plus.js](fit_plus_plus.js) defines `contraction` for both Fit++
+  variants and `raySampling` for A4. The latter controls how closely each
+  gap is sampled and bounds the work for very long rays.
+
+## Reading the measurements
+
+A horizontal reversal counts once for each pair whose left-to-right order
+flips. Ties in either view contribute zero. Sibling order compares the
+clockwise order of outgoing neighbours, allowing the group to rotate.
+For two children it compares the direction of the shorter turn, ignoring
+pairs that started collinear.
 
 The comparison shows mean displacement in graph units, bounding-box overlaps,
 upward edges, proper edge crossings, and intersections between clipped straight
-edges and other node/label bounds. Counts use rectangular footprints as a
-conservative approximation. Parallel or coincident edges are visible in the
+edges and other nodes. Circle hits count actual intersections with the circles.
+The broader node/label count uses rectangular footprints as a conservative
+approximation. Parallel or coincident edges are visible in the
 graph but have no separate score here. Layout width and height include labels.
 
 Add a candidate to the algorithm list in `layout.js`. The page and the
