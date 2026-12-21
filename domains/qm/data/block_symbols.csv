@@ -21,3 +21,26 @@ qm.canonical_commutation.definition,qm.position qm.momentum qm.i qm.hbar qm.iden
 qm.robertson.definition,qm.spread qm.mean qm.commutator
 qm.robertson.schwarz,qm.norm qm.overlap
 qm.heisenberg.definition,qm.hbar
+qm.planck.steps,qm.h qm.nu
+qm.compton_scattering.recoil,qm.h
+qm.photon.threshold,qm.h qm.nu
+qm.photon.collision,qm.lambda qm.h
+qm.matter_waves.voltage,qm.p qm.lambda qm.h
+qm.line_spectra.gaps,qm.h qm.nu
+qm.double_slit.paths,qm.lambda
+qm.state.ray,qm.ket qm.i
+qm.wave_packet.beats,qm.i
+qm.observable.real,qm.operator
+qm.eigenstate.degenerate,qm.operator
+qm.born_rule.interval,qm.psi
+qm.position_momentum.differentiate,qm.p qm.i qm.hbar qm.momentum
+qm.position_momentum.multiply,qm.psi
+qm.hamiltonian.curvature,qm.p qm.i qm.hbar qm.hamiltonian
+qm.schrodinger.norm,qm.i qm.hamiltonian qm.hbar qm.norm
+qm.free_particle.dispersion,qm.i qm.k qm.omega qm.hbar qm.p
+qm.stationary_state.relative,qm.i qm.energy qm.hbar
+qm.infinite_well.spectrum,qm.energy qm.hbar
+qm.canonical_commutation.product,qm.position qm.momentum qm.i qm.hbar qm.identity
+qm.robertson.bound,qm.operator qm.mean qm.identity qm.spread qm.overlap qm.i qm.commutator
+qm.heisenberg.prepare,qm.i qm.hbar qm.identity
+qm.heisenberg.gaussian,qm.psi qm.momentum qm.i qm.hbar qm.mean
