@@ -102,19 +102,19 @@ test("reference layouts are repeatable and keep the anchor fixed", () => {
     assert.equal(measure(graph, result, bounds, positions).overlaps, 0);
     assert.equal(positions.B.x, 360);
   }
-  const compact = algorithms[0].layout({graph, positions, bounds, anchor: "B"});
-  const layered = algorithms[1].layout({graph, positions, bounds, anchor: "B"});
-  assert.ok(measure(graph, compact, bounds).height < measure(graph, positions, bounds).height);
-  assert.ok(layered.A.y < layered.B.y && layered.B.y < layered.C.y);
 });
 
-const staggered = algorithms.find(candidate => candidate.id === "staggered").layout;
+test("workbench offers only original Fit++, progressive Fit++ and staggered hierarchy", () => {
+  assert.deepEqual(algorithms.map(({id}) => id), ["fit-plus-plus", "progressive", "nudged"]);
+});
+
+const staggered = algorithms.find(candidate => candidate.id === "nudged").layout;
 
 test("staggered layers halve the vertical step and respect the original side of the parent", () => {
   const input = {graph, positions, bounds, anchor: "A"};
-  const regular = algorithms.find(candidate => candidate.id === "layered").layout(input);
   const result = staggered(input);
-  assert.equal(result.B.y - result.A.y, (regular.B.y - regular.A.y) / 2);
+  const fullStep = bounds.A.bottom + bounds.B.top + 32;
+  assert.ok(Math.abs(result.B.y - result.A.y - fullStep / 2) < 1e-6);
   assert.ok(result.B.x > result.A.x);
   assert.ok(result.C.x < result.B.x);
   assert.equal(measure(graph, result, bounds).upward, 0);
@@ -211,8 +211,8 @@ test("sibling order allows rotation across the angle wrap but detects swaps", ()
   assert.equal(changes(rotated), 0);
   assert.equal(changes({...rotated, B: rotated.C, C: rotated.B}), 1);
 
-  const a3 = algorithms.find(candidate => candidate.id === "angular-order");
-  const result = a3.layout({graph: fan, positions: initial, bounds: boxes, anchor: "A"});
+  const a4 = algorithms.find(candidate => candidate.id === "progressive");
+  const result = a4.layout({graph: fan, positions: initial, bounds: boxes, anchor: "A"});
   const metrics = measure(fan, result, boxes, initial);
   assert.equal(metrics.siblingChanges, 0);
   assert.equal(metrics.overlaps, 0);
@@ -240,15 +240,15 @@ test("progressive scoring contracts the first edge independently of later neighb
   assert.ok(cluster.B.y >= clearance && cluster.B.y < clearance + 1);
 });
 
-test("angular placement can spread collinear siblings without reversing them", () => {
+test("progressive Fit++ spreads collinear siblings", () => {
   const star = parseDot("digraph { A -> B; A -> C }");
   const initial = {A: {x: 0, y: 0}, B: {x: 200, y: 0}, C: {x: 400, y: 0}};
-  const angular = algorithms.find(candidate => candidate.id === "angular");
-  const result = angular.layout({graph: star, positions: initial, bounds, anchor: "A"});
+  const a4 = algorithms.find(candidate => candidate.id === "progressive");
+  const result = a4.layout({graph: star, positions: initial, bounds, anchor: "A"});
   const metrics = measure(star, result, bounds, initial);
   assert.equal(metrics.overlaps, 0);
   assert.equal(metrics.edgeThroughNode, 0);
-  assert.equal(metrics.reversals, 0);
+  assert.notEqual(result.B.y * result.C.x, result.B.x * result.C.y);
 });
 
 test("full ray scan reaches narrow gaps beyond overlapping obstacles", () => {
@@ -266,24 +266,11 @@ test("full ray scan reaches narrow gaps beyond overlapping obstacles", () => {
   assert.ok(samples.every(x => obstacles.every(box => x < box.left || x > box.right)));
 });
 
-test("ordered hierarchy keeps independent chains on their original sides", () => {
-  const chains = parseDot("digraph { A -> B; C -> D }");
-  const initial = {A: {x: 300, y: 0}, B: {x: 300, y: -100},
-    C: {x: -300, y: 100}, D: {x: -300, y: 0}};
-  const sizes = {...bounds, D: nodeBounds(100)};
-  const ordered = algorithms.find(candidate => candidate.id === "hierarchy");
-  const result = ordered.layout({graph: chains, positions: initial, bounds: sizes, anchor: "B"});
-  assert.deepEqual(result.B, initial.B);
-  assert.ok(result.A.y < result.B.y && result.C.y < result.D.y);
-  assert.ok(result.A.x > result.D.x && result.B.x > result.C.x);
-  assert.equal(measure(chains, result, sizes, initial).overlaps, 0);
-});
-
 test("layers handle cycles and disconnected nodes deterministically", () => {
   const cycle = parseDot("digraph { A -> B -> A; C }");
   const input = {graph: cycle, positions, bounds, anchor: "C"};
-  const result = algorithms[1].layout(input);
-  assert.deepEqual(result, algorithms[1].layout(input));
+  const result = staggered(input);
+  assert.deepEqual(result, staggered(input));
   assert.deepEqual(result.C, positions.C);
   assert.equal(measure(cycle, result, bounds).upward, 1);
 });

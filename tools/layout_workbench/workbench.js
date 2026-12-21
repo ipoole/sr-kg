@@ -2,7 +2,7 @@
 
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, rectangle, edgeSegment, measure, nodeRadius, labelLines, labelLineHeight, reachableGraph
+  algorithms, rectangle, edgeSegment, measure, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack, reachableGraph
 } = workbench;
 const byId = id => document.getElementById(id);
 const svg = byId("graph");
@@ -66,7 +66,7 @@ function showGraph() {
     const circle = svgElement("circle", {r: nodeRadius});
     group.append(circle);
     lines.forEach((line, index) => {
-      const text = svgElement("text", {y: nodeRadius + 14 + index * labelLineHeight});
+      const text = svgElement("text", {y: nodeRadius + labelOffset + index * labelLineHeight});
       text.textContent = line;
       group.append(text);
     });
@@ -161,7 +161,7 @@ function load(dot, data = {}) {
   const nextBounds = Object.fromEntries(nextGraph.nodes.map(node => {
     node.lines = labelLines(node.label, textWidth);
     const width = Math.max(...node.lines.map(textWidth));
-    return [node.id, nodeBounds(width + 4, nodeRadius, node.lines.length)];
+    return [node.id, nodeBounds(width + labelWidthSlack, nodeRadius, node.lines.length)];
   }));
   const nextStart = data.start ?? captureStart(
     gridPositions(nextGraph, nextBounds), nextGraph.nodes[0].id
@@ -282,6 +282,7 @@ svg.addEventListener("lostpointercapture", endDrag);
 
 byId("example").replaceChildren(...layoutExamples.map(({title}, i) => new Option(title, i)));
 byId("algorithm").replaceChildren(...algorithms.map(({label, id}) => new Option(label, id)));
+byId("algorithm").value = "nudged";
 byId("example").addEventListener("change", loadExample);
 byId("load-dot").addEventListener("click", () => {
   try {

@@ -57,61 +57,49 @@ Each algorithm receives the directed graph, the saved positions, the selected
 node ID, and rectangular bounds measured from the circle and its label. It
 returns a position per node in the same coordinate space.
 
-- **Compact starting layout** moves nodes toward the anchor in steps that
-  keep their bounds clear.
-- **Top-down layers** arranges nodes in deterministic layers, breaking cycles
-  in input order.
-- **PhysicsKG Fit++** ports the v5.4.0 placement algorithm. It follows edges
-  in both directions, working outwards from the anchor one hop at a time.
-  Each node moves towards its nearest placed shortest-path parent until it
-  meets an obstacle. A node starting inside the clearance zone can move
-  outwards instead. Disconnected nodes stay at their starting positions.
-  PhysicsKG uses different clearance rules and accounts for viewer zoom,
-  folded modules and fixed module footers.
-- **A · Angular Fit++** visits nodes in Fit++ hop order. It tests directions
-  up to 60° either side of the original ray at 15° intervals, considering both
-  the contracted point and a halfway point. Each choice is final for that run.
-- **A2 · Full ray scan** keeps A's candidates and searches every clear interval
-  along each of the nine rays towards the parent, including gaps beyond
-  intervening nodes. It checks both ends and the interior of each gap, with
-  samples every 20 graph units or closer, capped at 128 steps per gap for
-  very large coordinates. It uses the same scoring as A.
-- **A3 · Compact sibling order** runs three full scans so early placements
-  can close gaps left by later moves. It weights short edges and a small
-  footprint more heavily, keeping the same collision rectangles. It favours
-  the original clockwise order of each parent's outgoing DOT neighbours.
-  The whole group can rotate freely. For two children it favours keeping
-  the shorter turn between them clockwise or anticlockwise, ignoring pairs
-  that started collinear. The comparison counts affected parents once each.
-- **A4 · Progressive scoring** uses A3's three passes and weights. Each pass
-  starts with the anchor alone. A placement scores only the candidate, the
-  nodes already placed in this pass and all edges between them. Sibling
-  order is compared with the saved start for those children only.
-- **B · Ordered hierarchy** starts with directed layers. Four alternating
-  sweeps align nodes with neighbours above and below, keeping a preference
-  for their original horizontal positions. Each row can also swap adjacent
-  nodes. The layout packs each row with space for the labels.
-- **C · Staggered layers** starts with Top-down layers and halves the vertical
-  distance between row centres. It works downwards, spreading each row from
-  the centre out to clear earlier rectangles while keeping the original
-  left-to-right order. A centre node favours its original side of a parent
-  in the preceding row when choosing between two clear positions. Edges
-  that skip rows can still pass through intermediate nodes.
-- **C2 · Staggered + nudge** runs C unchanged, then visits each non-anchor
-  node once. If an unrelated edge comes within 6 units of its circle, it
-  tries perpendicular, horizontal and vertical moves in increasing order
-  of distance. Moves are limited to twice the target centre clearance.
-  A move must clear a conflict without introducing a new one, turning a
-  near miss into a circle hit or turning a downward edge upwards. Boxes may
-  overlap by up to 10% of the smaller width or height on the corresponding
-  axis. The original boxes and overlap count still show these intersections.
+## Layout algorithms
 
-A, A2 and B favour fewer left–right reversals, with an extra penalty
-for changing sides of the anchor. A through A4 and B penalise overlaps, edge hits,
-crossings, edges pointing upwards, incident edges less than 15° apart,
-long edges and large layouts. The weights are experimental. A reversal
-counts once for each pair whose horizontal order flips between Start and
-Result. Pairs tied in either view contribute zero.
+- **PhysicsKG Fit++** follows the v5.4.0 viewer's placement order. It walks
+  outwards from the anchor in hops, traversing edges in either direction.
+  Each node contracts towards the nearest placed parent on a shortest path
+  until it meets an obstacle. A node inside an obstacle can move outwards.
+  The workbench uses its own visible collision boxes and omits viewer zoom,
+  folded modules and module footers.
+- **Progressive Fit++ (A4)** uses the same traversal. It searches clear gaps
+  along nine rays, including gaps beyond intervening obstacles. Each placement
+  scores only the candidate and the nodes already placed in the current pass.
+  Three passes use the saved start as the reference for sibling order.
+- **Staggered hierarchy (C2)** is the default. Each node sits one rank below
+  its deepest parent. Cycles are broken in DOT order. Rows start in their
+  original horizontal order, with half the usual vertical separation. Nodes
+  spread outwards to clear earlier boxes. A single pass then nudges nodes
+  away from unrelated edges, trying the shortest moves first. The anchor
+  stays fixed. A nudge cannot create a new circle conflict or upward edge.
+  The visible boxes and overlap count include permitted shallow overlaps.
+
+## Layout tuning
+
+Edit the commented settings at the tops of the two source files and reload
+the page. Distances are in graph units unless specified.
+
+- [layout.js](layout.js) defines the shared circle, label and padding geometry.
+  `layers` controls C2 spacing and nudging. Its 10% overlap limit applies to
+  the smaller box dimension on either axis. The default target clearance is
+  the circle radius plus 6 units. Axis moves are capped at twice that distance.
+  `progressive` controls A4 passes, turns, angle threshold and scoring. Larger
+  weights discourage a feature more strongly. Larger length, span or turn
+  units reduce their corresponding cost.
+- [fit_plus_plus.js](fit_plus_plus.js) defines `contraction` for both Fit++
+  variants and `raySampling` for A4. The latter controls how closely each
+  gap is sampled and bounds the work for very long rays.
+
+## Reading the measurements
+
+A horizontal reversal counts once for each pair whose left-to-right order
+flips. Ties in either view contribute zero. Sibling order compares the
+clockwise order of outgoing neighbours, allowing the group to rotate.
+For two children it compares the direction of the shorter turn, ignoring
+pairs that started collinear.
 
 The comparison shows mean displacement in graph units, bounding-box overlaps,
 upward edges, proper edge crossings, and intersections between clipped straight

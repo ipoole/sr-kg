@@ -1,7 +1,54 @@
 "use strict";
 
 const workbench = (() => {
-  const GAP = 16;
+  // Shared drawing and collision geometry, in graph units.
+  const nodeRadius = 27;     // Used both to draw circles and clip edges.
+  const labelLineHeight = 16; // Distance between label baselines.
+  const labelOffset = 14;     // Circle bottom to first baseline.
+  const labelDescent = 5;     // Room below the last baseline.
+  const labelWidthSlack = 4;  // Allow for text outlines and measurement rounding.
+  const wrapWidth = 4 * nodeRadius; // Wrap names wider than two diameters.
+  const gridGap = 48;         // Initial spacing for DOT without saved positions.
+  const padding = 15;         // Extra space around the circle and label.
+  const extentScale = 0.95;   // Taper side and bottom padding for large labels.
+
+  // C2 starts from centred rows, then nudges obstructed nodes once.
+  const layers = {
+    horizontalGap: 16,      // Space between boxes packed along a row.
+    verticalGap: 32,        // Space between full rows before compression.
+    heightFraction: 0.5,    // Fraction of the original row spacing to retain.
+    allowedOverlap: 0.10,   // Fraction of the smaller box dimension on either axis.
+    edgeMargin: 6,          // Gap between a circle and an unrelated edge.
+    maxMoveFactor: 2        // Maximum axis move in multiples of target clearance.
+  };
+
+  // A4 tries turns in this order, retaining the first candidate on a tie.
+  const progressive = {
+    passes: 3,              // Revisit placements after neighbours have moved.
+    turns: [0, -15, 15, -30, 30, -45, 45, -60, 60], // Degrees from the parent ray.
+    minimumRadius: 1,       // Give coincident starting points a direction.
+    crowdedAngle: 15,       // Smaller angles in degrees count as crowded.
+    degreesPerPoint: 20,    // Turn needed for one penalty point.
+    lengthUnit: 110,        // Graph units per unit of total edge length.
+    spanUnit: 80,           // Graph units per unit of width plus height.
+    // Added cost per event or normalised unit. Lower total cost wins.
+    weights: {
+      overlap: 1000,       // Intersecting collision boxes.
+      edgeHit: 10,         // Edge through an unrelated node or label box.
+      crossing: 5,         // Crossing between edges without a shared endpoint.
+      crowdedPair: 6,      // Incident edges closer than crowdedAngle.
+      upwardEdge: 6,       // Edge pointing back up the drawing.
+      reorderedParent: 40, // Parent whose children changed angular order.
+      edgeLength: 3,       // Per lengthUnit of combined edge length.
+      span: 9              // Per spanUnit of layout width plus height.
+    }
+  };
+  const crowdedCosine = Math.cos(progressive.crowdedAngle * Math.PI / 180);
+
+  // Numerical tolerances for coincident points, rays and nearly tied turns.
+  const distanceEpsilon = 1e-6;
+  const angleEpsilon = 1e-8;
+  const turnProductEpsilon = 1e-10;
 
   function parseDot(source) {
     const tokens = [];
@@ -103,18 +150,15 @@ const workbench = (() => {
     const width = Math.max(...Object.values(bounds).map(b => b.left + b.right));
     const height = Math.max(...Object.values(bounds).map(b => b.top + b.bottom));
     return Object.fromEntries(graph.nodes.map(({id}, index) => [id, {
-      x: index % columns * (width + 3 * GAP),
-      y: Math.floor(index / columns) * (height + 3 * GAP)
+      x: index % columns * (width + gridGap),
+      y: Math.floor(index / columns) * (height + gridGap)
     }]));
   }
-
-  const nodeRadius = 27;
-  const labelLineHeight = 16;
 
   function labelLines(label, width) {
     const lines = label.split("\n");
     const name = lines.at(-1);
-    if (lines.length >= 3 || width(name) <= 4 * nodeRadius) return lines;
+    if (lines.length >= 3 || width(name) <= wrapWidth) return lines;
     // Keep explicit breaks and minimise the wider of the two name lines.
     let best = [name];
     let widest = width(name);
@@ -132,11 +176,10 @@ const workbench = (() => {
 
   function nodeBounds(labelWidth, radius = nodeRadius, lineCount = 1) {
     const halfWidth = Math.max(radius, labelWidth / 2);
-    const bottom = radius + 19 + (lineCount - 1) * labelLineHeight;
-    // The old Fit++ reduced sides and bottom by 10% and added 60 per pair.
-    // Halve the reduction and split half the clearance between the two boxes.
-    const padded = extent => Math.max(extent, extent * 0.95 + 15);
-    return {left: padded(halfWidth), right: padded(halfWidth), top: radius + 15, bottom: padded(bottom)};
+    const bottom = radius + labelOffset + labelDescent + (lineCount - 1) * labelLineHeight;
+    // Never shrink a collision box inside the measured label.
+    const padded = extent => Math.max(extent, extent * extentScale + padding);
+    return {left: padded(halfWidth), right: padded(halfWidth), top: radius + padding, bottom: padded(bottom)};
   }
 
   function captureStart(positions, anchor) {
@@ -169,26 +212,6 @@ const workbench = (() => {
     return JSON.stringify({version: 1, dot, ...start}, null, 2) + "\n";
   }
 
-  function compact({graph, positions, anchor, bounds}) {
-    const origin = positions[anchor];
-    const result = captureStart(positions, anchor).positions;
-    const distance = id => Math.hypot(positions[id].x - origin.x, positions[id].y - origin.y);
-    const movable = graph.nodes.map(({id}) => id).filter(id => id !== anchor)
-      .sort((a, b) => distance(a) - distance(b));
-    for (const id of movable) {
-      const {x, y} = positions[id];
-      for (const step of [0.45, 0.3, 0.15]) {
-        const candidate = {x: x + (origin.x - x) * step, y: y + (origin.y - y) * step};
-        const box = rectangle(candidate, bounds[id]);
-        if (graph.nodes.some(({id: other}) => other !== id &&
-            overlaps(box, rectangle(result[other], bounds[other]), GAP))) continue;
-        result[id] = candidate;
-        break;
-      }
-    }
-    return result;
-  }
-
   function directedRows(graph) {
     const remaining = new Set(graph.nodes.map(({id}) => id));
     const incoming = new Map(graph.nodes.map(({id}) => [id, []]));
@@ -208,19 +231,20 @@ const workbench = (() => {
     return rows;
   }
 
-  function layered({graph, positions, anchor, bounds}, rows = directedRows(graph)) {
+  function centredRows({graph, positions, anchor, bounds}, rows) {
     const placed = Object.create(null);
     let y = 0;
     for (const row of rows) {
       row.sort((a, b) => positions[a].x - positions[b].x);
       y += Math.max(...row.map(id => bounds[id].top));
-      const totalWidth = row.reduce((sum, id) => sum + bounds[id].left + bounds[id].right + GAP, -GAP);
+      const totalWidth = row.reduce((sum, id) =>
+        sum + bounds[id].left + bounds[id].right + layers.horizontalGap, -layers.horizontalGap);
       let x = -totalWidth / 2;
       for (const id of row) {
         placed[id] = {x: x + bounds[id].left, y};
-        x += bounds[id].left + bounds[id].right + GAP;
+        x += bounds[id].left + bounds[id].right + layers.horizontalGap;
       }
-      y += Math.max(...row.map(id => bounds[id].bottom)) + GAP * 2;
+      y += Math.max(...row.map(id => bounds[id].bottom)) + layers.verticalGap;
     }
     const dx = positions[anchor].x - placed[anchor].x;
     const dy = positions[anchor].y - placed[anchor].y;
@@ -232,8 +256,11 @@ const workbench = (() => {
   function staggered(input) {
     const {graph, positions, anchor, bounds} = input;
     const rows = directedRows(graph);
-    const points = layered(input, rows); // Also sorts each row by starting x.
-    for (const point of Object.values(points)) point.y = (point.y + positions[anchor].y) / 2;
+    const points = centredRows(input, rows); // Also sorts each row by starting x.
+    const anchorY = positions[anchor].y;
+    for (const point of Object.values(points)) {
+      point.y = anchorY + (point.y - anchorY) * layers.heightFraction;
+    }
     const placed = [];
     for (const [level, row] of rows.entries()) {
       const middle = Math.floor(row.length / 2);
@@ -263,7 +290,7 @@ const workbench = (() => {
       const point = {...points[id]};
       const box = rectangle(point, bounds[id]);
       function beyond(other) {
-        return right ? other.right + bounds[id].left + GAP : other.left - bounds[id].right - GAP;
+        return right ? other.right + bounds[id].left + layers.horizontalGap : other.left - bounds[id].right - layers.horizontalGap;
       }
       if (inner !== undefined) {
         const limit = beyond(rectangle(points[inner], bounds[inner]));
@@ -303,7 +330,7 @@ const workbench = (() => {
         const along = dx * ny - dy * nx;
         const distance = dx * nx + dy * ny;
         const gap = Math.hypot(distance, Math.max(0, -along, along - length));
-        if (gap < clearance - 1e-6) {
+        if (gap < clearance - distanceEpsilon) {
           conflicts.push({edge, id, nx, ny, distance, gap});
         }
       }
@@ -314,12 +341,13 @@ const workbench = (() => {
   function excessiveOverlap(a, b) {
     const width = Math.min(a.right - a.left, b.right - b.left);
     const height = Math.min(a.bottom - a.top, b.bottom - b.top);
-    return Math.min(a.right, b.right) - Math.max(a.left, b.left) > width * 0.1 &&
-      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > height * 0.1;
+    return Math.min(a.right, b.right) - Math.max(a.left, b.left) > width * layers.allowedOverlap &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > height * layers.allowedOverlap;
   }
 
   function nudge({graph, bounds, anchor}, points) {
-    const clearance = nodeRadius + 6;
+    const clearance = nodeRadius + layers.edgeMargin;
+    const maxMove = layers.maxMoveFactor * clearance;
     let conflicts = circleConflicts(graph, points, clearance);
     for (const {id} of graph.nodes) {
       if (id === anchor) continue;
@@ -330,8 +358,8 @@ const workbench = (() => {
         for (const offset of [clearance - distance, -clearance - distance]) {
           moves.push({x: nx * offset, y: ny * offset});
           // Avoid large sideways jumps for nearly axis-aligned edges.
-          if (Math.abs(offset) <= 2 * clearance * Math.abs(nx)) moves.push({x: offset / nx, y: 0});
-          if (Math.abs(offset) <= 2 * clearance * Math.abs(ny)) moves.push({x: 0, y: offset / ny});
+          if (Math.abs(offset) <= maxMove * Math.abs(nx)) moves.push({x: offset / nx, y: 0});
+          if (Math.abs(offset) <= maxMove * Math.abs(ny)) moves.push({x: 0, y: offset / ny});
         }
       }
       moves.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
@@ -373,7 +401,7 @@ const workbench = (() => {
         // Two rays have no cyclic permutation. Preserve their shorter turn.
         const turn = points => Math.sin(angle(points, order[1]) - angle(points, order[0]));
         const original = turn(start);
-        if (Math.abs(original) > 1e-8) checks.push(points => original * turn(points) < -1e-10);
+        if (Math.abs(original) > angleEpsilon) checks.push(points => original * turn(points) < -turnProductEpsilon);
       } else {
         // The saved sequence should wrap exactly once around the parent.
         function keepsOrder(points) {
@@ -381,7 +409,7 @@ const workbench = (() => {
           let count = 0;
           for (const id of order) {
             const next = angle(points, id);
-            if (Math.abs(next - previous) < 1e-8) return false;
+            if (Math.abs(next - previous) < angleEpsilon) return false;
             if (next < previous) count++;
             previous = next;
           }
@@ -391,16 +419,6 @@ const workbench = (() => {
       }
     }
     return points => checks.reduce((sum, changed) => sum + Number(changed(points)), 0);
-  }
-
-  function horizontalPenalty({graph, positions, anchor}, points, reversals) {
-    let sideChanges = 0;
-    for (const {id} of graph.nodes) {
-      if ((positions[id].x - positions[anchor].x) * (points[id].x - points[anchor].x) < -1e-6) {
-        sideChanges++;
-      }
-    }
-    return 4 * reversals + 12 * sideChanges;
   }
 
   function candidateScore(input, points, siblingChanges) {
@@ -420,153 +438,70 @@ const workbench = (() => {
     for (const angles of rays.values()) {
       angles.forEach((angle, index) => {
         for (let i = 0; i < index; i++) {
-          if (Math.cos(angle - angles[i]) > Math.cos(Math.PI / 12)) crowded++;
+          if (Math.cos(angle - angles[i]) > crowdedCosine) crowded++;
         }
       });
     }
-    const span = (m.width + m.height) / 80;
-    const preference = siblingChanges ?
-      40 * siblingChanges(points) + 3 * length / 110 + 9 * span :
-      horizontalPenalty(input, points, m.reversals) + length / 110 + span;
-    return 1000 * m.overlaps + 10 * m.edgeThroughNode + 5 * m.crossings +
-      6 * crowded + 6 * m.upward + preference;
+    const w = progressive.weights;
+    const span = (m.width + m.height) / progressive.spanUnit;
+    const preference = w.reorderedParent * siblingChanges(points) +
+      w.edgeLength * length / progressive.lengthUnit + w.span * span;
+    return w.overlap * m.overlaps + w.edgeHit * m.edgeThroughNode + w.crossing * m.crossings +
+      w.crowdedPair * crowded + w.upwardEdge * m.upward + preference;
   }
 
-  function angular(input, {fullScan = false, siblingChanges, progressiveStart} = {}) {
+  function progressivePass(input, originalPositions) {
     const {positions} = input;
-    const placed = progressiveStart && new Set([input.anchor]);
+    const placed = new Set([input.anchor]);
     return fitBaseline(input, (id, target, obstacles, points, contract, scanRay) => {
-      // A4 scores just the placed nodes and this candidate, including all
-      // edges whose endpoints are now present. Reuse this graph on every ray.
-      let scoring = input;
-      let orderPenalty = siblingChanges;
-      if (placed) {
-        placed.add(id);
-        const nodes = input.graph.nodes.filter(node => placed.has(node.id));
-        const edges = input.graph.edges.filter(({from, to}) => placed.has(from) && placed.has(to));
-        scoring = {...input, graph: {nodes, edges}};
-        orderPenalty = siblingOrder(scoring.graph, progressiveStart);
-      }
+      // Only the candidate and already placed nodes contribute to the score.
+      placed.add(id);
+      const nodes = input.graph.nodes.filter(node => placed.has(node.id));
+      const edges = input.graph.edges.filter(({from, to}) => placed.has(from) && placed.has(to));
+      const scoring = {...input, graph: {nodes, edges}};
+      const orderPenalty = siblingOrder(scoring.graph, originalPositions);
       const start = positions[id];
       const dx = start.x - target.x;
       const dy = start.y - target.y;
       const direction = Math.atan2(dy, dx);
-      const radius = Math.max(1, Math.hypot(dx, dy));
+      const radius = Math.max(progressive.minimumRadius, Math.hypot(dx, dy));
       let best = start;
       let bestScore = Infinity;
       function consider(point, turn) {
         if (obstacles.some(box => point.x > box.left && point.x < box.right &&
             point.y > box.top && point.y < box.bottom)) return;
         points[id] = point;
-        const score = candidateScore(scoring, points, orderPenalty) + Math.abs(turn) / 20;
+        const score = candidateScore(scoring, points, orderPenalty) + Math.abs(turn) / progressive.degreesPerPoint;
         if (score < bestScore) {
           bestScore = score;
           best = point;
         }
       }
       consider(start, 0);
-      for (const turn of [0, -15, 15, -30, 30, -45, 45, -60, 60]) {
+      for (const turn of progressive.turns) {
         const angle = direction + turn * Math.PI / 180;
         const ray = {x: target.x + radius * Math.cos(angle), y: target.y + radius * Math.sin(angle)};
         const end = contract(ray, target, obstacles);
         consider(end, turn);
         consider({x: (end.x + ray.x) / 2, y: (end.y + ray.y) / 2}, turn);
-        if (fullScan) scanRay(ray, target, obstacles, point => consider(point, turn));
+        scanRay(ray, target, obstacles, point => consider(point, turn));
       }
       return best;
     });
   }
 
-  function compactSiblings(input, progressive = false) {
-    const order = progressive ? {progressiveStart: input.positions} :
-      {siblingChanges: siblingOrder(input.graph, input.positions)};
+  function progressiveFit(input) {
     let positions = input.positions;
-    // Revisit early placements once the more distant nodes have moved in.
-    for (let pass = 0; pass < 3; pass++) {
-      positions = angular({...input, positions}, {fullScan: true, ...order});
+    for (let pass = 0; pass < progressive.passes; pass++) {
+      positions = progressivePass({...input, positions}, input.positions);
     }
     return positions;
   }
 
-  function hierarchy(input) {
-    const {graph, positions, bounds, anchor} = input;
-    const rows = directedRows(graph);
-    const neighbours = new Map(graph.nodes.map(({id}) => [id, new Set()]));
-    for (const {from, to} of graph.edges) {
-      neighbours.get(from).add(to);
-      neighbours.get(to).add(from);
-    }
-    const points = layered(input, rows);
-    const originalX = id => (positions[id].x - positions[anchor].x) * 0.65;
-
-    // Pack a row around its desired centres. Merge colliding groups and
-    // centre each merged group on its mean preferred position.
-    function pack(row, desired) {
-      const blocks = [];
-      let offset = 0;
-      for (const id of row) {
-        offset += bounds[id].left;
-        let block = {items: [{id, offset}], mean: desired(id) - offset};
-        while (blocks.length && blocks.at(-1).mean > block.mean) {
-          const prev = blocks.pop();
-          const count = block.items.length + prev.items.length;
-          const mean = (prev.mean * prev.items.length + block.mean * block.items.length) / count;
-          block = {items: prev.items.concat(block.items), mean};
-        }
-        blocks.push(block);
-        offset += bounds[id].right + GAP;
-      }
-      for (const {items, mean} of blocks) {
-        for (const {id, offset} of items) points[id].x = mean + offset;
-      }
-    }
-    for (const row of rows) pack(row, originalX);
-    let score = candidateScore(input, points);
-    for (const downward of [true, false, true, false]) {
-      for (const row of downward ? rows : rows.slice().reverse()) {
-        const desired = new Map();
-        for (const id of row) {
-          const adjacent = [...neighbours.get(id)].filter(other =>
-            downward ? points[other].y < points[id].y : points[other].y > points[id].y);
-          const sum = adjacent.reduce((total, other) => total + points[other].x, 0);
-          desired.set(id, (sum + 2 * originalX(id)) / (adjacent.length + 2));
-        }
-        function tryOrder(order) {
-          const previous = row.map(id => points[id].x);
-          pack(order, id => desired.get(id));
-          const next = candidateScore(input, points);
-          if (next < score) {
-            row.splice(0, row.length, ...order);
-            score = next;
-          } else {
-            row.forEach((id, i) => { points[id].x = previous[i]; });
-          }
-        }
-        tryOrder(row.slice().sort((a, b) => desired.get(a) - desired.get(b)));
-        for (let i = 1; i < row.length; i++) {
-          const swapped = row.slice();
-          [swapped[i - 1], swapped[i]] = [swapped[i], swapped[i - 1]];
-          tryOrder(swapped);
-        }
-      }
-    }
-    const shift = positions[anchor].x - points[anchor].x;
-    for (const {id} of graph.nodes) points[id].x += shift;
-    points[anchor] = {...positions[anchor]};
-    return points;
-  }
-
   const algorithms = [
-    {id: "compact", label: "Compact starting layout", layout: compact},
-    {id: "layered", label: "Top-down layers", layout: layered},
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
-    {id: "angular", label: "A · Angular Fit++", layout: angular},
-    {id: "angular-scan", label: "A2 · Full ray scan", layout: input => angular(input, {fullScan: true})},
-    {id: "angular-order", label: "A3 · Compact sibling order", layout: compactSiblings},
-    {id: "progressive", label: "A4 · Progressive scoring", layout: input => compactSiblings(input, true)},
-    {id: "hierarchy", label: "B · Ordered hierarchy", layout: hierarchy},
-    {id: "staggered", label: "C · Staggered layers", layout: staggered},
-    {id: "nudged", label: "C2 · Staggered + nudge", layout: input => nudge(input, staggered(input))}
+    {id: "progressive", label: "Progressive Fit++ (A4)", layout: progressiveFit},
+    {id: "nudged", label: "Staggered hierarchy (C2)", layout: input => nudge(input, staggered(input))}
   ];
 
   function rectangle(position, bounds) {
@@ -576,9 +511,9 @@ const workbench = (() => {
     };
   }
 
-  function overlaps(a, b, gap = 0) {
-    return Math.max(a.left, b.left) < Math.min(a.right, b.right) + gap &&
-      Math.max(a.top, b.top) < Math.min(a.bottom, b.bottom) + gap;
+  function overlaps(a, b) {
+    return Math.max(a.left, b.left) < Math.min(a.right, b.right) &&
+      Math.max(a.top, b.top) < Math.min(a.bottom, b.bottom);
   }
 
   function edgeSegment(from, to, radius = nodeRadius) {
@@ -629,7 +564,7 @@ const workbench = (() => {
         if (overlaps(a, b)) overlapCount += 1;
         const before = startPositions[left].x - startPositions[right].x;
         const after = positions[left].x - positions[right].x;
-        if (Math.abs(before) > 1e-6 && Math.abs(after) > 1e-6 && before * after < 0) reversals++;
+        if (Math.abs(before) > distanceEpsilon && Math.abs(after) > distanceEpsilon && before * after < 0) reversals++;
       }
     });
     const segments = graph.edges.map(edge => ({...edge,
@@ -649,13 +584,14 @@ const workbench = (() => {
     const movement = graph.nodes.reduce((sum, {id}) => sum + Math.hypot(
       positions[id].x - startPositions[id].x, positions[id].y - startPositions[id].y
     ), 0) / graph.nodes.length;
-    const upward = graph.edges.filter(({from, to}) => positions[to].y < positions[from].y - 1e-6).length;
+    const upward = graph.edges.filter(({from, to}) => positions[to].y < positions[from].y - distanceEpsilon).length;
     const width = Math.max(...boxes.map(([, b]) => b.right)) - Math.min(...boxes.map(([, b]) => b.left));
     const height = Math.max(...boxes.map(([, b]) => b.bottom)) - Math.min(...boxes.map(([, b]) => b.top));
     return {movement, reversals, overlaps: overlapCount, upward, crossings, edgeThroughNode, width, height};
   }
 
-  return {parseDot, gridPositions, nodeBounds, nodeRadius, labelLines, labelLineHeight, captureStart, decodeCase, encodeCase,
+  return {parseDot, gridPositions, nodeBounds, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack,
+    captureStart, decodeCase, encodeCase,
     algorithms, rectangle, edgeSegment, measure, reachableGraph, nudge};
 })();
 
