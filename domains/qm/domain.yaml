@@ -1,10 +1,13 @@
 id: qm
+graphics: graphics
 title: Quantum Mechanics
 display_name: QM
 sequence: 40
 initial_selection: module:qm.origins
 shared_edge_types: REQUIRES DERIVES_FROM CONSTRUCTED_FROM RELATED
 files:
+  graphic_designs: data/concept_graphic_designs.csv
+  module_graphic_designs: data/module_graphic_designs.csv
   nodes: data/nodes.csv
   symbols: data/symbols.csv
   block_symbols: data/block_symbols.csv

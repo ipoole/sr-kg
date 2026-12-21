@@ -84,11 +84,4 @@ def test_save_svg_graphics_writes_current_icon_set(tmp_path):
 
 def test_registered_graphics_cover_the_authored_concepts():
     kb = load_knowledge_base(Path(__file__).parents[1]/"data", include_graphics=False)
-    # A WIP definition and its draft supporting blocks can precede an illustration.
-    drafts = {
-        concept.id for concept in kb.concepts
-        if concept.content_blocks
-        and concept.content_blocks[0].kind == "definition"
-        and all(block.title.endswith(" (WIP)") for block in concept.content_blocks)
-    }
-    assert set(GRAPHIC_NODE_IDS) | drafts == set(kb.concept_data())
+    assert set(GRAPHIC_NODE_IDS) == set(kb.concept_data())
