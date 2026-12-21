@@ -1,41 +1,41 @@
 {
   "schema_version": 1,
-  "revision": "1",
+  "revision": "2",
   "concepts": {
     "qm.blackbody": {
-      "x": 11475.0,
+      "x": 11475,
       "y": 10740
     },
     "qm.planck": {
-      "x": 11475.0,
+      "x": 11475,
       "y": 10400
     },
     "qm.photoelectric_effect": {
-      "x": 11825.0,
+      "x": 11825,
       "y": 10740
     },
     "qm.compton_scattering": {
-      "x": 12175.0,
+      "x": 12175,
       "y": 10740
     },
     "qm.photon": {
-      "x": 11825.0,
+      "x": 11825,
       "y": 10400
     },
     "qm.electron_diffraction": {
-      "x": 12525.0,
+      "x": 12525,
       "y": 10740
     },
     "qm.matter_waves": {
-      "x": 12175.0,
+      "x": 12175,
       "y": 10400
     },
     "qm.line_spectra": {
-      "x": 11475.0,
+      "x": 11475,
       "y": 10060
     },
     "qm.double_slit": {
-      "x": 12175.0,
+      "x": 12175,
       "y": 10060
     },
     "qm.state": {
@@ -43,23 +43,23 @@
       "y": 9040
     },
     "qm.superposition": {
-      "x": 12385.0,
+      "x": 12525,
       "y": 9040
     },
     "qm.wavefunction": {
-      "x": 12350,
+      "x": 12000,
       "y": 8700
     },
     "qm.wave_packet": {
-      "x": 12700,
-      "y": 8700
+      "x": 12525,
+      "y": 8360
     },
     "qm.observable": {
-      "x": 11650,
+      "x": 11475,
       "y": 9040
     },
     "qm.eigenstate": {
-      "x": 11650,
+      "x": 11475,
       "y": 8700
     },
     "qm.born_rule": {
@@ -67,20 +67,20 @@
       "y": 8360
     },
     "qm.expectation": {
-      "x": 11650,
+      "x": 11475,
       "y": 8360
     },
     "qm.position_momentum": {
-      "x": 11000,
-      "y": 7440
+      "x": 12000,
+      "y": 8020
     },
     "qm.hamiltonian": {
       "x": 11000,
-      "y": 7100
+      "y": 7440
     },
     "qm.schrodinger": {
       "x": 11000,
-      "y": 6760
+      "y": 7100
     },
     "qm.free_particle": {
       "x": 10650,

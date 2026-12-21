@@ -16,12 +16,12 @@ qm.observable,QM-2.5,Observable,qm,Quantum Mechanics
 qm.eigenstate,QM-2.6,Eigenstates and eigenvalues,qm,Quantum Mechanics
 qm.born_rule,QM-2.7,Born rule,qm,Quantum Mechanics
 qm.expectation,QM-2.8,Expectation value,qm,Quantum Mechanics
-qm.position_momentum,QM-3.1,Position and momentum operators,qm,Quantum Mechanics
-qm.hamiltonian,QM-3.2,Quantum Hamiltonian,qm,Quantum Mechanics
-qm.schrodinger,QM-3.3,Schrödinger equation,qm,Quantum Mechanics
-qm.free_particle,QM-3.4,Free particle,qm,Quantum Mechanics
-qm.stationary_state,QM-3.5,Stationary states,qm,Quantum Mechanics
-qm.infinite_well,QM-3.6,Infinite square well,qm,Quantum Mechanics
+qm.position_momentum,QM-2.9,Position and momentum operators,qm,Quantum Mechanics
+qm.hamiltonian,QM-3.1,Quantum Hamiltonian,qm,Quantum Mechanics
+qm.schrodinger,QM-3.2,Schrödinger equation,qm,Quantum Mechanics
+qm.free_particle,QM-3.3,Free-particle solutions,qm,Quantum Mechanics
+qm.stationary_state,QM-3.4,Stationary states,qm,Quantum Mechanics
+qm.infinite_well,QM-3.5,Infinite square well spectrum,qm,Quantum Mechanics
 qm.spread,QM-4.1,Standard deviation,qm,Quantum Mechanics
 qm.commutator,QM-4.2,Commutator,qm,Quantum Mechanics
 qm.canonical_commutation,QM-4.3,Canonical commutation relation,qm,Quantum Mechanics

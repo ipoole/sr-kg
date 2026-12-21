@@ -1,0 +1,25 @@
+symbol_id,symbol,name,definition_block_id,search_terms,subscript,superscript,suffix,definition
+qm.h,h,Planck constant,qm.planck.definition,h,,,,Energy per unit frequency of a photon.
+qm.hbar,ℏ,Reduced Planck constant,qm.matter_waves.phase,hbar,,,,Planck’s constant divided by \(2\pi\).
+qm.nu,ν,Frequency,qm.matter_waves.phase,nu,,,,Number of cycles per unit time.
+qm.lambda,λ,Wavelength,qm.matter_waves.phase,lambda,,,,Distance for one full cycle of phase.
+qm.k,k,Wave number,qm.matter_waves.phase,k,,,,Spatial phase change per unit length.
+qm.omega,ω,Angular frequency,qm.matter_waves.phase,omega,,,,Phase advance in radians per unit time.
+qm.p,p,Momentum,qm.matter_waves.phase,p,,,,The momentum component associated with a wave number \(k\) is \(\hbar k\).
+qm.i,i,Imaginary unit,qm.state.phase,i,,,,The imaginary unit satisfies \(i^2=-1\).
+qm.conjugate,z∗,Complex conjugate,qm.state.phase,conjugate,,,,Reverse the sign of the imaginary part of \(z\).
+qm.ket,∣ψ⟩,State vector,qm.state.geometry,ket,,,,A ket representing a pure state when normalised.
+qm.overlap,⟨u∣v⟩,Inner product,qm.state.geometry,overlap,,,,"Complex overlap, conjugate-linear in the first argument."
+qm.norm,‖v‖,Vector norm,qm.state.geometry,norm,,,,The square root of the inner product of a vector with itself.
+qm.psi,ψ(x),Position wavefunction,qm.wavefunction.norm,psi,,,,Complex probability amplitude at position \(x\).
+qm.fourier,ψ̃(p),Momentum wavefunction,qm.wave_packet.fourier,fourier,,,,Amplitude of the plane-wave component with momentum \(p\).
+qm.operator,A,Observable operator,qm.observable.adjoint,operator,,,,A self-adjoint linear operator representing a sharp observable.
+qm.adjoint,A†,Adjoint operator,qm.observable.adjoint,adjoint,,,,The operator obtained by moving \(A\) across the inner product.
+qm.mean,⟨A⟩,Expectation value,qm.expectation.mean,mean,,,,Mean outcome of measuring \(A\) on identically prepared systems.
+qm.position,x̂,Position operator,qm.position_momentum.definition,position,,,,Multiplies a position wavefunction by its coordinate.
+qm.momentum,p̂,Momentum operator,qm.position_momentum.definition,momentum,,,,"In position space on the line this acts as \(-i\hbar\,d/dx\)."
+qm.hamiltonian,Ĥ,Hamiltonian,qm.hamiltonian.definition,hamiltonian,,,,The energy observable of the system.
+qm.energy,E,Energy eigenvalue,qm.stationary_state.definition,energy,,,,Definite energy of a stationary state.
+qm.spread,ΔA,Standard deviation,qm.spread.centred,spread,,,,Root mean square deviation of outcomes from their mean.
+qm.commutator,"[A,B]",Commutator,qm.commutator.definition,commutator,,,,The difference \(AB-BA\) between the two orders of application.
+qm.identity,I,Identity operator,qm.spread.centred,identity,,,,Leaves every vector unchanged.

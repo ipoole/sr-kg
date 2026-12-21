@@ -1,0 +1,23 @@
+block_id,symbol_ids
+qm.planck.definition,qm.nu
+qm.photon.definition,qm.nu qm.lambda qm.h
+qm.matter_waves.definition,qm.p qm.h
+qm.matter_waves.phase,qm.h
+qm.state.geometry,qm.conjugate
+qm.superposition.amplitudes,qm.conjugate
+qm.wavefunction.norm,qm.ket qm.conjugate
+qm.wave_packet.definition,qm.p qm.hbar qm.h
+qm.wave_packet.fourier,qm.psi qm.p qm.i qm.hbar
+qm.eigenstate.definition,qm.operator
+qm.expectation.mean,qm.ket qm.operator
+qm.position_momentum.definition,qm.i qm.hbar qm.h
+qm.hamiltonian.definition,qm.momentum qm.position
+qm.schrodinger.definition,qm.i qm.hbar qm.hamiltonian
+qm.stationary_state.definition,qm.hamiltonian
+qm.stationary_state.separation,qm.i qm.hbar qm.hamiltonian qm.energy
+qm.spread.centred,qm.ket qm.operator qm.mean qm.norm
+qm.commutator.definition,qm.operator
+qm.canonical_commutation.definition,qm.position qm.momentum qm.i qm.hbar qm.identity
+qm.robertson.definition,qm.spread qm.mean qm.commutator
+qm.robertson.schwarz,qm.norm qm.overlap
+qm.heisenberg.definition,qm.hbar

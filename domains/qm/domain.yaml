@@ -6,6 +6,8 @@ initial_selection: module:qm.origins
 shared_edge_types: REQUIRES DERIVES_FROM CONSTRUCTED_FROM RELATED
 files:
   nodes: data/nodes.csv
+  symbols: data/symbols.csv
+  block_symbols: data/block_symbols.csv
   edges: data/edges.csv
   modules: data/modules.csv
   module_members: data/module_members.csv
