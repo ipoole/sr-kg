@@ -264,6 +264,19 @@ test("nudging clears a direct edge with the smallest move and leaves the anchor 
   assert.deepEqual(nudge({...input, anchor: "B"}, structuredClone(line)), line);
 });
 
+test("nudging clears the broad face and rounded corners of a compact module", () => {
+  const graph = parseDot("digraph { A -> C; B }");
+  const box = {halfWidth: 50, halfHeight: 54, radius: 18};
+  graph.nodes.find(n => n.id === "B").roundedBox = box;
+  const input = {graph, bounds, anchor: "A"};
+  // This line misses a normal circle but passes through the bottom of the box.
+  const horizontal = nudge(input, {A: {x: 0, y: 45}, B: {x: 200, y: 0}, C: {x: 400, y: 45}});
+  assert.equal(horizontal.B.y, -15);
+  const diagonal = nudge(input, {A: {x: 0, y: 0}, B: {x: 200, y: 120}, C: {x: 400, y: 400}});
+  const gap = (diagonal.B.x - diagonal.B.y - (50 - 18) - (54 - 18)) / Math.SQRT2;
+  assert.ok(Math.abs(gap - (18 + 6)) < 1e-6);
+});
+
 test("nudging allows shallow box overlap but rejects deeper overlap and new upward edges", () => {
   const boxes = {...bounds, D: bounds.A};
   const input = {graph: parseDot("digraph { A -> C; B; D }"), bounds: boxes, anchor: "A"};

@@ -56,10 +56,7 @@ function kgCreateContextLayout(options) {
     showNotice("Temporary draggable layout", "context-contracted");
   }
 
-  var activeNodeRadiusScale = options.labels.activeRadiusScale, nodeLabelFontSize = options.labels.fontSize;
-  var kgNodeLabelConfig = {hideBelowPx: options.labels.hideBelowPx};
   var contextFitPrimedKey = null, contextContractionState = null;
-  var contractionGraphPlan = kgGraphModel.contractionGraphPlan;
   var viewerSelectionSnapshot = options.graph.viewerSelectionSnapshot;
   var representedNodeIds = options.graph.representedNodeIds;
   var selectionRepresentationNodeIds = options.graph.selectionRepresentationNodeIds;
@@ -70,12 +67,8 @@ function kgCreateContextLayout(options) {
   var moduleGraphNodePosition = options.graph.moduleGraphNodePosition;
   var getConcept = options.graph.getConcept;
   var effectiveConceptPosition = options.graph.effectiveConceptPosition;
-  var conceptFootprintExtents = options.graph.conceptFootprintExtents;
   var validLayoutPosition = kgLayoutGeometry.validLayoutPosition;
   var copyLayoutPosition = kgLayoutGeometry.copyLayoutPosition;
-  var reducedContractionExtents = kgLayoutGeometry.reducedContractionExtents;
-  var clearInitialContractionCollision = kgLayoutGeometry.clearInitialContractionCollision;
-  var contractionCollisionEntry = kgLayoutGeometry.contractionCollisionEntry;
 
   function isActive() { return Boolean(contextContractionState); }
   function setContractionState(next) {
@@ -155,8 +148,7 @@ function kgCreateContextLayout(options) {
   function snapshot() {
     return {primed: Boolean(contextFitPrimedKey), active: isActive(),
       anchorId: contextContractionState ? contextContractionState.anchorId : null,
-      depthByNode: contextContractionState ? Object.assign({},contextContractionState.depthByNode) : {},
-      parentByNode: contextContractionState ? Object.assign({},contextContractionState.parentByNode) : {}};
+      nodeIds: contextContractionState ? Object.keys(contextContractionState.finalPositions) : []};
   }
 
   function updateFitApplyButton() {
@@ -256,22 +248,20 @@ function kgCreateContextLayout(options) {
       return originalEdges[String(edgeId)] || edges.get(String(edgeId));
     });
     var graph = kgContextGrid.project(nodeIds, contextEdges, representedNodeIds);
-    // Legacy contraction walks the same projected edges in both directions.
-    var adjacency = {};
-    nodeIds.forEach(function(id) { adjacency[id] = []; });
-    graph.edges.forEach(function(edge) {
-      var from = edge.from, to = edge.to;
-      if (adjacency[from].indexOf(to) === -1) { adjacency[from].push(to); }
-      if (adjacency[to].indexOf(from) === -1) { adjacency[to].push(from); }
-    });
-    Object.keys(adjacency).forEach(function(nodeId) {
-      adjacency[nodeId].sort();
+    graph.nodes.forEach(function(node) {
+      if (moduleIdFromGraphNodeId(node.id)) {
+        var size = kgContextGrid.moduleSize;
+        node.roundedBox = {
+          halfWidth: size.width / (2 * kgContextGrid.scale),
+          halfHeight: size.height / (2 * kgContextGrid.scale),
+          radius: options.moduleCornerRadius(size.width, size.height) / kgContextGrid.scale
+        };
+      }
     });
     return {
       anchorId: anchorId,
       nodeIds: nodeIds,
       graph: graph,
-      adjacency: adjacency,
       key: JSON.stringify({
         selection: selection,
         contextRule: options.contextRule(),
@@ -280,76 +270,12 @@ function kgCreateContextLayout(options) {
     };
   }
 
-  function contractionNodeExtents(nodeId) {
-    nodeId = String(nodeId);
-    var node = nodes.get(nodeId) || {};
-    if (node.isModuleNode === true || moduleIdFromGraphNodeId(nodeId)) {
-      var width = kgContextGrid.moduleSize.width;
-      var height = kgContextGrid.moduleSize.height;
-      // A label can tolerate some overlap with whitespace. The module
-      // rectangle fills its footprint, so retain the whole edge clearance.
-      return {
-        left: width / 2,
-        right: width / 2,
-        top: height / 2,
-        bottom: height / 2,
-        width: width,
-        height: height
-      };
-    }
-    var baseRadius = Number(node.visualSize) || Number(node.size) || 18;
-    var radius = baseRadius;
-    if (nodeId === String(options.selectedConceptId() || "")) {
-      radius *= activeNodeRadiusScale;
-    }
-    var footprint = conceptFootprintExtents(nodeId);
-    var labelVisibilityScale = Number(kgNodeLabelConfig.hideBelowPx) /
-      Math.max(1, nodeLabelFontSize);
-    var minimumVisibleLabelInflation = labelVisibilityScale > 0
-      ? Math.max(1, 0.25 / labelVisibilityScale)
-      : 1;
-    var left = Math.max(radius, footprint.left * minimumVisibleLabelInflation);
-    var right = Math.max(radius, footprint.right * minimumVisibleLabelInflation);
-    var top = Math.max(radius, footprint.top);
-    var bottom = Math.max(
-      radius,
-      radius + Math.max(0, footprint.bottom - baseRadius) *
-        minimumVisibleLabelInflation
-    );
-    var label = options.readLabels()[nodeId];
-    var scale = network && network.getScale ? Number(network.getScale()) : 1;
-    if (
-      label &&
-      Number.isFinite(scale) &&
-      scale > 0 &&
-      window.getComputedStyle(label).display !== "none"
-    ) {
-      var renderedLabelBounds = label.getBoundingClientRect();
-      var renderedLabelWidth = renderedLabelBounds.width / scale;
-      var renderedLabelHeight = renderedLabelBounds.height / scale;
-      left = Math.max(left, renderedLabelWidth / 2);
-      right = Math.max(right, renderedLabelWidth / 2);
-      bottom = Math.max(
-        bottom,
-        radius + (3 / scale) + renderedLabelHeight
-      );
-    }
-    return reducedContractionExtents({
-      left: left,
-      right: right,
-      top: top,
-      bottom: bottom,
-      width: left + right,
-      height: top + bottom
-    });
-  }
-
-  function contractCurrentContext(candidate) {
-    candidate = candidate || contextContractionCandidate();
-    if (!candidate) { return false; }
+  function arrangeCurrentContext(candidate) {
+    // On a repeat fit the live anchor may have been dragged, or differ
+    // slightly from the saved coordinates due to vis-network rounding.
+    var anchor = graphPositionForNode(candidate.anchorId);
+    if (!validLayoutPosition(anchor)) { return false; }
     restoreContextContractionPositions();
-
-    var originalPositions = network.getPositions(candidate.nodeIds);
     var restorePositions = {};
     candidate.nodeIds.forEach(function(nodeId) {
       var position = underlyingContextNodePosition(nodeId);
@@ -357,108 +283,17 @@ function kgCreateContextLayout(options) {
         restorePositions[nodeId] = copyLayoutPosition(position);
       }
     });
-    var anchorPosition = originalPositions[candidate.anchorId];
-    if (!validLayoutPosition(anchorPosition)) { return false; }
-    var plan = contractionGraphPlan(candidate);
-    var placed = [{
-      id: candidate.anchorId,
-      position: copyLayoutPosition(anchorPosition),
-      extents: contractionNodeExtents(candidate.anchorId)
-    }];
-    // Expanded-module footers stay with the authored module boundary while
-    // Fit++ temporarily moves context nodes. Keep these reserved areas clear.
-    (options.fixedObstacles ? options.fixedObstacles() : []).forEach(function(bounds) {
-      placed.push({position: {x: (bounds.left + bounds.right) / 2,
-        y: (bounds.top + bounds.bottom) / 2}, extents: {
-        left: bounds.width / 2, right: bounds.width / 2,
-        top: bounds.height / 2, bottom: bounds.height / 2,
-        width: bounds.width, height: bounds.height
-      }});
+    // C6 needs only the live anchor position. Other positions are saved
+    // exclusively for restoring the user's layout after temporary exploration.
+    var positions = kgContextGrid.layout(candidate, {[candidate.anchorId]: anchor}, options.displayId);
+    candidate.nodeIds.forEach(function(id) {
+      network.moveNode(id, positions[id].x, positions[id].y);
     });
-    var finalPositions = {};
-    var parentByNode = {};
-    finalPositions[candidate.anchorId] = copyLayoutPosition(anchorPosition);
-
-    for (var depth = 1; depth <= plan.maximumDepth; depth += 1) {
-      var layer = candidate.nodeIds.filter(function(nodeId) {
-        return plan.depthByNode[nodeId] === depth &&
-          validLayoutPosition(originalPositions[nodeId]);
-      }).map(function(nodeId) {
-        var start = originalPositions[nodeId];
-        var candidates = (plan.parentCandidates[nodeId] || []).filter(function(parentId) {
-          return validLayoutPosition(finalPositions[parentId]);
-        });
-        var parentId = candidates.sort(function(leftId, rightId) {
-          var left = finalPositions[leftId];
-          var right = finalPositions[rightId];
-          var leftDistance = Math.hypot(start.x - left.x, start.y - left.y);
-          var rightDistance = Math.hypot(start.x - right.x, start.y - right.y);
-          return leftDistance - rightDistance ||
-            String(leftId).localeCompare(String(rightId));
-        })[0];
-        var parentPosition = parentId ? finalPositions[parentId] : null;
-        return {
-          nodeId: nodeId,
-          parentId: parentId,
-          parentPosition: parentPosition,
-          distance: parentPosition
-            ? Math.hypot(start.x - parentPosition.x, start.y - parentPosition.y)
-            : Infinity
-        };
-      }).filter(function(item) {
-        return Boolean(item.parentId && item.parentPosition);
-      }).sort(function(left, right) {
-        return left.distance - right.distance ||
-          String(left.nodeId).localeCompare(String(right.nodeId));
-      });
-
-      layer.forEach(function(item) {
-        var nodeId = item.nodeId;
-        var start = originalPositions[nodeId];
-        var target = item.parentPosition;
-        var extents = contractionNodeExtents(nodeId);
-        var collisionFreeStart = clearInitialContractionCollision(
-          start,
-          target,
-          extents,
-          placed
-        );
-        var movedOutward = Math.hypot(
-          collisionFreeStart.x - start.x,
-          collisionFreeStart.y - start.y
-        ) > 0.001;
-        var stop = 1;
-        if (!movedOutward) {
-          placed.forEach(function(obstacle) {
-            var entry = contractionCollisionEntry(
-              start,
-              target,
-              extents,
-              obstacle
-            );
-            if (entry !== null) { stop = Math.min(stop, entry); }
-          });
-          stop = Math.max(0, stop - 0.0001);
-        }
-        var finalPosition = movedOutward ? collisionFreeStart : {
-          x: start.x + (target.x - start.x) * stop,
-          y: start.y + (target.y - start.y) * stop
-        };
-        network.moveNode(nodeId, finalPosition.x, finalPosition.y);
-        finalPositions[nodeId] = finalPosition;
-        parentByNode[nodeId] = item.parentId;
-        placed.push({id: nodeId, position: finalPosition, extents: extents});
-      });
-    }
-
     setContractionState({
       key: candidate.key,
       anchorId: candidate.anchorId,
-      originalPositions: originalPositions,
       restorePositions: restorePositions,
-      finalPositions: finalPositions,
-      depthByNode: plan.depthByNode,
-      parentByNode: parentByNode
+      finalPositions: positions
     });
     updateGraphViewControls();
     updateNodeLabelPositions();
@@ -491,7 +326,7 @@ function kgCreateContextLayout(options) {
       contextFitPrimedKey === contractionCandidate.key
     ) {
       clearContextFitPriming();
-      if (contractCurrentContext(contractionCandidate)) {
+      if (arrangeCurrentContext(contractionCandidate)) {
         ids = contractionCandidate.nodeIds;
       }
       fitNodesToAvailableRect(ids, {maxScale: 0.85, animation: animate});

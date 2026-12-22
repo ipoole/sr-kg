@@ -13,9 +13,13 @@ var kgGridLayout = (() => {
   // but less than two on each axis, so only adjacent slots are excluded.
   const grid = {columnStep: 60, rowStep: 75};
   const gridBox = Object.freeze({left: 55, right: 55, top: 35, bottom: 85});
+  // Concept centres sit above their labels. A module fills the same slot
+  // with a centred title, so its centre is lower than the concept circle.
+  const centreOffset = (gridBox.bottom - gridBox.top) / 2;
+  const centredBox = {...gridBox, top: gridBox.top + centreOffset, bottom: gridBox.bottom - centreOffset};
 
   function gridBounds(graph) {
-    return Object.fromEntries(graph.nodes.map(({id}) => [id, gridBox]));
+    return Object.fromEntries(graph.nodes.map(({id, roundedBox}) => [id, roundedBox ? centredBox : gridBox]));
   }
 
   const nodeNumberOrder = new Intl.Collator("en", {numeric: true}).compare;
@@ -40,7 +44,7 @@ var kgGridLayout = (() => {
   }
 
   // Track individual edge/node pairs so clearing one cannot hide a new hit.
-  function circleConflicts(graph, points, clearance) {
+  function edgeConflicts(graph, points, margin) {
     const conflicts = [];
     for (const edge of graph.edges) {
       const segment = edgeSegment(points[edge.from], points[edge.to]);
@@ -49,15 +53,25 @@ var kgGridLayout = (() => {
       const length = Math.hypot(b.x - a.x, b.y - a.y);
       const nx = (a.y - b.y) / length;
       const ny = (b.x - a.x) / length;
-      for (const {id} of graph.nodes) {
+      for (const {id, roundedBox} of graph.nodes) {
         if (id === edge.from || id === edge.to) continue;
         const dx = points[id].x - a.x;
         const dy = points[id].y - a.y;
         const along = dx * ny - dy * nx;
         const distance = dx * nx + dy * ny;
-        const gap = Math.hypot(distance, Math.max(0, -along, along - length));
-        if (gap < clearance - distanceEpsilon) {
-          conflicts.push({edge, id, nx, ny, distance, gap});
+        let extent = nodeRadius;
+        let gap = Math.hypot(distance, Math.max(0, -along, along - length)) - extent;
+        if (roundedBox) {
+          // Project the straight-sided core onto the edge normal, then add
+          // the corner radius. Reject edges ending short of the box.
+          const {halfWidth, halfHeight, radius} = roundedBox;
+          extent = (halfWidth - radius) * Math.abs(nx) + (halfHeight - radius) * Math.abs(ny) + radius;
+          gap = Math.max(Math.abs(distance) - extent,
+            Math.min(a.x, b.x) - points[id].x - halfWidth, points[id].x - Math.max(a.x, b.x) - halfWidth,
+            Math.min(a.y, b.y) - points[id].y - halfHeight, points[id].y - Math.max(a.y, b.y) - halfHeight);
+        }
+        if (gap < margin - distanceEpsilon) {
+          conflicts.push({edge, id, nx, ny, distance, gap, clearance: extent + margin});
         }
       }
     }
@@ -72,15 +86,14 @@ var kgGridLayout = (() => {
   }
 
   function nudge({graph, bounds, anchor}, points) {
-    const clearance = nodeRadius + layers.edgeMargin;
-    const maxMove = layers.maxMoveFactor * clearance;
-    let conflicts = circleConflicts(graph, points, clearance);
+    let conflicts = edgeConflicts(graph, points, layers.edgeMargin);
     for (const {id} of graph.nodes) {
       if (id === anchor) continue;
       const moves = [];
       for (const hit of conflicts) {
         if (hit.id !== id) continue;
-        const {nx, ny, distance} = hit;
+        const {nx, ny, distance, clearance} = hit;
+        const maxMove = layers.maxMoveFactor * clearance;
         for (const offset of [clearance - distance, -clearance - distance]) {
           moves.push({x: nx * offset, y: ny * offset});
           // Avoid large sideways jumps for nearly axis-aligned edges.
@@ -96,11 +109,11 @@ var kgGridLayout = (() => {
             excessiveOverlap(box, rectangle(points[node.id], bounds[node.id])))) continue;
         if (graph.edges.some(({from, to}) => points[from].y <= points[to].y &&
             next[from].y > next[to].y)) continue;
-        const remaining = circleConflicts(graph, next, clearance);
+        const remaining = edgeConflicts(graph, next, layers.edgeMargin);
         if (remaining.length >= conflicts.length) continue;
         const createsHit = remaining.some(hit => {
           const old = conflicts.find(item => item.id === hit.id && item.edge === hit.edge);
-          return !old || (old.gap >= nodeRadius && hit.gap < nodeRadius);
+          return !old || (old.gap >= 0 && hit.gap < 0);
         });
         if (createsHit) continue;
         points[id] = next[id];
@@ -210,11 +223,12 @@ var kgGridLayout = (() => {
     }
     const slots = assignSlots(rows, incident, tryCentre);
     shortenGridEdges(rows, slots, incident);
+    const bounds = gridBounds(graph);
     const points = Object.fromEntries(graph.nodes.map(({id}) => [id, {
       x: origin.x + (slots[id].column - slots[anchor].column) * grid.columnStep,
-      y: origin.y + (slots[id].level - slots[anchor].level) * grid.rowStep
+      y: origin.y + (slots[id].level - slots[anchor].level) * grid.rowStep + (bounds[id].top - bounds[anchor].top)
     }]));
-    return nudge({graph, anchor, bounds: gridBounds(graph)}, points);
+    return nudge({graph, anchor, bounds}, points);
   }
 
   function gridHierarchy(input) {
@@ -251,7 +265,7 @@ var kgGridLayout = (() => {
     return [{x: from.x + x, y: from.y + y}, {x: to.x - x, y: to.y - y}];
   }
 
-  return {gridBox, nodeNumberOrder, nodeRadius, distanceEpsilon, gridBounds, directedRows, circleConflicts, excessiveOverlap,
+  return {gridBox, nodeNumberOrder, nodeRadius, distanceEpsilon, gridBounds, directedRows, edgeConflicts, excessiveOverlap,
     nudge, gridHierarchy, numberedGrid, rectangle, edgeSegment};
 })();
 

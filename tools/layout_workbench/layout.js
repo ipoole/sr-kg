@@ -1,7 +1,7 @@
 "use strict";
 
 const workbench = (() => {
-  const {nodeRadius, distanceEpsilon, gridBounds, directedRows, circleConflicts, excessiveOverlap,
+  const {nodeRadius, distanceEpsilon, gridBounds, directedRows, edgeConflicts, excessiveOverlap,
     nudge, gridHierarchy, numberedGrid, rectangle, edgeSegment} =
     typeof module === "undefined" ? kgGridLayout : require("../../srkg/viewer_assets/grid_layout.js");
 
@@ -491,7 +491,7 @@ const workbench = (() => {
   function measure(graph, positions, bounds, startPositions = positions) {
     return {...geometry(graph, positions, bounds, startPositions),
       edgeLength: totalEdgeLength(graph, positions),
-      circleHits: circleConflicts(graph, positions, nodeRadius).length,
+      circleHits: edgeConflicts(graph, positions, 0).length,
       siblingChanges: siblingOrder(graph, startPositions)(positions)};
   }
 

@@ -380,17 +380,16 @@
           network: network, nodes: nodes, edges: edges, originalEdges: originalEdges, camera: graphCamera,
           renderedGraph: function() { return lastGraphRender; },
           contextRule: function() { return viewerState.contextRule; },
-          selectedConceptId: function() { return activeNodeId; }, readLabels: function() { return nodeLabelEls; },
-          labels: {activeRadiusScale: activeNodeRadiusScale, fontSize: nodeLabelFontSize, hideBelowPx: kgNodeLabelConfig.hideBelowPx},
+          displayId: function(id) {
+            var moduleId = moduleIdFromGraphNodeId(id);
+            if (!moduleId) { return conceptDisplayId(id); }
+            var module = getModule(moduleId);
+            return module && module.title || moduleId;
+          },
+          moduleCornerRadius: function(width, height) { return moduleCornerRadius(width, height); },
           revealSelection: revealViewerSelection, onControlsChange: updateGraphViewControls,
           refreshModuleShape: refreshFoldedModuleShape,
           onPositionsChange: updateNodeLabelPositions, notice: showTransientContextNotice,
-          fixedObstacles: function() {
-            return expandedModuleOutlineSnapshot().map(function(box) {
-              return {left: box.left, right: box.right, top: box.contentBottom,
-                bottom: box.bottom, width: box.width, height: box.footerHeight};
-            });
-          },
           graph: {
             viewerSelectionSnapshot: viewerSelectionSnapshot,
             representedNodeIds: representedNodeIds,
@@ -401,8 +400,7 @@
             selectedModuleIsFolded: selectedModuleIsFolded,
             moduleGraphNodePosition: moduleGraphNodePosition,
             getConcept: getConcept,
-            effectiveConceptPosition: effectiveConceptPosition,
-            conceptFootprintExtents: conceptFootprintExtents
+            effectiveConceptPosition: effectiveConceptPosition
           }
         });
         var updateFitApplyButton = contextLayout.updateFitApplyButton;

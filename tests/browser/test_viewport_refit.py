@@ -322,14 +322,17 @@ def test_second_context_fit_contracts_around_selection_until_navigation(browser_
     assert all(after_distances[node_id] < before_distances[node_id] for node_id in after_distances)
     assert "temporary" in page.locator("#kg_context_notice").inner_text().lower()
     assert page.evaluate("() => kgGlobalLayoutSnapshot()") == published
-    assert page.evaluate("() => kgContextContractionSnapshot()") == {
-        "primed": False,
-        "active": True,
-        "anchorId": "3.1",
-        "depthByNode": {"1.1": 2, "2.1": 1, "2.2": 1, "3.1": 0},
-        "parentByNode": {"1.1": "2.1", "2.1": "3.1", "2.2": "3.1"},
-    }
-    assert after["1.1"]["x"] < after["2.1"]["x"] < after["3.1"]["x"]
+    fit = page.evaluate("kgContextContractionSnapshot()")
+    assert fit["active"] and not fit["primed"]
+    assert fit["anchorId"] == "3.1"
+    assert sorted(fit["nodeIds"]) == ids
+    # C6 arranges this diamond in numeric order regardless of the saved positions.
+    assert after["3.1"]["y"] < after["2.1"]["y"] == after["2.2"]["y"] < after["1.1"]["y"]
+    assert after["2.1"]["x"] < after["3.1"]["x"] < after["2.2"]["x"]
+    assert after["1.1"]["x"] == after["3.1"]["x"]
+    page.evaluate('network.moveNode("2.1", 1200, -1400)')
+    _fit_then_contract(page)
+    assert page.evaluate("ids => network.getPositions(ids)", ids) == after
 
     bounds = page.evaluate(
         """ids => Object.fromEntries(ids.map(id => [id, network.getBoundingBox(id)]))""",
