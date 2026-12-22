@@ -22,7 +22,7 @@ const workbench = (() => {
     maxMoveFactor: 2        // Maximum axis move in multiples of target clearance.
   };
 
-  // C5 uses integer slots until nudging. A box spans more than one step
+  // C5 and C6 use integer slots until nudging. A box spans more than one step
   // but less than two on each axis, so only adjacent slots are excluded.
   const grid = {columnStep: 60, rowStep: 75};
   const gridBox = Object.freeze({left: 55, right: 55, top: 35, bottom: 85});
@@ -550,51 +550,86 @@ const workbench = (() => {
     return nudge(input, best);
   }
 
-  function assignSlots(rows) {
+  function gridDistance(a, b) {
+    return Math.hypot((a.column - b.column) * grid.columnStep, (a.level - b.level) * grid.rowStep);
+  }
+
+  function assignSlots(rows, incident, tryCentre) {
     const slots = Object.create(null);
     let blocked = new Set();
     for (const [level, row] of rows.entries()) {
       // Only the preceding row can obstruct this one. Within the row, grow
       // outwards from the centre, leaving an empty column between neighbours.
-      const next = new Set();
-      function place(index, column, direction) {
-        while (blocked.has(column)) column += direction;
-        slots[row[index]] = {column, level};
-        for (let dx = -1; dx <= 1; dx++) next.add(column + dx);
-        return column;
-      }
       const middle = Math.floor(row.length / 2);
-      let left = -1, right = 1;
-      if (row.length % 2) {
-        let offset = 0;
-        while (blocked.has(offset) && blocked.has(-offset)) offset++;
-        const centre = place(middle, blocked.has(offset) ? -offset : offset, 1);
-        left = Math.min(-2, centre - 2);
-        right = Math.max(2, centre + 2);
+      function arrange(centreIndex) {
+        const columns = [];
+        let left = -1, right = 1;
+        if (centreIndex !== undefined) {
+          let offset = 0;
+          while (blocked.has(offset) && blocked.has(-offset)) offset++;
+          const centre = blocked.has(offset) ? -offset : offset;
+          columns[centreIndex] = centre;
+          left = Math.min(-2, centre - 2);
+          right = Math.max(2, centre + 2);
+        }
+        for (let i = (centreIndex ?? middle) - 1; i >= 0; i--) {
+          while (blocked.has(left)) left--;
+          columns[i] = left;
+          left -= 2;
+        }
+        for (let i = centreIndex === undefined ? middle : centreIndex + 1; i < row.length; i++) {
+          while (blocked.has(right)) right++;
+          columns[i] = right;
+          right += 2;
+        }
+        return columns;
       }
-      for (let i = middle - 1; i >= 0; i--) left = place(i, left, -1) - 2;
-      for (let i = Math.ceil(row.length / 2); i < row.length; i++) right = place(i, right, 1) + 2;
-      blocked = next;
+      function parentLength(columns) {
+        let length = 0;
+        for (const [index, id] of row.entries()) {
+          for (const {from, to} of incident.get(id)) {
+            if (to === id && slots[from]) length += gridDistance(slots[from], {column: columns[index], level});
+          }
+        }
+        return length;
+      }
+      let columns = arrange(row.length % 2 ? middle : undefined);
+      // C6 also tries either middle node at zero. Prefer C5 on ties.
+      if (tryCentre && row.length % 2 === 0 && !blocked.has(0)) {
+        let best = parentLength(columns);
+        for (const index of [middle, middle - 1]) {
+          const trial = arrange(index);
+          const length = parentLength(trial);
+          if (length < best - distanceEpsilon) {
+            columns = trial;
+            best = length;
+          }
+        }
+      }
+      blocked = new Set();
+      for (const [index, column] of columns.entries()) {
+        slots[row[index]] = {column, level};
+        for (let dx = -1; dx <= 1; dx++) blocked.add(column + dx);
+      }
     }
     return slots;
   }
 
-  function gridHierarchy(input) {
+  function gridHierarchy(input, tryCentre = false) {
     const {graph, anchor, positions} = input;
     const rows = directedRows(input);
-    const slots = assignSlots(rows);
     const incident = new Map(graph.nodes.map(({id}) => [id, []]));
     for (const edge of graph.edges) {
       incident.get(edge.from).push(edge);
       incident.get(edge.to).push(edge);
     }
+    const slots = assignSlots(rows, incident, tryCentre);
     // Swapping equal boxes never displaces other nodes. Only edges incident
     // to the pair change length, and any shared edge has constant length.
     function length(id) {
       let sum = 0;
       for (const {from, to} of incident.get(id)) {
-        sum += Math.hypot((slots[from].column - slots[to].column) * grid.columnStep,
-          (slots[from].level - slots[to].level) * grid.rowStep);
+        sum += gridDistance(slots[from], slots[to]);
       }
       return sum;
     }
@@ -624,7 +659,9 @@ const workbench = (() => {
     {id: "narrow-gaps", label: "Staggered hierarchy with narrow gaps (C3)",
       layout: input => nudge(input, staggered(input, {tryNarrowGaps: true}))},
     {id: "shorter-edges", label: "Staggered hierarchy with shorter edges (C4)", layout: shortenEdges},
-    {id: "grid", label: "Grid hierarchy (C5)", layout: gridHierarchy, bounds: gridBounds}
+    {id: "grid", label: "Grid hierarchy (C5)", layout: gridHierarchy, bounds: gridBounds},
+    {id: "grid-centre", label: "Grid hierarchy with centre choice (C6)",
+      layout: input => gridHierarchy(input, true), bounds: gridBounds}
   ];
 
   function rectangle(position, bounds) {

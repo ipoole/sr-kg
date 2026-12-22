@@ -52,7 +52,7 @@ SR-5.1 and SR-5.2 use plain names because the workbench does not render TeX.
 | GR-7.7 | Perihelion precession | 27 | 40 |
 
 **Show bounds** displays the collision rectangles used for the overlap
-count. C5 uses fixed boxes for both Start and Result. Long labels can extend
+count. C5 and C6 use fixed boxes for both Start and Result. Long labels can extend
 outside these boxes. Other algorithms use measured boxes that sit halfway
 between the original circle-and-label bounds
 and the previous Fit++ spacing. Each side and the bottom use 95% of the
@@ -97,6 +97,11 @@ returns a position per node in the same coordinate space.
   intact. One sweep tries adjacent swaps within rows, accepting shorter
   combined incident edges. Finally, the usual nudge pass can move nodes
   off the grid. The anchor stays fixed.
+- **Grid hierarchy with centre choice (C6)** adds one decision to C5. For
+  an even row with a free central slot, compare the normal split with placing
+  either middle node in that slot. Choose the shortest combined edges to
+  already placed parents, keeping the normal split on ties. The next row
+  uses the chosen occupancy. Swapping and nudging then run as in C5.
 
 ## Layout tuning
 
@@ -104,8 +109,8 @@ Edit the commented settings at the tops of the two source files and reload
 the page. Distances are in graph units unless specified.
 
 - [layout.js](layout.js) defines the shared circle, label and padding geometry.
-  C5 uses `grid` and `gridBox`. Each box dimension must be larger than one
-  grid step and smaller than two. C5 shares the nudging settings in `layers`.
+  C5 and C6 use `grid` and `gridBox`. Each box dimension must be larger than one
+  grid step and smaller than two. Both share the nudging settings in `layers`.
   `layers` controls staggered spacing and nudging. Its 10% overlap limit applies to
   the smaller box dimension on either axis. The default target clearance is
   the circle radius plus 6 units. Axis moves are capped at twice that distance.

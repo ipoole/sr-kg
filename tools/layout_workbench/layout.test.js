@@ -104,12 +104,46 @@ test("reference layouts are repeatable and keep the anchor fixed", () => {
   }
 });
 
-test("workbench offers both Fit++ variants and four hierarchy layouts", () => {
+test("workbench offers both Fit++ variants and five hierarchy layouts", () => {
   assert.deepEqual(algorithms.map(({id}) => id),
-    ["fit-plus-plus", "progressive", "nudged", "narrow-gaps", "shorter-edges", "grid"]);
+    ["fit-plus-plus", "progressive", "nudged", "narrow-gaps", "shorter-edges", "grid", "grid-centre"]);
 });
 
 const grid = algorithms.find(candidate => candidate.id === "grid");
+const centreGrid = algorithms.find(candidate => candidate.id === "grid-centre");
+
+test("C6 uses the free centre below GR-4.7 and leaves room in the following row", () => {
+  const example = require("./examples.js").find(item => item.anchor === "GR-7.7");
+  const anchor = "GR-4.7";
+  const graph = reachableGraph(parseDot(example.dot), anchor);
+  const input = {...example, graph, anchor};
+  const result = centreGrid.layout(input);
+  assert.equal(result["GR-1.7"].x, result[anchor].x);
+  assert.equal(result["GR-1.7"].y, result["GR-4.2"].y);
+  const boxes = centreGrid.bounds(graph);
+  const before = measure(graph, grid.layout(input), boxes);
+  const after = measure(graph, result, boxes);
+  // Nudging may use up to 10% of a 110 × 120 box on either axis.
+  const points = Object.values(result);
+  points.forEach((a, index) => {
+    for (const b of points.slice(index + 1)) {
+      assert.ok(Math.abs(a.x - b.x) >= 99 || Math.abs(a.y - b.y) >= 108);
+    }
+  });
+  assert.equal(after.upward, 0);
+  assert.ok(after.edgeLength < before.edgeLength);
+  assert.ok(after.crossings < before.crossings);
+});
+
+test("C6 can put either middle sibling on the central column", () => {
+  const graph = parseDot("digraph { A -> B; A -> C; B -> D; B -> E }");
+  for (const side of [-1, 1]) {
+    const positions = {A: {x: 0, y: 0}, B: {x: side, y: 1}, C: {x: -side, y: 1},
+      D: {x: -1, y: 2}, E: {x: 1, y: 2}};
+    const result = centreGrid.layout({graph, positions, anchor: "A"});
+    assert.deepEqual([result.D.x, result.E.x], side < 0 ? [-240, 0] : [0, 240]);
+  }
+});
 
 test("C5 excludes adjacent slots and reuses columns two rows later", () => {
   const graph = parseDot("digraph { A -> B; A -> C; B -> D; C -> D }");
