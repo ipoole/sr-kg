@@ -718,8 +718,8 @@
           var expandedOutlines = {};
           var showGraph = graphIsVisible();
           var showCollapse = graphScope().includesBackground || viewerSelectionSnapshot().type !== "concept";
-          if (showGraph && showCollapse) {
-            expandedModuleGeometrySnapshot().forEach(function(outline) {
+          if (showGraph && (showCollapse || contextLayout.isActive())) {
+            (contextLayout.isActive() ? expandedModuleOutlineSnapshot() : expandedModuleGeometrySnapshot()).forEach(function(outline) {
               expandedOutlines[String(outline.moduleId)] = outline;
             });
           }
@@ -2341,6 +2341,7 @@
           moduleId = String(moduleId);
           var state = foldedModules[moduleId];
           if (!state) { return null; }
+          if (contextLayout.canMove(moduleGraphNodeId(moduleId))) { return state.position; }
           var graphNodePosition = graphPositionForNode(moduleGraphNodeId(moduleId));
           if (graphNodePosition) {
             var offset = state.footprint.offset;
@@ -2429,6 +2430,7 @@
 
         function expandedModuleGeometrySnapshot() {
           return moduleIds().filter(function(moduleId) {
+            if (contextLayout.isActive()) { return Boolean(contextLayout.group(moduleId)); }
             if (selectedModuleIsFolded(moduleId)) { return false; }
             return moduleMemberIds(getModule(moduleId)).some(function(conceptId) {
               var node = nodes.get(conceptId);
@@ -2437,13 +2439,16 @@
           }).map(function(moduleId) {
             var footprint = moduleFootprintCache[String(moduleId)] || moduleFootprint(moduleId);
             moduleFootprintCache[String(moduleId)] = footprint;
+            var group = contextLayout.group(moduleId);
+            var dx = group ? group.centre.x - footprint.x : 0;
+            var dy = group ? group.centre.y - footprint.y : 0;
             return {
               moduleId: moduleId,
-              left: footprint.left,
-              right: footprint.right,
-              top: footprint.top,
-              bottom: footprint.bottom,
-              contentBottom: footprint.contentBottom,
+              left: footprint.left + dx,
+              right: footprint.right + dx,
+              top: footprint.top + dy,
+              bottom: footprint.bottom + dy,
+              contentBottom: footprint.contentBottom + dy,
               footerHeight: footprint.footerHeight,
               width: footprint.width,
               height: footprint.height,
@@ -2456,7 +2461,7 @@
         }
 
         function expandedModuleOutlineSnapshot() {
-          return graphScope().includesBackground
+          return graphScope().includesBackground || contextLayout.isActive()
             ? expandedModuleGeometrySnapshot()
             : [];
         }
@@ -2481,7 +2486,7 @@
           // Font loading can rebuild the box after Fit++. Keep its live centre
           // without changing the underlying module anchor.
           var nodeId = moduleGraphNodeId(moduleId);
-          var position = contextLayout.canMove(nodeId) ? graphPositionForNode(nodeId) : moduleGraphNodePosition(moduleId);
+          var position = contextLayout.canMove(nodeId) && nodes.get(nodeId) ? graphPositionForNode(nodeId) : moduleGraphNodePosition(moduleId);
           var footprint = foldedModules[String(moduleId)].footprint;
           var hasGraphic = Boolean(module.svg_icon);
           var selectedConceptProxyId = selectedConceptInFoldedModule(moduleId);
@@ -2670,17 +2675,25 @@
         }
 
         /* Module fold actions. */
+        function openFittedModule(moduleId) {
+          var members = lastGraphRender.contextNodeIds.filter(id => moduleIdForConcept(id) === moduleId);
+          return contextLayout.openGroup(moduleId, moduleGraphNodeId(moduleId), members);
+        }
         function setSelectedModuleFoldState(moduleId, folded) {
           if (!getModule(moduleId)) { return; }
-          resetContextFitInteraction();
           moduleId = String(moduleId);
+          var fitted = contextLayout.isActive() && (folded
+            ? contextLayout.group(moduleId) : openFittedModule(moduleId));
+          if (!fitted) { resetContextFitInteraction(); }
           if (folded) {
             foldModule(moduleId);
+            if (fitted) contextLayout.closeGroup(moduleId, moduleGraphNodeId(moduleId));
           } else {
             unfoldModule(moduleId);
           }
 
           renderGraphFromViewerState();
+          if (fitted) contextLayout.primeAfterFold();
           if (activeModuleId === moduleId) {
             showModule(moduleId, {preserveSectionContext: true});
           }
@@ -4977,9 +4990,10 @@
         }
 
         function expandContextModules() {
-          resetContextFitInteraction();
+          if (!contextLayout.isActive()) resetContextFitInteraction();
           if (lastGraphRender && unfoldContextModules(lastGraphRender.contextNodeIds)) {
             refreshGraphAfterModuleFoldChange();
+            if (contextLayout.isActive()) contextLayout.primeAfterFold();
           }
         }
 
@@ -4988,6 +5002,7 @@
           contextIds.forEach(function(conceptId) {
             var moduleId = moduleIdForConcept(conceptId);
             if (!moduleId || !selectedModuleIsFolded(moduleId)) { return; }
+            if (contextLayout.isActive()) openFittedModule(moduleId);
             unfoldModule(moduleId);
             changed = true;
           });
@@ -5861,6 +5876,7 @@
           }));
 
           var fitIds = applyFoldedModuleOverlay(Object.keys(included), scope);
+          contextLayout.reapplyPositions();
 
           // Cross-module edges pass below expanded module backgrounds. Within-
           // module edges remain in the normal foreground pass in both map modes.
@@ -6134,8 +6150,8 @@
           updateRenderedEdgeWidths();
           if (graphScope().includesBackground) {
             visAdapter.drawLayeredEdges(ctx, graphPresentation.clipModuleEdgeEndpoints);
-            graphPresentation.drawExpandedModuleBackgrounds(ctx, expandedModulesForFrame);
           }
+          graphPresentation.drawExpandedModuleBackgrounds(ctx, expandedModulesForFrame);
         });
         network.on("afterDrawing", function(ctx) {
           if (!initialGraphProjectionReady) { return; }
@@ -6148,7 +6164,11 @@
           graphPresentation.drawExpandedModuleLabels(ctx, expandedModulesForFrame);
           updateNodeLabelPositions();
         });
+        network.on("dragging", function(params) {
+          if (params.nodes && params.nodes.length) contextLayout.followMember(params.nodes[0]);
+        });
         network.on("dragEnd", function(params) {
+          if (params.nodes && params.nodes.length) contextLayout.followMember(params.nodes[0]);
           updateLayoutFromDrag(params);
           updateNodeLabelPositions();
         });
@@ -6180,6 +6200,33 @@
           if (!network.getNodeAt || !graphIsVisible()) { return null; }
           return network.getNodeAt(pointerOffset(e, graphCanvas || graphContainer));
         }
+        // The frame is painted on the canvas, so a drag starting between
+        // its concepts would otherwise pan the whole graph.
+        var frameDrag = null;
+        graphContainer.addEventListener("pointerdown", function(e) {
+          if (e.target !== graphCanvas || !e.isPrimary || e.button !== 0 ||
+              !contextLayout.isActive() || graphNodeAtPointerEvent(e)) return;
+          var p = network.DOMtoCanvas(pointerOffset(e, graphCanvas));
+          var frame = expandedModuleOutlineSnapshot().find(box =>
+            p.x >= box.left && p.x <= box.right && p.y >= box.top && p.y <= box.bottom);
+          if (!frame) return;
+          e.preventDefault();
+          e.stopPropagation();
+          graphCanvas.setPointerCapture(e.pointerId);
+          frameDrag = {pointer: e.pointerId, moduleId: frame.moduleId,
+            group: contextLayout.group(frame.moduleId), point: p};
+        }, true);
+        graphContainer.addEventListener("pointermove", function(e) {
+          if (!frameDrag || frameDrag.pointer !== e.pointerId ||
+              frameDrag.group !== contextLayout.group(frameDrag.moduleId)) return;
+          var p = network.DOMtoCanvas(pointerOffset(e, graphCanvas));
+          contextLayout.moveGroup(frameDrag.group, p.x - frameDrag.point.x, p.y - frameDrag.point.y);
+          frameDrag.point = p;
+          updateNodeLabelPositions();
+        }, true);
+        graphContainer.addEventListener("lostpointercapture", function(e) {
+          if (frameDrag && frameDrag.pointer === e.pointerId) frameDrag = null;
+        }, true);
         // The surface receives pointer motion while the locked canvas receives no input.
         function clearTutorialGraphInspection() {
           if (tutorialInspectionTarget !== null) { hideNodeTooltip(); }

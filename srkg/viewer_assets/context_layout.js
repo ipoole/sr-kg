@@ -108,6 +108,77 @@ function kgCreateContextLayout(options) {
   function canMove(id) {
     return Boolean(contextContractionState && Object.prototype.hasOwnProperty.call(contextContractionState.finalPositions, String(id)));
   }
+  function group(moduleId) {
+    return contextContractionState && contextContractionState.groups[moduleId];
+  }
+  function memberGroup(id) {
+    return isActive() && Object.values(contextContractionState.groups).find(g => g.members.includes(id));
+  }
+  // Exchange one folded representative for its visible members. Keep the
+  // displacement local to this fit, separate from the saved module geometry.
+  function openGroup(moduleId, nodeId, members) {
+    if (!canMove(nodeId) || !members.length) return false;
+    var state = contextContractionState;
+    var centre = graphPositionForNode(nodeId);
+    var base = moduleGraphNodePosition(moduleId);
+    var offset = {x: centre.x - base.x, y: centre.y - base.y};
+    state.groups[moduleId] = {members: members, centre: centre};
+    delete state.finalPositions[nodeId];
+    delete state.restorePositions[nodeId];
+    members.forEach(function(id) {
+      var p = effectiveConceptPosition(id);
+      state.restorePositions[id] = copyLayoutPosition(p);
+      state.finalPositions[id] = {x: p.x + offset.x, y: p.y + offset.y};
+    });
+    return true;
+  }
+  function closeGroup(moduleId, nodeId) {
+    var opened = group(moduleId);
+    if (!opened) return false;
+    var state = contextContractionState;
+    opened.members.forEach(function(id) {
+      var p = state.restorePositions[id];
+      network.moveNode(id, p.x, p.y);
+      delete state.finalPositions[id];
+      delete state.restorePositions[id];
+    });
+    state.finalPositions[nodeId] = opened.centre;
+    state.restorePositions[nodeId] = moduleGraphNodePosition(moduleId);
+    delete state.groups[moduleId];
+    return true;
+  }
+  function moveGroup(opened, dx, dy) {
+    if (!opened || (!dx && !dy)) return;
+    opened.centre.x += dx;
+    opened.centre.y += dy;
+    opened.members.forEach(function(id) {
+      var p = contextContractionState.finalPositions[id];
+      p.x += dx;
+      p.y += dy;
+      network.moveNode(id, p.x, p.y);
+    });
+  }
+  function followMember(id) {
+    var opened = memberGroup(id);
+    if (!opened) return;
+    var current = graphPositionForNode(id), previous = contextContractionState.finalPositions[id];
+    moveGroup(opened, current.x - previous.x, current.y - previous.y);
+  }
+  function reapplyPositions() {
+    if (!isActive()) return;
+    var positions = contextContractionState.finalPositions;
+    Object.keys(positions).forEach(function(id) {
+      var p = positions[id];
+      if (nodes.get(id) && validLayoutPosition(p)) network.moveNode(id, p.x, p.y);
+    });
+  }
+  function primeAfterFold() {
+    var candidate = contextContractionCandidate();
+    if (!candidate) { resetContextFitInteraction(); return; }
+    contextContractionState.anchorId = candidate.anchorId;
+    contextFitPrimedKey = candidate.key;
+    updateFitApplyButton();
+  }
   function recordDrag(id, position) {
     if (canMove(id) && validLayoutPosition(position)) {
       contextContractionState.finalPositions[String(id)] = copyLayoutPosition(position);
@@ -127,7 +198,9 @@ function kgCreateContextLayout(options) {
     var anchor = graphPositionForNode(anchorId);
     if (!validLayoutPosition(anchor)) { throw new Error('The Fit++ anchor is unavailable.'); }
     var position = {x:anchor.x + offset.x, y:anchor.y + offset.y};
-    network.moveNode(id, position.x, position.y); recordDrag(id, position);
+    network.moveNode(id, position.x, position.y);
+    followMember(id);
+    recordDrag(id, position);
     updateNodeLabelPositions(); showTemporaryNotice();
   }
   function capture() {
@@ -142,10 +215,7 @@ function kgCreateContextLayout(options) {
     contextFitPrimedKey = checkpoint.primedKey || null;
     contextContractionState = checkpoint.contraction ? JSON.parse(JSON.stringify(checkpoint.contraction)) : null;
     if (!contextContractionState) { return; }
-    Object.keys(contextContractionState.finalPositions).forEach(function(id) {
-      var position = contextContractionState.finalPositions[id];
-      if (nodes.get(id) && validLayoutPosition(position)) { network.moveNode(id, position.x, position.y); }
-    });
+    reapplyPositions();
     showTemporaryNotice();
   }
   function preserveDuringLayoutReload(reload) {
@@ -262,6 +332,9 @@ function kgCreateContextLayout(options) {
       return null;
     }
     var anchorIds = selectionRepresentationNodeIds(selection);
+    if (selection.type === "module" && group(selection.id) && anchorIds.length > 1) {
+      anchorIds = anchorIds.sort((a, b) => kgGridLayout.nodeNumberOrder(options.displayId(a), options.displayId(b))).slice(0, 1);
+    }
     var nodeIds = representedNodeIds(lastGraphRender.contextNodeIds);
     if (anchorIds.length !== 1 || nodeIds.length < 2) { return null; }
     var anchorId = String(anchorIds[0]);
@@ -307,6 +380,7 @@ function kgCreateContextLayout(options) {
       network.moveNode(id, positions[id].x, positions[id].y);
     });
     contextContractionState = {
+      groups: {},
       key: candidate.key,
       anchorId: candidate.anchorId,
       restorePositions: restorePositions,
@@ -358,6 +432,7 @@ function kgCreateContextLayout(options) {
   }
 
   return {
+    group, openGroup, closeGroup, moveGroup, followMember, reapplyPositions, primeAfterFold,
     drawCollisionBoxes: drawCollisionBoxes,
     updateFitApplyButton: updateFitApplyButton,
     clearContextFitPriming: clearContextFitPriming,

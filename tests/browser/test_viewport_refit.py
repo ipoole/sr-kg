@@ -742,6 +742,7 @@ def test_fit_plus_preserves_module_representation(browser_graph, module_id):
         return page.evaluate("id => nodes.get(id)", node_id)
 
     original = module()
+    saved_positions = page.evaluate("network.getPositions(['1.1','2.1','2.2','3.1'])")
     page.locator("#kg_fit_apply").click()
     assert module()["label"] == original["label"]
     page.locator("#kg_fit_apply").click()
@@ -760,11 +761,24 @@ def test_fit_plus_preserves_module_representation(browser_graph, module_id):
     assert module()["label"] == original["label"]
     assert page.evaluate("kgContextContractionSnapshot().active")
     before = page.evaluate("kgViewerStateSnapshot()")
+    initial = page.evaluate("network.getPositions(kgContextContractionSnapshot().nodeIds)")
     handle.click()
     assert module() is None
     after = page.evaluate("kgViewerStateSnapshot()")
     assert after["selection"] == before["selection"]
     assert after["contextRule"] == before["contextRule"]
+    visible = page.evaluate("network.getPositions(kgContextContractionSnapshot().nodeIds)")
+    assert sorted(visible) == ["1.1", "2.2", "3.1"]
+    for node_id in initial.keys() & visible.keys():
+        assert visible[node_id] == initial[node_id]
+    if "applications" in module_id:
+        for axis in ("x", "y"):
+            assert visible["3.1"][axis] - visible["2.2"][axis] == pytest.approx(
+                saved_positions["3.1"][axis] - saved_positions["2.2"][axis], abs=1
+            )
+    page.locator("#kg_display_scope_select").select_option("full")
+    assert not page.evaluate("kgContextContractionSnapshot().active")
+    assert page.evaluate("network.getPositions(['1.1','2.1','2.2','3.1'])") == saved_positions
 
 
 @pytest.mark.browser
@@ -814,14 +828,66 @@ def test_fit_plus_expand_context(browser_graph, select_module):
     }""", "module:test.m02_applications" if select_module else "concept:3.1")
     _fit_then_contract(page)
     selection = page.evaluate("kgViewerStateSnapshot().selection")
+    published = page.evaluate("kgGlobalLayoutSnapshot()")
+    camera = page.evaluate("[network.getViewPosition(),network.getScale()]")
+    folded = "module::test.m02_applications"
+    centre = page.evaluate("id => network.getPositions([id])[id]", folded)
+    handle = page.locator('.kg-module-corner-control[data-module-id="test.m02_applications"]')
     if select_module:
-        page.locator('.kg-module-corner-control[data-module-id="test.m02_applications"]').click()
-        assert not page.evaluate("kgContextContractionSnapshot().active")
-        assert page.locator("#kg_fit_apply").inner_text() == "Fit context"
+        handle.click()
     else:
         page.locator("#kg_expand_context_modules").click()
         assert not page.evaluate("nodes.get().some(n => n.isModuleNode && !n.hidden)")
     assert page.evaluate("kgViewerStateSnapshot().selection") == selection
+    assert page.evaluate("kgContextContractionSnapshot().active")
+    assert page.locator("#kg_fit_apply").inner_text() == "Fit++"
+    assert page.evaluate("[network.getViewPosition(),network.getScale()]") == camera
+    assert handle.is_visible() and handle.inner_text() == "−"
+    box = page.evaluate("kgExpandedModuleOutlineSnapshot().find(b => b.moduleId==='test.m02_applications')")
+    assert (box["left"] + box["right"]) / 2 == pytest.approx(centre["x"], abs=1)
+    assert (box["top"] + box["bottom"]) / 2 == pytest.approx(centre["y"], abs=1)
+    # Drag the frame footer, then one of the visible concepts. Both gestures
+    # must carry the group, with no movement of the camera or other nodes.
+    def positions():
+        return page.evaluate("network.getPositions(kgContextContractionSnapshot().nodeIds)")
+
+    origin = positions()
+    members = {"3.1", "2.1", "2.2"} & origin.keys()
+    assert len(members) >= 2
+    for member in (False, True):
+        start = page.evaluate("""member => {
+          const frame = kgExpandedModuleOutlineSnapshot().find(b => b.moduleId==='test.m02_applications');
+          const rect = network.canvas.frame.canvas.getBoundingClientRect();
+          const pt = network.canvasToDOM(member ? network.getPositions(['3.1'])['3.1'] :
+            {x:(frame.left + frame.right)/2, y:(frame.bottom + frame.contentBottom)/2});
+          return [rect.left + pt.x, rect.top + pt.y];
+        }""", member)
+        before = positions()
+        page.mouse.move(*start)
+        page.mouse.down()
+        page.mouse.move(start[0] - 24, start[1] + 12, steps=6)
+        page.mouse.up()
+        after = positions()
+        assert page.evaluate("[network.getViewPosition(),network.getScale()]") == camera
+        for axis in ("x", "y"):
+            delta = after["3.1"][axis] - before["3.1"][axis]
+            assert abs(delta) > 1
+            for node in before:
+                assert after[node][axis] - before[node][axis] == pytest.approx(
+                    delta if node in members else 0, abs=1
+                )
+            centre[axis] += delta
+    page.evaluate("window.fitExpanded = kgCaptureTutorialPresentation()")
+    handle.click()
+    assert page.evaluate("id => network.getPositions([id])[id]", folded) == pytest.approx(centre, abs=2)
+    assert handle.inner_text() == "+"
+    page.evaluate("kgRestoreTutorialPresentation(window.fitExpanded)")
+    assert handle.inner_text() == "−"
+    page.locator("#kg_fit_apply").click()
+    assert page.evaluate("kgContextContractionSnapshot().active")
+    assert not page.evaluate("kgExpandedModuleOutlineSnapshot()")
+    assert not handle.is_visible()
+    assert page.evaluate("kgGlobalLayoutSnapshot()") == published
 
 
 def test_fit_collision_boxes_follow_live_nodes(browser_graph):

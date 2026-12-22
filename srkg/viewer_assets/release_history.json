@@ -1,4 +1,5 @@
 [
+  {"version": "5.4.2", "date": "2026-12-22", "summary": "Preview: Fit++ keeps modules full size. Expand and drag a module in place, then use Fit++ again to arrange individual concepts."},
   {"version": "5.4.1", "date": "2026-12-22", "summary": "Preview: In Context only, Fit++ arranges related concepts and keeps the graph fitted when you expand a module."},
   {"version": "5.4.0", "date": "2026-12-15", "summary": "Substantial review of SR and GR content, concept graph and the in-text links.  Modules are now focused around key concepts with clearer dependency graphs and tidier layouts."},
   {"version": "5.3.1", "date": "2026-12-06", "summary": "During guided tutorials you can now hover or tap to inspect graph concepts, edges and glossary symbols"},
