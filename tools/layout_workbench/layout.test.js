@@ -104,8 +104,9 @@ test("reference layouts are repeatable and keep the anchor fixed", () => {
   }
 });
 
-test("workbench offers both Fit++ variants and both staggered hierarchies", () => {
-  assert.deepEqual(algorithms.map(({id}) => id), ["fit-plus-plus", "progressive", "nudged", "narrow-gaps"]);
+test("workbench offers both Fit++ variants and three staggered hierarchies", () => {
+  assert.deepEqual(algorithms.map(({id}) => id),
+    ["fit-plus-plus", "progressive", "nudged", "narrow-gaps", "shorter-edges"]);
 });
 
 const staggered = algorithms.find(candidate => candidate.id === "nudged").layout;
@@ -132,7 +133,7 @@ test("staggered layers preserve order across wide odd and even rows", () => {
   for (const {from, to} of fan.edges) assert.ok(result[from].y < result[to].y);
 });
 
-test("only C3 places GR-4.1 in the narrow gap between GR-4.2 and GR-1.7", () => {
+test("C3 places GR-4.1 in the narrow gap that C2 skips", () => {
   const c3 = algorithms.find(candidate => candidate.id === "narrow-gaps").layout;
   const example = require("./examples.js").find(item => item.anchor === "GR-7.7");
   const graph = parseDot(example.dot);
@@ -151,6 +152,26 @@ test("only C3 places GR-4.1 in the narrow gap between GR-4.2 and GR-1.7", () => 
   // A 201-unit box would require more than 10% overlap on either side.
   const wider = place(c3, 180);
   assert.ok(wider["GR-4.1"].x < wider["GR-4.2"].x);
+});
+
+test("C4 shortens the branching layout without changing ranks or the C3 input", () => {
+  const graph = parseDot(require("./examples.js")[0].dot);
+  const bounds = Object.fromEntries(graph.nodes.map(({id}) => [id, nodeBounds(50)]));
+  const input = {graph, bounds, positions: gridPositions(graph, bounds), anchor: "A"};
+  const original = structuredClone(input);
+  const c3 = algorithms.find(a => a.id === "narrow-gaps").layout(input);
+  const c4 = algorithms.find(a => a.id === "shorter-edges").layout(input);
+  assert.ok(measure(graph, c4, bounds).edgeLength < measure(graph, c3, bounds).edgeLength);
+  assert.ok(c3.B.x > c3.C.x && c4.B.x < c4.C.x);
+  for (const {id} of graph.nodes) assert.equal(c4[id].y, c3[id].y);
+  assert.deepEqual(input, original);
+});
+
+test("C4 keeps the original order when swapping siblings gives equal edge length", () => {
+  const input = {graph: parseDot("digraph { A -> B; A -> C }"), positions,
+    bounds: {A: bounds.A, B: bounds.A, C: bounds.A}, anchor: "A"};
+  const result = algorithms.find(a => a.id === "shorter-edges").layout(input);
+  assert.ok(result.B.x > result.C.x);
 });
 
 test("nudging clears a direct edge with the smallest move and leaves the anchor fixed", () => {
@@ -308,6 +329,6 @@ test("counts geometry consistently with clipped straight edges", () => {
   assert.deepEqual(edgeSegment({x: 0, y: 0}, {x: 80, y: 0}), [{x: 27, y: 0}, {x: 53, y: 0}]);
   assert.deepEqual(measure(crossed, points, extents, before), {
     movement: 5, reversals: 0, siblingChanges: 0, overlaps: 0, upward: 0, crossings: 1, circleHits: 2, edgeThroughNode: 2,
-    width: 336, height: 255
+    edgeLength: 2 * Math.hypot(200, 200) + 100, width: 336, height: 255
   });
 });

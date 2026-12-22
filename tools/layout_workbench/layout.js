@@ -12,7 +12,7 @@ const workbench = (() => {
   const padding = 15;         // Extra space around the circle and label.
   const extentScale = 0.95;   // Taper side and bottom padding for large labels.
 
-  // C2 and C3 start from centred rows, then nudge obstructed nodes once.
+  // All staggered layouts start from centred rows and end with one nudge pass.
   const layers = {
     horizontalGap: 16,      // Space between boxes packed along a row.
     verticalGap: 32,        // Space between full rows before compression.
@@ -212,7 +212,7 @@ const workbench = (() => {
     return JSON.stringify({version: 1, dot, ...start}, null, 2) + "\n";
   }
 
-  function directedRows(graph) {
+  function directedRows({graph, positions}) {
     const remaining = new Set(graph.nodes.map(({id}) => id));
     const incoming = new Map(graph.nodes.map(({id}) => [id, []]));
     for (const {from, to} of graph.edges) incoming.get(to).push(from);
@@ -228,14 +228,13 @@ const workbench = (() => {
       remaining.delete(id);
     }
 
-    return rows;
+    return rows.map(row => row.sort((a, b) => positions[a].x - positions[b].x));
   }
 
   function centredRows({graph, positions, anchor, bounds}, rows) {
     const placed = Object.create(null);
     let y = 0;
     for (const row of rows) {
-      row.sort((a, b) => positions[a].x - positions[b].x);
       y += Math.max(...row.map(id => bounds[id].top));
       const totalWidth = row.reduce((sum, id) =>
         sum + bounds[id].left + bounds[id].right + layers.horizontalGap, -layers.horizontalGap);
@@ -253,10 +252,9 @@ const workbench = (() => {
     }]));
   }
 
-  function staggered(input, {tryNarrowGaps = false} = {}) {
+  function staggered(input, {tryNarrowGaps = false, rows = directedRows(input)} = {}) {
     const {graph, positions, anchor, bounds} = input;
-    const rows = directedRows(graph);
-    const points = centredRows(input, rows); // Also sorts each row by starting x.
+    const points = centredRows(input, rows);
     const anchorY = positions[anchor].y;
     for (const point of Object.values(points)) {
       point.y = anchorY + (point.y - anchorY) * layers.heightFraction;
@@ -511,12 +509,45 @@ const workbench = (() => {
     return positions;
   }
 
+  function totalEdgeLength(graph, points) {
+    let length = 0;
+    for (const {from, to} of graph.edges) {
+      length += Math.hypot(points[from].x - points[to].x, points[from].y - points[to].y);
+    }
+    return length;
+  }
+
+  function shortenEdges(input) {
+    const rows = directedRows(input);
+    const place = () => staggered(input, {rows, tryNarrowGaps: true});
+    let best = place();
+    let length = totalEdgeLength(input.graph, best);
+    // One sweep, top to bottom and left to right. A swap can displace later
+    // rows, so compare complete placements. Keep the current order on ties.
+    for (const row of rows) {
+      for (let i = 1; i < row.length; i++) {
+        const left = row[i - 1], right = row[i];
+        [row[i - 1], row[i]] = [right, left];
+        const trial = place();
+        const nextLength = totalEdgeLength(input.graph, trial);
+        if (nextLength < length - distanceEpsilon) {
+          best = trial;
+          length = nextLength;
+        } else {
+          [row[i - 1], row[i]] = [left, right];
+        }
+      }
+    }
+    return nudge(input, best);
+  }
+
   const algorithms = [
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
     {id: "progressive", label: "Progressive Fit++ (A4)", layout: progressiveFit},
     {id: "nudged", label: "Staggered hierarchy (C2)", layout: input => nudge(input, staggered(input))},
     {id: "narrow-gaps", label: "Staggered hierarchy with narrow gaps (C3)",
-      layout: input => nudge(input, staggered(input, {tryNarrowGaps: true}))}
+      layout: input => nudge(input, staggered(input, {tryNarrowGaps: true}))},
+    {id: "shorter-edges", label: "Staggered hierarchy with shorter edges (C4)", layout: shortenEdges}
   ];
 
   function rectangle(position, bounds) {
@@ -566,6 +597,7 @@ const workbench = (() => {
 
   function measure(graph, positions, bounds, startPositions = positions) {
     return {...geometry(graph, positions, bounds, startPositions),
+      edgeLength: totalEdgeLength(graph, positions),
       circleHits: circleConflicts(graph, positions, nodeRadius).length,
       siblingChanges: siblingOrder(graph, startPositions)(positions)};
   }

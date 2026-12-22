@@ -82,6 +82,11 @@ returns a position per node in the same coordinate space.
 - **Staggered hierarchy with narrow gaps (C3)** also tries centring a node
   between two obstacles before pushing it past the gap. C3 allows up to 10%
   box overlap here as well as during nudging. C2 allows it only during nudging.
+- **Staggered hierarchy with shorter edges (C4)** starts with C3 placement.
+  It tries each adjacent pair once, from the top row down and left to right.
+  A swap stays only if the total centre-to-centre edge length falls after
+  placing all rows again. The usual nudge pass runs once at the end.
+  The table shows the final length, including any nudges or manual edits.
 
 ## Layout tuning
 
@@ -89,7 +94,7 @@ Edit the commented settings at the tops of the two source files and reload
 the page. Distances are in graph units unless specified.
 
 - [layout.js](layout.js) defines the shared circle, label and padding geometry.
-  `layers` controls C2 and C3 spacing and nudging. Its 10% overlap limit applies to
+  `layers` controls staggered spacing and nudging. Its 10% overlap limit applies to
   the smaller box dimension on either axis. The default target clearance is
   the circle radius plus 6 units. Axis moves are capped at twice that distance.
   `progressive` controls A4 passes, turns, angle threshold and scoring. Larger
