@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const {test} = require("node:test");
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, edgeSegment, measure, reachableGraph, labelLines, nudge
+  algorithms, rectangle, edgeSegment, measure, reachableGraph, labelLines, nudge
 } = require("./layout.js");
 
 const graph = parseDot("digraph { A -> B -> C; A -> C; }");
@@ -104,9 +104,9 @@ test("reference layouts are repeatable and keep the anchor fixed", () => {
   }
 });
 
-test("workbench offers both Fit++ variants and five hierarchy layouts", () => {
+test("workbench offers PhysicsKG Fit++ and seven hierarchy layouts", () => {
   assert.deepEqual(algorithms.map(({id}) => id),
-    ["fit-plus-plus", "progressive", "nudged", "narrow-gaps", "shorter-edges", "grid", "grid-centre"]);
+    ["fit-plus-plus", "nudged", "shorter-edges", "grid", "grid-centre", "grid-flexible", "grid-horizontal", "grid-sized"]);
 });
 
 const grid = algorithms.find(candidate => candidate.id === "grid");
@@ -213,37 +213,16 @@ test("staggered layers preserve order across wide odd and even rows", () => {
   for (const {from, to} of fan.edges) assert.ok(result[from].y < result[to].y);
 });
 
-test("C3 places GR-4.1 in the narrow gap that C2 skips", () => {
-  const c3 = algorithms.find(candidate => candidate.id === "narrow-gaps").layout;
-  const example = require("./examples.js").find(item => item.anchor === "GR-7.7");
-  const graph = parseDot(example.dot);
-  // Use fixed label widths so the gap is independent of browser fonts.
-  function place(layout, labelWidth) {
-    const boxes = Object.fromEntries(graph.nodes.map(({id}) =>
-      [id, nodeBounds(id === "GR-4.1" ? labelWidth : 100, 27, 3)]));
-    return layout({...example, graph, bounds: boxes});
-  }
-  // The gap is 157 units wide. A 172.5-unit box fits with shared padding.
-  const original = place(staggered, 150);
-  assert.ok(original["GR-4.1"].x < original["GR-4.2"].x);
-  const result = place(c3, 150);
-  const x = result["GR-4.1"].x;
-  assert.ok(x > result["GR-4.2"].x && x < result["GR-1.7"].x);
-  // A 201-unit box would require more than 10% overlap on either side.
-  const wider = place(c3, 180);
-  assert.ok(wider["GR-4.1"].x < wider["GR-4.2"].x);
-});
-
-test("C4 shortens the branching layout without changing ranks or the C3 input", () => {
+test("C4 shortens the branching layout without changing ranks or its input", () => {
   const graph = parseDot(require("./examples.js")[0].dot);
   const bounds = Object.fromEntries(graph.nodes.map(({id}) => [id, nodeBounds(50)]));
   const input = {graph, bounds, positions: gridPositions(graph, bounds), anchor: "A"};
   const original = structuredClone(input);
-  const c3 = algorithms.find(a => a.id === "narrow-gaps").layout(input);
+  const baseline = staggered(input);
   const c4 = algorithms.find(a => a.id === "shorter-edges").layout(input);
-  assert.ok(measure(graph, c4, bounds).edgeLength < measure(graph, c3, bounds).edgeLength);
-  assert.ok(c3.B.x > c3.C.x && c4.B.x < c4.C.x);
-  for (const {id} of graph.nodes) assert.equal(c4[id].y, c3[id].y);
+  assert.ok(measure(graph, c4, bounds).edgeLength < measure(graph, baseline, bounds).edgeLength);
+  assert.ok(baseline.B.x > baseline.C.x && c4.B.x < c4.C.x);
+  for (const {id} of graph.nodes) assert.equal(c4[id].y, baseline[id].y);
   assert.deepEqual(input, original);
 });
 
@@ -345,13 +324,6 @@ test("sibling order allows rotation across the angle wrap but detects swaps", ()
   const changes = points => measure(fan, points, boxes, initial).siblingChanges;
   assert.equal(changes(rotated), 0);
   assert.equal(changes({...rotated, B: rotated.C, C: rotated.B}), 1);
-
-  const a4 = algorithms.find(candidate => candidate.id === "progressive");
-  const result = a4.layout({graph: fan, positions: initial, bounds: boxes, anchor: "A"});
-  const metrics = measure(fan, result, boxes, initial);
-  assert.equal(metrics.siblingChanges, 0);
-  assert.equal(metrics.overlaps, 0);
-  assert.ok(metrics.width < measure(fan, initial, boxes).width);
 });
 
 test("two children preserve the shorter turn unless initially collinear", () => {
@@ -360,45 +332,6 @@ test("two children preserve the shorter turn unless initially collinear", () => 
   assert.equal(measure(pair, swapped, bounds, positions).siblingChanges, 1);
   const line = {...positions, A: {x: 205, y: 280}};
   assert.equal(measure(pair, swapped, bounds, line).siblingChanges, 0);
-});
-
-test("progressive scoring contracts the first edge independently of later neighbours", () => {
-  const a4 = algorithms.find(candidate => candidate.id === "progressive");
-  const initial = {A: {x: 0, y: 0}, B: {x: 0, y: 840},
-    C: {x: -200, y: 900}, D: {x: 200, y: 900}};
-  const boxes = {...bounds, D: bounds.A};
-  const run = dot => a4.layout({graph: parseDot(dot), positions: initial, bounds: boxes, anchor: "A"});
-  const pair = run("digraph { A -> B }");
-  const cluster = run("digraph { A -> B; B -> C; D -> B }");
-  assert.deepEqual(cluster.B, pair.B);
-  const clearance = boxes.A.bottom + boxes.B.top;
-  assert.ok(cluster.B.y >= clearance && cluster.B.y < clearance + 1);
-});
-
-test("progressive Fit++ spreads collinear siblings", () => {
-  const star = parseDot("digraph { A -> B; A -> C }");
-  const initial = {A: {x: 0, y: 0}, B: {x: 200, y: 0}, C: {x: 400, y: 0}};
-  const a4 = algorithms.find(candidate => candidate.id === "progressive");
-  const result = a4.layout({graph: star, positions: initial, bounds, anchor: "A"});
-  const metrics = measure(star, result, bounds, initial);
-  assert.equal(metrics.overlaps, 0);
-  assert.equal(metrics.edgeThroughNode, 0);
-  assert.notEqual(result.B.y * result.C.x, result.B.x * result.C.y);
-});
-
-test("full ray scan reaches narrow gaps beyond overlapping obstacles", () => {
-  const pair = parseDot("digraph { A -> B }");
-  const samples = [];
-  const obstacles = [[0, 50], [53, 90], [75, 120], [175, 210]].map(([left, right]) =>
-    ({left, right, top: -10, bottom: 10}));
-  fitPlusPlus({graph: pair, positions, bounds, anchor: "A"},
-    (id, target, boxes, points, contract, scanRay) => {
-      scanRay({x: 200, y: 0}, {x: 0, y: 0}, obstacles, point => samples.push(point.x));
-      return points[id];
-    });
-  assert.ok(samples.some(x => x > 50 && x < 53));
-  assert.ok(samples.some(x => x > 120 && x < 175));
-  assert.ok(samples.every(x => obstacles.every(box => x < box.left || x > box.right)));
 });
 
 test("layers handle cycles and disconnected nodes deterministically", () => {
@@ -424,4 +357,122 @@ test("counts geometry consistently with clipped straight edges", () => {
     movement: 5, reversals: 0, siblingChanges: 0, overlaps: 0, upward: 0, crossings: 1, circleHits: 2, edgeThroughNode: 2,
     edgeLength: 2 * Math.hypot(200, 200) + 100, width: 336, height: 255
   });
+});
+
+test("C7 wraps the GR-1.6 grandchildren without crossings or box overlaps", () => {
+  const example = require("./examples.js").find(item => item.anchor === "GR-1.6");
+  const graph = parseDot(example.dot);
+  const anchor = example.anchor;
+  const positions = Object.fromEntries(graph.nodes.map(({id}, i) => [id, {x: i + 17, y: 31}]));
+  const input = {graph, anchor, positions};
+  const flexible = algorithms.find(a => a.id === "grid-flexible");
+  const boxes = flexible.bounds(graph);
+  const before = centreGrid.layout(input);
+  const after = flexible.layout(input);
+  const metrics = measure(graph, after, boxes, positions);
+  const length = p => graph.edges.reduce((sum, {from, to}) =>
+    sum + Math.hypot(p[from].x - p[to].x, p[from].y - p[to].y), 0);
+  assert.equal(graph.nodes.length, 9);
+  assert.equal(graph.edges.length, 8);
+  assert.deepEqual(after[anchor], positions[anchor]);
+  assert.deepEqual(after, flexible.layout({...input, positions: {[anchor]: positions[anchor]}}));
+  assert.ok(metrics.width < measure(graph, before, boxes, positions).width);
+  assert.ok(length(after) < length(before));
+  assert.equal(metrics.crossings, 0);
+  assert.equal(metrics.overlaps, 0);
+  assert.ok(graph.edges.every(({from, to}) => after[from].y < after[to].y));
+});
+
+test("C8 only allows horizontal edges between consecutive nodes on a row", () => {
+  const horizontal = algorithms.find(a => a.id === "grid-horizontal");
+  for (const example of require("./examples.js")) {
+    const full = parseDot(example.dot);
+    const anchor = example.anchor ?? full.nodes[0].id;
+    const graph = reachableGraph(full, anchor);
+    const points = horizontal.layout({graph, anchor, positions: {[anchor]: {x: 0, y: 0}}});
+    assert.deepEqual(points[anchor], {x: 0, y: 0});
+    let count = 0;
+    for (const {from, to} of graph.edges) {
+      const a = points[from], b = points[to];
+      assert.ok(a.y <= b.y);
+      if (a.y !== b.y) continue;
+      count++;
+      for (const p of Object.values(points)) {
+        if (p.y === a.y) assert.ok(p.x <= Math.min(a.x, b.x) || p.x >= Math.max(a.x, b.x));
+      }
+    }
+    if (!example.mixed && anchor === "GR-1.6") assert.ok(count >= 2);
+  }
+});
+
+test("mixed examples preserve module geometry, positions and reachable links on save", () => {
+  const mixed = require("./examples.js").filter(e => e.mixed);
+  assert.equal(mixed.length, 4);
+  for (const e of mixed) {
+    const {graph, start} = decodeCase(encodeCase(e.dot, captureStart(e.positions, e.anchor)));
+    assert.deepEqual(start.positions, e.positions);
+    assert.deepEqual(reachableGraph(graph, e.anchor), graph);
+    const modules = graph.nodes.filter(n => n.roundedBox);
+    assert.ok(modules.length >= 2 && modules.length < graph.nodes.length);
+    for (const node of modules) {
+      assert.ok(node.label.startsWith(node.id + "\n"));
+      assert.ok(node.roundedBox.halfWidth > 55 && node.roundedBox.halfHeight > 60);
+    }
+  }
+  assert.throws(() => parseDot('digraph { A [module="10 20 8"] }'), /corner radius/);
+});
+
+test("mixed edges meet straight sides and rounded corners", () => {
+  const {visibleSegment} = require("./layout.js");
+  const box = {halfWidth: 100, halfHeight: 100, radius: 20};
+  const a = {x: 0, y: 0};
+  assert.deepEqual(visibleSegment(a, {x: 200, y: 0}, box), [{x: 100, y: 0}, {x: 173, y: 0}]);
+  const [p] = visibleSegment(a, {x: 300, y: 300}, box, box);
+  assert.ok(Math.abs(p.x - (80 + 20 / Math.SQRT2)) < 1e-6);
+  assert.equal(visibleSegment(a, {x: 150, y: 0}, box, box), null);
+});
+
+const sized = algorithms.find(a => a.id === "grid-sized");
+
+test("C9 preserves C8 coordinates for every concept-only example and anchor", () => {
+  const c8 = algorithms.find(a => a.id === "grid-horizontal");
+  for (const example of require("./examples.js").filter(e => !e.mixed)) {
+    const full = parseDot(example.dot);
+    for (const {id: anchor} of full.nodes) {
+      const graph = reachableGraph(full, anchor);
+      const input = {graph, anchor, positions: {[anchor]: {x: 120, y: -50}}};
+      assert.deepEqual(sized.bounds(graph), c8.bounds(graph));
+      assert.deepEqual(sized.layout(input), c8.layout(input));
+    }
+  }
+});
+
+test("C9 respects module footprints with concept and module anchors", () => {
+  for (const example of require("./examples.js").filter(e => e.mixed)) {
+    const full = parseDot(example.dot);
+    for (const {id: anchor} of full.nodes) {
+      const graph = reachableGraph(full, anchor);
+      const boxes = sized.bounds(graph);
+      const points = sized.layout({graph, anchor, positions: example.positions});
+      assert.deepEqual(points[anchor], example.positions[anchor]);
+      const metrics = measure(graph, points, boxes, example.positions);
+      assert.equal(metrics.upward, 0);
+      if (anchor === example.anchor) {
+        assert.equal(metrics.circleHits, 0);
+        assert.equal(metrics.overlaps, 0);
+      }
+      for (const {id, roundedBox} of graph.nodes) {
+        if (!roundedBox) continue;
+        assert.equal(boxes[id].left, roundedBox.halfWidth);
+        assert.equal(boxes[id].bottom, roundedBox.halfHeight);
+        const a = rectangle(points[id], boxes[id]);
+        for (const {id: other} of graph.nodes) {
+          if (id === other) continue;
+          const b = rectangle(points[other], boxes[other]);
+          assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top,
+            `${anchor}: ${id} overlaps ${other}`);
+        }
+      }
+    }
+  }
 });

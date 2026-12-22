@@ -443,6 +443,196 @@ const layoutExamples = [
       "GR-7.1": {x: -304, y: 399},
       "GR-7.6": {x: -1, y: 183}
     }
+  },
+  {
+    title: "GR-1.6 · Spacetime metric (2 hops)",
+    anchor: "GR-1.6",
+    dot: String.raw`digraph {
+  "GR-1.6" [label="GR-1.6\nSpacetime metric"];
+  "GR-1.2" [label="GR-1.2\nLocal inertial frame"];
+  "MATHS-2.3" [label="MATHS-2.3\nTensor transformation law"];
+  "GR-1.1" [label="GR-1.1\nEquivalence principle"];
+  "MATHS-1.5" [label="MATHS-1.5\nTangent space"];
+  "SR-1.1" [label="SR-1.1\nInertial frames"];
+  "MATHS-1.3" [label="MATHS-1.3\nCoordinate transformation"];
+  "MATHS-2.1" [label="MATHS-2.1\nTensor field"];
+  "MATHS-2.2" [label="MATHS-2.2\nAbstract and component indices"];
+  "GR-1.6" -> "GR-1.2";
+  "GR-1.6" -> "MATHS-2.3";
+  "GR-1.2" -> "GR-1.1";
+  "GR-1.2" -> "MATHS-1.5";
+  "GR-1.2" -> "SR-1.1";
+  "MATHS-2.3" -> "MATHS-1.3";
+  "MATHS-2.3" -> "MATHS-2.1";
+  "MATHS-2.3" -> "MATHS-2.2";
+}`
+  },
+  {
+    mixed: true,
+    title: "Mixed · GR-1.6 Spacetime metric",
+    anchor: "GR-1.6",
+    dot: String.raw`digraph {
+  "GR-1.1" [label="GR-1.1\nEquivalence principle"];
+  "GR-1.2" [label="GR-1.2\nLocal inertial frame"];
+  "GR-1.6" [label="GR-1.6\nSpacetime metric"];
+  "MATHS-1" [label="MATHS-1\nManifolds and Coordinates", module="194.25 413.56 34.97"];
+  "MATHS-2" [label="MATHS-2\nTensor Calculus", module="152.40 259.29 27.43"];
+  "SR-1" [label="SR-1\nSpacetime and Lorentz Symmetry", module="333.98 359.20 60.12"];
+  "GR-1.2" -> "GR-1.1";
+  "GR-1.6" -> "GR-1.2";
+  "GR-1.2" -> "MATHS-1";
+  "GR-1.2" -> "SR-1";
+  "GR-1.6" -> "MATHS-2";
+  "MATHS-2" -> "MATHS-1";
+}`,
+    positions: {
+      "GR-1.1": {x: -122.04, y: 330.48},
+      "GR-1.2": {x: -69.93, y: 251.91},
+      "GR-1.6": {x: 0.00, y: 0.00},
+      "MATHS-1": {x: -54.81, y: 885.87},
+      "MATHS-2": {x: 377.73, y: 575.64},
+      "SR-1": {x: -766.80, y: 772.47}
+    }
+  },
+  {
+    mixed: true,
+    title: "Mixed · SR-3.6 Mass-energy equivalence",
+    anchor: "SR-3.6",
+    dot: String.raw`digraph {
+  "SR-3.1" [label="SR-3.1\nProper time"];
+  "SR-3.3" [label="SR-3.3\nPosition four-vector"];
+  "SR-3.4" [label="SR-3.4\nVelocity four-vector"];
+  "SR-3.5" [label="SR-3.5\nMomentum four-vector"];
+  "SR-3.6" [label="SR-3.6\nMass-energy equivalence"];
+  "MATHS-1" [label="MATHS-1\nManifolds and Coordinates", module="194.25 413.56 34.97"];
+  "SR-1" [label="SR-1\nSpacetime and Lorentz Symmetry", module="333.98 359.20 60.12"];
+  "SR-3.4" -> "SR-3.1";
+  "SR-3.4" -> "SR-3.3";
+  "SR-3.5" -> "SR-3.4";
+  "SR-3.6" -> "SR-3.5";
+  "SR-3.5" -> "SR-1";
+  "SR-3.4" -> "MATHS-1";
+}`,
+    positions: {
+      "SR-3.1": {x: -96.39, y: 157.41},
+      "SR-3.3": {x: -6.21, y: 231.39},
+      "SR-3.4": {x: -5.94, y: 103.68},
+      "SR-3.5": {x: -96.39, y: 0.81},
+      "SR-3.6": {x: 0.00, y: 0.00},
+      "MATHS-1": {x: 424.71, y: 966.33},
+      "SR-1": {x: -287.28, y: 852.93}
+    }
+  },
+  {
+    mixed: true,
+    title: "Mixed · GR-5.6 Einstein field equations",
+    anchor: "GR-5.6",
+    dot: String.raw`digraph {
+  "GR-4.1" [label="GR-4.1\nRiemann curvature tensor"];
+  "GR-4.2" [label="GR-4.2\nRicci tensor"];
+  "GR-4.3" [label="GR-4.3\nRicci scalar"];
+  "GR-4.4" [label="GR-4.4\nEinstein tensor"];
+  "GR-5.1" [label="GR-5.1\nStress-energy tensor in GR"];
+  "GR-5.2" [label="GR-5.2\nPerfect fluid"];
+  "GR-5.4" [label="GR-5.4\nCovariant conservation"];
+  "GR-5.6" [label="GR-5.6\nEinstein field equations"];
+  "GR-4.7" [label="GR-4.7\nEinstein-Hilbert action"];
+  "GR-1" [label="GR-1\nFoundations of Curved Spacetime", module="370.17 474.40 66.63"];
+  "GR-3" [label="GR-3\nConnections and Geodesics", module="312.84 468.74 56.31"];
+  "MATHS-1" [label="MATHS-1\nManifolds and Coordinates", module="194.25 413.56 34.97"];
+  "MATHS-2" [label="MATHS-2\nTensor Calculus", module="152.40 259.29 27.43"];
+  "GR-4.2" -> "GR-4.1";
+  "GR-4.3" -> "GR-4.2";
+  "GR-4.4" -> "GR-4.2";
+  "GR-4.4" -> "GR-4.3";
+  "GR-5.4" -> "GR-5.1";
+  "GR-5.6" -> "GR-4.4";
+  "GR-5.6" -> "GR-5.1";
+  "GR-5.6" -> "GR-5.4";
+  "GR-5.6" -> "GR-4.7";
+  "GR-4.7" -> "GR-4.3";
+  "GR-5.2" -> "GR-5.1";
+  "GR-5.4" -> "GR-5.2";
+  "GR-5.4" -> "GR-3";
+  "GR-4.7" -> "GR-1";
+  "GR-4.4" -> "GR-1";
+  "GR-5.2" -> "GR-3";
+  "GR-4.3" -> "GR-1";
+  "GR-3" -> "MATHS-2";
+  "GR-1" -> "MATHS-1";
+  "GR-1" -> "MATHS-2";
+}`,
+    positions: {
+      "GR-4.1": {x: -922.59, y: 605.34},
+      "GR-4.2": {x: -998.19, y: 492.21},
+      "GR-4.3": {x: -931.23, y: 391.23},
+      "GR-4.4": {x: -975.24, y: 285.66},
+      "GR-5.1": {x: 2.70, y: 306.45},
+      "GR-5.2": {x: -71.55, y: 229.23},
+      "GR-5.4": {x: -102.06, y: 100.17},
+      "GR-5.6": {x: 0.00, y: 0.00},
+      "GR-4.7": {x: -880.74, y: 285.66},
+      "GR-1": {x: -839.16, y: 1198.80},
+      "GR-3": {x: -20.25, y: 794.07},
+      "MATHS-1": {x: -834.57, y: 1875.15},
+      "MATHS-2": {x: -402.03, y: 1564.92}
+    }
+  },
+  {
+    mixed: true,
+    title: "Mixed · SR-6.12 Radiation reaction",
+    anchor: "SR-6.12",
+    dot: String.raw`digraph {
+  "SR-6.6" [label="SR-6.6\nNoether's theorem"];
+  "SR-5.1" [label="SR-5.1\nVector potential \(A_\mu\)"];
+  "SR-5.2" [label="SR-5.2\nField tensor \(F_{\mu\nu}\)"];
+  "SR-5.7" [label="SR-5.7\nMaxwell's equations"];
+  "SR-6.1" [label="SR-6.1\nGauge invariance"];
+  "SR-6.4" [label="SR-6.4\nMinimal coupling"];
+  "SR-6.5" [label="SR-6.5\nLorentz force law"];
+  "SR-6.7" [label="SR-6.7\nEnergy--momentum tensor"];
+  "SR-5.9" [label="SR-5.9\nElectromagnetic waves"];
+  "SR-5.8" [label="SR-5.8\nWave equation"];
+  "SR-6.12" [label="SR-6.12\nRadiation reaction"];
+  "MATHS-1" [label="MATHS-1\nManifolds and Coordinates", module="194.25 413.56 34.97"];
+  "SR-1" [label="SR-1\nSpacetime and Lorentz Symmetry", module="333.98 359.20 60.12"];
+  "SR-3" [label="SR-3\nRelativistic Particle Mechanics", module="164.48 417.30 29.61"];
+  "SR-4" [label="SR-4\nAction and Field Theory", module="300.05 432.49 54.01"];
+  "SR-6.7" -> "SR-6.6";
+  "SR-5.2" -> "SR-5.1";
+  "SR-6.4" -> "SR-5.1";
+  "SR-6.4" -> "SR-6.1";
+  "SR-6.5" -> "SR-5.2";
+  "SR-6.5" -> "SR-6.4";
+  "SR-5.9" -> "SR-5.8";
+  "SR-6.12" -> "SR-6.5";
+  "SR-6.12" -> "SR-6.7";
+  "SR-6.12" -> "SR-5.9";
+  "SR-5.8" -> "SR-5.7";
+  "SR-3" -> "MATHS-1";
+  "SR-3" -> "SR-1";
+  "SR-5.2" -> "SR-1";
+  "SR-6.5" -> "SR-3";
+  "SR-6.5" -> "SR-4";
+  "SR-6.6" -> "SR-4";
+}`,
+    positions: {
+      "SR-6.6": {x: 113.40, y: 302.94},
+      "SR-5.1": {x: 514.35, y: 677.70},
+      "SR-5.2": {x: 514.35, y: 577.80},
+      "SR-5.7": {x: 432.27, y: 281.61},
+      "SR-6.1": {x: -58.59, y: 303.21},
+      "SR-6.4": {x: -1.62, y: 203.85},
+      "SR-6.5": {x: -1.62, y: 101.25},
+      "SR-6.7": {x: 113.94, y: 202.23},
+      "SR-5.9": {x: 611.01, y: 285.93},
+      "SR-5.8": {x: 516.51, y: 283.23},
+      "SR-6.12": {x: 0.00, y: 0.00},
+      "MATHS-1": {x: 1124.82, y: 2056.86},
+      "SR-1": {x: 412.83, y: 1943.46},
+      "SR-3": {x: 652.05, y: 1273.59},
+      "SR-4": {x: 7.02, y: 996.84}
+    }
   }
 ];
 

@@ -1,6 +1,6 @@
 "use strict";
 
-// PhysicsKG contraction limits, shared by original Fit++ and A4.
+// Original PhysicsKG contraction limits.
 const contraction = {
   maxPushes: 24,          // Bound escape attempts when boxes overlap at the start.
   exitPadding: 0.5,       // Graph units beyond a blocking box on each push.
@@ -8,18 +8,10 @@ const contraction = {
   stopFraction: 0.0001    // Stop this fraction of the ray short of a collision.
 };
 
-// A4 samples each clear interval on a ray, including narrow gaps.
-const raySampling = {
-  endInset: 0.01,        // Stay just inside the free interval, in graph units.
-  spacing: 20,           // Target maximum distance between samples.
-  minSteps: 2,           // Include at least one interior point.
-  maxSteps: 128          // Limit work on very long rays.
-};
-
 const rayEpsilon = 1e-6; // Treat negligible ray lengths or components as zero.
 
 // PhysicsKG v5.4.0 placement using the workbench's visible collision boxes.
-function fitPlusPlus({graph, positions, anchor, bounds}, choosePosition) {
+function fitPlusPlus({graph, positions, anchor, bounds}) {
   const neighbours = new Map(graph.nodes.map(({id}) => [id, new Set()]));
   for (const {from, to} of graph.edges) {
     neighbours.get(from).add(to);
@@ -52,9 +44,7 @@ function fitPlusPlus({graph, positions, anchor, bounds}, choosePosition) {
     for (const {id, target} of layer) {
       const size = bounds[id];
       const obstacles = placed.map(other => obstacleBounds(size, other));
-      const point = choosePosition
-        ? choosePosition(id, target, obstacles, result, contract, scanRay)
-        : contract(positions[id], target, obstacles);
+      const point = contract(positions[id], target, obstacles);
       result[id] = point;
       placed.push({point, size});
       visited.add(id);
@@ -89,35 +79,6 @@ function fitPlusPlus({graph, positions, anchor, bounds}, choosePosition) {
       if (entry > exit) return null;
     }
     return {entry, exit};
-  }
-
-  // Walk the gaps in the union of the blocked intervals. Sample both ends
-  // and the interior so even a gap narrower than the sample spacing is tried.
-  function scanRay(start, end, obstacles, visit) {
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const length = Math.hypot(dx, dy);
-    if (!length) return;
-    const blocked = obstacles.map(box => blockedInterval(start, end, box))
-      .filter(Boolean).sort((a, b) => a.entry - b.entry);
-    let cursor = 0;
-    function sample(until) {
-      if (until <= cursor) return;
-      const inset = Math.min(raySampling.endInset / length, (until - cursor) / 3);
-      const first = cursor === 0 ? 0 : cursor + inset;
-      const last = until - inset;
-      const desired = Math.ceil((last - first) * length / raySampling.spacing);
-      const steps = Math.min(raySampling.maxSteps, Math.max(raySampling.minSteps, desired));
-      for (let i = 0; i <= steps; i++) {
-        const t = first + (last - first) * i / steps;
-        visit({x: start.x + t * dx, y: start.y + t * dy});
-      }
-    }
-    for (const {entry, exit} of blocked) {
-      sample(entry);
-      cursor = Math.max(cursor, exit);
-    }
-    sample(1);
   }
 
   function exitDistance(position, direction, low, high) {

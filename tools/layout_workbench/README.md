@@ -50,9 +50,21 @@ SR-5.1 and SR-5.2 use plain names because the workbench does not render TeX.
 | SR-6.12 | Radiation reaction | 35 | 63 |
 | GR-5.6 | Einstein field equations | 17 | 24 |
 | GR-7.7 | Perihelion precession | 27 | 40 |
+| GR-1.6 | Spacetime metric, two hops | 9 | 8 |
+
+The four **Mixed** examples capture Foundations contexts in the viewer before
+Fit++. GR-1.6 uses two hops with GR-1 open. SR-3.6, GR-5.6 and SR-6.12 use
+three hops with SR-3, GR-5 and GR-4, or SR-6 and SR-5 open respectively.
+All other modules are folded. The DOT attribute `module="width height radius"`
+stores the normal footprint and corner radius. Positions relative to the
+anchor and dimensions use 27 workbench units per 100 viewer units.
+
+The mixed examples are separate from the circle-only benchmark below.
+The fixed-grid algorithms still reserve a single slot for a module. Show
+bounds displays that slot, while overlap counts use the full module size.
 
 **Show bounds** displays the collision rectangles used for the overlap
-count. C5 and C6 use fixed boxes for both Start and Result. Long labels can extend
+count. C5 through C8 use fixed boxes for both Start and Result. Long labels can extend
 outside these boxes. Other algorithms use measured boxes that sit halfway
 between the original circle-and-label bounds
 and the previous Fit++ spacing. Each side and the bottom use 95% of the
@@ -71,21 +83,15 @@ returns a position per node in the same coordinate space.
   until it meets an obstacle. A node inside an obstacle can move outwards.
   The workbench uses its own visible collision boxes and omits viewer zoom,
   folded modules and module footers.
-- **Progressive Fit++ (A4)** uses the same traversal. It searches clear gaps
-  along nine rays, including gaps beyond intervening obstacles. Each placement
-  scores only the candidate and the nodes already placed in the current pass.
-  Three passes use the saved start as the reference for sibling order.
-- **Staggered hierarchy (C2)** is the default. Each node sits one rank below
+- **Staggered hierarchy (C2)**. Each node sits one rank below
   its deepest parent. Cycles are broken in DOT order. Rows start in their
   original horizontal order, with half the usual vertical separation. Nodes
   spread outwards to clear earlier boxes. A single pass then nudges nodes
   away from unrelated edges, trying the shortest moves first. The anchor
   stays fixed. A nudge cannot create a new circle conflict or upward edge.
   The visible boxes and overlap count include permitted shallow overlaps.
-- **Staggered hierarchy with narrow gaps (C3)** also tries centring a node
-  between two obstacles before pushing it past the gap. C3 allows up to 10%
-  box overlap here as well as during nudging. C2 allows it only during nudging.
-- **Staggered hierarchy with shorter edges (C4)** starts with C3 placement.
+- **Staggered hierarchy with shorter edges (C4)** starts with C2 placement,
+  allowing up to 10% overlap when fitting into narrow gaps between obstacles.
   It tries each adjacent pair once, from the top row down and left to right.
   A swap stays only if the total centre-to-centre edge length falls after
   placing all rows again. The usual nudge pass runs once at the end.
@@ -104,11 +110,29 @@ returns a position per node in the same coordinate space.
   either middle node in that slot. Choose the shortest combined edges to
   already placed parents, keeping the normal split on ties. The next row
   uses the chosen occupancy. Swapping and nudging then run as in C5.
+- **Flexible grid hierarchy (C7)**. Starting
+  from C6 including its nudges, try each non-anchor node in numeric order.
+  Compare swaps with all other movable nodes and vacant grid positions
+  across the current width and up to two rows below the graph. Accept
+  the largest reduction in incident edge length that keeps edges pointing
+  down and respects the existing collision tolerance. Stop after a pass
+  without improvement or eight passes, then nudge again. Width and
+  crossings are measured separately and can increase.
+- **Flexible grid with horizontal edges (C8)**.
+  C7 moves and swaps may now place connected nodes beside one another,
+  including on the anchor row. Each horizontal edge must join immediate
+  neighbours. A move cannot insert another node between them. There is no
+  limit on the number of consecutive horizontal edges.
+- **Size-aware grid (C9)** is the experimental default. Concept-only graphs
+  follow C8 exactly. Mixed graphs start in C6 row order with C2 spacing.
+  Moves and swaps reserve each module’s full rectangle. Only concept pairs
+  can share padding. If shortening edges and nudging leave a module blocking
+  an edge, the remaining passes favour fewer obstructions before length and
+  extend the search by one module footprint. The eight-pass limit still applies.
 
-## Why C6 is the preferred candidate
+## Benchmark contexts
 
-At `bd909df`, we compared all seven algorithms on each example's reachable
-graph using these anchors in workbench order:
+[Open the archived C8 comparison](benchmark/c8-comparison/comparison.html). The accompanying CSVs and raw timings cover the seven algorithms tested before adding C9.
 
 | Example | Anchors |
 | --- | --- |
@@ -118,17 +142,12 @@ graph using these anchors in workbench order:
 | Radiation reaction | SR-6.12, SR-5.7, SR-6.5 |
 | Einstein field equations | GR-5.6, GR-4.4, GR-5.4 |
 | GR-7.7 | GR-7.7, GR-3.9, GR-4.7 |
+| Spacetime metric | GR-1.6, GR-1.2, MATHS-2.3 |
 
-Across 18 contexts (351 edge instances), C6 kept every edge downward
-or level and was the only algorithm to reproduce all 18 layouts when
-the starting coordinates were reflected horizontally about the anchor.
-Compared with C5, circle hits fell from 28 to 14 and crossings from 214
-to 196. Mean edge length fell from 192 to 182 units, weighting each
-context equally.
-
-The trade-off is visible at SR-6.12. Crossings rose from 87 to 96 while
-circle hits fell from 20 to 8. The labels for SR-5.9 and SR-6.7 slightly
-overlap there. We accepted that crowding to retain the compact grid.
+Across 21 contexts (365 edge instances), C8 produced 114 crossings, 10 circle
+hits and 54 blocked edges. C7 produced 133, 13 and 57 respectively. Both
+kept every edge downward or level and reproduced all layouts when reflected.
+C8 had two visible node overlaps and C7 had none.
 
 ## Regenerating the interactive comparison
 
@@ -138,8 +157,8 @@ Run from the repository root with the project's Playwright Chromium environment:
 conda run --no-capture-output -n sr-kg python tools/layout_workbench/benchmark/run.py
 ```
 
-Allow several minutes, particularly for A4 on SR-6.12. The command opens
-the local workbench in headless Chromium, measures every registered algorithm
+The command opens the local workbench in headless Chromium, measures
+every registered algorithm
 on the anchors above and checks the generated offline report. Open the printed
 file URL to compare layouts and explore individual measurements.
 
@@ -162,17 +181,12 @@ the page. Distances are in graph units unless specified.
 - [layout.js](layout.js) defines label and padding geometry and C2–C4 spacing.
 - [grid_layout.js](../../srkg/viewer_assets/grid_layout.js) supplies the shared
   circle geometry, grid placement and nudging code for the workbench and viewer.
-  C5 and C6 use `grid` and `gridBox`. Each box dimension must be larger than one
+  C5 through C8 use `grid` and `gridBox`. Each box dimension must be larger than one
   grid step and smaller than two. Both share the nudging settings in `layers`.
   Its 10% overlap limit applies to
   the smaller box dimension on either axis. The default target clearance is
   the circle radius plus 6 units. Axis moves are capped at twice that distance.
-  `progressive` controls A4 passes, turns, angle threshold and scoring. Larger
-  weights discourage a feature more strongly. Larger length, span or turn
-  units reduce their corresponding cost.
-- [fit_plus_plus.js](fit_plus_plus.js) defines `contraction` for both Fit++
-  variants and `raySampling` for A4. The latter controls how closely each
-  gap is sampled and bounds the work for very long rays.
+- [fit_plus_plus.js](fit_plus_plus.js) defines the original Fit++ contraction limits.
 
 ## Reading the measurements
 

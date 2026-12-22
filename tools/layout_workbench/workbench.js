@@ -2,7 +2,7 @@
 
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, rectangle, edgeSegment, measure, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack, reachableGraph
+  algorithms, rectangle, visibleSegment, measure, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack, reachableGraph
 } = workbench;
 const byId = id => document.getElementById(id);
 const svg = byId("graph");
@@ -49,8 +49,9 @@ function collisionBounds() {
 function showGraph() {
   const positions = visiblePositions();
   const boxes = collisionBounds();
+  const shapes = new Map(graph.nodes.map(n => [n.id, n.roundedBox]));
   const lines = graph.edges.flatMap(({from, to}) => {
-    const segment = edgeSegment(positions[from], positions[to]);
+    const segment = visibleSegment(positions[from], positions[to], shapes.get(from), shapes.get(to));
     if (!segment) return [];
     const [a, b] = segment;
     return [svgElement("line", {
@@ -58,7 +59,7 @@ function showGraph() {
     })];
   });
   byId("edges").replaceChildren(...lines);
-  const items = graph.nodes.map(({id, lines}) => {
+  const items = graph.nodes.map(({id, lines, roundedBox: box, fontSize}) => {
     const {x, y} = positions[id];
     const group = svgElement("g", {
       "data-node": id,
@@ -71,10 +72,18 @@ function showGraph() {
         x: -left, y: -top, width: left + right, height: top + bottom
       }));
     }
-    const circle = svgElement("circle", {r: nodeRadius});
-    group.append(circle);
+    group.append(box ? svgElement("rect", {
+      class: "module", x: -box.halfWidth, y: -box.halfHeight,
+      width: 2 * box.halfWidth, height: 2 * box.halfHeight, rx: box.radius
+    }) : svgElement("circle", {r: nodeRadius}));
     lines.forEach((line, index) => {
-      const text = svgElement("text", {y: nodeRadius + labelOffset + index * labelLineHeight});
+      const y = box ? (index - (lines.length - 1) / 2) * fontSize * 1.25
+        : nodeRadius + labelOffset + index * labelLineHeight;
+      const text = svgElement("text", {y});
+      if (box) {
+        text.style.fontSize = fontSize + "px";
+        text.setAttribute("dominant-baseline", "central");
+      }
       text.textContent = line;
       group.append(text);
     });
@@ -91,15 +100,19 @@ const measurements = [
   ["Node and label overlaps", "overlaps"],
   ["Upward edges", "upward"],
   ["Edge crossings", "crossings"],
-  ["Edge hits on circles", "circleHits"],
+  ["Edge hits on node shapes", "circleHits"],
   ["Edge hits on nodes or labels", "edgeThroughNode"],
   ["Layout width × height", "size", data => `${Math.round(data.width)} × ${Math.round(data.height)}`]
 ];
 
 function showMeasurements() {
   const boxes = collisionBounds();
-  const before = measure(graph, draft.positions, boxes);
-  const after = result && measure(graph, result, boxes, start.positions);
+  // A fixed grid slot can be much smaller than the module it represents.
+  // Count overlaps using the full module even for the fixed-grid baselines.
+  const footprints = Object.fromEntries(graph.nodes.map(({id, roundedBox}) =>
+    [id, roundedBox ? bounds[id] : boxes[id]]));
+  const before = measure(graph, draft.positions, footprints);
+  const after = result && measure(graph, result, footprints, start.positions);
   const rows = measurements.map(([label, key, format = String]) => {
     const row = document.createElement("tr");
     const cell = document.createElement("th");
@@ -174,6 +187,24 @@ function load(dot, data = {}) {
   const nextGraph = data.graph ?? parseDot(dot);
   const textWidth = text => context.measureText(text).width;
   const nextBounds = Object.fromEntries(nextGraph.nodes.map(node => {
+    if (node.roundedBox) {
+      const {halfWidth: w, halfHeight: h} = node.roundedBox;
+      node.lines = [];
+      for (const line of node.label.split("\n")) {
+        let current = "";
+        for (const word of line.split(/\s+/)) {
+          const next = current ? current + " " + word : word;
+          if (current && textWidth(next) > w * 1.2) {
+            node.lines.push(current);
+            current = word;
+          } else current = next;
+        }
+        node.lines.push(current);
+      }
+      const widest = Math.max(1, ...node.lines.map(textWidth));
+      node.fontSize = Math.min(22, 13 * 1.7 * w / widest, 1.3 * h / node.lines.length);
+      return [node.id, {left: w, right: w, top: h, bottom: h}];
+    }
     node.lines = labelLines(node.label, textWidth);
     const width = Math.max(...node.lines.map(textWidth));
     return [node.id, nodeBounds(width + labelWidthSlack, nodeRadius, node.lines.length)];
@@ -303,7 +334,7 @@ svg.addEventListener("lostpointercapture", endDrag);
 
 byId("example").replaceChildren(...layoutExamples.map(({title}, i) => new Option(title, i)));
 byId("algorithm").replaceChildren(...algorithms.map(({label, id}) => new Option(label, id)));
-byId("algorithm").value = "nudged";
+byId("algorithm").value = "grid-sized";
 byId("algorithm").addEventListener("change", () => {
   if (!result) refresh();
 });

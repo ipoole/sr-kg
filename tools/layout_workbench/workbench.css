@@ -73,6 +73,7 @@ textarea {
 .graph-toolbar, .run-bar { padding: .65rem .8rem; }
 .graph-toolbar { justify-content: space-between; gap: .65rem; }
 #anchor { max-width: min(17rem, 72vw); }
+#example { width: 100%; min-width: 0; }
 .bounds-toggle { display: flex; align-items: center; gap: .2rem; cursor: pointer; }
 .tabs { display: flex; }
 .tabs button:first-child { border-radius: .4rem 0 0 .4rem; }
@@ -92,7 +93,7 @@ textarea {
 #arrow path { fill: var(--graph-edge); }
 #edges line { stroke: var(--graph-edge); stroke-width: 1.7; }
 #nodes g { cursor: grab; }
-#nodes rect {
+#nodes rect:not(.module) {
   fill: none;
   stroke: #c4c8cd;
   stroke-opacity: .45;
@@ -101,7 +102,8 @@ textarea {
 }
 #graph.dragging, #graph.dragging #nodes g { cursor: grabbing; }
 #nodes circle { fill: #203650; stroke: #9dbbd4; stroke-width: 2; }
-#nodes .anchor circle { fill: #4b3e31; stroke: #f1c77d; stroke-width: 3; }
+#nodes rect.module { fill: #204644; fill-opacity: .85; stroke: #73c2b1; stroke-width: 2; }
+#nodes .anchor circle, #nodes .anchor rect.module { fill: #4b3e31; stroke: #f1c77d; stroke-width: 3; }
 #nodes text {
   font: 600 13px system-ui, sans-serif;
   text-rendering: geometricPrecision;

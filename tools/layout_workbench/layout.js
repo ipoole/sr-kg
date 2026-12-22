@@ -1,7 +1,7 @@
 "use strict";
 
 const workbench = (() => {
-  const {nodeRadius, distanceEpsilon, gridBounds, directedRows, edgeConflicts, excessiveOverlap,
+  const {nodeNumberOrder, nodeRadius, distanceEpsilon, gridBounds, directedRows, edgeConflicts, excessiveOverlap,
     nudge, gridHierarchy, numberedGrid, rectangle, edgeSegment} =
     typeof module === "undefined" ? kgGridLayout : require("../../srkg/viewer_assets/grid_layout.js");
 
@@ -21,29 +21,6 @@ const workbench = (() => {
     verticalGap: 32,        // Space between full rows before compression.
     heightFraction: 0.5     // Fraction of the original row spacing to retain.
   };
-
-  // A4 tries turns in this order, retaining the first candidate on a tie.
-  const progressive = {
-    passes: 3,              // Revisit placements after neighbours have moved.
-    turns: [0, -15, 15, -30, 30, -45, 45, -60, 60], // Degrees from the parent ray.
-    minimumRadius: 1,       // Give coincident starting points a direction.
-    crowdedAngle: 15,       // Smaller angles in degrees count as crowded.
-    degreesPerPoint: 20,    // Turn needed for one penalty point.
-    lengthUnit: 110,        // Graph units per unit of total edge length.
-    spanUnit: 80,           // Graph units per unit of width plus height.
-    // Added cost per event or normalised unit. Lower total cost wins.
-    weights: {
-      overlap: 1000,       // Intersecting collision boxes.
-      edgeHit: 10,         // Edge through an unrelated node or label box.
-      crossing: 5,         // Crossing between edges without a shared endpoint.
-      crowdedPair: 6,      // Incident edges closer than crowdedAngle.
-      upwardEdge: 6,       // Edge pointing back up the drawing.
-      reorderedParent: 40, // Parent whose children changed angular order.
-      edgeLength: 3,       // Per lengthUnit of combined edge length.
-      span: 9              // Per spanUnit of layout width plus height.
-    }
-  };
-  const crowdedCosine = Math.cos(progressive.crowdedAngle * Math.PI / 180);
 
   // Numerical tolerances for coincident points, rays and nearly tied turns.
   const angleEpsilon = 1e-8;
@@ -122,6 +99,15 @@ const workbench = (() => {
           expect("=");
           const value = readId(key === "label");
           if (!isEdge && key === "label") nodes.get(first).label = value;
+          if (!isEdge && key === "module") {
+            const dims = value.trim().split(/\s+/).map(Number);
+            const [width, height, radius] = dims;
+            if (dims.length !== 3 || !dims.every(n => n > 0 && n <= 1e6) ||
+                radius > Math.min(width, height) / 2) {
+              throw new Error("Expected module width, height and corner radius in graph units.");
+            }
+            nodes.get(first).roundedBox = {halfWidth: width / 2, halfHeight: height / 2, radius};
+          }
         }
       }
     }
@@ -340,83 +326,6 @@ const workbench = (() => {
     return points => checks.reduce((sum, changed) => sum + Number(changed(points)), 0);
   }
 
-  function candidateScore(input, points, siblingChanges) {
-    const {graph, positions, bounds} = input;
-    const m = geometry(graph, points, bounds, positions);
-    const rays = new Map(graph.nodes.map(({id}) => [id, []]));
-    let length = 0;
-    let crowded = 0;
-    for (const {from, to} of graph.edges) {
-      const dx = points[to].x - points[from].x;
-      const dy = points[to].y - points[from].y;
-      length += Math.hypot(dx, dy);
-      const angle = Math.atan2(dy, dx);
-      rays.get(from).push(angle);
-      rays.get(to).push(angle + Math.PI);
-    }
-    for (const angles of rays.values()) {
-      angles.forEach((angle, index) => {
-        for (let i = 0; i < index; i++) {
-          if (Math.cos(angle - angles[i]) > crowdedCosine) crowded++;
-        }
-      });
-    }
-    const w = progressive.weights;
-    const span = (m.width + m.height) / progressive.spanUnit;
-    const preference = w.reorderedParent * siblingChanges(points) +
-      w.edgeLength * length / progressive.lengthUnit + w.span * span;
-    return w.overlap * m.overlaps + w.edgeHit * m.edgeThroughNode + w.crossing * m.crossings +
-      w.crowdedPair * crowded + w.upwardEdge * m.upward + preference;
-  }
-
-  function progressivePass(input, originalPositions) {
-    const {positions} = input;
-    const placed = new Set([input.anchor]);
-    return fitBaseline(input, (id, target, obstacles, points, contract, scanRay) => {
-      // Only the candidate and already placed nodes contribute to the score.
-      placed.add(id);
-      const nodes = input.graph.nodes.filter(node => placed.has(node.id));
-      const edges = input.graph.edges.filter(({from, to}) => placed.has(from) && placed.has(to));
-      const scoring = {...input, graph: {nodes, edges}};
-      const orderPenalty = siblingOrder(scoring.graph, originalPositions);
-      const start = positions[id];
-      const dx = start.x - target.x;
-      const dy = start.y - target.y;
-      const direction = Math.atan2(dy, dx);
-      const radius = Math.max(progressive.minimumRadius, Math.hypot(dx, dy));
-      let best = start;
-      let bestScore = Infinity;
-      function consider(point, turn) {
-        if (obstacles.some(box => point.x > box.left && point.x < box.right &&
-            point.y > box.top && point.y < box.bottom)) return;
-        points[id] = point;
-        const score = candidateScore(scoring, points, orderPenalty) + Math.abs(turn) / progressive.degreesPerPoint;
-        if (score < bestScore) {
-          bestScore = score;
-          best = point;
-        }
-      }
-      consider(start, 0);
-      for (const turn of progressive.turns) {
-        const angle = direction + turn * Math.PI / 180;
-        const ray = {x: target.x + radius * Math.cos(angle), y: target.y + radius * Math.sin(angle)};
-        const end = contract(ray, target, obstacles);
-        consider(end, turn);
-        consider({x: (end.x + ray.x) / 2, y: (end.y + ray.y) / 2}, turn);
-        scanRay(ray, target, obstacles, point => consider(point, turn));
-      }
-      return best;
-    });
-  }
-
-  function progressiveFit(input) {
-    let positions = input.positions;
-    for (let pass = 0; pass < progressive.passes; pass++) {
-      positions = progressivePass({...input, positions}, input.positions);
-    }
-    return positions;
-  }
-
   function totalEdgeLength(graph, points) {
     let length = 0;
     for (const {from, to} of graph.edges) {
@@ -449,15 +358,157 @@ const workbench = (() => {
     return nudge(input, best);
   }
 
+  function sizedBounds(graph) {
+    const boxes = gridBounds(graph);
+    for (const {id, roundedBox} of graph.nodes) {
+      if (!roundedBox) continue;
+      const {halfWidth: w, halfHeight: h} = roundedBox;
+      boxes[id] = {left: w, right: w, top: h, bottom: h};
+    }
+    return boxes;
+  }
+
+  // C7 starts with C6. Keep its small edge-clearance adjustments until a
+  // node moves. All vacant destinations are on the anchor-relative grid.
+  function flexibleGrid(input, horizontal = false, sizeAware = false) {
+    const {graph, anchor} = input;
+    const mixed = sizeAware && graph.nodes.some(n => n.roundedBox);
+    const boxes = mixed ? sizedBounds(graph) : gridBounds(graph);
+    const seed = numberedGrid(input);
+    // Preserve C6's row order, but unpack the boxes using C2's clearance
+    // rules before optimisation. Uniform cases take the exact C8 path.
+    const points = mixed ? staggered({graph, anchor, positions: seed, bounds: boxes}) : seed;
+    const origin = points[anchor];
+    const ids = graph.nodes.map(n => n.id).sort(nodeNumberOrder);
+    const incident = new Map(ids.map(id => [id, []]));
+    for (const edge of graph.edges) {
+      incident.get(edge.from).push(edge);
+      incident.get(edge.to).push(edge);
+    }
+    // Use C6 pitches. Coarsen only for unusually large imported modules
+    // so one box cannot add thousands of candidate rows or columns.
+    const width = Math.max(...ids.map(i => boxes[i].left + boxes[i].right));
+    const height = Math.max(...ids.map(i => boxes[i].top + boxes[i].bottom));
+    const dx = Math.max(60, width / 10), dy = Math.max(75, height / 10);
+    const maxPasses = 8; // Bound interactive work on dense graphs.
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const obstacles = {nodes: graph.nodes.filter(n => n.roundedBox), edges: graph.edges};
+    const modules = new Set(obstacles.nodes.map(n => n.id));
+    function moduleHits(layout) {
+      return edgeConflicts(obstacles, layout, 0).length;
+    }
+    function clashes(id, target, layout) {
+      const box = rectangle(target, boxes[id]);
+      return ids.some(i => {
+        if (i === id) return false;
+        // A module has no spare label padding to absorb a shallow overlap.
+        const collision = mixed && (modules.has(id) || modules.has(i)) ? overlaps : excessiveOverlap;
+        return collision(box, rectangle(layout[i], boxes[i]));
+      });
+    }
+
+    // Check all horizontal edges: a move can also insert a third node
+    // between two stationary endpoints. Swaps must use both new positions.
+    function adjacent(layout) {
+      return graph.edges.every(({from, to}) => {
+        const a = layout[from], b = layout[to];
+        if (a.y !== b.y) return true;
+        return !ids.some(id => {
+          const p = layout[id];
+          return p.y === a.y && p.x > Math.min(a.x, b.x) && p.x < Math.max(a.x, b.x);
+        });
+      });
+    }
+
+    // For a swap the shared edge length is constant, but its direction
+    // still matters. A shared horizontal edge can reverse in C8 and C9.
+    function saving(id, target, other) {
+      let gain = 0;
+      for (const {from, to} of incident.get(id)) {
+        const neighbour = from === id ? to : from;
+        if (neighbour === other) {
+          if (horizontal && points[id].y === target.y) continue;
+          return -Infinity;
+        }
+        const p = points[neighbour];
+        const drop = from === id ? p.y - target.y : target.y - p.y;
+        if (drop < 0 || (!horizontal && drop === 0)) return -Infinity;
+        gain += distance(points[id], p) - distance(target, p);
+      }
+      return gain;
+    }
+
+    function nudged() {
+      const result = nudge({graph, anchor, bounds: boxes}, {...points});
+      if (mixed && [...modules].some(id => clashes(id, result[id], result))) return points;
+      return horizontal && !adjacent(result) ? points : result;
+    }
+
+    let clearModules = false;
+    for (let pass = 0; pass < maxPasses; pass++) {
+      let changed = false;
+      for (const id of ids) {
+        if (id === anchor) continue;
+        let best = distanceEpsilon, destination, partner;
+        // A shorter edge hidden behind a module is little use. Prefer
+        // fewer blocked edges first, then the greatest length reduction.
+        let hits = clearModules ? moduleHits(points) : 0;
+        function consider(target, other) {
+          let gain = saving(id, target, other);
+          if (other) gain += saving(other, points[id], id);
+          if (!Number.isFinite(gain) || (!hits && gain <= best)) return;
+          const trial = {...points, [id]: target};
+          if (other) trial[other] = points[id];
+          if ((!other || mixed) && clashes(id, target, trial)) return;
+          if (other && mixed && clashes(other, trial[other], trial)) return;
+          if (horizontal && !adjacent(trial)) return;
+          const blocked = clearModules ? moduleHits(trial) : 0;
+          if (blocked > hits || (blocked === hits && gain <= best)) return;
+          hits = blocked;
+          best = gain;
+          destination = target;
+          partner = other;
+        }
+        for (const other of ids) {
+          if (other !== id && other !== anchor) consider(points[other], other);
+        }
+        // Once shortening stalls, allow room to move past a blocking module.
+        const span = Math.ceil(Math.max(...ids.map(i => Math.abs(points[i].x - origin.x))) / dx)
+          + (clearModules ? Math.ceil(width / dx) : 0);
+        const depth = Math.ceil(Math.max(...ids.map(i => points[i].y - origin.y)) / dy)
+          + (clearModules ? Math.ceil(height / dy) : 2);
+        for (let row = horizontal ? 0 : 1; row <= depth; row++) {
+          for (let column = -span; column <= span; column++) {
+            consider({x: origin.x + column * dx, y: origin.y + row * dy});
+          }
+        }
+        if (destination) {
+          if (partner) points[partner] = points[id];
+          points[id] = destination;
+          changed = true;
+        }
+      }
+      if (!changed) {
+        if (!mixed || clearModules || !moduleHits(points)) break;
+        const trial = nudged();
+        if (!moduleHits(trial)) return trial;
+        clearModules = true;
+      }
+    }
+    return nudged();
+  }
+
   const algorithms = [
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
-    {id: "progressive", label: "Progressive Fit++ (A4)", layout: progressiveFit},
     {id: "nudged", label: "Staggered hierarchy (C2)", layout: input => nudge(input, staggered(input))},
-    {id: "narrow-gaps", label: "Staggered hierarchy with narrow gaps (C3)",
-      layout: input => nudge(input, staggered(input, {tryNarrowGaps: true}))},
     {id: "shorter-edges", label: "Staggered hierarchy with shorter edges (C4)", layout: shortenEdges},
     {id: "grid", label: "Grid hierarchy (C5)", layout: gridHierarchy, bounds: gridBounds},
-    {id: "grid-centre", label: "Grid hierarchy with centre choice (C6)", layout: numberedGrid, bounds: gridBounds}
+    {id: "grid-centre", label: "Grid hierarchy with centre choice (C6)", layout: numberedGrid, bounds: gridBounds},
+    {id: "grid-flexible", label: "Flexible grid hierarchy (C7)", layout: flexibleGrid, bounds: gridBounds},
+    {id: "grid-horizontal", label: "Flexible grid with horizontal edges (C8)",
+      layout: input => flexibleGrid(input, true), bounds: gridBounds},
+    {id: "grid-sized", label: "Size-aware grid (C9)",
+      layout: input => flexibleGrid(input, true, true), bounds: sizedBounds}
   ];
 
   function overlaps(a, b) {
@@ -495,6 +546,29 @@ const workbench = (() => {
       siblingChanges: siblingOrder(graph, startPositions)(positions)};
   }
 
+  // Distance along a unit ray to a rounded rectangle. Only rays that
+  // miss both straight sides need the corner-circle intersection.
+  function boundary(box, ux, uy) {
+    if (!box) return nodeRadius;
+    const {halfWidth: w, halfHeight: h, radius: r} = box;
+    const t = Math.min(w / ux, h / uy);
+    if (ux * t <= w - r || uy * t <= h - r) return t;
+    const along = ux * (w - r) + uy * (h - r);
+    const across = ux * (h - r) - uy * (w - r);
+    return along + Math.sqrt(Math.max(0, r * r - across * across));
+  }
+
+  function visibleSegment(a, b, source, target) {
+    if (!source && !target) return edgeSegment(a, b);
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (!length) return null;
+    const x = (b.x - a.x) / length, y = (b.y - a.y) / length;
+    const start = boundary(source, Math.abs(x), Math.abs(y));
+    const end = boundary(target, Math.abs(x), Math.abs(y));
+    if (start + end >= length) return null;
+    return [{x: a.x + start * x, y: a.y + start * y}, {x: b.x - end * x, y: b.y - end * y}];
+  }
+
   function geometry(graph, positions, bounds, startPositions) {
     const boxes = graph.nodes.map(({id}) => [id, rectangle(positions[id], bounds[id])]);
     let overlapCount = 0;
@@ -507,8 +581,9 @@ const workbench = (() => {
         if (Math.abs(before) > distanceEpsilon && Math.abs(after) > distanceEpsilon && before * after < 0) reversals++;
       }
     });
+    const shapes = new Map(graph.nodes.map(n => [n.id, n.roundedBox]));
     const segments = graph.edges.map(edge => ({...edge,
-      segment: edgeSegment(positions[edge.from], positions[edge.to])
+      segment: visibleSegment(positions[edge.from], positions[edge.to], shapes.get(edge.from), shapes.get(edge.to))
     })).filter(edge => edge.segment);
     let edgeThroughNode = 0;
     let crossings = 0;
@@ -532,7 +607,7 @@ const workbench = (() => {
 
   return {parseDot, gridPositions, nodeBounds, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack,
     captureStart, decodeCase, encodeCase,
-    algorithms, rectangle, edgeSegment, measure, reachableGraph, nudge};
+    algorithms, rectangle, edgeSegment, visibleSegment, measure, reachableGraph, nudge};
 })();
 
 if (typeof module !== "undefined") module.exports = workbench;
