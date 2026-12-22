@@ -556,36 +556,37 @@ const workbench = (() => {
     return Math.hypot((a.column - b.column) * grid.columnStep, (a.level - b.level) * grid.rowStep);
   }
 
+  // Grow outwards from a central node or an even split, leaving one
+  // empty column between neighbours. Prefer the right on equal offsets.
+  function rowColumns(size, blocked, centreIndex) {
+    const columns = new Array(size);
+    let left = -1, right = 1;
+    if (centreIndex !== undefined) {
+      let offset = 0;
+      while (blocked.has(offset) && blocked.has(-offset)) offset++;
+      const centre = blocked.has(offset) ? -offset : offset;
+      columns[centreIndex] = centre;
+      left = Math.min(-2, centre - 2);
+      right = Math.max(2, centre + 2);
+    }
+    for (let i = (centreIndex ?? size / 2) - 1; i >= 0; i--) {
+      while (blocked.has(left)) left--;
+      columns[i] = left;
+      left -= 2;
+    }
+    for (let i = centreIndex === undefined ? size / 2 : centreIndex + 1; i < size; i++) {
+      while (blocked.has(right)) right++;
+      columns[i] = right;
+      right += 2;
+    }
+    return columns;
+  }
+
   function assignSlots(rows, incident, tryCentre) {
     const slots = Object.create(null);
     let blocked = new Set();
     for (const [level, row] of rows.entries()) {
-      // Only the preceding row can obstruct this one. Within the row, grow
-      // outwards from the centre, leaving an empty column between neighbours.
       const middle = Math.floor(row.length / 2);
-      function arrange(centreIndex) {
-        const columns = [];
-        let left = -1, right = 1;
-        if (centreIndex !== undefined) {
-          let offset = 0;
-          while (blocked.has(offset) && blocked.has(-offset)) offset++;
-          const centre = blocked.has(offset) ? -offset : offset;
-          columns[centreIndex] = centre;
-          left = Math.min(-2, centre - 2);
-          right = Math.max(2, centre + 2);
-        }
-        for (let i = (centreIndex ?? middle) - 1; i >= 0; i--) {
-          while (blocked.has(left)) left--;
-          columns[i] = left;
-          left -= 2;
-        }
-        for (let i = centreIndex === undefined ? middle : centreIndex + 1; i < row.length; i++) {
-          while (blocked.has(right)) right++;
-          columns[i] = right;
-          right += 2;
-        }
-        return columns;
-      }
       function parentLength(columns) {
         let length = 0;
         for (const [index, id] of row.entries()) {
@@ -595,12 +596,12 @@ const workbench = (() => {
         }
         return length;
       }
-      let columns = arrange(row.length % 2 ? middle : undefined);
+      let columns = rowColumns(row.length, blocked, row.length % 2 ? middle : undefined);
       // C6 also tries either middle node at zero. Prefer C5 on ties.
       if (tryCentre && row.length % 2 === 0 && !blocked.has(0)) {
         let best = parentLength(columns);
         for (const index of [middle, middle - 1]) {
-          const trial = arrange(index);
+          const trial = rowColumns(row.length, blocked, index);
           const length = parentLength(trial);
           if (length < best - distanceEpsilon) {
             columns = trial;
@@ -608,6 +609,7 @@ const workbench = (() => {
           }
         }
       }
+      // Only the preceding row can obstruct the next one.
       blocked = new Set();
       for (const [index, column] of columns.entries()) {
         slots[row[index]] = {column, level};
@@ -617,15 +619,7 @@ const workbench = (() => {
     return slots;
   }
 
-  function gridHierarchy(input, {tryCentre = false, order} = {}) {
-    const {graph, anchor, positions} = input;
-    const rows = directedRows(input, order);
-    const incident = new Map(graph.nodes.map(({id}) => [id, []]));
-    for (const edge of graph.edges) {
-      incident.get(edge.from).push(edge);
-      incident.get(edge.to).push(edge);
-    }
-    const slots = assignSlots(rows, incident, tryCentre);
+  function shortenGridEdges(rows, slots, incident) {
     // Swapping equal boxes never displaces other nodes. Only edges incident
     // to the pair change length, and any shared edge has constant length.
     function length(id) {
@@ -647,22 +641,36 @@ const workbench = (() => {
         }
       }
     }
-    const points = Object.fromEntries(graph.nodes.map(({id}) => [id, {
-      x: positions[anchor].x + (slots[id].column - slots[anchor].column) * grid.columnStep,
-      y: positions[anchor].y + (slots[id].level - slots[anchor].level) * grid.rowStep
-    }]));
-    return nudge({...input, bounds: gridBounds(graph)}, points);
   }
 
-  function numberedGrid({graph, anchor, positions}) {
+  function layoutGrid({graph, anchor}, rows, origin, {tryCentre = false} = {}) {
+    const incident = new Map(graph.nodes.map(({id}) => [id, []]));
+    for (const edge of graph.edges) {
+      incident.get(edge.from).push(edge);
+      incident.get(edge.to).push(edge);
+    }
+    const slots = assignSlots(rows, incident, tryCentre);
+    shortenGridEdges(rows, slots, incident);
+    const points = Object.fromEntries(graph.nodes.map(({id}) => [id, {
+      x: origin.x + (slots[id].column - slots[anchor].column) * grid.columnStep,
+      y: origin.y + (slots[id].level - slots[anchor].level) * grid.rowStep
+    }]));
+    return nudge({graph, anchor, bounds: gridBounds(graph)}, points);
+  }
+
+  function gridHierarchy(input) {
+    return layoutGrid(input, directedRows(input), input.positions[input.anchor]);
+  }
+
+  function numberedGrid(input) {
     // C6 computes everything at the origin, including floating-point nudge
     // comparisons. Only the final translation uses the starting layout.
-    const origin = {[anchor]: {x: 0, y: 0}};
-    const points = gridHierarchy({graph, anchor, positions: origin},
-      {tryCentre: true, order: nodeNumberOrder});
+    const rows = directedRows(input, nodeNumberOrder);
+    const points = layoutGrid(input, rows, {x: 0, y: 0}, {tryCentre: true});
+    const anchor = input.positions[input.anchor];
     for (const point of Object.values(points)) {
-      point.x += positions[anchor].x;
-      point.y += positions[anchor].y;
+      point.x += anchor.x;
+      point.y += anchor.y;
     }
     return points;
   }
