@@ -17,6 +17,7 @@ let bounds;
 let start;
 let draft;
 let result;
+let resultBounds;
 let dirty = false;
 let view = "start";
 let camera;
@@ -39,8 +40,15 @@ function visiblePositions() {
   return view === "result" ? result : draft.positions;
 }
 
+function collisionBounds() {
+  if (result) return resultBounds;
+  const selected = algorithms.find(item => item.id === byId("algorithm").value);
+  return selected.bounds ? selected.bounds(graph) : bounds;
+}
+
 function showGraph() {
   const positions = visiblePositions();
+  const boxes = collisionBounds();
   const lines = graph.edges.flatMap(({from, to}) => {
     const segment = edgeSegment(positions[from], positions[to]);
     if (!segment) return [];
@@ -58,7 +66,7 @@ function showGraph() {
       class: id === draft.anchor ? "anchor" : ""
     });
     if (byId("show-bounds").checked) {
-      const {left, right, top, bottom} = bounds[id];
+      const {left, right, top, bottom} = boxes[id];
       group.append(svgElement("rect", {
         x: -left, y: -top, width: left + right, height: top + bottom
       }));
@@ -89,8 +97,9 @@ const measurements = [
 ];
 
 function showMeasurements() {
-  const before = measure(graph, draft.positions, bounds);
-  const after = result && measure(graph, result, bounds, start.positions);
+  const boxes = collisionBounds();
+  const before = measure(graph, draft.positions, boxes);
+  const after = result && measure(graph, result, boxes, start.positions);
   const rows = measurements.map(([label, key, format = String]) => {
     const row = document.createElement("tr");
     const cell = document.createElement("th");
@@ -123,6 +132,11 @@ function refresh() {
 function fit() {
   const positions = visiblePositions();
   const boxes = graph.nodes.map(({id}) => rectangle(positions[id], bounds[id]));
+  // A fixed grid box can extend beyond a short label or fall inside a long one.
+  const collision = collisionBounds();
+  if (collision !== bounds) {
+    for (const {id} of graph.nodes) boxes.push(rectangle(positions[id], collision[id]));
+  }
   const left = Math.min(...boxes.map(box => box.left));
   const right = Math.max(...boxes.map(box => box.right));
   const top = Math.min(...boxes.map(box => box.top));
@@ -290,6 +304,9 @@ svg.addEventListener("lostpointercapture", endDrag);
 byId("example").replaceChildren(...layoutExamples.map(({title}, i) => new Option(title, i)));
 byId("algorithm").replaceChildren(...algorithms.map(({label, id}) => new Option(label, id)));
 byId("algorithm").value = "nudged";
+byId("algorithm").addEventListener("change", () => {
+  if (!result) refresh();
+});
 byId("example").addEventListener("change", loadExample);
 byId("load-dot").addEventListener("click", () => {
   try {
@@ -338,8 +355,8 @@ byId("reset").addEventListener("click", () => {
 byId("run").addEventListener("click", () => {
   const algorithm = algorithms.find(({id}) => id === byId("algorithm").value);
   const positions = Object.fromEntries(graph.nodes.map(({id}) => [id, {...start.positions[id]}]));
-  const visibleBounds = Object.fromEntries(graph.nodes.map(({id}) => [id, bounds[id]]));
-  result = algorithm.layout({graph, bounds: visibleBounds, positions, anchor: start.anchor});
+  resultBounds = algorithm.bounds ? algorithm.bounds(graph) : bounds;
+  result = algorithm.layout({graph, bounds: resultBounds, positions, anchor: start.anchor});
   view = "result";
   fit();
   refresh();

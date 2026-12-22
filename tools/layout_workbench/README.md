@@ -42,6 +42,7 @@ from the named anchor, merging duplicate endpoint pairs. Labels and IDs
 come from each domain's `data/nodes.csv`, edges from `data/edges.csv` using
 the prerequisite and derivation roles in `data/edges_key.csv`. Coordinates
 from each `layout.json` are relative to the anchor, halved and rounded.
+SR-5.1 and SR-5.2 use plain names because the workbench does not render TeX.
 
 | Anchor | Example | Nodes | Edges |
 | --- | --- | ---: | ---: |
@@ -50,8 +51,10 @@ from each `layout.json` are relative to the anchor, halved and rounded.
 | GR-5.6 | Einstein field equations | 17 | 24 |
 | GR-7.7 | Perihelion precession | 27 | 40 |
 
-**Show bounds** displays the collision rectangles used by Fit++ and the
-overlap count. They sit halfway between the original circle-and-label bounds
+**Show bounds** displays the collision rectangles used for the overlap
+count. C5 uses fixed boxes for both Start and Result. Long labels can extend
+outside these boxes. Other algorithms use measured boxes that sit halfway
+between the original circle-and-label bounds
 and the previous Fit++ spacing. Each side and the bottom use 95% of the
 original extent plus 15 units, with a minimum of the original extent for
 very long labels. The top adds 15 units. Other layouts can leave extra space.
@@ -87,6 +90,13 @@ returns a position per node in the same coordinate space.
   A swap stays only if the total centre-to-centre edge length falls after
   placing all rows again. The usual nudge pass runs once at the end.
   The table shows the final length, including any nudges or manual edits.
+- **Grid hierarchy (C5)** starts with the same directed rows and horizontal
+  order as C4. It places nodes from the centre out on a regular grid with
+  60-unit columns and 75-unit rows. Each occupied slot excludes its eight
+  neighbours. Every box is 110 × 120, so swapping two nodes leaves all slots
+  intact. One sweep tries adjacent swaps within rows, accepting shorter
+  combined incident edges. Finally, the usual nudge pass can move nodes
+  off the grid. The anchor stays fixed.
 
 ## Layout tuning
 
@@ -94,6 +104,8 @@ Edit the commented settings at the tops of the two source files and reload
 the page. Distances are in graph units unless specified.
 
 - [layout.js](layout.js) defines the shared circle, label and padding geometry.
+  C5 uses `grid` and `gridBox`. Each box dimension must be larger than one
+  grid step and smaller than two. C5 shares the nudging settings in `layers`.
   `layers` controls staggered spacing and nudging. Its 10% overlap limit applies to
   the smaller box dimension on either axis. The default target clearance is
   the circle radius plus 6 units. Axis moves are capped at twice that distance.

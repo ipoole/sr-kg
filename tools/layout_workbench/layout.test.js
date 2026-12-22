@@ -104,9 +104,34 @@ test("reference layouts are repeatable and keep the anchor fixed", () => {
   }
 });
 
-test("workbench offers both Fit++ variants and three staggered hierarchies", () => {
+test("workbench offers both Fit++ variants and four hierarchy layouts", () => {
   assert.deepEqual(algorithms.map(({id}) => id),
-    ["fit-plus-plus", "progressive", "nudged", "narrow-gaps", "shorter-edges"]);
+    ["fit-plus-plus", "progressive", "nudged", "narrow-gaps", "shorter-edges", "grid"]);
+});
+
+const grid = algorithms.find(candidate => candidate.id === "grid");
+
+test("C5 excludes adjacent slots and reuses columns two rows later", () => {
+  const graph = parseDot("digraph { A -> B; A -> C; B -> D; C -> D }");
+  const positions = {A: {x: 12, y: 6}, B: {x: -1, y: 0}, C: {x: 1, y: 0}, D: {x: 0, y: 1}};
+  const result = grid.layout({graph, positions, anchor: "A"});
+  assert.deepEqual(result, {
+    A: positions.A, B: {x: -108, y: 81}, C: {x: 132, y: 81}, D: {x: 12, y: 156}
+  });
+  for (const box of Object.values(grid.bounds(graph))) {
+    assert.equal(box.left + box.right, 110);
+    assert.equal(box.top + box.bottom, 120);
+  }
+});
+
+test("C5 swaps adjacent siblings to shorten crossed branches without moving slots", () => {
+  const graph = parseDot("digraph { A -> B -> D; A -> C -> E }");
+  const positions = {A: {x: 0, y: 0}, B: {x: -10, y: 1}, C: {x: 10, y: 1},
+    D: {x: 10, y: 2}, E: {x: -10, y: 2}};
+  const result = grid.layout({graph, positions, anchor: "A"});
+  assert.ok(result.B.x > result.C.x);
+  assert.ok(result.D.x > result.E.x);
+  assert.equal(measure(graph, result, grid.bounds(graph)).crossings, 0);
 });
 
 const staggered = algorithms.find(candidate => candidate.id === "nudged").layout;

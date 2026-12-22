@@ -22,6 +22,15 @@ const workbench = (() => {
     maxMoveFactor: 2        // Maximum axis move in multiples of target clearance.
   };
 
+  // C5 uses integer slots until nudging. A box spans more than one step
+  // but less than two on each axis, so only adjacent slots are excluded.
+  const grid = {columnStep: 60, rowStep: 75};
+  const gridBox = Object.freeze({left: 55, right: 55, top: 35, bottom: 85});
+
+  function gridBounds(graph) {
+    return Object.fromEntries(graph.nodes.map(({id}) => [id, gridBox]));
+  }
+
   // A4 tries turns in this order, retaining the first candidate on a tie.
   const progressive = {
     passes: 3,              // Revisit placements after neighbours have moved.
@@ -541,13 +550,81 @@ const workbench = (() => {
     return nudge(input, best);
   }
 
+  function assignSlots(rows) {
+    const slots = Object.create(null);
+    let blocked = new Set();
+    for (const [level, row] of rows.entries()) {
+      // Only the preceding row can obstruct this one. Within the row, grow
+      // outwards from the centre, leaving an empty column between neighbours.
+      const next = new Set();
+      function place(index, column, direction) {
+        while (blocked.has(column)) column += direction;
+        slots[row[index]] = {column, level};
+        for (let dx = -1; dx <= 1; dx++) next.add(column + dx);
+        return column;
+      }
+      const middle = Math.floor(row.length / 2);
+      let left = -1, right = 1;
+      if (row.length % 2) {
+        let offset = 0;
+        while (blocked.has(offset) && blocked.has(-offset)) offset++;
+        const centre = place(middle, blocked.has(offset) ? -offset : offset, 1);
+        left = Math.min(-2, centre - 2);
+        right = Math.max(2, centre + 2);
+      }
+      for (let i = middle - 1; i >= 0; i--) left = place(i, left, -1) - 2;
+      for (let i = Math.ceil(row.length / 2); i < row.length; i++) right = place(i, right, 1) + 2;
+      blocked = next;
+    }
+    return slots;
+  }
+
+  function gridHierarchy(input) {
+    const {graph, anchor, positions} = input;
+    const rows = directedRows(input);
+    const slots = assignSlots(rows);
+    const incident = new Map(graph.nodes.map(({id}) => [id, []]));
+    for (const edge of graph.edges) {
+      incident.get(edge.from).push(edge);
+      incident.get(edge.to).push(edge);
+    }
+    // Swapping equal boxes never displaces other nodes. Only edges incident
+    // to the pair change length, and any shared edge has constant length.
+    function length(id) {
+      let sum = 0;
+      for (const {from, to} of incident.get(id)) {
+        sum += Math.hypot((slots[from].column - slots[to].column) * grid.columnStep,
+          (slots[from].level - slots[to].level) * grid.rowStep);
+      }
+      return sum;
+    }
+    for (const row of rows) {
+      for (let i = 1; i < row.length; i++) {
+        const a = row[i - 1], b = row[i];
+        const before = length(a) + length(b);
+        [slots[a], slots[b]] = [slots[b], slots[a]];
+        if (length(a) + length(b) < before - distanceEpsilon) {
+          [row[i - 1], row[i]] = [b, a];
+        } else {
+          [slots[a], slots[b]] = [slots[b], slots[a]];
+        }
+      }
+    }
+    const points = Object.fromEntries(graph.nodes.map(({id}) => [id, {
+      x: positions[anchor].x + (slots[id].column - slots[anchor].column) * grid.columnStep,
+      y: positions[anchor].y + (slots[id].level - slots[anchor].level) * grid.rowStep
+    }]));
+    return nudge({...input, bounds: gridBounds(graph)}, points);
+  }
+
   const algorithms = [
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
     {id: "progressive", label: "Progressive Fit++ (A4)", layout: progressiveFit},
     {id: "nudged", label: "Staggered hierarchy (C2)", layout: input => nudge(input, staggered(input))},
     {id: "narrow-gaps", label: "Staggered hierarchy with narrow gaps (C3)",
       layout: input => nudge(input, staggered(input, {tryNarrowGaps: true}))},
-    {id: "shorter-edges", label: "Staggered hierarchy with shorter edges (C4)", layout: shortenEdges}
+    {id: "shorter-edges", label: "Staggered hierarchy with shorter edges (C4)", layout: shortenEdges},
+    {id: "grid", label: "Grid hierarchy (C5)", layout: gridHierarchy, bounds: gridBounds}
   ];
 
   function rectangle(position, bounds) {
