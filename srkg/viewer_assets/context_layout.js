@@ -57,6 +57,7 @@ function kgCreateContextLayout(options) {
   }
 
   var contextFitPrimedKey = null, contextContractionState = null;
+  var expansionFrame = null;
   var viewerSelectionSnapshot = options.graph.viewerSelectionSnapshot;
   var representedNodeIds = options.graph.representedNodeIds;
   var selectionRepresentationNodeIds = options.graph.selectionRepresentationNodeIds;
@@ -72,6 +73,10 @@ function kgCreateContextLayout(options) {
 
   function isActive() { return Boolean(contextContractionState); }
   function setContractionState(next) {
+    if (expansionFrame !== null) {
+      cancelAnimationFrame(expansionFrame);
+      expansionFrame = null;
+    }
     // A checkpoint can change which modules are compact. Rebuild only the
     // affected shapes, leaving the authored module geometry untouched.
     var previous = contextContractionState;
@@ -96,6 +101,7 @@ function kgCreateContextLayout(options) {
       positions:JSON.parse(JSON.stringify(contextContractionState.finalPositions))} : null;
   }
   function placeNode(id, anchorId, offset) {
+    finishExpansion();
     if (!contextContractionState || String(anchorId) !== contextContractionState.anchorId || !canMove(id)) {
       throw new Error('Node placement requires the recorded Fit++ context and anchor.');
     }
@@ -109,6 +115,7 @@ function kgCreateContextLayout(options) {
     updateNodeLabelPositions(); showTemporaryNotice();
   }
   function capture() {
+    finishExpansion();
     return {primedKey: contextFitPrimedKey, contraction: contextContractionState
       ? Object.assign(JSON.parse(JSON.stringify(contextContractionState)), {
           finalPositions: Object.fromEntries(Object.keys(contextContractionState.finalPositions).map(function(id) {
@@ -116,6 +123,7 @@ function kgCreateContextLayout(options) {
           }))}) : null};
   }
   function restoreCheckpoint(checkpoint) {
+    if (!options.contextOnly()) { return; }
     contextFitPrimedKey = checkpoint.primedKey || null;
     setContractionState(checkpoint.contraction ? JSON.parse(JSON.stringify(checkpoint.contraction)) : null);
     if (!contextContractionState) { return; }
@@ -126,6 +134,7 @@ function kgCreateContextLayout(options) {
     showTemporaryNotice();
   }
   function preserveDuringLayoutReload(reload) {
+    finishExpansion();
     var state = contextContractionState;
     var positions = state ? network.getPositions(Object.keys(state.finalPositions)) : null;
     reload();
@@ -159,7 +168,7 @@ function kgCreateContextLayout(options) {
     var hasTarget = selection.type !== "none" && representedNodeIds(
       lastGraphRender ? lastGraphRender.contextNodeIds : []
     ).length > 0;
-    var primed = hasTarget && Boolean(contextFitPrimedKey);
+    var primed = hasTarget && options.contextOnly() && Boolean(contextFitPrimedKey);
     button.disabled = !hasTarget;
     button.textContent = primed ? "Fit++" : "Fit context";
     button.setAttribute("data-fit-action", primed ? "contract" : "fit");
@@ -173,7 +182,9 @@ function kgCreateContextLayout(options) {
       ? "No context is available to fit"
       : primed
         ? "Temporarily compact the context around the selection, then fit it into view. Navigate away to restore the layout."
-        : "Fit the selected context into view. Press again for a temporary compact arrangement.";
+        : options.contextOnly()
+          ? "Fit the selected context into view. Press again for a temporary compact arrangement."
+          : "Fit the selected context into view. Choose Context only to use Fit++.";
     document.getElementById("kg_fit_help").textContent = button.title;
   }
 
@@ -227,6 +238,7 @@ function kgCreateContextLayout(options) {
   }
 
   function contextContractionCandidate() {
+    if (!options.contextOnly()) { return null; }
     var lastGraphRender = options.renderedGraph();
     var selection = viewerSelectionSnapshot();
     if (
@@ -270,10 +282,50 @@ function kgCreateContextLayout(options) {
     };
   }
 
-  function arrangeCurrentContext(candidate) {
+  // Capture the old representatives before unfolding. Newly exposed concepts
+  // start at their module, including a selected concept taking over as anchor.
+  function captureExpansion() {
+    if (!isActive()) { return null; }
+    var positions = {};
+    options.renderedGraph().contextNodeIds.forEach(function(id) {
+      var representative = representedNodeIds([id])[0];
+      if (canMove(representative)) {
+        positions[id] = positions[representative] = graphPositionForNode(representative);
+      }
+    });
+    return positions;
+  }
+
+  function finishExpansion() {
+    if (expansionFrame === null) { return; }
+    cancelAnimationFrame(expansionFrame);
+    expansionFrame = null;
+    Object.entries(contextContractionState.finalPositions).forEach(function(entry) {
+      network.moveNode(entry[0], entry[1].x, entry[1].y);
+    });
+  }
+
+  function animateExpansion(start, duration) {
+    var end = contextContractionState.finalPositions;
+    var ids = Object.keys(end).filter(function(id) { return start[id]; });
+    var began = performance.now();
+    function step(now) {
+      var t = Math.min(1, Math.max(0, (now - began) / duration));
+      if (t === 1) { finishExpansion(); return; }
+      var ease = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+      ids.forEach(function(id) {
+        network.moveNode(id, start[id].x + ease * (end[id].x - start[id].x),
+          start[id].y + ease * (end[id].y - start[id].y));
+      });
+      expansionFrame = requestAnimationFrame(step);
+    }
+    step(began);
+  }
+
+  function arrangeCurrentContext(candidate, expansion) {
     // On a repeat fit the live anchor may have been dragged, or differ
     // slightly from the saved coordinates due to vis-network rounding.
-    var anchor = graphPositionForNode(candidate.anchorId);
+    var anchor = expansion && expansion[candidate.anchorId] || graphPositionForNode(candidate.anchorId);
     if (!validLayoutPosition(anchor)) { return false; }
     restoreContextContractionPositions();
     var restorePositions = {};
@@ -302,6 +354,8 @@ function kgCreateContextLayout(options) {
   }
 
   function fitViewerTarget(target, fitOptions) {
+    finishExpansion();
+    var expansion = fitOptions && fitOptions.expansion;
     var lastGraphRender = options.renderedGraph();
     // An explicit fit supersedes any pending pane-resize restoration.
     graphCamera.cancelPendingRestore();
@@ -323,13 +377,17 @@ function kgCreateContextLayout(options) {
       : null;
     if (
       contractionCandidate &&
-      contextFitPrimedKey === contractionCandidate.key
+      (expansion || contextFitPrimedKey === contractionCandidate.key)
     ) {
       clearContextFitPriming();
-      if (arrangeCurrentContext(contractionCandidate)) {
+      if (arrangeCurrentContext(contractionCandidate, expansion)) {
         ids = contractionCandidate.nodeIds;
       }
-      fitNodesToAvailableRect(ids, {maxScale: 0.85, animation: animate});
+      // Frame the final positions before animating from the old layout.
+      var duration = 250;
+      fitNodesToAvailableRect(ids, {maxScale: 0.85, animation: animate, duration: duration,
+        keepPosition: expansion && expansion[contractionCandidate.anchorId]});
+      if (expansion && animate && isActive()) { animateExpansion(expansion, duration); }
       return;
     }
     clearContextFitPriming();
@@ -341,6 +399,8 @@ function kgCreateContextLayout(options) {
   }
 
   return {
+    captureExpansion: captureExpansion,
+    finishExpansion: finishExpansion,
     updateFitApplyButton: updateFitApplyButton,
     clearContextFitPriming: clearContextFitPriming,
     resetContextFitInteraction: resetContextFitInteraction,

@@ -32,6 +32,7 @@ def test_phone_temporary_layout_notice_overlays_without_using_space(browser_grap
     browser_graph.click_concept('3.1')
     _close_tools_overlay(page)
     page.locator('#kg_context_depth_select').select_option('transitive')
+    page.locator('#kg_display_scope_select').select_option('context')
     panel = page.locator('#kg_graph_context_panel')
     height_before = panel.bounding_box()['height']
     _fit_then_contract(page)
@@ -412,37 +413,27 @@ def test_contraction_graph_plan_walks_arbitrary_depth_and_keeps_shortest_parents
 
 
 @pytest.mark.browser
-def test_full_graph_fit_plus_moves_only_context_nodes(browser_graph):
+@pytest.mark.parametrize("scope", ["full", "overview"])
+def test_leaving_fit_plus_restores_layout_and_repeated_fits_only_move_camera(browser_graph, scope):
     page = browser_graph.page
-    page.locator("#kg_context_preset_select").select_option("foundations")
-    _close_tools_overlay(page)
     browser_graph.click_concept("3.1")
-    assert page.locator("#kg_display_scope_select").input_value() == "full"
-    page.locator("#kg_context_depth_select").select_option("one-hop")
-    page.evaluate(
-        """() => {
-          network.moveNode("3.1", 0, 0);
-          network.moveNode("2.1", -1200, 0);
-          network.moveNode("2.2", 0, -1400);
-          network.moveNode("1.1", 1800, 1600);
-        }"""
-    )
-    context_ids = ["2.1", "2.2", "3.1"]
-    all_ids = ["1.1", *context_ids]
-    before = page.evaluate("ids => network.getPositions(ids)", all_ids)
-
+    _close_tools_overlay(page)
+    page.locator("#kg_display_scope_select").select_option("context")
+    ids = ["1.1", "2.1", "2.2", "3.1"]
+    before = page.evaluate("ids => network.getPositions(ids)", ids)
     _fit_then_contract(page)
-    after = page.evaluate("ids => network.getPositions(ids)", all_ids)
-
-    assert after["1.1"] == before["1.1"]
-    assert after["3.1"] == before["3.1"]
-    assert math.hypot(after["2.1"]["x"], after["2.1"]["y"]) < math.hypot(
-        before["2.1"]["x"], before["2.1"]["y"]
-    )
-    assert math.hypot(after["2.2"]["x"], after["2.2"]["y"]) < math.hypot(
-        before["2.2"]["x"], before["2.2"]["y"]
-    )
-    assert page.evaluate("() => kgContextContractionSnapshot().active") is True
+    assert page.evaluate("ids => network.getPositions(ids)", ids) != before
+    page.locator("#kg_display_scope_select").select_option(scope)
+    for _ in range(3):
+        button = page.locator("#kg_fit_apply")
+        button.click()
+        assert button.inner_text() == "Fit context"
+        assert "again" not in button.get_attribute("title")
+        assert not page.evaluate("kgContextContractionSnapshot().active")
+        assert not page.evaluate("kgContextContractionSnapshot().primed")
+        restored = page.evaluate("ids => network.getPositions(ids)", ids)
+        for id in ids:
+            assert restored[id] == pytest.approx(before[id], abs=1)
 
 
 @pytest.mark.browser
@@ -458,6 +449,7 @@ def test_fit_plus_unlocks_only_context_and_suspends_personal_editing(browser_gra
     before_layout = page.evaluate("() => kgGlobalLayoutSnapshot()")
     browser_graph.click_concept("3.1")
     page.locator("#kg_context_depth_select").select_option("one-hop")
+    page.locator("#kg_display_scope_select").select_option("context")
     _close_tools_overlay(page)
     _fit_then_contract(page)
 
@@ -760,7 +752,8 @@ def test_fit_plus_compact_module_lifetime(browser_graph, module_id):
     assert compact["moduleFootprintWidth"] == pytest.approx(110 * 100 / 27 * 0.9)
     assert compact["moduleFootprintHeight"] == pytest.approx(120 * 100 / 27 * 0.9)
     assert compact["color"] == original["color"]
-    assert compact["label"] == ("<b>Foundations</b>" if "foundations" in module_id else "<b>Applications</b>")
+    assert compact["label"] == ("Foundations" if "foundations" in module_id else "Applications")
+    assert compact["font"]["size"] <= 54
     assert compact["hasModuleGraphic"] is False
     assert not compact["selectedConceptProxyId"]
     assert page.evaluate("id => kgFoldedModuleConceptProxy(id)", module_id) is None
@@ -772,9 +765,18 @@ def test_fit_plus_compact_module_lifetime(browser_graph, module_id):
         assert module()[key] == original[key]
     page.evaluate("kgRestoreTutorialPresentation(window.fitCheckpoint)")
     assert module()["label"] == compact["label"]
+    before = page.evaluate("kgViewerStateSnapshot()")
+    anchor = page.evaluate("kgContextContractionSnapshot().anchorId")
+    position = page.evaluate("id => network.getPositions([id])[id]", anchor)
     handle.click()
-    assert not page.evaluate("kgContextContractionSnapshot().active")
     assert module() is None
+    fit = page.evaluate("kgContextContractionSnapshot()")
+    assert fit["active"] and fit["anchorId"] == "3.1"
+    assert sorted(fit["nodeIds"]) == ["1.1", "2.2", "3.1"]
+    assert page.evaluate("network.getPositions(['3.1'])['3.1']") == position
+    after = page.evaluate("kgViewerStateSnapshot()")
+    assert after["selection"] == before["selection"]
+    assert after["contextRule"] == before["contextRule"]
 
 
 @pytest.mark.browser
@@ -796,8 +798,8 @@ def test_compact_modules_keep_public_codes_and_restore_graphics(clean_repo_brows
       const shape = network.body.nodes[n.id].shape;
       return {label:n.label, graphic:n.hasModuleGraphic, width:shape.width, height:shape.height};
     })""")
-    assert any(n["label"].startswith("<b>SR-1</b>\n") for n in compact)
-    assert any(n["label"].startswith("<b>MATHS-1</b>\n") for n in compact)
+    assert any(n["label"].startswith("SR-1\n") for n in compact)
+    assert any(n["label"].startswith("MATHS-1\n") for n in compact)
     for n in compact:
         assert "concepts" not in n["label"] and not n["graphic"]
         assert n["width"] == pytest.approx(110 * 100 / 27 * 0.9)
@@ -806,3 +808,41 @@ def test_compact_modules_keep_public_codes_and_restore_graphics(clean_repo_brows
     restored = page.evaluate("nodes.get('module::sr.spacetime_foundations')")
     assert restored["hasModuleGraphic"]
     assert "concepts" in restored["label"]
+
+
+@pytest.mark.parametrize("select_module", [False, True])
+def test_fit_plus_expand_context(browser_graph, select_module):
+    page = browser_graph.page
+    _close_tools_overlay(page)
+    page.evaluate("""async target => {
+      for (const command of [
+        {command:'set-all-module-representations', value:'folded'},
+        {command:'select', target},
+        {command:'set-context', preset:'foundations', depth:'two-hops'},
+        {command:'set-display-scope', value:'context'}
+      ]) await kgExecuteViewerCommand(command);
+    }""", "module:test.m02_applications" if select_module else "concept:3.1")
+    _fit_then_contract(page)
+    selection = page.evaluate("kgViewerStateSnapshot().selection")
+    if select_module:
+        page.locator('.kg-module-corner-control[data-module-id="test.m02_applications"]').click()
+        assert not page.evaluate("kgContextContractionSnapshot().active")
+        assert page.locator("#kg_fit_apply").inner_text() == "Fit context"
+    else:
+        page.emulate_media(reduced_motion="no-preference")
+        initial = page.evaluate("""() => {
+          for (const key of ['hardwareConcurrency', 'deviceMemory']) {
+            Object.defineProperty(navigator, key, {configurable:true, value:8});
+          }
+          document.getElementById('kg_expand_context_modules').click();
+          return network.getPositions(['3.1', '2.2']);
+        }""")
+        assert initial["3.1"] == initial["2.2"]
+        page.wait_for_function("""() => {
+          const p = network.getPositions(['3.1', '2.2']);
+          return Math.hypot(p['2.2'].x-p['3.1'].x, p['2.2'].y-p['3.1'].y) > 100;
+        }""")
+        fit = page.evaluate("kgContextContractionSnapshot()")
+        assert fit["active"] and fit["anchorId"] == "3.1"
+        assert sorted(fit["nodeIds"]) == ["1.1", "2.1", "2.2", "3.1"]
+    assert page.evaluate("kgViewerStateSnapshot().selection") == selection

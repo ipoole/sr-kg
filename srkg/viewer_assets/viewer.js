@@ -379,6 +379,7 @@
         var contextLayout = kgCreateContextLayout({
           network: network, nodes: nodes, edges: edges, originalEdges: originalEdges, camera: graphCamera,
           renderedGraph: function() { return lastGraphRender; },
+          contextOnly: function() { return viewerState.displayScope === DisplayScope.CONTEXT; },
           contextRule: function() { return viewerState.contextRule; },
           displayId: function(id) {
             var moduleId = moduleIdFromGraphNodeId(id);
@@ -2503,6 +2504,7 @@
             footprint.height,
             compact ? {
               titleOnly: true,
+              titleFontCap: 54,
               lineWidthFraction: 0.9,
               lineHeightFactor: 1.08
             } : {
@@ -2678,8 +2680,10 @@
         }
 
         /* Module fold actions. */
-        function setSelectedModuleFoldState(moduleId, folded) {
+        function setSelectedModuleFoldState(moduleId, folded, animate) {
           if (!getModule(moduleId)) { return; }
+          var expansion = !folded && contextLayout.canMove(moduleGraphNodeId(moduleId))
+            ? contextLayout.captureExpansion() : null;
           resetContextFitInteraction();
           moduleId = String(moduleId);
           if (folded) {
@@ -2693,6 +2697,7 @@
             showModule(moduleId, {preserveSectionContext: true});
           }
           updateGraphContextControls();
+          if (expansion) { fitViewerTarget("context", {expansion: expansion, animation: animate}); }
           document.getElementById("kg_status").innerText =
             (folded ? "Folded " : "Expanded ") +
             (getModule(moduleId).title || moduleId) + " module in the graph.";
@@ -4984,10 +4989,12 @@
           scrollInfoPanelTargetBelowStickyToc(scrollTarget, {immediate: true});
         }
 
-        function expandContextModules() {
+        function expandContextModules(animate) {
+          var expansion = contextLayout.captureExpansion();
           resetContextFitInteraction();
           if (lastGraphRender && unfoldContextModules(lastGraphRender.contextNodeIds)) {
             refreshGraphAfterModuleFoldChange();
+            if (expansion) { fitViewerTarget("context", {expansion: expansion, animation: animate}); }
           }
         }
 
@@ -5135,7 +5142,7 @@
               var representation = commandEnumValue(
                 command, "value", ["folded", "expanded"]
               );
-              setSelectedModuleFoldState(moduleId, representation === "folded");
+              setSelectedModuleFoldState(moduleId, representation === "folded", !options.replaying);
             } else if (name === "set-all-module-representations") {
               var allRepresentation = commandEnumValue(
                 command, "value", ["folded", "expanded"]
@@ -5146,7 +5153,7 @@
                 unfoldAllModules();
               }
             } else if (name === "expand-context-modules") {
-              expandContextModules();
+              expandContextModules(!options.replaying);
             } else if (name === "fit") {
               fitViewerTarget(commandEnumValue(
                 command, "value", ["reveal", "selection", "context", "displayed"]
@@ -6153,6 +6160,7 @@
           graphPresentation.drawExpandedModuleLabels(ctx, expandedModulesForFrame);
           updateNodeLabelPositions();
         });
+        network.on("dragStart", contextLayout.finishExpansion);
         network.on("dragEnd", function(params) {
           updateLayoutFromDrag(params);
           updateNodeLabelPositions();

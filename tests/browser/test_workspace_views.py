@@ -150,7 +150,7 @@ def test_show_in_graph_fits_context_without_unfolding_or_contracting(browser_gra
     assert page.evaluate("kgViewerStateSnapshot().contextRule.depth") == "transitive"
     assert page.evaluate("kgCaptureTutorialPresentation().moduleRepresentation") == before
     assert page.evaluate("kgContextContractionSnapshot().active") is False
-    assert page.locator("#kg_fit_apply").text_content() == "Fit++"
+    assert page.locator("#kg_fit_apply").text_content() == "Fit context"
     boxes = page.locator("#kg_app_header select, #kg_app_header button").evaluate_all("els => els.filter(e => e.getBoundingClientRect().width).map(e => {let r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};})")
     assert all(b["left"] >= 0 and b["right"] <= width for b in boxes), boxes
 
@@ -168,7 +168,7 @@ def test_single_fit_context_action_preserves_selection_and_layout(browser_graph,
     button.click()
     assert page.evaluate("kgViewerStateSnapshot().selection.id") == "2.2"
     assert page.evaluate("kgGlobalLayoutSnapshot()") == before
-    assert button.get_attribute('data-fit-action') == 'contract'
+    assert button.get_attribute('data-fit-action') == ('contract' if scope == 'context' else 'fit')
 
 
 @pytest.mark.parametrize("width", [390, 1280])

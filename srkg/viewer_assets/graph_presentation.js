@@ -269,6 +269,7 @@ function kgCreateGraphPresentation(options) {
     var countLabel = options.titleOnly ? "" : memberCount + " concept" + (memberCount === 1 ? "" : "s");
     var countFontSize = options.titleOnly ? 0 : (options.countFontSize || 80);
     var lineWidth = width * (options.lineWidthFraction || 0.88);
+    var weight = options.titleOnly ? "normal " : "bold ";
     // Compact boxes give the public module code its own line. Some imported
     // modules have a plain title without a code.
     var code = options.titleOnly && /^([A-Z]+-\d+)\s+(.+)$/.exec(title);
@@ -278,7 +279,7 @@ function kgCreateGraphPresentation(options) {
       countFits = context.measureText(countLabel).width <= width * 0.88;
     }
     function linesAt(size) {
-      context.font = "bold " + size + "px Arial";
+      context.font = weight + size + "px Arial";
       if (code) { return [code[1]].concat(wrapModuleTitle(context, code[2], lineWidth)); }
       return wrapModuleTitle(context, title, lineWidth);
     }
@@ -303,7 +304,7 @@ function kgCreateGraphPresentation(options) {
     var verticalShift = Number(options.verticalShift) || 0;
     var titleLineHeight = Math.max(low, countFontSize);
     context.textBaseline = "middle";
-    context.font = "bold " + low + "px Arial";
+    context.font = weight + low + "px Arial";
     var titleAscent = context.measureText(titleLines[0] || "").actualBoundingBoxAscent;
     if (countLabel) { context.font = countFontSize + "px Arial"; }
     var countDescent = context.measureText(countLabel || titleLines[titleLines.length - 1]).actualBoundingBoxDescent;
@@ -312,7 +313,7 @@ function kgCreateGraphPresentation(options) {
     }
     var result = {
       text: titleLines.map(function(line) {
-        return "<b>" + escapeHtml(line) + "</b>";
+        return options.titleOnly ? escapeHtml(line) : "<b>" + escapeHtml(line) + "</b>";
       }).join("\n") + (countLabel ? "\n" + countLabel : ""),
       size: low,
       countSize: countFontSize,
