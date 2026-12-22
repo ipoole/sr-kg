@@ -9,13 +9,16 @@ and needs no viewer build, package install, server, or network access.
    by following outgoing arrows to any depth. Only this context participates
    in layout and measurements. The menu always lists the full graph, even
    in **Result**. Changing the anchor clears the result and returns to **Start**.
-   After dragging nodes, use **Save start** to keep the edits or **Reset** to
+   After dragging nodes in **Start**, use **Save start** to keep the edits or **Reset** to
    restore saved coordinates. Both keep the current anchor.
 3. Choose an algorithm and click **Run layout**. Each run starts from the saved
    coordinates. Switching between **Start** and **Result** fits each layout
    independently. Use + and − to zoom and drag the background to pan.
    **Fit** recentres and scales the visible layout to fill the available space.
-4. Use **Save case** to download the full DOT, all saved coordinates (including
+4. Drag nodes in **Result** to try adjustments and see the measurements
+   update live. Switching views keeps the adjustments. **Run layout** replaces
+   them with a fresh result from the saved start.
+5. Use **Save case** to download the full DOT, all saved starting coordinates (including
    hidden nodes) and current anchor as one JSON file. **Open case** restores
    it for another session.
 

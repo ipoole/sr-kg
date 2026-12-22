@@ -231,14 +231,14 @@ function graphPoint(event) {
 svg.addEventListener("pointerdown", event => {
   if (event.button !== 0 || drag) return;
   const id = event.target.closest("[data-node]")?.dataset.node;
-  if (id !== undefined && view !== "start") return;
   const point = graphPoint(event);
   drag = {id, pointer: event.pointerId, clientX: event.clientX, clientY: event.clientY, moved: false};
   if (id === undefined) {
     drag.pan = {camera, point, matrix: svg.getScreenCTM().inverse()};
   } else {
-    drag.offsetX = draft.positions[id].x - point.x;
-    drag.offsetY = draft.positions[id].y - point.y;
+    drag.positions = visiblePositions();
+    drag.offsetX = drag.positions[id].x - point.x;
+    drag.offsetY = drag.positions[id].y - point.y;
   }
   svg.setPointerCapture(event.pointerId);
 });
@@ -256,11 +256,12 @@ svg.addEventListener("pointermove", event => {
     return;
   }
   const point = graphPoint(event);
-  draft.positions[drag.id] = {
+  drag.positions[drag.id] = {
     x: Math.max(-1e6, Math.min(1e6, point.x + drag.offsetX)),
     y: Math.max(-1e6, Math.min(1e6, point.y + drag.offsetY))
   };
   showGraph();
+  if (view === "result") showMeasurements();
 });
 
 function endDrag(event) {
@@ -269,6 +270,11 @@ function endDrag(event) {
   drag = null;
   svg.classList.remove("dragging");
   if (pan) return;
+  if (view === "result") {
+    // A click must not change the anchor and discard the adjusted result.
+    if (moved) status("Result adjusted. Run layout again to replace it.");
+    return;
+  }
   if (moved) {
     dirty = true;
     result = null;
