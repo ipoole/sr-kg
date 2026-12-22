@@ -132,6 +132,24 @@ test("staggered layers preserve order across wide odd and even rows", () => {
   for (const {from, to} of fan.edges) assert.ok(result[from].y < result[to].y);
 });
 
+test("GR-7.7 places GR-4.1 in the narrow gap between GR-4.2 and GR-1.7", () => {
+  const example = require("./examples.js").find(item => item.anchor === "GR-7.7");
+  const graph = parseDot(example.dot);
+  // Use fixed label widths so the gap is independent of browser fonts.
+  function place(labelWidth) {
+    const boxes = Object.fromEntries(graph.nodes.map(({id}) =>
+      [id, nodeBounds(id === "GR-4.1" ? labelWidth : 100, 27, 3)]));
+    return staggered({...example, graph, bounds: boxes});
+  }
+  // The gap is 157 units wide. A 172.5-unit box fits with shared padding.
+  const result = place(150);
+  const x = result["GR-4.1"].x;
+  assert.ok(x > result["GR-4.2"].x && x < result["GR-1.7"].x);
+  // A 201-unit box would require more than 10% overlap on either side.
+  const wider = place(180);
+  assert.ok(wider["GR-4.1"].x < wider["GR-4.2"].x);
+});
+
 test("nudging clears a direct edge with the smallest move and leaves the anchor fixed", () => {
   const line = {A: {x: 0, y: 0}, B: {x: 200, y: 5}, C: {x: 400, y: 0}};
   const input = {graph: parseDot("digraph { A -> C; B }"), bounds, anchor: "A"};

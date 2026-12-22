@@ -298,8 +298,21 @@ const workbench = (() => {
       }
       const obstacles = placed.filter(other => other.top < box.bottom && other.bottom > box.top);
       obstacles.sort((a, b) => right ? a.left - b.left : b.right - a.right);
-      for (const other of obstacles) {
-        if (overlaps(rectangle(point, bounds[id]), other)) point.x = beyond(other);
+      const startX = point.x;
+      for (const [index, other] of obstacles.entries()) {
+        if (!overlaps(rectangle(point, bounds[id]), other)) continue;
+        // Before passing a second obstacle, try sharing the missing clearance
+        // between the two facing edges, within the same limit as nudging.
+        if (index > 0) {
+          const previous = obstacles[index - 1];
+          const left = right ? previous : other;
+          const rightBox = right ? other : previous;
+          const x = (left.right + rightBox.left + bounds[id].left - bounds[id].right) / 2;
+          const candidate = rectangle({x, y: point.y}, bounds[id]);
+          if ((right ? x >= startX : x <= startX) &&
+              !obstacles.some(box => excessiveOverlap(candidate, box))) return x;
+        }
+        point.x = beyond(other);
       }
       return point.x;
     }
