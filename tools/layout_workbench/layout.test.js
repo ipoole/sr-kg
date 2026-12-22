@@ -135,13 +135,34 @@ test("C6 uses the free centre below GR-4.7 and leaves room in the following row"
   assert.ok(after.crossings < before.crossings);
 });
 
+test("C6 uses numeric node order even when the DOT and horizontal orders are reversed", () => {
+  const graph = parseDot('digraph { A -> "SR-1.10"; A -> "SR-1.9" }');
+  const positions = {A: {x: 0, y: 0}, "SR-1.10": {x: -1, y: 0}, "SR-1.9": {x: 1, y: 0}};
+  const result = centreGrid.layout({graph, positions, anchor: "A"});
+  assert.ok(result["SR-1.9"].x < result["SR-1.10"].x);
+});
+
+test("C6 is independent of starting coordinates relative to the anchor", () => {
+  const example = require("./examples.js").find(item => item.anchor === "GR-7.7");
+  const graph = parseDot(example.dot);
+  const original = centreGrid.layout({...example, graph});
+  const positions = Object.fromEntries(graph.nodes.map(({id}, index) =>
+    [id, {x: -example.positions[id].x + 15.75, y: index * 3.5}]));
+  const moved = centreGrid.layout({...example, graph, positions});
+  const offset = positions[example.anchor];
+  for (const {id} of graph.nodes) {
+    assert.equal(moved[id].x, original[id].x + offset.x);
+    assert.equal(moved[id].y, original[id].y + offset.y);
+  }
+});
+
 test("C6 can put either middle sibling on the central column", () => {
-  const graph = parseDot("digraph { A -> B; A -> C; B -> D; B -> E }");
-  for (const side of [-1, 1]) {
-    const positions = {A: {x: 0, y: 0}, B: {x: side, y: 1}, C: {x: -side, y: 1},
+  for (const parent of ["B", "C"]) {
+    const graph = parseDot(`digraph { A -> B; A -> C; ${parent} -> D; ${parent} -> E }`);
+    const positions = {A: {x: 0, y: 0}, B: {x: -1, y: 1}, C: {x: 1, y: 1},
       D: {x: -1, y: 2}, E: {x: 1, y: 2}};
     const result = centreGrid.layout({graph, positions, anchor: "A"});
-    assert.deepEqual([result.D.x, result.E.x], side < 0 ? [-240, 0] : [0, 240]);
+    assert.deepEqual([result.D.x, result.E.x], parent === "B" ? [-240, 0] : [0, 240]);
   }
 });
 

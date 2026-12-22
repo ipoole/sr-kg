@@ -221,7 +221,9 @@ const workbench = (() => {
     return JSON.stringify({version: 1, dot, ...start}, null, 2) + "\n";
   }
 
-  function directedRows({graph, positions}) {
+  const nodeNumberOrder = new Intl.Collator("en", {numeric: true}).compare;
+
+  function directedRows({graph, positions}, compare = (a, b) => positions[a].x - positions[b].x) {
     const remaining = new Set(graph.nodes.map(({id}) => id));
     const incoming = new Map(graph.nodes.map(({id}) => [id, []]));
     for (const {from, to} of graph.edges) incoming.get(to).push(from);
@@ -237,7 +239,7 @@ const workbench = (() => {
       remaining.delete(id);
     }
 
-    return rows.map(row => row.sort((a, b) => positions[a].x - positions[b].x));
+    return rows.map(row => row.sort(compare));
   }
 
   function centredRows({graph, positions, anchor, bounds}, rows) {
@@ -615,9 +617,9 @@ const workbench = (() => {
     return slots;
   }
 
-  function gridHierarchy(input, tryCentre = false) {
+  function gridHierarchy(input, {tryCentre = false, order} = {}) {
     const {graph, anchor, positions} = input;
-    const rows = directedRows(input);
+    const rows = directedRows(input, order);
     const incident = new Map(graph.nodes.map(({id}) => [id, []]));
     for (const edge of graph.edges) {
       incident.get(edge.from).push(edge);
@@ -652,6 +654,19 @@ const workbench = (() => {
     return nudge({...input, bounds: gridBounds(graph)}, points);
   }
 
+  function numberedGrid({graph, anchor, positions}) {
+    // C6 computes everything at the origin, including floating-point nudge
+    // comparisons. Only the final translation uses the starting layout.
+    const origin = {[anchor]: {x: 0, y: 0}};
+    const points = gridHierarchy({graph, anchor, positions: origin},
+      {tryCentre: true, order: nodeNumberOrder});
+    for (const point of Object.values(points)) {
+      point.x += positions[anchor].x;
+      point.y += positions[anchor].y;
+    }
+    return points;
+  }
+
   const algorithms = [
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
     {id: "progressive", label: "Progressive Fit++ (A4)", layout: progressiveFit},
@@ -660,8 +675,7 @@ const workbench = (() => {
       layout: input => nudge(input, staggered(input, {tryNarrowGaps: true}))},
     {id: "shorter-edges", label: "Staggered hierarchy with shorter edges (C4)", layout: shortenEdges},
     {id: "grid", label: "Grid hierarchy (C5)", layout: gridHierarchy, bounds: gridBounds},
-    {id: "grid-centre", label: "Grid hierarchy with centre choice (C6)",
-      layout: input => gridHierarchy(input, true), bounds: gridBounds}
+    {id: "grid-centre", label: "Grid hierarchy with centre choice (C6)", layout: numberedGrid, bounds: gridBounds}
   ];
 
   function rectangle(position, bounds) {

@@ -97,7 +97,9 @@ returns a position per node in the same coordinate space.
   intact. One sweep tries adjacent swaps within rows, accepting shorter
   combined incident edges. Finally, the usual nudge pass can move nodes
   off the grid. The anchor stays fixed.
-- **Grid hierarchy with centre choice (C6)** adds one decision to C5. For
+- **Grid hierarchy with centre choice (C6)** starts each row in numeric
+  node ID order (for example, SR-1.9 before SR-1.10). Only the final
+  translation to the anchor uses the saved coordinates. For
   an even row with a free central slot, compare the normal split with placing
   either middle node in that slot. Choose the shortest combined edges to
   already placed parents, keeping the normal split on ties. The next row
