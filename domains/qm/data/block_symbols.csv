@@ -3,7 +3,7 @@ qm.planck.definition,qm.nu
 qm.photon.definition,qm.nu qm.lambda qm.h
 qm.matter_waves.definition,qm.p qm.h
 qm.matter_waves.phase,qm.h
-qm.state.geometry,qm.conjugate
+qm.state.geometry,qm.bra qm.conjugate
 qm.superposition.amplitudes,qm.conjugate
 qm.wavefunction.norm,qm.ket qm.conjugate
 qm.wave_packet.definition,qm.p qm.hbar qm.h
@@ -43,4 +43,33 @@ qm.infinite_well.spectrum,qm.energy qm.hbar
 qm.canonical_commutation.product,qm.position qm.momentum qm.i qm.hbar qm.identity
 qm.robertson.bound,qm.operator qm.mean qm.identity qm.spread qm.overlap qm.i qm.commutator
 qm.heisenberg.prepare,qm.i qm.hbar qm.identity
-qm.heisenberg.gaussian,qm.psi qm.momentum qm.i qm.hbar qm.mean
+qm.heisenberg.gaussian,qm.psi qm.probability_density qm.momentum qm.i qm.hbar qm.mean
+qm.planck.mean,qm.h qm.nu qm.boltzmann
+qm.photon.ledger,qm.h qm.nu qm.p qm.lambda
+qm.state.notation,qm.i
+qm.superposition.normalise,qm.norm qm.overlap
+qm.wavefunction.bins,qm.psi
+qm.wave_packet.local,qm.i qm.k
+qm.wave_packet.shift,qm.p qm.i qm.hbar
+qm.born_rule.projection,qm.ket
+qm.position_momentum.phase,qm.psi qm.i qm.k qm.momentum qm.hbar
+qm.hamiltonian.classical,qm.p qm.hamiltonian
+qm.hamiltonian.bend,qm.k qm.hbar
+qm.schrodinger.step,qm.i qm.hbar qm.hamiltonian
+qm.schrodinger.zero,qm.hamiltonian qm.i qm.hbar
+qm.free_particle.trial,qm.i qm.k qm.omega
+qm.free_particle.speed,qm.k qm.omega qm.hbar
+qm.free_particle.spread,qm.k qm.hbar
+qm.stationary_state.name,qm.energy qm.i qm.hbar
+qm.stationary_state.beat,qm.hbar qm.h
+qm.spread.shortcut,qm.mean qm.operator qm.spread
+qm.commutator.shoes,qm.operator
+qm.commutator.shared,qm.operator
+qm.commutator.caution,qm.operator
+qm.canonical_commutation.test,qm.psi qm.i qm.hbar
+qm.canonical_commutation.impossible,qm.position qm.momentum qm.i qm.hbar
+qm.robertson.projection,qm.overlap qm.norm
+qm.robertson.zero,qm.operator
+qm.heisenberg.numbers,qm.hbar
+qm.wavefunction.density,qm.psi
+qm.expectation.frequencies,qm.probability_density

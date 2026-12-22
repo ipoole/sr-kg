@@ -1,1 +1,12 @@
 reference_id,reference_type,citation,authors,title,year,url,note
+qm.kragh,website,"Kragh, Physics World",Helge Kragh,Max Planck: the reluctant revolutionary,2000,https://physicsworld.com/a/max-planck-the-reluctant-revolutionary/,
+qm.sep,website,Stanford Encyclopedia of Philosophy,Jan Hilgevoord and Jos Uffink,The Uncertainty Principle,,https://plato.stanford.edu/entries/qt-uncertainty/,
+qm.broglie,lecture,"de Broglie, Nobel lecture",Louis de Broglie,The wave nature of the electron,1929,https://www.nobelprize.org/uploads/2016/04/broglie-lecture.pdf,
+qm.millikan,lecture,"Millikan, Nobel lecture",Robert A. Millikan,The electron and the light-quant from the experimental point of view,1924,https://www.nobelprize.org/uploads/2018/06/millikan-lecture.pdf,
+qm.compton,lecture,"Compton, Nobel lecture",Arthur H. Compton,X-rays as a branch of optics,1927,https://www.nobelprize.org/uploads/2018/06/compton-lecture.pdf,
+qm.davisson,lecture,"Davisson, Nobel lecture",Clinton J. Davisson,The discovery of electron waves,1937,https://www.nobelprize.org/uploads/2018/06/davisson-lecture.pdf,
+qm.bohr,lecture,"Bohr, Nobel lecture",Niels Bohr,The structure of the atom,1922,https://www.nobelprize.org/uploads/2018/06/bohr-lecture.pdf,
+qm.born,lecture,"Born, Nobel lecture",Max Born,The statistical interpretation of quantum mechanics,1954,https://www.nobelprize.org/uploads/2018/06/born-lecture.pdf,
+qm.tonomura,paper,"Tonomura et al., American Journal of Physics","A. Tonomura, J. Endo, T. Matsuda, T. Kawasaki and H. Ezawa",Demonstration of single-electron buildup of an interference pattern,1989,https://doi.org/10.1119/1.16104,
+qm.hitachi,website,"Hitachi, experiment and film",Hitachi,Double-slit experiment,,https://www.hitachi.com/rd/research/materials/quantum/doubleslit/,
+qm.aps,website,APS Physics,American Physical Society,"Quantum Milestones, 1927: Electrons Act Like Waves",2025,https://physics.aps.org/articles/v18/23,

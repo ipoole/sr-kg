@@ -2,4 +2,4 @@ module_id,target_type,target_id,role,note
 qm.states,module,qm.origins,prerequisite,Wave packets combine de Broglie waves of different momenta.
 qm.dynamics,module,qm.states,prerequisite,The Hamiltonian combines the position and momentum operators.
 qm.uncertainty,module,qm.states,prerequisite,Measurement probabilities give the spreads and the position and momentum operators give the canonical commutator.
-qm.uncertainty,module,qm.dynamics,prerequisite,The position and momentum operators give the canonical commutator.
+qm.origins,module,sr.relativistic_mechanics,prerequisite,Photon momentum and electron recoil use the relativistic energy–momentum relation.

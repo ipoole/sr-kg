@@ -36,3 +36,5 @@ qm.robertson,qm.spread,REQUIRES,The bound concerns the product of two statistica
 qm.robertson,qm.commutator,REQUIRES,The mean of the operator difference fixes the lower bound.
 qm.heisenberg,qm.robertson,DERIVES_FROM,The general inequality supplies the bound on the product of spreads.
 qm.heisenberg,qm.canonical_commutation,DERIVES_FROM,The position–momentum commutator fixes the magnitude of the bound.
+qm.photon,sr.momentum_four_vector,REQUIRES,The relativistic energy–momentum relation fixes photon momentum and the recoil energy of a struck electron.
+qm.hamiltonian,sr.hamiltonian_formalism,RELATED,The classical particle Hamiltonian supplies a useful comparison for the quantum energy operator.

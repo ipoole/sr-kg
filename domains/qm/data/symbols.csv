@@ -23,3 +23,6 @@ qm.energy,E,Energy eigenvalue,qm.stationary_state.definition,energy,,,,Definite 
 qm.spread,ΔA,Standard deviation,qm.spread.centred,spread,,,,Root mean square deviation of outcomes from their mean.
 qm.commutator,"[A,B]",Commutator,qm.commutator.definition,commutator,,,,The difference \(AB-BA\) between the two orders of application.
 qm.identity,I,Identity operator,qm.spread.centred,identity,,,,Leaves every vector unchanged.
+qm.boltzmann,k,Boltzmann constant,qm.planck.steps,boltzmann thermal energy,B,,,Converts absolute temperature \(T\) to the thermal energy scale \(k_B T\).
+qm.bra,⟨ψ∣,Bra,qm.state.notation,dual vector bra ket,,,,The linear map that takes a ket to its overlap with the specified state.
+qm.probability_density,ρ(x),Position probability density,qm.wavefunction.density,rho distribution position,,,,"The probability per unit length at \(x\), equal to \(|\psi(x)|^2\)."

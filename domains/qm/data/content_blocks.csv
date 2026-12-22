@@ -27,7 +27,7 @@ qm.photon.collision,qm.photon,30,derivation,Recoil tests photon momentum,"Let an
 
 \[q^2c^2=E^2+E'^2-2EE'\cos\theta.\]
 
-The electron now has total energy \(mc^2+E-E'\). Use the relativistic energy relation \(q^2c^2=(mc^2+E-E')^2-m^2c^4\). Equating the expressions cancels the two squared photon energies and leaves
+The electron now has total energy \(mc^2+E-E'\). Use the \cref{relativistic energy relation}{sr.momentum_four_vector.energy_momentum_relation} \(q^2c^2=(mc^2+E-E')^2-m^2c^4\). Equating the expressions cancels the two squared photon energies and leaves
 
 \[mc^2(E-E')=EE'(1-\cos\theta).\]
 
@@ -53,20 +53,20 @@ qm.double_slit.definition,qm.double_slit,10,definition,Two-slit interference,"In
 qm.double_slit.paths,qm.double_slit,20,derivation,Predicting the spacing of bright fringes,"Take two narrow slits a distance \(d\) apart, illuminated in phase by coherent \cref{matter waves}{qm.matter_waves}. In a direction making angle \(\theta\) to the central axis, one path is longer by approximately \(d\sin\theta\). Each extra wavelength \(\lambda\) brings the phases back into agreement.
 
 On a distant screen at distance \(L\), small angles give \(\sin\theta\simeq y/L\) for displacement \(y\). Consecutive maxima therefore differ in position by \(L\lambda/d\). Doubling the electron momentum halves this spacing. The calculation locates the peaks of many detections. It leaves open where any individual electron will arrive.",The far-field fringe spacing grows with wavelength and shrinks with slit separation.,,
-qm.state.definition,qm.state,10,definition,Quantum state,A quantum state encodes the probabilities of possible measurement outcomes. A pure state can be represented by a \cref{unit vector}{qm.state.geometry} in a complex inner-product space. Multiplying the whole vector by a phase factor leaves the physical state unchanged.,A quantum state encodes the probabilities of possible measurement outcomes.,,
+qm.state.definition,qm.state,10,definition,Quantum state,A quantum state encodes the probabilities of possible measurement outcomes. We postulate that a pure state can be represented by a \cref{unit vector}{qm.state.geometry} in a complex inner-product space. Multiplying the whole vector by a phase factor leaves the physical state unchanged.,A quantum state encodes the probabilities of possible measurement outcomes.,,
 qm.state.phase,qm.state,20,explanation,Complex amplitudes and phase,"Write \(z=a+ib\) with real \(a,b\) and \(i^2=-1\). Its complex conjugate is \(z^*=a-ib\), so \(z^*z=a^2+b^2=|z|^2\).
 
 For \(z\ne0\), the angle \(\theta\) from the positive real axis is its phase. Euler’s formula gives
 \[z=|z|e^{i\theta}=|z|(\cos\theta+i\sin\theta).\]
 Multiplying by \(e^{i\alpha}\) rotates the number through an angle \(\alpha\) while preserving its magnitude.",Phase records the direction of a complex number in the complex plane.,,
-qm.state.geometry,qm.state,30,explanation,"Kets, bras and inner products","Represent a pure \cref{state}{qm.state.definition} by a unit vector (ket) \(|\psi\rangle\) in a complex Hilbert space, a complete inner-product space. Its bra \(\langle\psi|\) is the linear map taking another vector to its overlap with \(\psi\).
+qm.state.geometry,qm.state,30,explanation,"Kets, bras and inner products","Represent a pure \cref{state}{qm.state.definition} by a unit vector (ket) \(|\psi\rangle\) in a complex Hilbert space, an inner-product space in which every sequence whose terms eventually stay arbitrarily close to one another converges to a vector in the space. For the notation, see the \cref{row and column example}{qm.state.notation}. Its bra \(\langle\psi|\) is the linear map taking another vector to its overlap with \(\psi\).
 
 In an orthonormal basis the inner product of vectors with components \(u_j,v_j\) is
 \[\langle u|v\rangle=\sum_j u_j^*v_j,\qquad \|v\|^2=\langle v|v\rangle.\]
 We \cref{conjugate}{qm.state.phase} the first argument. Orthogonal vectors have zero overlap. An orthonormal basis consists of mutually orthogonal unit vectors spanning the space.
 
 Normalise any nonzero vector by dividing by its length. Unit vectors differing only by a common phase represent the same physical state. They lie on the same complex line, called a ray.",The inner product measures overlap and gives a vector its length.,,
-qm.state.ray,qm.state,40,example,"Postulate — one preparation, many representatives","In a two-dimensional space choose perpendicular unit vectors \(|0\rangle,|1\rangle\). The \cref{state postulate}{qm.state} assigns the same pure state to a unit vector \(|\psi\rangle\) and to \(e^{i\alpha}|\psi\rangle\) for real \(\alpha\). Why is that consistent with measurement?
+qm.state.ray,qm.state,40,example,"Postulate — one preparation, many representatives","The \cref{state postulate}{qm.state} assigns the same pure state to a unit vector \(|\psi\rangle\) and to \(e^{i\alpha}|\psi\rangle\) for real \(\alpha\). Why is that consistent with measurement?
 
 Take the \cref{overlap}{qm.state.geometry} with any unit vector \(u\). Linearity gives \(\langle u|e^{i\alpha}\psi\rangle=e^{i\alpha}\langle u|\psi\rangle\). The phase disappears when we square the magnitude. For example, changing the sign of both components leaves every such probability unchanged. Changing just one sign can turn a vector into an orthogonal one.",A common phase cancels from every squared overlap.,,
 qm.superposition.definition,qm.superposition,10,definition,Superposition,A normalised linear combination of pure state vectors represents a possible pure state. The relative phases of the coefficients in a \cref{state}{qm.state.definition} can affect detection probabilities. \cref{Two-slit interference}{qm.double_slit.definition} illustrates this sensitivity to phase.,A normalised linear combination of pure state vectors represents a possible pure state.,,
@@ -131,7 +131,7 @@ qm.position_momentum.differentiate,qm.position_momentum,20,derivation,Why moment
 \[-i\hbar\,\frac{df_p}{dx}=-i\hbar\frac{ip}{\hbar}f_p=p f_p.\]
 
 For a \cref{Fourier packet}{qm.wave_packet.fourier} with smooth, rapidly decaying momentum amplitude, differentiate under the integral. Each term is multiplied by its own momentum. This establishes the representation on these packets. The individual plane waves are idealised components of infinite extent.",The derivative selects the momentum label of each plane wave.,,
-qm.position_momentum.multiply,qm.position_momentum,30,explanation,Why position multiplies,"A \cref{position wavefunction}{qm.wavefunction.norm} supplies probability density \(|\psi(x)|^2\) by the \cref{Born rule}{qm.born_rule}. Its position average is \(\int x|\psi(x)|^2\,dx\). Write the integrand as \(\psi(x)^*[x\psi(x)]\). The quantity in brackets is the new wavefunction obtained by applying the position operator. This gives the same inner-product form as the \cref{operator mean}{qm.expectation.mean}.",Weighting each position by its coordinate gives the mean position.,,
+qm.position_momentum.multiply,qm.position_momentum,30,explanation,Why position multiplies,"In the \cref{position representation}{qm.wavefunction.norm} the component at coordinate \(x\) must be multiplied by that coordinate to give the action of the position operator. We can check this against the \cref{Born rule}{qm.born_rule}. The probability density is \(|\psi(x)|^2\). Its position average is \(\int x|\psi(x)|^2\,dx\). Write the integrand as \(\psi(x)^*[x\psi(x)]\). The bracketed quantity is precisely the proposed action. Compare this with the \cref{operator mean}{qm.expectation.mean}.",Weighting each position by its coordinate gives the mean position.,,
 qm.hamiltonian.definition,qm.hamiltonian,10,definition,Quantum Hamiltonian,"The Hamiltonian is the energy observable. For a particle of mass \(m\) in a potential \(V\), the nonrelativistic Hamiltonian is \(\hat H=\hat p^2/(2m)+V(\hat x)\), built from \cref{position and momentum}{qm.position_momentum.definition}.",The Hamiltonian is the energy observable.,,
 qm.hamiltonian.curvature,qm.hamiltonian,20,derivation,Building the energy operator,"For a slow particle of mass \(m\) in a prescribed potential \(V(x)\), take the classical energy \(p^2/(2m)+V(x)\) as the model. Adopt the \cref{position and momentum operators}{qm.position_momentum}. Each momentum application differentiates and multiplies by \(-i\hbar\). Two applications give a minus sign because \(i^2=-1\). Thus
 
@@ -173,7 +173,7 @@ The narrower well forces even its lowest mode to bend more sharply than the orig
 qm.spread.definition,qm.spread,10,definition,Standard deviation,"The uncertainty in an observable is the standard deviation of its outcomes for identically prepared systems. Subtract the \cref{expectation value}{qm.expectation.definition} from each possible outcome, take the mean square of the differences and then the square root.",The uncertainty in an observable is the standard deviation of its outcomes for identically prepared systems.,,
 qm.spread.centred,qm.spread,20,explanation,Centring an observable,"For a normalised state \(|\psi\rangle\) let \(I\) be the identity operator and subtract the \cref{mean}{qm.expectation.mean} from an observable \(A\). The centred operator \(C=A-\langle A\rangle I\) shifts each outcome by the same amount.
 
-Its squared outcomes average to the variance. Using \cref{self-adjointness}{qm.observable.adjoint} where both applications are defined gives
+Its squared outcomes average to the variance, the square of the \cref{standard deviation}{qm.spread}. Using \cref{self-adjointness}{qm.observable.adjoint} where both applications are defined gives
 \[(\Delta A)^2=\langle C^2\rangle=\|C|\psi\rangle\|^2.\]
 In an eigenstate the centred vector vanishes, so the spread is zero.",The spread is the length of the vector obtained by subtracting the mean and acting on the state.,,
 qm.spread.binary,qm.spread,30,example,Comparing two preparations,"A meter gives \(+1\) or \(-1\). For an equal mixture of outcomes the mean is zero. Both deviations have magnitude one, so the \cref{standard deviation}{qm.spread} is one.
@@ -190,13 +190,20 @@ qm.canonical_commutation.product,qm.canonical_commutation,20,derivation,The term
 
 Subtract the second line from the first. The terms containing \(\psi'\) cancel and \(i\hbar\psi\) remains. Since this works for every test function in this class, \([\hat x,\hat p]=i\hbar I\) there.",Differentiating the coordinate itself leaves a copy of the wavefunction.,,
 qm.robertson.definition,qm.robertson,10,definition,Robertson uncertainty relation,"The product of two standard deviations is bounded below by half the magnitude of the mean commutator. For a normalised state where the required products exist, the \cref{Cauchy–Schwarz inequality}{qm.robertson.schwarz} applied to the \cref{centred vectors}{qm.spread.centred} gives \(\Delta A\,\Delta B\geq |\langle[A,B]\rangle|/2\). Here each \(\Delta\) denotes a \cref{standard deviation}{qm.spread.definition} and the brackets average the \cref{commutator}{qm.commutator.definition}.",The product of two standard deviations is bounded below by half the magnitude of the mean commutator.,,
-qm.robertson.schwarz,qm.robertson,20,derivation,Why overlap is bounded,"Take two vectors \(u,v\). If \(u=0\) the bound is immediate. Otherwise subtract from \(v\) its component along \(u\). The remaining vector has nonnegative squared \cref{length}{qm.state.geometry}, so
+qm.robertson.schwarz,qm.robertson,20,derivation,Why overlap is bounded,"Take two vectors \(u,v\). If \(u=0\) the bound is immediate. Otherwise use the \cref{projection formula}{qm.robertson.projection} to subtract from \(v\) its component along \(u\). The remaining vector has nonnegative squared \cref{length}{qm.state.geometry}, so
 \[0\leq\left\|v-u\frac{\langle u|v\rangle}{\|u\|^2}\right\|^2
 =\|v\|^2-\frac{|\langle u|v\rangle|^2}{\|u\|^2}.\]
 Rearranging gives \(|\langle u|v\rangle|\leq\|u\|\,\|v\|\). Equality holds when the vectors are linearly dependent.",The Cauchy–Schwarz inequality bounds the magnitude of an overlap by the product of the two lengths.,,
 qm.robertson.bound,qm.robertson,30,derivation,Extracting the imaginary part,"For a normalised state \(\psi\) take self-adjoint \(A,B\) with both operator products defined on the state. Form the \cref{centred vectors}{qm.spread.centred} \(u=(A-\langle A\rangle I)\psi\) and \(v=(B-\langle B\rangle I)\psi\). Their lengths are \(\Delta A,\Delta B\). By \cref{Cauchy–Schwarz}{qm.robertson.schwarz}, \(z=\langle u|v\rangle\) obeys \(|z|\le\Delta A\,\Delta B\).
 
-Move the first centred operator across the inner product. Reversing the order gives the complex conjugate. The scalar means commute with everything, so subtracting leaves the \cref{commutator}{qm.commutator} alone.
+Move the first centred operator across the inner product using \cref{self-adjointness}{qm.observable.adjoint}. Expanding the brackets gives the mean of the product minus the product of the means. Interchanging the vectors conjugates the overlap and reverses the order of the operators.
+
+\[\begin{aligned}
+z&=\langle AB\rangle-\langle A\rangle\langle B\rangle,\\
+z^*&=\langle BA\rangle-\langle B\rangle\langle A\rangle.
+\end{aligned}\]
+
+The means are ordinary numbers, so their products cancel on subtraction. This leaves the mean of the \cref{commutator}{qm.commutator}.
 
 \[2i\operatorname{Im}z=z-z^*=\langle AB-BA\rangle.\]
 
@@ -207,34 +214,447 @@ qm.heisenberg.prepare,qm.heisenberg,20,derivation,A bound on repeated preparatio
 \[\Delta x\,\Delta p\ge\frac{\hbar}{2}.\]
 
 Prepare many copies of the state. Measure position on one group and momentum on another. Halving the position spread doubles the lower bound on the momentum spread. No particle in this comparison undergoes both measurements. Disturbance by a first measurement cannot account for the bound.",Narrowing the position spread raises the smallest possible momentum spread.,,
-qm.heisenberg.gaussian,qm.heisenberg,30,example,A packet that reaches the bound,"Choose a normalised \cref{wave packet}{qm.wave_packet} \(\psi(x)=C e^{-x^2/(4s^2)}\) with \(s>0\). Its squared magnitude is a Gaussian of variance \(s^2\). Symmetry makes both mean position and mean momentum zero.
+qm.heisenberg.gaussian,qm.heisenberg,30,example,A packet that reaches the bound,"Choose a normalised \cref{wave packet}{qm.wave_packet} \(\psi(x)=C e^{-x^2/(4s^2)}\) with \(s>0\). Its squared magnitude is a Gaussian of variance \(s^2\). The density is symmetric about zero, so the position mean vanishes. The wavefunction is even and its derivative odd. Their product therefore integrates to zero, giving zero mean momentum too.
+
+\explanation{variance}{Why is the variance exactly the square of the width parameter?}{Write the normalised density as \(\rho(x)=|C|^2e^{-x^2/(2s^2)}\). Its derivative is \(\rho'(x)=-x\rho(x)/s^2\). Thus \(x^2\rho(x)=-s^2 x\rho'(x)\). Integrate over the whole line by parts. The boundary term vanishes because \(x\rho(x)\) decays to zero at each end. What remains is \(s^2\int\rho(x)\,dx=s^2\).}
 
 The \cref{momentum derivative}{qm.position_momentum.differentiate} gives \(\hat p\psi=i\hbar x\psi/(2s^2)\). The \cref{squared norm}{qm.spread.centred} of this vector is \(\hbar^2\langle x^2\rangle/(4s^4)=\hbar^2/(4s^2)\). Taking the square root gives the momentum spread. Multiplying by \(s\) reaches the \cref{lower bound}{qm.heisenberg.prepare} exactly.",A real Gaussian with position spread \(s\) has momentum spread \(\hbar/(2s)\).,,
 qm.blackbody.graphic,qm.blackbody,1,graphic,Thermal spectrum,"Compare equal frequency intervals from left to right. Shorter wavelengths can fit more standing-wave patterns into the cavity, yet the measured power eventually falls.",The gold curve peaks and falls while the classical prediction in red keeps climbing.,detail,
+qm.blackbody.glow,qm.blackbody,5,intuition,What colour is heat?,"Imagine watching a piece of metal heat up in a dark room. Long before you see a glow it is already losing energy as infrared radiation. Then the first dull red appears. At higher temperatures the light looks orange and eventually almost white. The red light is still there. Shorter wavelengths have joined it in increasing amounts.
+
+A spectrometer lets us do better than naming colours. It sorts the radiation into narrow bands and measures the power in each. Plot those readings against frequency and you have a spectrum. The area under a curve of power per unit frequency gives the total power.
+
+Real surfaces vary in how well they emit. To isolate what temperature alone can tell us, physicists study an ideal absorber in thermal equilibrium, the \cref{blackbody}{qm.blackbody}.",The colour of a hot object tells us how its emitted power is distributed among wavelengths.,,
+qm.blackbody.modes,qm.blackbody,15,intuition,What can vibrate inside an empty box?,"Pluck a string held at both ends. A single arch can vibrate between the supports, or two smaller arches, or three. Each pattern has its own frequency. A complicated vibration can contain many patterns at once.
+
+Now replace the string by the electric and magnetic fields in a reflecting cavity. The walls constrain the fields. A pattern must fit in three directions, so there are many more possibilities than on a string. Each independent standing pattern behaves like an oscillator that can store energy.
+
+This separates the problem of predicting the \cref{thermal spectrum}{qm.blackbody.glow} into two questions. How many oscillators have frequencies in a given band? How much energy does each carry on average? It was the second question that forced a change of physics.",The walls select standing waves of the electromagnetic field. Each independent pattern is a mode.,,
 qm.planck.graphic,qm.planck,1,graphic,Energy steps,Count the gaps between the blue levels. Raising the oscillator by three steps transfers three times the energy of one step.,Each upward move costs the same energy at a fixed frequency.,detail,
+qm.planck.ladder,qm.planck,5,intuition,Can an oscillator take a little energy?,"Imagine giving a swing a very gentle push at just the right moment. In classical mechanics there is no smallest amount by which you can increase its energy. Make the push weaker and the increase can be as small as you please.
+
+Try a different rule for an oscillator exchanging energy with the radiation in a \cref{hot cavity}{qm.blackbody.modes}. Suppose it can climb a staircase of energies, one or more whole steps at a time. If the environment usually supplies much less than one step in a single exchange, the oscillator spends most of its time on the bottom step.
+
+The crucial idea in \cref{Planck’s hypothesis}{qm.planck} is that a higher frequency means a taller step. The same hot surroundings can excite a low frequency very readily and a high frequency hardly at all.",A minimum energy step changes the way a hot environment excites a vibration.,,
+qm.planck.mean,qm.planck,30,derivation,From steps to a mean energy,"Take the \cref{energy ladder}{qm.planck.steps} with step \(h\nu\) at temperature \(T\). The thermal rule from statistical mechanics assigns successive levels a weight ratio \(r=\exp[-h\nu/(k_B T)]\), with \(k_B\) Boltzmann’s constant. Thus the weights are \(1,r,r^2,\ldots\). Their sum is \(1/(1-r)\), so the probability of level \(n\) is \((1-r)r^n\).
+
+There is a short way to count the mean number of steps. A fraction \(r\) of oscillators have climbed at least one step. A fraction \(r^2\) have climbed a second, and so on. Counting each step once gives the mean \(r+r^2+\cdots=r/(1-r)\). Multiply by the step energy to get
+
+\[\overline E=\frac{h\nu}{e^{h\nu/(k_B T)}-1}.\]
+
+For a small positive \(x\), \(e^x\) is close to \(1+x\). At low frequency this recovers the classical mean \(k_B T\). At high frequency the denominator grows exponentially, explaining the \cref{turnover}{qm.blackbody.cavity}.",Thermal weighting of equally spaced levels gives the mean excitation energy of a mode.,,
 qm.photoelectric_effect.graphic,qm.photoelectric_effect,1,graphic,Electron emission,Follow the oscillating line to the metal. Energy left over after escape appears as kinetic energy of the outgoing electron.,One absorbed photon can release an electron from the surface.,detail,
+qm.photoelectric_effect.controls,qm.photoelectric_effect,15,intuition,Two ways of changing the light,"Suppose a beam of red light fails to release electrons from a particular metal. You could bring the lamp closer, increasing the power falling on each square centimetre. Or you could replace it with a much fainter ultraviolet source. Which would you try?
+
+If an electron simply saved up energy from a continuous wave, even a weak beam might eventually supply enough. The striking observation in the \cref{single-photon regime}{qm.photoelectric_effect} is that a bright beam below threshold fails, while a faint beam above threshold succeeds.
+
+The result suggests a distinction between the size of an individual transfer and how often transfers occur. To test that idea we need to measure the energy of the emitted electrons separately from their number.",Turning up the intensity and raising the frequency test different ideas about energy transfer.,,
+qm.photoelectric_effect.graph,qm.photoelectric_effect,30,example,Reading a stopping-voltage graph,"Suppose the \cref{stopping voltage}{qm.photoelectric_effect.stop} is 0.4 V at a frequency of 600 THz and 0.8 V at 700 THz. A terahertz is a trillion cycles per second. The measured line rises by 0.4 V per 100 THz. Extrapolate it downwards by the same amount and it reaches zero at 500 THz.
+
+Would you expect a stopping voltage of minus 0.4 V at 400 THz? Below threshold there are no electrons from this process to stop. The extrapolated line tells us where the process ceases to be possible. It cannot describe a negative kinetic energy.",A straight line above threshold lets us estimate a threshold even when the current is hard to detect there.,,
 qm.compton_scattering.graphic,qm.compton_scattering,1,graphic,Momentum balance,"The incident photon travels horizontally. The scattered photon goes upwards, so the electron must carry a downward momentum component.",The recoiling electron balances the change in photon momentum.,detail,
+qm.compton_scattering.colour,qm.compton_scattering,15,explanation,Why a change of wavelength is a clue,"An incoming electromagnetic wave pushes an electron back and forth. In the simplest classical picture of a weak wave driving a charge, the charge oscillates at the driving frequency. Its radiation should have that same frequency, even if we look in a different direction.
+
+In an X-ray scattering experiment a detector can resolve a second component at a longer wavelength. Moving the detector changes the shift in a reproducible way. A longer wavelength in vacuum means a lower frequency, since the wave travels at the same speed.
+
+The \cref{recoil picture}{qm.compton_scattering} treats each scattering as an exchange with one electron. It must explain both the change in wavelength and why the direction matters. That second requirement makes the experiment especially informative.",A shift in frequency distinguishes recoil from simple reradiation by a driven charge.,,
 qm.photon.graphic,qm.photon,1,graphic,A quantum of light,The oscillation indicates wavelength. The arrow marks the propagation direction. A shorter wavelength corresponds to greater momentum.,A photon carries momentum along its direction of propagation.,detail,
+qm.photon.ledger,qm.photon,15,explanation,Which parts of the photon model come from where?,"The \cref{oscillator hypothesis}{qm.planck} gives an energy step \(h\nu\) at frequency \(\nu\). Now take a further physical step. Suppose propagating light itself exchanges energy in individual quanta of that size. Each quantum is called a photon.
+
+How much momentum should it carry? The \cref{relativistic energy–momentum relation}{sr.momentum_four_vector.energy_momentum_relation} for energy \(E\), momentum magnitude \(p\), rest mass \(m\) and vacuum light speed \(c\) is
+
+\[E^2=p^2c^2+m^2c^4.\]
+
+A photon has zero rest mass. Taking the positive energy gives \(E=pc\). With \(E=h\nu\) and \(c=\lambda\nu\) this yields \(p=h/\lambda\). A photon has no rest frame. It can nevertheless transfer momentum to a target, just as the \cref{recoil experiment}{qm.compton_scattering} requires.",The energy postulate and the relativistic momentum law make separate contributions to the photon model.,,
+qm.photon.brightness,qm.photon,25,example,A bright red beam and a faint violet beam,"Suppose two beams deliver equal energy each second to a surface, and one has twice the frequency of the other. The \cref{photon energy law}{qm.photon.ledger} gives twice as much energy per photon in the higher-frequency beam. Only half as many photons arrive each second.
+
+Now choose a surface whose \cref{escape energy}{qm.photon.threshold} lies between the two photon energies. The beam delivering fewer photons can eject electrons while the other fails. This is why a power meter alone cannot tell you whether a beam will produce a photoelectric current.","At the same power, the lower-frequency beam delivers more photons per second.",,
 qm.electron_diffraction.graphic,qm.electron_diffraction,1,graphic,Two reflected paths,Compare reflections from the two parallel planes. The path difference has equal contributions on the way in and out. A whole number of extra wavelengths gives reinforcement.,The ray reaching the deeper plane travels farther.,detail,
+qm.electron_diffraction.peaks,qm.electron_diffraction,15,intuition,Why use a crystal to study electrons?,"Imagine shining light through a grating of parallel slits. Each opening contributes a wave. In some directions neighbouring contributions arrive in step. In others they partly cancel. Adding more evenly spaced openings makes the distinction sharper because a small phase slip accumulates over many openings.
+
+A crystal supplies a repeating structure on a much finer scale. Send electrons of nearly equal momentum towards it and count the electrons scattered into each direction. A detector records separate impacts, yet a scan of the angle shows sharp peaks.
+
+The positions of these peaks tell us more than their brightness. We can use known atomic spacings to ask what wavelength would put a peak at each observed angle. That is the idea behind the \cref{crystal ruler}{qm.electron_diffraction.planes}.",Regular atomic spacing makes small differences in path length observable as preferred scattering directions.,,
 qm.matter_waves.graphic,qm.matter_waves,1,graphic,Momentum and wavelength,"Compare the arrows, then count the cycles beneath each one. The longer momentum arrow belongs to the shorter wave.",Doubling momentum fits twice as many cycles into the same distance.,detail,
+qm.matter_waves.meaning,qm.matter_waves,15,warning,What is waving?,"A familiar water wave has a height you can measure at each point. It is tempting to imagine an electron stretched into a ripple of electric charge with crests a \cref{de Broglie wavelength}{qm.matter_waves} apart. Consider what the experiment actually measures.
+
+A detector registers a local arrival. Repeating the preparation reveals a pattern whose spacing changes with momentum. The wavelength describes how rapidly a phase changes along a path. It is neither a diameter of the electron nor the distance between successive impacts.
+
+We still owe an explanation of how a quantity spread over many positions can be used to predict individual detections. That question motivates the later \cref{wavefunction}{qm.wavefunction}.",The de Broglie wavelength predicts interference. By itself it supplies no picture of an electron’s shape.,,
 qm.line_spectra.graphic,qm.line_spectra,1,graphic,Three energy levels,The red arrow gives one photon. The two gold arrows give two photons sharing the same total energy. Vertical distance measures energy.,The direct transition spans the same energy gap as two successive transitions.,detail,
+qm.line_spectra.colour,qm.line_spectra,15,intuition,Why do isolated atoms give lines?,"Pass light from a dilute, excited gas through a prism. Instead of a continuous band you can find bright, sharply defined colours separated by dark regions. Many atoms, excited in many different collisions, keep emitting light at the same frequencies.
+
+By the \cref{photon energy rule}{qm.photon.ledger}, a particular frequency means a particular amount of energy. If an isolated atom loses that amount in a transition, the photon tells us the difference between the initial and final energies. For a light atom, recoil can make a small correction which we neglect here.
+
+This invites a picture of atoms with a set of allowed energies. Explaining why those energies are allowed is a deeper question. Later we will see how \cref{stationary states}{qm.stationary_state} make that question mathematical.",A narrow line records a repeatable transfer of energy between two levels.,,
 qm.double_slit.graphic,qm.double_slit,1,graphic,Two routes to one point,Both openings feed the same screen. Moving along the screen changes the path difference. Dot sizes indicate the relative rate of detection in an idealised fringe pattern.,At the centre the two paths have equal length.,detail,
+qm.double_slit.one,qm.double_slit,15,explanation,Send the electrons through one at a time,"Turn the beam down until electrons normally cross the apparatus one at a time. On the screen the first few arrivals look scattered. Leave the apparatus running and bands of frequent and infrequent arrivals emerge. A theory must account for both the dots and the bands.
+
+Repeat with only the left slit open, then only the right. Keep the incident flux and exposure the same. If each electron simply chose a slit and opening the other slit made no difference to its motion, the two count patterns would add.
+
+With both slits open there can be places where either slit alone gives counts but the pair gives almost none. Adding a route can reduce the chance of arriving. That is the puzzle of \cref{two-slit interference}{qm.double_slit} in its sharpest form.",The interference pattern survives even when successive electrons pass through the apparatus separately.,,
+qm.double_slit.record,qm.double_slit,30,warning,When can we add the two count rates?,"Imagine a device near the slits that leaves a different, perfectly distinguishable mark for each path. The alternatives now lead to different final records, even when the electron lands at the same point on the screen. If we ignore the marks and count all arrivals, the \cref{interference fringes}{qm.double_slit.one} disappear in the ideal fully marked case.
+
+A person deciding to look at the record later makes no difference to the accumulated pattern. What matters is the physical interaction that correlates the path with the device. Partly distinguishable records can leave some visibility.
+
+Keep this qualification in mind when we later \cref{add complex amplitudes}{qm.superposition.amplitudes}. That rule needs coherent alternatives leading to the same final outcome.",A reliable record of the path can remove the interference even if nobody reads the record.,,
 qm.state.graphic,qm.state,1,graphic,Complex phase,The horizontal and vertical axes represent real and imaginary parts. Moving the arrow tip around the circle changes phase. Applying the same rotation to every component preserves the state.,A unit complex number can rotate without changing its magnitude.,detail,
+qm.state.preparation,qm.state,5,intuition,What information describes a preparation?,"Imagine a source that sends one particle at a time towards an apparatus with two counters. Every particle registers at one counter or the other. After a thousand trials you have a good estimate of the chance of a click on the left.
+
+Now change the apparatus while keeping the source fixed. Can the old count totals tell you the new probabilities? In general they cannot. Two sources that give identical results with the first apparatus may be easily distinguished with the second.
+
+We would like a description of what the source prepares that can be used with any of the available measuring arrangements. This is the job of the \cref{quantum state}{qm.state}. The preparation supplies the state, the apparatus determines the question, and a rule combines the two to predict the statistics of the answers.",A state lets us use one description of a preparation to answer many different experimental questions.,,
+qm.state.pure,qm.state,15,explanation,Why begin with a vector?,"Think of two mutually exclusive paths, labelled 0 and 1. We can prepare a particle travelling along path 0 alone or path 1 alone. Use a column with entries 1 and 0 for the first preparation, and a column with entries 0 and 1 for the second. These are two independent directions in a mathematical space. Neither direction points across the laboratory.
+
+The \cref{pure-state postulate}{qm.state} allows other preparations described by a column with complex entries \(a,b\), called amplitudes. They satisfy \(|a|^2+|b|^2=1\). In a path measurement those two squares give the respective probabilities. Why keep the entries themselves? When paths reunite we can add amplitudes, and their phases affect the result.
+
+We will mostly treat pure states. A source that randomly switches between preparations and discards the record can require a more general description called a mixed state.",A pure state assigns amplitudes to alternatives. Knowing the alternatives and their amplitudes lets us change the question we ask.,,
+qm.state.notation,qm.state,25,example,Reading a bra and a ket,"In a chosen pair of perpendicular unit directions, write a state vector as a column. The notation \(|\psi\rangle\), pronounced “ket psi”, names the vector without committing us to particular coordinates. Its partner \(\langle\psi|\) is called a bra. Here is one pair in coordinates.
+
+\[|\psi\rangle=\frac1{\sqrt2}\begin{pmatrix}1\\ i\end{pmatrix},\qquad \langle\psi|=\frac1{\sqrt2}(1,-i).\]
+
+We have used \cref{complex conjugation}{qm.state.phase} to reverse the sign of \(i\). Bring the bra and ket together. Multiply corresponding entries and add, just as for a row times a column.
+
+\[\langle\psi|\psi\rangle=\frac{1+(-i)i}{2}=1.\]
+
+This number is the squared length. Omitting conjugation would have given zero for a perfectly good nonzero vector. The vertical bar in the middle of the bracket reminds us where the row meets the column.",A ket can be written as a column. Its bra is the row obtained by conjugating each entry.,,
+qm.state.components,qm.state,35,example,A change of basis without a change of state,"A northward walk can be described as a combination of north-east and north-west walks. The displacement stays fixed when we change our axes. A similar piece of geometry is useful in the \cref{state space}{qm.state.geometry}.
+
+Take perpendicular unit vectors \(|0\rangle,|1\rangle\) and choose two new axes
+
+\[|+\rangle=\frac{|0\rangle+|1\rangle}{\sqrt2},\qquad |-\rangle=\frac{|0\rangle-|1\rangle}{\sqrt2}.\]
+
+Add the two equations. The contributions along 1 cancel. Dividing by \(\sqrt2\) gives \(|0\rangle=(|+\rangle+|-\rangle)/\sqrt2\). The coefficients of the original vector have changed from \((1,0)\) to \((1/\sqrt2,1/\sqrt2)\).
+
+Writing a new description does nothing to the particle. Building an apparatus that distinguishes the new axes is a physical change in what we measure.",The same state can have one nonzero component in one basis and two in another.,,
 qm.superposition.graphic,qm.superposition,1,graphic,Adding amplitudes,"Trace the upper pair from left to right. The lower pair returns to the start, with a slight vertical offset to keep both arrows visible.","Equal arrows add head to tail, while opposite arrows cancel.",detail,
+qm.superposition.paths,qm.superposition,15,intuition,Why probabilities alone lose information,"A switch routes each particle down one path chosen by a coin toss. A different device prepares a \cref{coherent superposition}{qm.superposition} of the two paths with equal weights and a fixed relative phase. Put a counter in each arm and both sources give half their counts in each.
+
+Try a different experiment on fresh particles. Bring the paths together in a device where one output adds their amplitudes and the other subtracts them. Equal amplitudes in phase cancel at the difference output. Every particle from the coherent source can then emerge at the sum output.
+
+For the random switch only one arm supplies amplitude on any run. There is no second contribution to cancel it. A balanced recombiner then gives equal chances at both outputs. A list of path probabilities missed a distinction that the second experiment reveals.",Two ways of making a fifty-fifty split can give different results when the paths meet again.,,
+qm.superposition.normalise,qm.superposition,25,example,Why the factor of one over root two?,"Suppose \(u,v\) are perpendicular unit vectors in a \cref{complex state space}{qm.state.geometry}. Their sum has squared length \(1+1=2\) because the cross terms vanish. To obtain a unit vector divide by \(\sqrt2\). Dividing by two would leave a squared length of only one half.
+
+Try the same calculation with \(v=u\). Now \(u+v=2u\) has length two. More generally
+
+\[\|u+v\|^2=2+2\operatorname{Re}\langle u|v\rangle.\]
+
+The last term is twice the real part of the overlap. This is the vector version of \cref{adding amplitudes}{qm.superposition.amplitudes}. If the vectors cancel exactly, the sum is zero and there is no state to normalise.",The size of a sum depends on the overlap of its components.,,
 qm.wavefunction.graphic,qm.wavefunction,1,graphic,Signed amplitude,At the middle the amplitude passes through zero. The negative lobe contributes positively when the magnitude is squared.,A real wavefunction can change sign across a node.,detail,
+qm.wavefunction.bins,qm.wavefunction,15,intuition,From a row of counters to a continuous coordinate,"Imagine a screen divided into a row of narrow strips. First use a coarse model with one amplitude per strip. A list of 100 numbers then has the same mathematical role as a \cref{column of two amplitudes}{qm.state.pure}, with more possible places for a detection.
+
+Now halve the width of each strip. In a region of almost uniform illumination a new strip should receive about half as many counts. Its amplitude should decrease by a factor of \(\sqrt2\) because we square a magnitude to get a probability.
+
+This suggests writing a strip amplitude approximately as \(\psi(x)\sqrt{\delta x}\), where \(\delta x\) is its width. The smooth quantity \(\psi(x)\) is what we retain as the strips get finer. Summing probabilities now means adding terms \(|\psi(x)|^2\delta x\), which becomes an integral.",A wavefunction describes one state using position as a continuous label.,,
+qm.wavefunction.density,qm.wavefunction,35,warning,A large value at a point is not a probability,"Write \(\rho(x)=|\psi(x)|^2\) for the probability per unit length at \(x\). Suppose the particle is uniformly distributed across a strip 0.1 metres wide. The \cref{normalised density}{qm.wavefunction.norm} is 10 per metre throughout. A detector covering 0.02 metres of that strip catches a fraction \(10\times0.02=0.2\) of the events.
+
+Change units to centimetres. The density becomes 0.1 per centimetre and the detector spans two centimetres. The probability is still 0.2. This is a good check on the distinction. The numerical density changes with the chosen unit of length. The predicted count fraction does not. Shrinking the detector width towards zero sends its probability towards zero too.",For a continuous distribution an interval can have appreciable probability even though each individual point has probability zero.,,
 qm.wave_packet.graphic,qm.wave_packet,1,graphic,Localised oscillation,The blue curve shows a real oscillating amplitude. The gold envelope sets its local scale. The small tails arise from cancellation among components.,A packet concentrates its oscillation under an envelope.,detail,
+qm.wave_packet.local,qm.wave_packet,15,intuition,Why one wavelength is too little information,"Take a wave \(e^{ikx}\) on a line. Its phase turns through a full circle every wavelength. At all positions its \cref{magnitude}{qm.state.phase} is one. Squaring the magnitude gives no peak anywhere. There is no feature we can point to and say “the particle is probably near here”.
+
+Add a slightly different wavelength. Start the two waves in step at the origin. After a while one gets half a turn ahead and the two contributions cancel. After a further half turn they reinforce again. This produces a succession of peaks.
+
+To isolate one peak, combine many wavelengths. The key to a \cref{packet}{qm.wave_packet} is to arrange agreement near one chosen point and widespread cancellation elsewhere.",A single travelling plane wave distinguishes a direction and wavelength but picks out no particular location.,,
+qm.wave_packet.shift,qm.wave_packet,40,example,Moving a packet without changing its momentum weights,"In the \cref{Fourier sum}{qm.wave_packet.fourier} the contribution of momentum \(p\) includes the factor \(e^{ipx/\hbar}\). Multiply its coefficient by \(e^{-ipa/\hbar}\), where \(a\) is a fixed displacement. Every modified term then contains
+
+\[e^{-ipa/\hbar}e^{ipx/\hbar}=e^{ip(x-a)/\hbar}.\]
+
+The new sum is the old function evaluated at \(x-a\). A peak formerly at zero now occurs at \(x=a\). Each momentum amplitude has changed only in phase, so every momentum weight is unchanged.
+
+Compare this with multiplying the entire state by a \cref{common phase}{qm.state.ray}. Here the angle varies with momentum. The relative phases change, and the difference is visible on a position detector.",A momentum-dependent phase can translate a packet by any chosen distance.,,
 qm.observable.graphic,qm.observable,1,graphic,Operator action,"Compare the blue input with its gold image. The two arrows point in different directions, so this input is not an eigenvector.",An operator can change the direction of a vector.,detail,
+qm.observable.question,qm.observable,5,intuition,A meter asks a question,"Send a particle towards a pair of paths. One apparatus records which path it reaches. Another brings the two paths together and records which output fires. Both may have a dial marked 0 and 1. A list of dial labels alone cannot describe the difference between the experiments.
+
+For a sharp measurement we need to specify which \cref{states}{qm.state} give each reading with certainty. Once we know those directions and their labels, we can build a mathematical object that stores both pieces of information. This object is an \cref{observable operator}{qm.observable}.
+
+Applying an operator on paper is part of a calculation. It does not, by itself, describe what happens to the particle inside the apparatus.",The same preparation can give a definite answer to one question and a range of answers to another.,,
+qm.observable.matrix,qm.observable,15,example,An operator you can calculate with,"Use two perpendicular unit vectors represented by the columns \((1,0)\) and \((0,1)\). Consider an operator \(S\) that exchanges them. Put their images side by side, in order. The resulting matrix acts by row times column.
+
+\[S=\begin{pmatrix}0&1\\ 1&0\end{pmatrix},\qquad S\begin{pmatrix}a\\ b\end{pmatrix}=\begin{pmatrix}b\\ a\end{pmatrix}.\]
+
+The first row picks out the second input and the second row picks out the first. Applying the swap twice restores every vector. This is written \(S^2=I\), where \(I\) means “leave the input alone”.
+
+The matrix works for every pair \(a,b\) because we assume \cref{linearity}{qm.observable.adjoint}. We only had to specify the action on the two original directions.",A matrix records what a linear operator does to each basis vector.,,
 qm.eigenstate.graphic,qm.eigenstate,1,graphic,An invariant direction,The gold output extends the blue input along its own direction. A negative eigenvalue would point the output back along the same line.,Rescaling an eigenvector leaves it on the same line.,detail,
+qm.eigenstate.swap,qm.eigenstate,15,example,Finding the special directions of a swap,"The \cref{swap operator}{qm.observable.matrix} sends \((a,b)\) to \((b,a)\). For an eigenvector the result must be the original vector multiplied by a single number \(s\). We therefore need \(b=sa\) and \(a=sb\). Substituting gives \(a=s^2a\). For a nonzero solution \(s^2=1\).
+
+If \(s=1\), the entries agree. If \(s=-1\), they have opposite signs. After normalisation we have the two directions
+
+\[\frac{1}{\sqrt2}\begin{pmatrix}1\\ 1\end{pmatrix},\qquad \frac{1}{\sqrt2}\begin{pmatrix}1\\ -1\end{pmatrix}.\]
+
+A sharp measurement of this observable gives a definite value on either preparation. For the first preparation a swap changes nothing. For the second it changes the overall sign, which leaves the physical state unchanged.",The symmetric and antisymmetric combinations have swap eigenvalues plus one and minus one.,,
+qm.eigenstate.reading,qm.eigenstate,30,warning,A definite value belongs to a particular question,"Take a particle prepared in the first of two paths, represented by \((1,0)\). A meter reporting 1 for the first path and 0 for the second has a definite reading of 1. Its operator sends \((a,b)\) to \((a,0)\), so this preparation is an \cref{eigenstate}{qm.eigenstate}.
+
+The \cref{swap operator}{qm.eigenstate.swap} sends the very same input to \((0,1)\). No single number multiplying \((1,0)\) can do that. The preparation is consequently not a swap eigenstate. Even a perfectly reproducible source and a perfectly calibrated swap meter can give different readings on successive runs.",Certainty about one observable does not guarantee certainty about another.,,
 qm.born_rule.graphic,qm.born_rule,1,graphic,Detector counts,Each bar represents a narrow pixel. Add the gold bars to estimate the probability in the highlighted interval. The central node separates two peaks.,Both lobes of a signed amplitude give positive detection rates.,detail,
+qm.born_rule.projection,qm.born_rule,15,explanation,Turning an overlap into a probability,"Think of the shadow of an arrow on a chosen axis. An arrow along the axis gives its full length. A perpendicular arrow casts no shadow along it. A \cref{quantum projection}{qm.state.geometry} uses the same geometry with complex coefficients.
+
+Let \(|a\rangle\) be a unit \cref{eigenvector}{qm.eigenstate} for a reading \(a\) with just one independent direction. The amplitude along it in a normalised state \(|\psi\rangle\) is \(\langle a|\psi\rangle\). The \cref{Born postulate}{qm.born_rule} assigns
+
+\[P(a)=|\langle a|\psi\rangle|^2.\]
+
+Geometry explains why the squared components along all perpendicular axes of a complete basis sum to one. The physical assertion is that these numbers are the probabilities we observe. We test that assertion by repeating the preparation and comparing the fractions of different readings.","For a single normalised outcome direction, square the magnitude of its overlap with the prepared state.",,
+qm.born_rule.swap,qm.born_rule,18,example,A prediction for the same source and two meters,"Prepare the unit column \((2,1)/\sqrt5\). Its squared entries give path probabilities \(4/5\) and \(1/5\). Now use fresh copies of that preparation to measure the \cref{swap observable}{qm.eigenstate.swap}. The outcome directions are \((1,1)/\sqrt2\) and \((1,-1)/\sqrt2\).
+
+Take the \cref{overlap}{qm.born_rule.projection} with each. For the plus direction we add the entries and obtain \(3/\sqrt{10}\). For the minus direction we subtract and obtain \(1/\sqrt{10}\). Squaring gives \(9/10\) and \(1/10\), which add to one.
+
+Change the prepared column to \((2,-1)/\sqrt5\). The path probabilities stay fixed, but the swap probabilities exchange places. We now have an experimental way of distinguishing two preparations that appeared identical to the path meter.",A state with path probabilities four fifths and one fifth gives swap probabilities nine tenths and one tenth.,,
 qm.expectation.graphic,qm.expectation,1,graphic,Balancing outcomes,The taller bar carries three times the weight. The balance point indicated by the arrow is three times farther from the smaller weight.,The mean lies closer to the more probable reading.,detail,
+qm.expectation.frequencies,qm.expectation,15,explanation,From a long run to a prediction,"Imagine writing all the readings in a long column. You can add them one at a time. Or group the identical readings, multiply each value by the number of times it occurs and add those products. Both methods give the same total.
+
+Divide by the number of trials. Each count becomes a fraction. For many independent trials with the same preparation these fractions tend towards the probabilities supplied by the \cref{Born rule}{qm.born_rule}. This gives a way to predict the average before doing the experiment.
+
+For a continuous reading, such as a position \(x\) with probability density \(\rho(x)\), the same grouping argument with increasingly narrow bins gives the mean \(\int x\rho(x)\,dx\), provided the mean exists.",The mean weights each reading by the fraction of trials in which it occurs.,,
+qm.expectation.swap,qm.expectation,40,example,Checking an operator calculation against the counts,"For the normalised vector \(v=(2,1)/\sqrt5\), the \cref{swap probabilities}{qm.born_rule.swap} are \(9/10\) for \(+1\) and \(1/10\) for \(-1\). The mean is their difference, \(8/10\).
+
+Now calculate directly from the \cref{operator formula}{qm.expectation.mean}. Swap the entries to get \(Sv=(1,2)/\sqrt5\). Take the inner product with the original vector.
+
+\[\langle v|Sv\rangle=\frac{2\times1+1\times2}{5}=\frac45.\]
+
+The second calculation reaches the same answer without listing the outcomes. This is particularly helpful when there are many possible readings.",The swap meter gives a mean of four fifths for the normalised column with entries in the ratio two to one and equal phases.,,
 qm.position_momentum.graphic,qm.position_momentum,1,graphic,Position weighting,The origin lies at the centre of both plots. Compare the input above with its position-weighted image below. Negative coordinates reverse the sign.,Multiplication by position suppresses the centre and reverses the left half.,detail,
+qm.position_momentum.phase,qm.position_momentum,40,example,"Same position pattern, different motion","Take a smooth normalised packet \(\psi(x)\). Multiply it by a factor of unit magnitude to make \(\chi(x)=e^{ikx}\psi(x)\), with \(k\) a real wave number. Both packets have the same position density.
+
+The \cref{momentum operator}{qm.position_momentum.differentiate} differentiates the product. Differentiating the exponential produces \(ik\), while differentiating the original packet gives its old momentum action. Thus
+
+\[\hat p\chi=e^{ikx}(\hbar k\psi+\hat p\psi).\]
+
+When we take the mean momentum by integrating the product of \(\chi^*\) with \(\hat p\chi\), the two phase factors cancel. The extra term contributes \(\hbar k\) because the packet is normalised. A photograph of the position distribution alone therefore cannot tell us the direction of motion.",A phase ramp can change the mean momentum while leaving every position probability unchanged.,,
 qm.hamiltonian.graphic,qm.hamiltonian,1,graphic,Sharing energy,The blue curve is a confining potential. Where it meets the horizontal energy line the classical kinetic energy vanishes. The quantum model replaces kinetic energy by a differential operator.,The gap between total energy and potential measures classical kinetic energy.,detail,
+qm.hamiltonian.clock,qm.hamiltonian,5,intuition,What happens to the particle next?,"Prepare two identical packets moving to the right. Ahead of the first is an empty region. Ahead of the second is a region where a force pushes the particle back. At the instant of preparation the two packets can give identical position and momentum statistics. A little later their statistics can differ markedly.
+
+We need a way to specify the physical surroundings as well as the state. Start with a particle of known mass moving along a line. Give the height of its potential energy at each position. A rising potential means a force towards decreasing position.
+
+In quantum mechanics we combine that landscape with the kinetic energy in a single operator, the \cref{Hamiltonian}{qm.hamiltonian}. It will play two roles. It describes an energy measurement and, through a further postulate, determines the rate of change of the state.",To predict a later state we must know what can influence the particle during the intervening time.,,
+qm.hamiltonian.classical,qm.hamiltonian,15,explanation,From a function to an operator,"For a slow particle of mass \(m\) and speed \(v\), write the momentum as \(p=mv\). Substituting \(v=p/m\) into the kinetic energy \(mv^2/2\) gives \(p^2/(2m)\). Add the potential energy \(V(x)\) at position \(x\). For this model the \cref{classical Hamiltonian}{sr.hamiltonian_formalism.free_particle} is
+
+\[H(x,p)=\frac{p^2}{2m}+V(x).\]
+
+Classically, specifying the position and momentum gives a number. In quantum mechanics start instead with a wavefunction. The \cref{position and momentum operators}{qm.position_momentum} act on it. The kinetic part involves applying momentum twice. The potential part multiplies by the local value of \(V\). Adding the two resulting functions gives \(\hat H\psi\).
+
+This prescription works for the model just described. More complicated classical expressions can involve products of position and momentum for which the order matters.",The classical energy suggests the form of the quantum Hamiltonian for a particle in a potential.,,
+qm.hamiltonian.bend,qm.hamiltonian,30,intuition,What does curvature have to do with motion?,"Draw a smooth, real wave with a rounded positive crest. At the crest the first derivative vanishes. The slope is changing from positive to negative, so the second derivative is negative. The minus sign in the \cref{kinetic energy operator}{qm.hamiltonian.curvature} turns that into a positive contribution there.
+
+For a sinusoid of wave number \(k\) the second derivative is \(-k^2\) times the original wave at every point. The kinetic operator therefore returns the same shape multiplied by \(\hbar^2 k^2/(2m)\), where \(m\) is the mass. Fitting twice as many oscillations in the same length multiplies this factor by four.
+
+A standing sinusoid combines waves travelling in opposite directions. Their momenta can average to zero. Their squared momenta add, so the kinetic energy need not vanish.",Rapid spatial oscillation costs kinetic energy even when the average momentum vanishes.,,
 qm.schrodinger.graphic,qm.schrodinger,1,graphic,Phase evolution,Read the equal-length arrows from left to right. For positive energy the phase rotates clockwise by equal angles in equal times.,An energy eigenstate accumulates phase at a steady rate.,detail,
+qm.schrodinger.evolution,qm.schrodinger,5,explanation,A law for how a state changes,"A photograph of a water wave gives its height at one instant. To predict the next photograph you would also want to know whether each part of the surface is rising or falling. A probability density poses a similar problem. A packet moving left and a packet moving right can have exactly the same density.
+
+The \cref{complex wavefunction}{qm.position_momentum.phase} contains more information. Its phase can distinguish the two motions. For a closed system the \cref{Schrödinger equation}{qm.schrodinger} takes the complete state together with its Hamiltonian and gives the rate of change of that state.
+
+This is a new law of physics. The definition of energy alone cannot tell us that nature uses this particular rule to evolve amplitudes. We can work out its consequences and compare them with experiment.",The Schrödinger equation supplies a time derivative once we specify the state and the energy operator.,,
+qm.schrodinger.step,qm.schrodinger,15,example,Reading the equation one small time step at a time,"Let \(\psi(t)\) stand for the entire state at time \(t\). In a position description the derivative \(\partial_t\) means change time while holding position fixed. Divide the \cref{evolution law}{qm.schrodinger} by \(i\hbar\). Since \(1/i=-i\),
+
+\[\partial_t\psi=-\frac{i}{\hbar}\hat H\psi.\]
+
+Over a short time \(\delta t\), multiply this rate by the elapsed time to estimate the change.
+
+\[\psi(t+\delta t)\simeq\psi(t)-\frac{i\,\delta t}{\hbar}\hat H\psi(t).\]
+
+This tells us how to read the equation. First apply the \cref{energy operator}{qm.hamiltonian.curvature} to the present state. Then multiply the result by the time factor and add it to the old state. The approximation leaves out terms of order \((\delta t)^2\) and higher. Repeating large steps this way can spoil normalisation even though the exact law preserves it.",A short step changes the state in a direction determined by the Hamiltonian.,,
+qm.schrodinger.zero,qm.schrodinger,30,example,Does the choice of zero energy matter?,"Suppose \(\psi(t)\) solves the \cref{Schrödinger equation}{qm.schrodinger} with Hamiltonian \(\hat H\). Raise the energy of every state by the same constant \(C\). Try the new state \(\chi(t)=e^{-iCt/\hbar}\psi(t)\).
+
+When the time derivative acts on the exponential it brings down \(-iC/\hbar\). Multiplying by \(i\hbar\) gives \(C\chi\). When it acts on the original state it gives the old evolution multiplied by the phase. Putting the two pieces together gives
+
+\[i\hbar\,\partial_t\chi=\hat H\chi+C\chi.\]
+
+At each instant the extra factor is a \cref{common phase}{qm.state.ray}. All probabilities are unchanged. Raising the potential in just one arm of an interferometer would be a different experiment because the two arms could acquire different phases.",Adding the same constant energy everywhere gives a common phase and leaves probabilities unchanged.,,
 qm.free_particle.graphic,qm.free_particle,1,graphic,A moving packet,The lower profile shows a later probability density. It is wider and lower. The total area stays fixed as components of different velocities separate.,A free packet can broaden as its centre advances.,detail,
+qm.free_particle.trial,qm.free_particle,15,explanation,Why try a travelling wave?,"Picture a particle moving along an empty line. Choose the constant potential energy to be zero. The \cref{Hamiltonian}{qm.hamiltonian.curvature} now involves only a second derivative with respect to position. We want a function that comes back with its shape intact when we differentiate it twice.
+
+A travelling wave \(e^{i(kx-\omega t)}\) does just that. At a fixed time the phase advances by \(k\) radians per unit length. At a fixed place it decreases by \(\omega\) radians per unit time. If the phase stays constant as we move, then \(kx-\omega t\) stays fixed and the pattern moves at speed \(\omega/k\) for positive \(k\).
+
+This wave alone is spread over the entire line. Its value is as a building block. The \cref{Fourier construction}{qm.wave_packet.fourier} lets us combine these simple solutions into a normalisable state.","With no preferred position, a single spatial frequency is especially simple to evolve.",,
+qm.free_particle.speed,qm.free_particle,30,example,Why the envelope overtakes a crest,"Imagine marking the crest of a ripple inside a broad pulse. Will your mark remain at the centre? For a single component of wave number \(k>0\), the \cref{dispersion relation}{qm.free_particle.dispersion} gives \(\omega=\hbar k^2/(2m)\) for mass \(m\). Its constant-phase points move at \(\omega/k=\hbar k/(2m)\).
+
+To track the envelope, compare two components with wave numbers \(k+q\) and \(k-q\). Their angular frequencies differ by
+
+\[\frac{\hbar}{2m}[(k+q)^2-(k-q)^2]=\frac{2\hbar kq}{m}.\]
+
+Divide by their wave-number difference \(2q\). The envelope moves at \(\hbar k/m\). It overtakes the marked crest. Following a crest would therefore underestimate the speed of a narrow packet by a factor of two.",For a free nonrelativistic packet the group velocity is twice the phase velocity in the zero-potential convention.,,
+qm.free_particle.spread,qm.free_particle,40,intuition,How can a free packet change shape?,"At the start, arrange many waves to reinforce near the origin. To move this peak rigidly a distance \(a\), each component of wave number \(k\) would have to acquire a \cref{phase proportional to wave number}{qm.wave_packet.shift}, namely \(-ka\).
+
+Instead, the \cref{free evolution law}{qm.free_particle.dispersion} gives an angle \(-\hbar k^2t/(2m)\) in time \(t\) for a particle of mass \(m\). The square makes a difference. No single displacement can reproduce that phase for a whole band of wave numbers.
+
+A Gaussian packet whose phase initially varies only linearly with position, spreads out. The momentum weights are unchanged throughout. The spreading comes from the changing relationships among phases. A packet prepared with converging phases can even narrow for a while before it broadens.","Even without a force, different momentum components acquire different phases as time passes.",,
 qm.stationary_state.graphic,qm.stationary_state,1,graphic,Stationary density,The two walls are nodes. In this lowest mode the centre has the largest density. A changing overall phase leaves the curve unchanged.,A standing mode has a fixed probability profile.,detail,
+qm.stationary_state.name,qm.stationary_state,15,intuition,Which part of a stationary state stands still?,"Think of a clock hand drawn at each position where a wavefunction is nonzero. Its length represents the amplitude’s magnitude. Its angle represents the phase. If all the hands turn through the same angle, every length and every angle difference stays fixed.
+
+That is the special behaviour of a \cref{stationary state}{qm.stationary_state}. If the energy has the definite value \(E\), the Hamiltonian returns \(E\) times the original state. The \cref{time evolution law}{qm.schrodinger.step} therefore changes every component at the same fractional rate, \(-iE/\hbar\). The factor \(i\) makes this a rotation.
+
+A stationary state can have appreciable kinetic energy. The word “stationary” describes the statistics of repeated measurements of fixed observables. It does not assign a particle a permanent resting place.",The phase can turn while all probabilities for fixed measurements stay constant.,,
+qm.stationary_state.beat,qm.stationary_state,40,example,Timing a beat between two energies,"Consider two energy components with \(E_2>E_1\). The \cref{relative phase}{qm.stationary_state.relative} turns through \((E_2-E_1)t/\hbar\) radians in magnitude during time \(t\). One complete turn takes a time \(T\) given by
+
+\[(E_2-E_1)T/\hbar=2\pi.\]
+
+Since \(h=2\pi\hbar\), the beat frequency is \(1/T=(E_2-E_1)/h\). Doubling the gap halves the time between repetitions.
+
+This is also the frequency of the \cref{spectral line}{qm.line_spectra.gaps} for an allowed transition between the levels when recoil is negligible. A beating superposition and the emission of a photon are distinct physical processes. The isolated-state calculation alone cannot predict a spontaneous emission rate.",A pair of energy components returns to the same relative phase after Planck’s constant divided by their energy gap.,,
 qm.infinite_well.graphic,qm.infinite_well,1,graphic,Allowed standing waves,Read upwards from the lowest mode. Each trace oscillates about its own energy level. The gaps between successive levels increase.,"The first three modes fit one, two and three half-waves between the walls.",detail,
+qm.infinite_well.walls,qm.infinite_well,15,intuition,What do the walls demand?,"Start with a particle free to move between \(x=0\) and \(x=L\). Outside that interval imagine a high potential barrier. For a bound state the wavefunction penetrates a little way into a finite barrier. As the barrier is raised, this tail shrinks. In the ideal infinite-barrier model we impose zero amplitude at each wall.
+
+A wave travelling right is reflected back to the left. The two contributions can form a standing wave, much as two travelling disturbances on a stretched string can make a fixed pattern of nodes. A node is a point where the amplitude vanishes at all times.
+
+For a \cref{stationary state}{qm.stationary_state} to have nodes at both walls, a whole number of half-wavelengths must fit into the available width. This is where the discrete choices enter.",A wave confined by ideal impenetrable walls must fit the interval and vanish at both ends.,,
+qm.infinite_well.normalise,qm.infinite_well,25,derivation,Where will the particle be found?,"The \cref{lowest well mode}{qm.infinite_well.spectrum} has shape \(\phi(x)=C\sin(\pi x/L)\) between walls separated by \(L\). To fix \(C\), require the \cref{integral of the squared magnitude}{qm.wavefunction.norm} to be one. Since \(\sin^2 u=(1-\cos 2u)/2\), the squared sine averages to one half across the well. Thus \(|C|^2L/2=1\). Choose \(C=\sqrt{2/L}\).
+
+The probability in a strip is the integral of the squared magnitude over that strip, as in the \cref{pixel example}{qm.born_rule.interval}. Integrate this density from \(L/4\) to \(3L/4\). Using the same identity gives
+
+\[\begin{aligned}P&=\left[\frac{x}{L}-\frac{\sin(2\pi x/L)}{2\pi}\right]_{L/4}^{3L/4}\\ &=\frac12+\frac1\pi\simeq0.818.\end{aligned}\]
+
+A uniform distribution would give one half. The difference is measurable by preparing many copies of the lowest mode and recording where each particle is detected.",In the lowest mode the middle half of the well contains about 82 percent of the probability.,,
+qm.infinite_well.nodes,qm.infinite_well,40,warning,A node is not a second wall,"The \cref{second standing wave}{qm.infinite_well.spectrum} has shape \(\sin(2\pi x/L)\) in a well of width \(L\). At the centre its sign changes and the density is zero. On either side the density is positive. The chance of a detection in a finite strip around the centre is therefore small but nonzero.
+
+Now prepare the lowest mode in the very same well. Its largest density is at the centre. The earlier node was a property of the chosen state. A real impenetrable partition at the centre would instead impose a new boundary condition on every allowed state.",Zero probability density at one point does not divide the well into independent boxes.,,
 qm.spread.graphic,qm.spread,1,graphic,Width of a distribution,The centre marks the mean. The arrow tips locate the points where the bell curve changes its direction of bending.,For this Gaussian the two arrows each span one standard deviation.,detail,
+qm.spread.target,qm.spread,5,intuition,A very accurate meter can still give a broad distribution,"Set up a screen with narrow pixels and send one particle at a time towards it. Draw a mark at each detection. After many trials the marks form a broad patch. Is the screen too coarse, or did the preparation itself give a wide range of possible positions?
+
+Replace the screen by one with pixels ten times narrower. If the patch still has the same width in millimetres, the old pixel size was probably not what set that width. Other sources of experimental noise must also be checked.
+
+In the idealised calculation we imagine perfectly resolved outcomes from repeated, identical preparations. The \cref{quantum spread}{qm.spread} describes their distribution. Taking more data can make our estimate of its width more precise without making the patch itself any narrower.",Experimental resolution and the spread of a prepared state answer different questions.,,
+qm.spread.why,qm.spread,15,example,Two sources with the same mean,"Source A produces readings of 4 or 6 with equal chances. Source B produces 0 or 10, again equally often. Both have \cref{mean}{qm.expectation.frequencies} 5. A meter showing only a running average would eventually make the two sources look much alike.
+
+Subtract 5 from each possible reading. For A the deviations are \(-1,+1\). For B they are \(-5,+5\). In either case averaging the signed deviations gives zero because the two sides cancel.
+
+Square the deviations before averaging. The results are 1 and 25. Taking square roots returns us to the units of the original readings and gives standard deviations of 1 and 5. The second distribution really is five times as wide on this measure.",The mean locates the centre of a distribution. Its spread says how far readings typically lie from that centre.,,
+qm.spread.shortcut,qm.spread,25,derivation,Calculating the spread from two averages,"Write \(\mu=\langle A\rangle\) for the \cref{mean}{qm.expectation} of an observable \(A\). For a reading \(a\) the squared deviation is \(a^2-2\mu a+\mu^2\). Take the average term by term. Since \(\mu\) is fixed across trials, the middle term averages to \(-2\mu^2\) and the last stays \(\mu^2\). Hence
+
+\[(\Delta A)^2=\langle A^2\rangle-\langle A\rangle^2.\]
+
+The two terms can look deceptively alike. In the first, square the reading on each trial before averaging. In the second, calculate a single mean and square it. If all readings agree, the terms cancel exactly. Otherwise the first is larger, provided the second moment is finite.",The variance is the mean of the squares minus the square of the mean.,,
 qm.commutator.graphic,qm.commutator,1,graphic,Two orders of action,"Read blue as a swap and gold as projection onto the first component. Starting with the first basis vector, the upper route gives zero. The lower route retains a unit vector.",The same two operations in opposite orders can give different outputs.,detail,
+qm.commutator.shoes,qm.commutator,5,intuition,Why read a product from the right?,"Take a sheet of paper. Punch a small hole near one corner, then fold the sheet in half. Try the same instructions in reverse, punching through both layers after folding. Unfold the sheets. On one you have a single hole and on the other two. The order is part of the instruction.
+
+For \cref{linear operators}{qm.observable.adjoint} the bookkeeping is precise. Start from a vector \(v\). If \(B\) acts first it creates \(Bv\). Applying \(A\) to that result gives \(A(Bv)\), abbreviated \(ABv\). The operation closest to the input happens first.
+
+To ask whether the order matters, apply both sequences to the same starting vector and subtract. The \cref{commutator}{qm.commutator} packages that comparison into one operator.","An operator product records a sequence, and changing the first action can change the input to the second.",,
+qm.commutator.shared,qm.commutator,30,explanation,When can two readings be definite together?,"Suppose \(Au=au\) and the operators \(A,B\) commute, so \(AB=BA\). Apply \(A\) to \(Bu\). We get
+
+\[A(Bu)=B(Au)=a(Bu).\]
+
+Thus applying \(B\) keeps the vector in the space of solutions of \(Av=av\). This space is called the eigenspace for \(a\). For a refresher, see the \cref{example of degeneracy}{qm.eigenstate.degenerate}. If this space has only one independent direction, \(Bu\) must be a multiple of \(u\). Then \(u\) is an eigenvector of both operators, including when \(Bu=0\).
+
+If several directions share \(a\), use the finite-dimensional spectral theorem. A self-adjoint matrix has an orthonormal basis of eigenvectors. Apply this to \(B\) inside each preserved space. Joining these bases gives a full set of simultaneous eigenvectors. This explains why commutation matters for preparing definite values together.",In finite dimensions two commuting self-adjoint operators admit an orthonormal basis of shared eigenvectors.,,
+qm.commutator.caution,qm.commutator,40,warning,A product of operators is not a pair of meter readings,"When writing \(AB\psi\), we apply \(B\) to a state vector and then \(A\) to the resulting vector. Even if the input has length one, the first result need not have length one. It can even be zero. This is ordinary \cref{operator composition}{qm.commutator.shoes}.
+
+A laboratory measurement produces a reading with some probability. To predict a second reading on that same particle we must also know how the first apparatus prepares the outgoing state. The product \(AB\) alone supplies no such rule. Keeping these two procedures separate will help when interpreting the \cref{uncertainty bound}{qm.robertson} later.",An algebraic order test alone does not specify how a laboratory measurement changes the state.,,
 qm.canonical_commutation.graphic,qm.canonical_commutation,1,graphic,Product rule,"The blue trace is a sample wavefunction. The gold trace is its product with position. At the origin the gold slope equals the blue value there, even though the coordinate vanishes.",Differentiating the coordinate contributes an extra copy of the wavefunction.,detail,
+qm.canonical_commutation.test,qm.canonical_commutation,15,example,A test at the centre of a peak,"Take a smooth wavefunction \(\psi(x)\) with a horizontal tangent at \(x=0\) and a nonzero value there. The \cref{position operator}{qm.position_momentum.multiply} multiplies by \(x\). The \cref{momentum operator}{qm.position_momentum.differentiate} takes a derivative and multiplies it by \(-i\hbar\).
+
+Apply momentum first and then position. The final factor of \(x\) guarantees zero at the origin. Try the other order. Near zero the product \(x\psi(x)\) looks almost like the straight line \(x\psi(0)\). Its slope at the origin is \(\psi(0)\). Momentum acting last therefore gives \(-i\hbar\psi(0)\) there.
+
+That one example already detects the difference. The \cref{product rule}{qm.canonical_commutation.product} lets us calculate it at every point.",The order of multiplication and differentiation is visible even at a single point.,,
+qm.canonical_commutation.impossible,qm.canonical_commutation,30,derivation,Why a shared eigenstate is impossible,"Suppose a nonzero state \(u\) were a common \cref{eigenvector}{qm.eigenstate} of \(\hat x\) and \(\hat p\), with eigenvalues \(a,b\). Each operator would simply multiply it by a number. In either order we would get \(ab\,u\). Their difference would be zero.
+
+But on the common domain where the \cref{canonical relation}{qm.canonical_commutation.product} holds, the difference is \(i\hbar u\), which cannot vanish for nonzero \(u\). The assumptions contradict one another.
+
+This argument rules out simultaneous exact values. It does not yet tell us whether both spreads could be made extremely small. A quantitative inequality is needed for that stronger conclusion.",Simultaneously definite position and momentum would make their commutator vanish on the state.,,
 qm.robertson.graphic,qm.robertson,1,graphic,Bounding an overlap,Drop the vertical guide from the gold tip to the blue axis. The horizontal part is shorter than the gold arrow. Cauchy–Schwarz extends this geometric fact to complex vectors.,The projection of one real vector onto another cannot exceed its length.,detail,
+qm.robertson.route,qm.robertson,5,intuition,How can geometry put a limit on precision?,"Imagine two arrows. Their dot product is the length of the first times the projection of the second along it. If both arrows are short, the dot product must be small. Conversely, if something forces the dot product to have a certain size, the two arrows cannot both shrink to zero.
+
+The quantum argument has three steps. First turn each \cref{standard deviation}{qm.spread.centred} into a vector length. Then bound the overlap of those vectors by the product of their lengths. Finally show that the \cref{commutator}{qm.commutator} fixes one part of the overlap.
+
+The last step is new compared with ordinary arrows. A complex overlap has two parts, real and imaginary. It is the imaginary part that changes sign when we interchange the two vectors.",A fixed part of an overlap prevents both vectors from being short.,,
+qm.robertson.projection,qm.robertson,15,explanation,Choosing the piece to subtract,"Let \(u\) be a nonzero vector. We want to split \(v\) into a piece \(cu\) along \(u\) and a remainder \(w=v-cu\) at right angles to it. The coefficient \(c\) may be complex. Perpendicular means zero \cref{inner product}{qm.state.geometry}, so
+
+\[0=\langle u|w\rangle=\langle u|v\rangle-c\langle u|u\rangle.\]
+
+Solving gives \(c=\langle u|v\rangle/\|u\|^2\). The denominator is necessary because \(u\) need not be a unit vector.
+
+The two pieces are perpendicular, so their squared lengths add. Each cross term contains the zero overlap. In particular, the squared length of the remainder cannot be negative. That simple observation gives the \cref{Cauchy–Schwarz bound}{qm.robertson.schwarz}.",Subtracting the projection leaves the part perpendicular to the chosen direction.,,
+qm.robertson.zero,qm.robertson,40,warning,What if the lower bound is zero?,"Use two-component vectors. Let \(A\) leave the first entry alone and reverse the second sign. Let \(B\) swap the entries. Take the real unit vector \(u=(3,4)/5\). Then \(ABu=(4,-3)/5\) while \(BAu=(-4,3)/5\). The two results are different.
+
+Their difference \((8,-6)/5\) is perpendicular to \(u\), because \(3\times8+4\times(-6)=0\). The \cref{mean}{qm.expectation.mean} of the commutator therefore vanishes. Yet neither \(Au\) nor \(Bu\) is parallel to \(u\), so the state has neither reading definite.
+
+The \cref{Robertson inequality}{qm.robertson.bound} is a lower bound. A particular state can have a product of spreads well above it.",A zero mean commutator can occur even when both spreads are positive and the operators fail to commute.,,
 qm.heisenberg.graphic,qm.heisenberg,1,graphic,Allowed spreads,Read position spread horizontally and momentum spread vertically. Points on or above the curve are allowed by the inequality. A small horizontal spread demands a large vertical one.,The boundary excludes simultaneous arbitrarily small spreads.,detail,
+qm.heisenberg.slit,qm.heisenberg,5,intuition,What a narrow slit does to a beam,"Send a nearly parallel beam of particles towards a screen with one narrow opening. Look only at particles that pass. At the opening their transverse positions lie within its width. Place a second screen far downstream. Narrowing the opening can broaden the patch of detections on the second screen.
+
+To see why, compare waves from opposite edges of the opening. At a given angle the path difference is proportional to the width. Reduce the width and you must look farther off axis to get the same amount of cancellation. A wider range of angles means a wider range of sideways momenta for a beam of fixed momentum magnitude.
+
+This is a guide to the trade-off in the \cref{uncertainty principle}{qm.heisenberg}. A slit width and a diffraction peak width are not generally standard deviations. The precise bound needs a separate argument.",A smaller opening can give a wider distribution of outgoing directions.,,
+qm.heisenberg.numbers,qm.heisenberg,25,example,What does a nanometre of localisation cost?,"For a slow free electron with no external fields, momentum equals mass times velocity. Multiplying every velocity by the same mass \(m\) multiplies its standard deviation by \(m\). The \cref{position–momentum bound}{qm.heisenberg.prepare} therefore gives
+
+\[\Delta v_x\ge\frac{\hbar}{2m\,\Delta x}.\]
+
+Use \(\hbar\simeq1.05\times10^{-34}\) joule seconds, \(m\simeq9.11\times10^{-31}\) kilograms and \(\Delta x=10^{-9}\) metres. The denominator is about \(1.82\times10^{-39}\) kilogram metres. Dividing gives \(5.8\times10^4\) metres per second.
+
+This is a lower limit on the spread of one velocity component. A symmetric packet can have mean velocity zero and still have that substantial spread.","For an electron with a position spread of one nanometre, the velocity spread along that axis is at least about 58 kilometres per second.",,
+qm.heisenberg.meaning,qm.heisenberg,40,warning,What more data can and cannot improve,"Picture a source that repeatedly prepares a packet centred at the origin. A single position reading can land well away from zero. Average the readings from many independently prepared particles and the estimate of the centre becomes much more stable.
+
+For independent readings with finite standard deviation \(\Delta x\), the standard deviation of the average of \(N\) readings is \(\Delta x/\sqrt N\). A hundred readings reduce this sampling uncertainty by a factor of ten. They do nothing to narrow the position distribution of the next particle from the same source.
+
+The \cref{Heisenberg bound}{qm.heisenberg.prepare} concerns the spreads of outcomes for that source. Substituting the uncertainties of two estimated means would answer a different question.",A large sample can locate the mean very accurately while individual readings remain widely dispersed.,,
+qm.blackbody.history,qm.blackbody,50,historical_note,The ultraviolet catastrophe,"Imagine a warm oven that pours out unlimited energy through a pinhole. That is where the \cref{classical count of cavity modes}{qm.blackbody.cavity} leads if each mode receives the same mean thermal energy. The trouble grows towards higher frequencies, beyond violet and on without limit. In 1911 Paul Ehrenfest gave the absurd prediction its memorable name, the ultraviolet catastrophe.
+
+The actual sequence of discoveries holds a surprise. In 1899 Otto Lummer and Ernst Pringsheim found discrepancies at the other end of the spectrum. At long infrared wavelengths their measurements departed from a successful formula due to Wilhelm Wien. Max Planck had worked hard to give Wien’s formula a theoretical foundation.
+
+Planck proposed his new law in 1900. The familiar Rayleigh–Jeans formula took shape over the following years. Starting with the catastrophe makes the failure of classical physics wonderfully clear, but it tells the story out of order.",The classical prediction of infinite radiated power acquired its famous name eleven years after Planck proposed his radiation law.,,
+qm.planck.history,qm.planck,50,historical_note,Max Planck’s two answers in 1900,"Max Planck was a professor of theoretical physics in Berlin with a deep interest in thermodynamics. He wanted to know why bodies made of quite different materials should agree so precisely about the \cref{radiation inside a hot cavity}{qm.blackbody}. A universal curve seemed a promising place to look for a fundamental law.
+
+In October 1900 he presented a formula that accommodated the new long-wavelength measurements and retained the successful short-wavelength behaviour. He now faced a harder question. Why should nature choose that formula?
+
+On 14 December he reported an argument based on counting the ways energy could be distributed among oscillators. For the count he divided the energy into finite portions whose size depended on the frequency. The crucial feature was that the portion size survived in the final answer. The constant relating energy to frequency is the one we now call \cref{Planck’s constant}{qm.planck}.
+
+How much physical reality Planck initially attached to those portions is a matter of historical debate. The further claim that light itself travels in quanta would come from Einstein.",Planck found a formula that fitted the radiation before he found a physical argument for it.,,
+qm.photoelectric_effect.history,qm.photoelectric_effect,50,historical_note,Millikan tests an idea he doubted,"Robert Millikan had become expert at measuring tiny electrical effects through his work on the charge of the electron. He brought that skill to an awkward experiment. A metal surface exposed to traces of gas can change while measurements are being made. How could he be sure that a change of voltage was due to the light?
+
+Millikan arranged to expose fresh metal surfaces inside an evacuated apparatus. He then varied the frequency of the light and measured the \cref{voltage needed to stop the electrons}{qm.photoelectric_effect.stop}. His results, published in detail in 1916, traced the straight line Einstein had predicted.
+
+The steepness of that line, combined with the electron charge, gave Planck’s constant. Here was the same number that had emerged from a hot cavity, measured with a metal surface and a voltmeter. Millikan accepted the success of the equation while remaining sceptical of Einstein’s picture of light.",A sceptical experimenter obtained a precise value of Planck’s constant from the energy of electrons released by light.,,
+qm.compton_scattering.history,qm.compton_scattering,50,historical_note,Compton turns the detector,"Arthur Compton had spent years studying what happens when X-rays pass through matter. One difficulty was that a detector could receive radiation with more than one wavelength. Measuring the total intensity mixed together contributions that might have different origins.
+
+Compton used a crystal as a spectrometer to separate the wavelengths of X-rays scattered by graphite. Alongside radiation at the incident wavelength he could resolve a component shifted to a longer wavelength. As he changed the direction of observation, the shifted component moved.
+
+In 1923 he compared that movement with a calculation treating a light quantum and an electron as partners in a collision. The calculation predicted \cref{how far the line should move}{qm.compton_scattering.recoil} at each angle. A device whose operation depended on wave interference had supplied striking evidence for particle-like recoil.",In 1923 Arthur Compton made the direction of scattered X-rays a test of the momentum carried by light.,,
+qm.photon.history,qm.photon,50,historical_note,Einstein takes the quantum out of the cavity,"By 1905 the wave theory of light could explain exceptionally fine details of interference and diffraction. Albert Einstein, then working at the patent office in Bern, knew how much a particle picture would have to explain. He described his proposal as a heuristic point of view, an idea to try out by seeing where it led.
+
+His starting point was a curious similarity. In a certain high-frequency regime, the way the entropy of radiation changed with the volume available to it resembled the behaviour of a gas of independent particles. What if dilute light also consisted of independently moving units of energy?
+
+That went beyond \cref{Planck’s counting of energy portions}{qm.planck.history}. One consequence was immediate. If one unit handed its energy to one electron, there would be a simple \cref{energy budget for escape}{qm.photon.threshold}. That prediction could be tested even by physicists who doubted the picture that inspired it.",Einstein’s 1905 proposal gave a quantum of energy an existence while light travelled through space.,,
+qm.electron_diffraction.history,qm.electron_diffraction,50,historical_note,Two laboratories find electron waves,"Clinton Davisson and Lester Germer at Bell Laboratories were studying electrons scattered from nickel. Their research had begun before the matter-wave hypothesis. They wanted to understand why electrons emerged from a metal in some directions more readily than others.
+
+A clue came when the nickel target was heated during recovery from an accident in the vacuum apparatus. Its crystal structure changed. The directions of the strongest scattered beams now depended strikingly on how the crystal was turned. The regular arrangement of atoms had become a \cref{ruler for a wavelength}{qm.electron_diffraction.planes}.
+
+In Aberdeen, George Paget Thomson sent electrons through thin films. Many tiny crystals presented different orientations to the beam, producing diffraction rings. The two arrangements looked quite different, yet the inferred wavelengths agreed with the same momentum law. Thomson’s father, J. J. Thomson, had helped establish the electron as a particle a generation earlier.",In 1927 experiments with a nickel crystal and with thin films gave independent evidence of electron diffraction.,,
+qm.matter_waves.history,qm.matter_waves,50,historical_note,Louis de Broglie reverses the question,"Louis de Broglie had studied history before turning to theoretical physics. His elder brother Maurice worked on X-rays, a subject in which the wave and particle descriptions of light were in particularly close contact. Louis wondered whether the puzzle worked both ways. If light could behave like particles, might particles also have a wavelength?
+
+An attraction of the idea was the possibility of explaining why only certain atomic motions seemed to occur. Imagine a wave following a closed path. When it returns to its starting point, its phase must agree with the phase already there. A whole number of wavelengths must fit around the path. A restriction that had seemed arbitrary now had a possible explanation in terms of waves.
+
+The orbit picture was provisional. The \cref{momentum–wavelength relation}{qm.matter_waves} survived it and could be tested with electrons travelling freely towards a crystal.",In his 1924 doctoral thesis de Broglie explored whether a wave accompanying an electron could explain the allowed motions in an atom.,,
+qm.line_spectra.history,qm.line_spectra,50,historical_note,Bohr reads the hydrogen spectrum,"Long before anyone could calculate the structure of a hydrogen atom, Johann Balmer had found a numerical pattern in the wavelengths of its visible lines. A successful theory of the atom had to explain why those particular numbers kept turning up.
+
+Niels Bohr had worked with Ernest Rutherford in Manchester, where the discovery of a tiny atomic nucleus had made an urgent problem especially clear. According to classical electromagnetism, an orbiting electron should radiate and lose energy. What kept the atom intact?
+
+Bohr proposed that certain states could persist without radiating. Light was emitted in a transition between two such states. Its frequency was determined by the \cref{energy difference}{qm.line_spectra.gaps}, even when that frequency differed from the orbital frequency in either state. This was a radical departure from the familiar idea that a source radiates at the frequency of its own motion.",In 1913 Niels Bohr connected a pattern of measured colours with differences between allowed atomic energies.,,
+qm.double_slit.history,qm.double_slit,50,historical_note,"Watching the fringes grow, one dot at a time","Textbook drawings often show two slits cut in a screen. The apparatus used by Akira Tonomura’s team at Hitachi contained a different piece of ingenuity, an electron biprism. A fine charged filament deflected electron waves passing on opposite sides so that the two contributions overlapped farther downstream.
+
+The group could record both the position and the arrival of individual electrons. They reduced the beam current until the typical interval between arrivals was much longer than the time an electron spent in the apparatus. Then they let the camera keep counting.
+
+At first the dots looked haphazard. As the record grew, stripes appeared. Watching the sequence makes a distinction easy to appreciate that a finished photograph can hide. Each arrival has a place of its own. The \cref{fringes}{qm.double_slit.one} belong to the distribution of many arrivals.",In 1989 Akira Tonomura and colleagues published a recording of an interference pattern accumulating electron by electron.,,
+qm.born_rule.history,qm.born_rule,50,historical_note,Max Born asks where the electron will go,"Imagine an electron approaching an atom. A calculation with waves can produce an outgoing disturbance spreading in many directions. An experimentalist, meanwhile, can place a small detector at a particular angle and count the electrons arriving there. How should the two descriptions be compared?
+
+Max Born, working in Göttingen, had a particular interest in collisions. He proposed reading the scattered wave as a way of calculating the chances of the possible outcomes. The squared magnitude of the scattering amplitude determines the relative rate of detections in a given direction, when the detector covers the same small angular area in each direction.
+
+The \cref{probability rule}{qm.born_rule} used here extends the same idea to other measurements. Born’s original problem gives the rule a practical meaning. It tells an experimentalist what to expect on moving the counter.",In 1926 Born used a scattering problem to connect a wave calculation with the probabilities of individual experimental outcomes.,,
+qm.schrodinger.history,qm.schrodinger,50,historical_note,Schrödinger finds a second route to the hydrogen spectrum,"Erwin Schrödinger was working in Zürich when he took up the suggestion that waves might be associated with material particles. A musician knows that the shape of an instrument and the conditions at its edges help determine its possible notes. Could the electric attraction between an electron and a proton similarly select the allowed energies of hydrogen?
+
+Schrödinger turned this question into a differential equation. The wave had to behave acceptably throughout space. For bound states, requiring a normalisable solution restricted the possible energies. The agreement with hydrogen spectroscopy was a powerful reason to take the new mathematics seriously.
+
+A different theory using matrices had already been developed. Schrödinger showed how the two approaches were connected. For a simpler example of the same selection of energies by conditions on a wave, we will later study the \cref{infinite well}{qm.infinite_well.spectrum}.",In 1926 Erwin Schrödinger showed how the permitted energies of hydrogen could emerge from a wave equation.,,
+qm.commutator.history,qm.commutator,50,historical_note,Why Heisenberg needed two indices,"As a young theorist working with Max Born in Göttingen, Werner Heisenberg faced a difficulty with the picture of an electron circling a nucleus. Spectroscopists could measure the frequencies and strengths of lines with great precision. They had no comparable record of where the electron was on its supposed orbit from moment to moment.
+
+Heisenberg tried building mechanics from quantities associated with transitions. Each entry now needed two labels, one for the initial state and one for the final state. To combine two successive steps, he had to sum over possible intermediate states.
+
+Born recognised the rule for multiplying matrices. With Pascual Jordan he developed its consequences for quantum mechanics. Reversing the order could change the answer. The \cref{commutator}{qm.commutator} gives us a concise way to measure precisely that difference.",In 1925 Werner Heisenberg organised atomic quantities by transitions between pairs of states. The order of multiplication began to matter.,,
+qm.heisenberg.history,qm.heisenberg,50,historical_note,"Heisenberg’s microscope, 1927","Working in Copenhagen, Werner Heisenberg wanted to understand what familiar words such as “position” and “momentum” could mean in the new mechanics. Imagine trying to see an electron by collecting light scattered from it. To resolve finer detail you would use shorter wavelengths. But each such light quantum carries more momentum.
+
+The microscope collects light over a range of directions. Even after detecting a scattered quantum, you do not know its precise outgoing direction within that range. Consequently you cannot reconstruct exactly how much sideways momentum the electron received. A wider aperture helps resolve the position while allowing a greater range of recoil.
+
+This thought experiment asks what happens during a measurement. The \cref{preparation bound}{qm.heisenberg.prepare} makes a different claim that can be tested with separate groups of identically prepared particles. The distinction explains why an ideal instrument would still leave us with an uncertainty principle.",Heisenberg imagined locating an electron with a microscope. The resulting recoil raised a question about what could be known of its motion.,,
+qm.robertson.history,qm.robertson,50,historical_note,From a microscope to an inequality,"In 1927 Earle Kennard gave the position–momentum relation a precise mathematical form using standard deviations. Once the meaning of “uncertainty” was fixed in this way, it became possible to calculate the bound for a given state and to ask when equality could be reached.
+
+In 1929 Howard Percy Robertson showed how to ask the question for a much wider class of pairs of observables. His argument identified the \cref{mean commutator}{qm.robertson.bound} as the quantity controlling the lower bound. No model of a microscope or any other measuring instrument enters the proof.
+
+This history helps explain the order of the calculation here. We start with the later, general result and recover the earlier position–momentum inequality by choosing a particular pair of operators.",Kennard and Robertson made precise statements about statistical spreads in a quantum state.,,
