@@ -130,6 +130,30 @@ The trade-off is visible at SR-6.12. Crossings rose from 87 to 96 while
 circle hits fell from 20 to 8. The labels for SR-5.9 and SR-6.7 slightly
 overlap there. We accepted that crowding to retain the compact grid.
 
+## Regenerating the interactive comparison
+
+Run from the repository root with the project's Playwright Chromium environment:
+
+```sh
+conda run --no-capture-output -n sr-kg python tools/layout_workbench/benchmark/run.py
+```
+
+Allow several minutes, particularly for A4 on SR-6.12. The command opens
+the local workbench in headless Chromium, measures every registered algorithm
+on the anchors above and checks the generated offline report. Open the printed
+file URL to compare layouts and explore individual measurements.
+
+The ignored `benchmark/results/` directory contains `comparison.html`,
+`summary.csv`, `measurements.csv` and `runs.json` (inputs, positions, text
+bounds and batch timings). Copy this directory before a fresh run if you
+want to keep earlier results. Append `--report-only` to rebuild the report
+and CSVs from the last run without repeating the benchmark.
+
+Browser timings exclude rendering and vary with the machine and system load.
+The mirror check runs separately from timing in the same browser. The report
+uses actual SVG text boxes and circles for cross-algorithm comparisons.
+The CSV also includes the workbench's own padded collision measurements.
+
 ## Layout tuning
 
 Edit the commented settings at the tops of the two source files and reload
