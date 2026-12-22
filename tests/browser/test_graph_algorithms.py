@@ -178,3 +178,39 @@ def test_overview_edges_clip_both_endpoints_and_fade_beneath_expanded_modules(al
     assert result['exposed'] == [255, 0, 0, 255]
     assert result['faded'][1] > 200 and result['faded'][2] > 200
     assert result['restored']
+
+
+@pytest.mark.browser
+def test_context_grid_projects_folded_edges_and_scales_workbench_layout(algorithms_page):
+    page = algorithms_page
+    for asset in ("grid_layout.js", "context_layout.js"):
+        page.add_script_tag(path=str(ASSETS / asset))
+    result = page.evaluate("""() => {
+      const ids = ['anchor', 'a', 'z', 'module::m'];
+      const numbers = {anchor:'SR-2.1', a:'SR-1.10', z:'SR-1.9', 'module::m':'GR-1'};
+      const graph = kgContextGrid.project(ids, [
+        {from:'anchor',to:'a'}, {from:'anchor',to:'z'},
+        {from:'a',to:'m1'}, {from:'a',to:'m2'}, {from:'z',to:'m2'},
+        {from:'m1',to:'m2'}, {from:'outside',to:'a'}
+      ], ids => ids.map(id => id.startsWith('m') ? 'module::m' : id));
+      const candidate = {graph, anchorId:'anchor'};
+      const run = positions => kgContextGrid.layout(candidate, positions, id => numbers[id]);
+      const anchor = {x:123.25,y:-17.75};
+      const actual = run({anchor, a:{x:-250,y:0}, z:{x:200,y:0}});
+      const workbench = kgGridLayout.numberedGrid({
+        graph:{nodes:ids.map(id => ({id:numbers[id]})),
+               edges:graph.edges.map(e => ({from:numbers[e.from], to:numbers[e.to]}))},
+        anchor:numbers.anchor, positions:{[numbers.anchor]:{x:0,y:0}}
+      });
+      const expected = Object.fromEntries(ids.map(id => {
+        const p = workbench[numbers[id]];
+        return [id,{x:anchor.x+p.x*kgContextGrid.scale, y:anchor.y+p.y*kgContextGrid.scale}];
+      }));
+      return {edges:graph.edges, actual, expected, withoutStart:run({anchor})};
+    }""")
+    assert result["edges"] == [
+        {"from": "anchor", "to": "a"}, {"from": "anchor", "to": "z"},
+        {"from": "a", "to": "module::m"}, {"from": "z", "to": "module::m"},
+    ]
+    assert result["actual"] == result["expected"] == result["withoutStart"]
+    assert result["actual"]["z"]["x"] < result["actual"]["a"]["x"]

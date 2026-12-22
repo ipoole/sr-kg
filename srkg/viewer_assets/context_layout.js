@@ -1,3 +1,40 @@
+/* Project the viewer's context onto its visible representatives. A folded
+ * module can merge several parallel edges, or both ends of a single edge. */
+var kgContextGrid = (function() {
+  "use strict";
+  // Viewer concepts have a nominal radius of 100 graph units. Keep the
+  // workbench grid in its own units until the final translation and scale.
+  var scale = 100 / kgGridLayout.nodeRadius;
+
+  function project(nodeIds, edges, representedIds) {
+    var outgoing = new Map(nodeIds.map(function(id) { return [id, new Set()]; }));
+    var directed = [];
+    edges.forEach(function(edge) {
+      if (!edge) { return; }
+      var sources = representedIds([String(edge.from)]);
+      var targets = representedIds([String(edge.to)]);
+      if (sources.length !== 1 || targets.length !== 1) { return; }
+      var from = String(sources[0]), to = String(targets[0]);
+      if (from === to || !outgoing.has(from) || !outgoing.has(to) || outgoing.get(from).has(to)) { return; }
+      outgoing.get(from).add(to);
+      directed.push({from: from, to: to});
+    });
+    return {nodes: nodeIds.map(function(id) { return {id: id}; }), edges: directed};
+  }
+
+  function layout(candidate, positions, displayId) {
+    var compare = kgGridLayout.nodeNumberOrder;
+    return kgGridLayout.numberedGrid({
+      graph: candidate.graph, anchor: candidate.anchorId, positions: positions
+    }, {
+      scale: scale,
+      order: function(a, b) { return compare(displayId(a), displayId(b)) || compare(a, b); }
+    });
+  }
+
+  return {project: project, layout: layout, scale: scale};
+})();
+
 /* Temporary Fit++ state, drag membership and checkpoint ownership; never persists personal layout. */
 function kgCreateContextLayout(options) {
   "use strict";
@@ -197,22 +234,15 @@ function kgCreateContextLayout(options) {
       return visibleGraphNode(id) && values.indexOf(id) === index;
     });
     if (nodeIds.length < 2) { return null; }
-    var nodeKeep = {};
-    var adjacency = {};
-    nodeIds.forEach(function(nodeId) {
-      nodeKeep[nodeId] = true;
-      adjacency[nodeId] = [];
+    var contextEdges = (lastGraphRender.contextEdgeIds || []).map(function(edgeId) {
+      return originalEdges[String(edgeId)] || edges.get(String(edgeId));
     });
-    (lastGraphRender.contextEdgeIds || []).forEach(function(edgeId) {
-      var edge = originalEdges[String(edgeId)] || edges.get(String(edgeId));
-      if (!edge) { return; }
-      var fromIds = representedNodeIds([String(edge.from)]);
-      var toIds = representedNodeIds([String(edge.to)]);
-      var from = fromIds.length === 1 ? String(fromIds[0]) : null;
-      var to = toIds.length === 1 ? String(toIds[0]) : null;
-      if (!from || !to || from === to || !nodeKeep[from] || !nodeKeep[to]) {
-        return;
-      }
+    var graph = kgContextGrid.project(nodeIds, contextEdges, representedNodeIds);
+    // Legacy contraction walks the same projected edges in both directions.
+    var adjacency = {};
+    nodeIds.forEach(function(id) { adjacency[id] = []; });
+    graph.edges.forEach(function(edge) {
+      var from = edge.from, to = edge.to;
       if (adjacency[from].indexOf(to) === -1) { adjacency[from].push(to); }
       if (adjacency[to].indexOf(from) === -1) { adjacency[to].push(from); }
     });
@@ -222,6 +252,7 @@ function kgCreateContextLayout(options) {
     return {
       anchorId: anchorId,
       nodeIds: nodeIds,
+      graph: graph,
       adjacency: adjacency,
       key: JSON.stringify({
         selection: selection,

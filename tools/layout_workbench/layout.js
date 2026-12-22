@@ -1,8 +1,11 @@
 "use strict";
 
 const workbench = (() => {
+  const {nodeRadius, distanceEpsilon, gridBounds, directedRows, circleConflicts, excessiveOverlap,
+    nudge, gridHierarchy, numberedGrid, rectangle, edgeSegment} =
+    typeof module === "undefined" ? kgGridLayout : require("../../srkg/viewer_assets/grid_layout.js");
+
   // Shared drawing and collision geometry, in graph units.
-  const nodeRadius = 27;     // Used both to draw circles and clip edges.
   const labelLineHeight = 16; // Distance between label baselines.
   const labelOffset = 14;     // Circle bottom to first baseline.
   const labelDescent = 5;     // Room below the last baseline.
@@ -16,20 +19,8 @@ const workbench = (() => {
   const layers = {
     horizontalGap: 16,      // Space between boxes packed along a row.
     verticalGap: 32,        // Space between full rows before compression.
-    heightFraction: 0.5,    // Fraction of the original row spacing to retain.
-    allowedOverlap: 0.10,   // Fraction of the smaller box dimension on either axis.
-    edgeMargin: 6,          // Gap between a circle and an unrelated edge.
-    maxMoveFactor: 2        // Maximum axis move in multiples of target clearance.
+    heightFraction: 0.5     // Fraction of the original row spacing to retain.
   };
-
-  // C5 and C6 use integer slots until nudging. A box spans more than one step
-  // but less than two on each axis, so only adjacent slots are excluded.
-  const grid = {columnStep: 60, rowStep: 75};
-  const gridBox = Object.freeze({left: 55, right: 55, top: 35, bottom: 85});
-
-  function gridBounds(graph) {
-    return Object.fromEntries(graph.nodes.map(({id}) => [id, gridBox]));
-  }
 
   // A4 tries turns in this order, retaining the first candidate on a tie.
   const progressive = {
@@ -55,7 +46,6 @@ const workbench = (() => {
   const crowdedCosine = Math.cos(progressive.crowdedAngle * Math.PI / 180);
 
   // Numerical tolerances for coincident points, rays and nearly tied turns.
-  const distanceEpsilon = 1e-6;
   const angleEpsilon = 1e-8;
   const turnProductEpsilon = 1e-10;
 
@@ -221,27 +211,6 @@ const workbench = (() => {
     return JSON.stringify({version: 1, dot, ...start}, null, 2) + "\n";
   }
 
-  const nodeNumberOrder = new Intl.Collator("en", {numeric: true}).compare;
-
-  function directedRows({graph, positions}, compare = (a, b) => positions[a].x - positions[b].x) {
-    const remaining = new Set(graph.nodes.map(({id}) => id));
-    const incoming = new Map(graph.nodes.map(({id}) => [id, []]));
-    for (const {from, to} of graph.edges) incoming.get(to).push(from);
-    const rank = new Map();
-    const rows = [];
-    while (remaining.size) {
-      const ready = [...remaining].find(id => incoming.get(id).every(parent => rank.has(parent)));
-      // Break cycles in DOT order. Their backward edges remain visible in the result.
-      const id = ready ?? remaining.values().next().value;
-      const row = Math.max(0, ...incoming.get(id).map(parent => (rank.get(parent) ?? -1) + 1));
-      rank.set(id, row);
-      (rows[row] ??= []).push(id);
-      remaining.delete(id);
-    }
-
-    return rows.map(row => row.sort(compare));
-  }
-
   function centredRows({graph, positions, anchor, bounds}, rows) {
     const placed = Object.create(null);
     let y = 0;
@@ -332,78 +301,6 @@ const workbench = (() => {
     }
     const shift = positions[anchor].x - points[anchor].x;
     for (const point of Object.values(points)) point.x += shift;
-    return points;
-  }
-
-  // Track individual edge/node pairs so clearing one cannot hide a new hit.
-  function circleConflicts(graph, points, clearance) {
-    const conflicts = [];
-    for (const edge of graph.edges) {
-      const segment = edgeSegment(points[edge.from], points[edge.to]);
-      if (!segment) continue;
-      const [a, b] = segment;
-      const length = Math.hypot(b.x - a.x, b.y - a.y);
-      const nx = (a.y - b.y) / length;
-      const ny = (b.x - a.x) / length;
-      for (const {id} of graph.nodes) {
-        if (id === edge.from || id === edge.to) continue;
-        const dx = points[id].x - a.x;
-        const dy = points[id].y - a.y;
-        const along = dx * ny - dy * nx;
-        const distance = dx * nx + dy * ny;
-        const gap = Math.hypot(distance, Math.max(0, -along, along - length));
-        if (gap < clearance - distanceEpsilon) {
-          conflicts.push({edge, id, nx, ny, distance, gap});
-        }
-      }
-    }
-    return conflicts;
-  }
-
-  function excessiveOverlap(a, b) {
-    const width = Math.min(a.right - a.left, b.right - b.left);
-    const height = Math.min(a.bottom - a.top, b.bottom - b.top);
-    return Math.min(a.right, b.right) - Math.max(a.left, b.left) > width * layers.allowedOverlap &&
-      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > height * layers.allowedOverlap;
-  }
-
-  function nudge({graph, bounds, anchor}, points) {
-    const clearance = nodeRadius + layers.edgeMargin;
-    const maxMove = layers.maxMoveFactor * clearance;
-    let conflicts = circleConflicts(graph, points, clearance);
-    for (const {id} of graph.nodes) {
-      if (id === anchor) continue;
-      const moves = [];
-      for (const hit of conflicts) {
-        if (hit.id !== id) continue;
-        const {nx, ny, distance} = hit;
-        for (const offset of [clearance - distance, -clearance - distance]) {
-          moves.push({x: nx * offset, y: ny * offset});
-          // Avoid large sideways jumps for nearly axis-aligned edges.
-          if (Math.abs(offset) <= maxMove * Math.abs(nx)) moves.push({x: offset / nx, y: 0});
-          if (Math.abs(offset) <= maxMove * Math.abs(ny)) moves.push({x: 0, y: offset / ny});
-        }
-      }
-      moves.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
-      for (const move of moves) {
-        const next = {...points, [id]: {x: points[id].x + move.x, y: points[id].y + move.y}};
-        const box = rectangle(next[id], bounds[id]);
-        if (graph.nodes.some(node => node.id !== id &&
-            excessiveOverlap(box, rectangle(points[node.id], bounds[node.id])))) continue;
-        if (graph.edges.some(({from, to}) => points[from].y <= points[to].y &&
-            next[from].y > next[to].y)) continue;
-        const remaining = circleConflicts(graph, next, clearance);
-        if (remaining.length >= conflicts.length) continue;
-        const createsHit = remaining.some(hit => {
-          const old = conflicts.find(item => item.id === hit.id && item.edge === hit.edge);
-          return !old || (old.gap >= nodeRadius && hit.gap < nodeRadius);
-        });
-        if (createsHit) continue;
-        points[id] = next[id];
-        conflicts = remaining;
-        break;
-      }
-    }
     return points;
   }
 
@@ -552,129 +449,6 @@ const workbench = (() => {
     return nudge(input, best);
   }
 
-  function gridDistance(a, b) {
-    return Math.hypot((a.column - b.column) * grid.columnStep, (a.level - b.level) * grid.rowStep);
-  }
-
-  // Grow outwards from a central node or an even split, leaving one
-  // empty column between neighbours. Prefer the right on equal offsets.
-  function rowColumns(size, blocked, centreIndex) {
-    const columns = new Array(size);
-    let left = -1, right = 1;
-    if (centreIndex !== undefined) {
-      let offset = 0;
-      while (blocked.has(offset) && blocked.has(-offset)) offset++;
-      const centre = blocked.has(offset) ? -offset : offset;
-      columns[centreIndex] = centre;
-      left = Math.min(-2, centre - 2);
-      right = Math.max(2, centre + 2);
-    }
-    for (let i = (centreIndex ?? size / 2) - 1; i >= 0; i--) {
-      while (blocked.has(left)) left--;
-      columns[i] = left;
-      left -= 2;
-    }
-    for (let i = centreIndex === undefined ? size / 2 : centreIndex + 1; i < size; i++) {
-      while (blocked.has(right)) right++;
-      columns[i] = right;
-      right += 2;
-    }
-    return columns;
-  }
-
-  function assignSlots(rows, incident, tryCentre) {
-    const slots = Object.create(null);
-    let blocked = new Set();
-    for (const [level, row] of rows.entries()) {
-      const middle = Math.floor(row.length / 2);
-      function parentLength(columns) {
-        let length = 0;
-        for (const [index, id] of row.entries()) {
-          for (const {from, to} of incident.get(id)) {
-            if (to === id && slots[from]) length += gridDistance(slots[from], {column: columns[index], level});
-          }
-        }
-        return length;
-      }
-      let columns = rowColumns(row.length, blocked, row.length % 2 ? middle : undefined);
-      // C6 also tries either middle node at zero. Prefer C5 on ties.
-      if (tryCentre && row.length % 2 === 0 && !blocked.has(0)) {
-        let best = parentLength(columns);
-        for (const index of [middle, middle - 1]) {
-          const trial = rowColumns(row.length, blocked, index);
-          const length = parentLength(trial);
-          if (length < best - distanceEpsilon) {
-            columns = trial;
-            best = length;
-          }
-        }
-      }
-      // Only the preceding row can obstruct the next one.
-      blocked = new Set();
-      for (const [index, column] of columns.entries()) {
-        slots[row[index]] = {column, level};
-        for (let dx = -1; dx <= 1; dx++) blocked.add(column + dx);
-      }
-    }
-    return slots;
-  }
-
-  function shortenGridEdges(rows, slots, incident) {
-    // Swapping equal boxes never displaces other nodes. Only edges incident
-    // to the pair change length, and any shared edge has constant length.
-    function length(id) {
-      let sum = 0;
-      for (const {from, to} of incident.get(id)) {
-        sum += gridDistance(slots[from], slots[to]);
-      }
-      return sum;
-    }
-    for (const row of rows) {
-      for (let i = 1; i < row.length; i++) {
-        const a = row[i - 1], b = row[i];
-        const before = length(a) + length(b);
-        [slots[a], slots[b]] = [slots[b], slots[a]];
-        if (length(a) + length(b) < before - distanceEpsilon) {
-          [row[i - 1], row[i]] = [b, a];
-        } else {
-          [slots[a], slots[b]] = [slots[b], slots[a]];
-        }
-      }
-    }
-  }
-
-  function layoutGrid({graph, anchor}, rows, origin, {tryCentre = false} = {}) {
-    const incident = new Map(graph.nodes.map(({id}) => [id, []]));
-    for (const edge of graph.edges) {
-      incident.get(edge.from).push(edge);
-      incident.get(edge.to).push(edge);
-    }
-    const slots = assignSlots(rows, incident, tryCentre);
-    shortenGridEdges(rows, slots, incident);
-    const points = Object.fromEntries(graph.nodes.map(({id}) => [id, {
-      x: origin.x + (slots[id].column - slots[anchor].column) * grid.columnStep,
-      y: origin.y + (slots[id].level - slots[anchor].level) * grid.rowStep
-    }]));
-    return nudge({graph, anchor, bounds: gridBounds(graph)}, points);
-  }
-
-  function gridHierarchy(input) {
-    return layoutGrid(input, directedRows(input), input.positions[input.anchor]);
-  }
-
-  function numberedGrid(input) {
-    // C6 computes everything at the origin, including floating-point nudge
-    // comparisons. Only the final translation uses the starting layout.
-    const rows = directedRows(input, nodeNumberOrder);
-    const points = layoutGrid(input, rows, {x: 0, y: 0}, {tryCentre: true});
-    const anchor = input.positions[input.anchor];
-    for (const point of Object.values(points)) {
-      point.x += anchor.x;
-      point.y += anchor.y;
-    }
-    return points;
-  }
-
   const algorithms = [
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
     {id: "progressive", label: "Progressive Fit++ (A4)", layout: progressiveFit},
@@ -686,26 +460,9 @@ const workbench = (() => {
     {id: "grid-centre", label: "Grid hierarchy with centre choice (C6)", layout: numberedGrid, bounds: gridBounds}
   ];
 
-  function rectangle(position, bounds) {
-    return {
-      left: position.x - bounds.left, right: position.x + bounds.right,
-      top: position.y - bounds.top, bottom: position.y + bounds.bottom
-    };
-  }
-
   function overlaps(a, b) {
     return Math.max(a.left, b.left) < Math.min(a.right, b.right) &&
       Math.max(a.top, b.top) < Math.min(a.bottom, b.bottom);
-  }
-
-  function edgeSegment(from, to, radius = nodeRadius) {
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const distance = Math.hypot(dx, dy);
-    if (distance <= 2 * radius) return null;
-    const x = radius * dx / distance;
-    const y = radius * dy / distance;
-    return [{x: from.x + x, y: from.y + y}, {x: to.x - x, y: to.y - y}];
   }
 
   function intersectRectangle([a, b], rect) {

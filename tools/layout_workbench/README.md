@@ -159,10 +159,12 @@ The CSV also includes the workbench's own padded collision measurements.
 Edit the commented settings at the tops of the two source files and reload
 the page. Distances are in graph units unless specified.
 
-- [layout.js](layout.js) defines the shared circle, label and padding geometry.
+- [layout.js](layout.js) defines label and padding geometry and C2–C4 spacing.
+- [grid_layout.js](../../srkg/viewer_assets/grid_layout.js) supplies the shared
+  circle geometry, grid placement and nudging code for the workbench and viewer.
   C5 and C6 use `grid` and `gridBox`. Each box dimension must be larger than one
   grid step and smaller than two. Both share the nudging settings in `layers`.
-  `layers` controls staggered spacing and nudging. Its 10% overlap limit applies to
+  Its 10% overlap limit applies to
   the smaller box dimension on either axis. The default target clearance is
   the circle radius plus 6 units. Axis moves are capped at twice that distance.
   `progressive` controls A4 passes, turns, angle threshold and scoring. Larger
