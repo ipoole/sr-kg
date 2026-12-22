@@ -5,6 +5,12 @@ var kgContextGrid = (function() {
   // Viewer concepts have a nominal radius of 100 graph units. Keep the
   // workbench grid in its own units until the final translation and scale.
   var scale = 100 / kgGridLayout.nodeRadius;
+  // Leave a 5% inset on each side of the uniform slot for the rounded box.
+  var box = kgGridLayout.gridBox;
+  var moduleSize = Object.freeze({
+    width: (box.left + box.right) * scale * 0.9,
+    height: (box.top + box.bottom) * scale * 0.9
+  });
 
   function project(nodeIds, edges, representedIds) {
     var outgoing = new Map(nodeIds.map(function(id) { return [id, new Set()]; }));
@@ -32,7 +38,7 @@ var kgContextGrid = (function() {
     });
   }
 
-  return {project: project, layout: layout, scale: scale};
+  return {project: project, layout: layout, scale: scale, moduleSize: moduleSize};
 })();
 
 /* Temporary Fit++ state, drag membership and checkpoint ownership; never persists personal layout. */
@@ -72,6 +78,18 @@ function kgCreateContextLayout(options) {
   var contractionCollisionEntry = kgLayoutGeometry.contractionCollisionEntry;
 
   function isActive() { return Boolean(contextContractionState); }
+  function setContractionState(next) {
+    // A checkpoint can change which modules are compact. Rebuild only the
+    // affected shapes, leaving the authored module geometry untouched.
+    var previous = contextContractionState;
+    contextContractionState = next;
+    var ids = new Set(Object.keys(previous ? previous.finalPositions : {})
+      .concat(Object.keys(next ? next.finalPositions : {})));
+    ids.forEach(function(id) {
+      var moduleId = moduleIdFromGraphNodeId(id);
+      if (moduleId && selectedModuleIsFolded(moduleId)) { options.refreshModuleShape(moduleId); }
+    });
+  }
   function canMove(id) {
     return Boolean(contextContractionState && Object.prototype.hasOwnProperty.call(contextContractionState.finalPositions, String(id)));
   }
@@ -106,7 +124,7 @@ function kgCreateContextLayout(options) {
   }
   function restoreCheckpoint(checkpoint) {
     contextFitPrimedKey = checkpoint.primedKey || null;
-    contextContractionState = checkpoint.contraction ? JSON.parse(JSON.stringify(checkpoint.contraction)) : null;
+    setContractionState(checkpoint.contraction ? JSON.parse(JSON.stringify(checkpoint.contraction)) : null);
     if (!contextContractionState) { return; }
     Object.keys(contextContractionState.finalPositions).forEach(function(id) {
       var position = contextContractionState.finalPositions[id];
@@ -180,7 +198,7 @@ function kgCreateContextLayout(options) {
         network.moveNode(nodeId, position.x, position.y);
       }
     });
-    contextContractionState = null;
+    setContractionState(null);
     var notice = document.getElementById("kg_context_notice");
     if (notice && notice.getAttribute("data-kind") === "context-contracted") {
       showNotice("", "context-contracted");
@@ -206,7 +224,7 @@ function kgCreateContextLayout(options) {
     if (options.restore !== false) {
       restoreContextContractionPositions();
     } else {
-      contextContractionState = null;
+      setContractionState(null);
       var notice = document.getElementById("kg_context_notice");
       if (notice && notice.getAttribute("data-kind") === "context-contracted") {
         showNotice("", "context-contracted");
@@ -266,16 +284,18 @@ function kgCreateContextLayout(options) {
     nodeId = String(nodeId);
     var node = nodes.get(nodeId) || {};
     if (node.isModuleNode === true || moduleIdFromGraphNodeId(nodeId)) {
-      var width = Number(node.moduleFootprintWidth) || 1;
-      var height = Number(node.moduleFootprintHeight) || 1;
-      return reducedContractionExtents({
+      var width = kgContextGrid.moduleSize.width;
+      var height = kgContextGrid.moduleSize.height;
+      // A label can tolerate some overlap with whitespace. The module
+      // rectangle fills its footprint, so retain the whole edge clearance.
+      return {
         left: width / 2,
         right: width / 2,
         top: height / 2,
         bottom: height / 2,
         width: width,
         height: height
-      });
+      };
     }
     var baseRadius = Number(node.visualSize) || Number(node.size) || 18;
     var radius = baseRadius;
@@ -431,7 +451,7 @@ function kgCreateContextLayout(options) {
       });
     }
 
-    contextContractionState = {
+    setContractionState({
       key: candidate.key,
       anchorId: candidate.anchorId,
       originalPositions: originalPositions,
@@ -439,7 +459,7 @@ function kgCreateContextLayout(options) {
       finalPositions: finalPositions,
       depthByNode: plan.depthByNode,
       parentByNode: parentByNode
-    };
+    });
     updateGraphViewControls();
     updateNodeLabelPositions();
     showTemporaryNotice();

@@ -727,3 +727,79 @@ def test_phone_keyboard_does_not_trigger_rotate_notice(mobile_repo_browser_graph
     page.set_viewport_size({'width': 844, 'height': 390})
     page.evaluate("window.dispatchEvent(new Event('orientationchange'))")
     assert page.locator('#kg_portrait_notice').is_visible()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("module_id", ["test.m01_foundations", "test.m02_applications"])
+def test_fit_plus_compact_module_lifetime(browser_graph, module_id):
+    page = browser_graph.page
+    node_id = "module::" + module_id
+    browser_graph.open_control_section("kg_modules_section")
+    page.locator(f'.kg-module-item[data-module-id="{module_id}"]').click()
+    set_selected_module_representation(page, "folded")
+    browser_graph.click_concept("3.1")
+    page.locator("#kg_context_depth_select").select_option("two-hops")
+    page.locator("#kg_display_scope_select").select_option("context")
+    _close_tools_overlay(page)
+    _disable_camera_animation(page)
+
+    def module():
+        return page.evaluate("id => nodes.get(id)", node_id)
+
+    original = module()
+    page.locator("#kg_fit_apply").click()
+    assert module()["label"] == original["label"]
+    page.locator("#kg_fit_apply").click()
+    page.wait_for_function("() => kgContextContractionSnapshot().active")
+    compact = module()
+    assert compact["shape"] == "box"
+    assert compact["shapeProperties"]["borderRadius"] > 0
+    assert compact["moduleFootprintWidth"] == pytest.approx(110 * 100 / 27 * 0.9)
+    assert compact["moduleFootprintHeight"] == pytest.approx(120 * 100 / 27 * 0.9)
+    assert compact["color"] == original["color"]
+    assert compact["label"] == ("<b>Foundations</b>" if "foundations" in module_id else "<b>Applications</b>")
+    assert compact["hasModuleGraphic"] is False
+    assert not compact["selectedConceptProxyId"]
+    assert page.evaluate("id => kgFoldedModuleConceptProxy(id)", module_id) is None
+    handle = page.locator(f'.kg-module-corner-control[data-module-id="{module_id}"]')
+    assert handle.is_visible() and handle.inner_text() == "+"
+    page.evaluate("window.fitCheckpoint = kgCaptureTutorialPresentation()")
+    page.locator("#kg_context_depth_select").select_option("three-hops")
+    for key in ("moduleFootprintWidth", "moduleFootprintHeight", "label", "selectedConceptProxyId"):
+        assert module()[key] == original[key]
+    page.evaluate("kgRestoreTutorialPresentation(window.fitCheckpoint)")
+    assert module()["label"] == compact["label"]
+    handle.click()
+    assert not page.evaluate("kgContextContractionSnapshot().active")
+    assert module() is None
+
+
+@pytest.mark.browser
+def test_compact_modules_keep_public_codes_and_restore_graphics(clean_repo_browser_graph):
+    page = clean_repo_browser_graph.page
+    page.set_viewport_size({"width": 390, "height": 820})
+    _disable_camera_animation(page)
+    page.evaluate("""async () => {
+      for (const command of [
+        {command:'set-module-representation', target:'module:gr.foundations_and_spacetime_geometry', value:'expanded'},
+        {command:'select', target:'concept:gr.metric_tensor'},
+        {command:'set-context', preset:'foundations', depth:'two-hops'},
+        {command:'set-display-scope', value:'context'}
+      ]) await kgExecuteViewerCommand(command);
+    }""")
+    _close_tools_overlay(page)
+    _fit_then_contract(page)
+    compact = page.evaluate("""() => nodes.get().filter(n => n.isModuleNode && !n.hidden).map(n => {
+      const shape = network.body.nodes[n.id].shape;
+      return {label:n.label, graphic:n.hasModuleGraphic, width:shape.width, height:shape.height};
+    })""")
+    assert any(n["label"].startswith("<b>SR-1</b>\n") for n in compact)
+    assert any(n["label"].startswith("<b>MATHS-1</b>\n") for n in compact)
+    for n in compact:
+        assert "concepts" not in n["label"] and not n["graphic"]
+        assert n["width"] == pytest.approx(110 * 100 / 27 * 0.9)
+        assert n["height"] == pytest.approx(120 * 100 / 27 * 0.9)
+    page.locator("#kg_context_depth_select").select_option("three-hops")
+    restored = page.evaluate("nodes.get('module::sr.spacetime_foundations')")
+    assert restored["hasModuleGraphic"]
+    assert "concepts" in restored["label"]

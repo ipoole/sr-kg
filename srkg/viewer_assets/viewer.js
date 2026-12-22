@@ -383,6 +383,7 @@
           selectedConceptId: function() { return activeNodeId; }, readLabels: function() { return nodeLabelEls; },
           labels: {activeRadiusScale: activeNodeRadiusScale, fontSize: nodeLabelFontSize, hideBelowPx: kgNodeLabelConfig.hideBelowPx},
           revealSelection: revealViewerSelection, onControlsChange: updateGraphViewControls,
+          refreshModuleShape: refreshFoldedModuleShape,
           onPositionsChange: updateNodeLabelPositions, notice: showTransientContextNotice,
           fixedObstacles: function() {
             return expandedModuleOutlineSnapshot().map(function(box) {
@@ -2262,17 +2263,20 @@
         function refreshFoldedModuleGeometry(moduleId) {
           var oldState = foldedModules[String(moduleId)];
           if (!oldState) { return; }
-          var nodeId = moduleGraphNodeId(moduleId);
-          var oldNode = nodes.get(nodeId);
           var geometry = moduleMemberGeometry(moduleId);
           moduleFootprintCache[String(moduleId)] = geometry.footprint;
           foldedModules[String(moduleId)] = geometry;
-          if (oldNode) {
-            var node = moduleGraphNode(moduleId);
-            node.hidden = oldNode.hidden;
-            nodes.update(node);
-            network.moveNode(nodeId, node.x, node.y);
-          }
+          refreshFoldedModuleShape(moduleId);
+        }
+
+        function refreshFoldedModuleShape(moduleId) {
+          var oldNode = nodes.get(moduleGraphNodeId(moduleId));
+          if (!oldNode) { return; }
+          var node = moduleGraphNode(moduleId);
+          node.hidden = oldNode.hidden;
+          nodes.update(node);
+          // DataSet updates round coordinates, including the Fit++ anchor.
+          network.moveNode(node.id, node.x, node.y);
         }
 
         function refreshModuleFootprintGeometry(moduleId) {
@@ -2396,6 +2400,7 @@
 
         function foldedModuleConceptProxy(moduleId) {
           moduleId = String(moduleId);
+          if (contextLayout.canMove(moduleGraphNodeId(moduleId))) { return null; }
           var conceptId = selectedConceptInFoldedModule(moduleId);
           var graphNodeId = moduleGraphNodeId(moduleId);
           var graphNode = nodes.get(graphNodeId);
@@ -2480,10 +2485,12 @@
         function moduleGraphNode(moduleId) {
           var module = getModule(moduleId) || {};
           var memberCount = moduleMemberIds(module).length;
-          var position = moduleGraphNodePosition(moduleId);
-          var footprint = foldedModules[String(moduleId)].footprint;
-          var hasGraphic = Boolean(module.svg_icon);
-          var selectedConceptProxyId = selectedConceptInFoldedModule(moduleId);
+          var nodeId = moduleGraphNodeId(moduleId);
+          var compact = contextLayout.canMove(nodeId);
+          var position = compact ? graphPositionForNode(nodeId) : moduleGraphNodePosition(moduleId);
+          var footprint = compact ? kgContextGrid.moduleSize : foldedModules[String(moduleId)].footprint;
+          var hasGraphic = !compact && Boolean(module.svg_icon);
+          var selectedConceptProxyId = compact ? null : selectedConceptInFoldedModule(moduleId);
           var usesGraphicLayout = hasGraphic || Boolean(selectedConceptProxyId);
           var graphicLayout = moduleGraphicLayout(footprint.width, footprint.height);
           var labelArea = usesGraphicLayout ? graphicLayout.labelArea : {
@@ -2496,7 +2503,11 @@
             memberCount,
             footprint.width,
             footprint.height,
-            {
+            compact ? {
+              titleOnly: true,
+              lineWidthFraction: 0.9,
+              lineHeightFactor: 1.08
+            } : {
               countFontSize: usesGraphicLayout ? 52 : 80,
               titleFontCap: 128,
               verticalShift: labelCenter,
@@ -2511,7 +2522,7 @@
             border: graphPalette.ink(authoredColour.border)
           };
           return Object.assign(moduleBoxShape(footprint), {
-            id: moduleGraphNodeId(moduleId),
+            id: nodeId,
             isModuleNode: true,
             moduleId: String(moduleId),
             hasModuleGraphic: hasGraphic,
