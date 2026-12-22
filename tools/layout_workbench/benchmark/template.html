@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    PhysicsKG • Layout comparison
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 3vw;
+      max-width: 1380px;
+      background: #091522;
+      color: #e7effa;
+      font: 16px/1.5 system-ui;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 12px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      margin-top: 32px;
+    }
+    small,
+    p,
+    footer {
+      color: #b4c7db;
+    }
+    p {
+      max-width: 86ch;
+    }
+    b,
+    .best {
+      color: #6fe5ca;
+    }
+    header {
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      font-size: 12px;
+      color: #79bcff;
+    }
+    .scroll {
+      overflow: auto;
+      border: 1px solid #2b425a;
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      padding: 9px 12px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    th {
+      color: #b6cde3;
+      background: #193048;
+    }
+    td {
+      border-top: 1px solid #22384e;
+    }
+    tr > :first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: #13263b;
+    }
+    tr:hover,
+    tr.active {
+      background: #193248;
+    }
+    .best {
+      font-weight: bold;
+      background: #10404388;
+    }
+    select,
+    button {
+      background: #152a40;
+      color: #edf5ff;
+      border-radius: 7px;
+      border: 1px solid #3f6083;
+      padding: 8px;
+      font: inherit;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #6fe5ca;
+    }
+    td button {
+      padding: 1px 7px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin: 12px 0;
+    }
+    .plots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    article {
+      background: #0e1e31;
+      border: 1px solid #2b425a;
+      border-radius: 12px;
+      min-width: 0;
+      padding: 14px;
+    }
+    svg {
+      width: 100%;
+      height: clamp(350px, 43vw, 600px);
+      display: block;
+    }
+    article:fullscreen {
+      overflow: auto;
+    }
+    article:fullscreen svg {
+      height: 82vh;
+    }
+    article button {
+      margin-left: auto;
+    }
+    text {
+      fill: #ecf4ff;
+      paint-order: stroke;
+      stroke: #0e1e31;
+      stroke-width: 3px;
+      font: 600 13px system-ui, sans-serif;
+    }
+    footer {
+      font-size: 14px;
+      margin: 26px 0;
+    }
+    input {
+      accent-color: #6fe5ca;
+    }
+    @media (max-width: 760px) {
+      .plots {
+        grid-template-columns: 1fr;
+      }
+      td,
+      th {
+        padding: 7px;
+      }
+    }
+  </style>
+  <header>PHYSICSKG &nbsp; / &nbsp; LAYOUT WORKBENCH &nbsp; / &nbsp; #27</header>
+  <h1>Layout comparison</h1>
+  <p id="counts"></p>
+  <p id="findings"></p>
+  <div class="scroll" id="summary"></div>
+  <small
+    >Green marks the best value in each column, including ties. Length is the average of the per-context mean
+    edge lengths. Counts are totals. Stable counts unchanged layouts. Times are in milliseconds.</small
+  >
+  <h2 id="compare">Compare two layouts</h2>
+  <div class="row">
+    <select id="case" aria-label="Example and anchor"></select
+    ><button id="dense">Largest graph</button
+    ><label><input type="checkbox" id="scale" checked /> Same scale</label
+    ><label><input type="checkbox" id="labels" checked /> Names</label>
+  </div>
+  <p id="desc"></p>
+  <div class="plots"></div>
+  <small
+    >These diagrams use the measured positions. The anchor is gold and upward arrows are coral. Hover over a
+    circle for its name. Enlarge either diagram for detail.</small
+  >
+  <h2>Results by anchor</h2>
+  <div class="row">
+    <select id="metric" aria-label="Metric"></select
+    ><small>Select an anchor to compare its layouts above. Lower values are better for this table.</small>
+  </div>
+  <div class="scroll" id="details"></div>
+  <h2>How to read these results</h2>
+  <p>
+    <b>Geometry.</b> Lengths use centre-to-centre distances in workbench units. Area encloses circles and text
+    without padding. Crossings count strict intersections of unrelated edges clipped at the circles. Collinear
+    overlaps do not count. Tight angles are pairs of incident rays less than 15° apart.
+  </p>
+  <p>
+    <b>Obstructions.</b> Circle hits count edge–circle pairs. Blocked edges count each edge once if it
+    intersects any unrelated circle or SVG text-line bounding box. Text boxes approximate glyphs. This common
+    measure avoids comparing the different amounts of padding used by the algorithms.
+  </p>
+  <p>
+    <b>Starting positions.</b> An untimed Chromium run reflected the input horizontally around the anchor and
+    compared each final position with its unreflected result to within 0.000001 units. This tests one
+    perturbation. A stable result need not preserve the original sibling order.
+  </p>
+  <p>
+    <b>Timing.</b> Each layout was warmed up and checked for repeatability, then measured in
+    <span id="rounds"></span> rotating batches. Each case uses the median batch time per layout. The summary
+    reports the median and maximum of these case values. Rendering and label measurement are excluded.
+  </p>
+  <p>
+    <b>Sampling.</b> Each example uses its default and two alternative anchors. Contexts overlap. The totals
+    describe this sample and favour improvements on dense graphs.
+  </p>
+  <footer></footer>
+  <script id="payload" type="application/json">
+    /*RUNS*/
+  </script>
+  <script>
+    const data = JSON.parse(document.getElementById("payload").textContent);
+    const $ = (s) => document.querySelector(s),
+      cases = data.cases,
+      algs = data.summary.map((r) => r.algorithm);
+    const escapeText = (value) =>
+      String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    const opts = (xs) =>
+      xs.map((s, i) => '<option value="' + i + '">' + escapeText(s) + "</option>").join("");
+    const metrics = {
+      meanEdge: "Mean length",
+      maxEdge: "Longest edge",
+      area: "Area",
+      contentWidth: "Width",
+      contentHeight: "Height",
+      upward: "Upward",
+      crossings: "Crossings",
+      circleHits: "Circle hits",
+      textHits: "Text hits",
+      affectedEdges: "Blocked edges",
+      inkPairs: "Node overlaps",
+      nearParallel: "Tight angles",
+      siblingChanges: "Sibling changes",
+      mirrorMoved: "Nodes moved after reflection",
+      medianMs: "Time (ms)",
+    };
+    const fmt = (v, k) =>
+      k.endsWith("Ms")
+        ? Number(v.toPrecision(3)).toLocaleString("en", { maximumFractionDigits: 5 })
+        : v.toLocaleString("en", { maximumFractionDigits: 1 });
+    const table = (heads, rows) =>
+      "<table><thead><tr>" +
+      heads.map((h) => "<th>" + h + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rows
+        .map(
+          (row) =>
+            "<tr>" +
+            row
+              .map(
+                (x) => "<td" + (String(x).startsWith("~") ? " class=best>" + x.slice(1) : ">" + x) + "</td>",
+              )
+              .join("") +
+            "</tr>",
+        )
+        .join("") +
+      "</tbody></table>";
+    const fields = [
+      "meanEdge",
+      "upward",
+      "crossings",
+      "circleHits",
+      "affectedEdges",
+      "inkPairs",
+      "stable",
+      "medianMs",
+      "maxMs",
+    ];
+    $("#summary").innerHTML = table(
+      [
+        "Algorithm",
+        "Length",
+        "Upward",
+        "Crossings",
+        "Circle hits",
+        "Blocked edges",
+        "Node overlaps",
+        "Stable",
+        "Median ms",
+        "Worst ms",
+      ],
+      data.summary.map((r) => [
+        escapeText(r.algorithm),
+        ...fields.map(
+          (k) =>
+            (r[k] === (k === "stable" ? Math.max : Math.min)(...data.summary.map((s) => s[k])) ? "~" : "") +
+            fmt(r[k], k),
+        ),
+      ]),
+    );
+    $("#case").innerHTML = opts(cases.map((c) => c.title + "  /  " + c.anchor));
+    const sum = (key) => cases.reduce((total, c) => total + c.graph[key].length, 0);
+    $("#counts").textContent =
+      algs.length +
+      " algorithms, " +
+      new Set(cases.map((c) => c.title)).size +
+      " examples and " +
+      cases.length +
+      " contexts covering " +
+      sum("nodes") +
+      " node and " +
+      sum("edges") +
+      " edge instances.";
+    $("#rounds").textContent = data.rounds;
+    function leaders(key) {
+      const best = Math.min(...data.summary.map((r) => r[key]));
+      return (
+        data.summary
+          .filter((r) => r[key] === best)
+          .map((r) => r.algorithm)
+          .join(", ") +
+        " (" +
+        best +
+        ")"
+      );
+    }
+    $("#findings").textContent =
+      "Fewest circle hits — " +
+      leaders("circleHits") +
+      ". Fewest blocked edges — " +
+      leaders("affectedEdges") +
+      ". Fewest crossings — " +
+      leaders("crossings") +
+      ".";
+    const defaultCase = cases.findIndex((c) => c.anchor === "GR-4.7");
+    $("#case").value = Math.max(0, defaultCase);
+    $("#metric").innerHTML = opts(Object.values(metrics));
+    $("#metric").value = 6;
+    $(".plots").innerHTML = ["Left", "Right"]
+      .map(
+        (s) =>
+          '<article><div class=row><select aria-label="' +
+          s +
+          ' algorithm">' +
+          opts(algs) +
+          "</select><button>Enlarge</button></div><small></small><div class=plot></div></article>",
+      )
+      .join("");
+    const panels = [...document.querySelectorAll("article")];
+    panels.forEach((el, j) => {
+      el.querySelector("select").value = Math.max(0, algs.length - 2 + j);
+      el.querySelector("button").onclick = () =>
+        document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen();
+    });
+    function draw() {
+      const index = +$("#case").value,
+        c = cases[index],
+        rs = panels.map((el) => c.results[+el.querySelector("select").value]);
+      $("#desc").textContent =
+        c.anchor + "  •  " + c.graph.nodes.length + " nodes  •  " + c.graph.edges.length + " edges";
+      const dims = rs.map((r) => {
+        const p = Object.values(r.points),
+          x = p.map((v) => v.x),
+          y = p.map((v) => v.y);
+        return [
+          (Math.min(...x) + Math.max(...x)) / 2,
+          (Math.min(...y) + Math.max(...y)) / 2 + 25,
+          Math.max(...x) - Math.min(...x) + 190,
+          Math.max(...y) - Math.min(...y) + 145,
+        ];
+      });
+      panels.forEach((el, i) => {
+        const { points: p, stats: s } = rs[i],
+          [x, y, w, h] = dims[i],
+          W = $("#scale").checked ? Math.max(w, dims[1 - i][2]) : w,
+          H = $("#scale").checked ? Math.max(h, dims[1 - i][3]) : h;
+        el.querySelector("small").textContent =
+          "Length " +
+          Math.round(s.meanEdge) +
+          "  ·  " +
+          s.crossings +
+          " crossings  ·  " +
+          s.circleHits +
+          " circle hits  ·  " +
+          s.affectedEdges +
+          " blocked edges";
+        const radius = c.nodeRadius;
+        let svg = '<svg viewBox="' + [x - W / 2, y - H / 2, W, H].join(" ") + '">';
+        for (const { from, to } of c.graph.edges) {
+          const a = p[from],
+            b = p[to],
+            dx = b.x - a.x,
+            dy = b.y - a.y,
+            L = Math.hypot(dx, dy),
+            color = dy < -0.000001 ? "#ff877e" : "#60bcad";
+          const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+          svg += `<g transform="translate(${a.x} ${a.y}) rotate(${angle})">
+            <path stroke="${color}" stroke-width="2.3" d="M${radius} 0 H${L - radius - 7}"/>
+            <path fill="${color}" transform="translate(${L - radius} 0)" d="M0 0L-13 -5L-13 5Z"/>
+          </g>`;
+        }
+        for (const { id, lines } of c.graph.nodes) {
+          const v = p[id];
+          const stroke = id === c.anchor ? "#ffc65d" : "#80bafa";
+          svg += `<g transform="translate(${v.x} ${v.y})">
+            <title>${escapeText(lines.join(" "))}</title>
+            <circle r="${radius}" fill="#1b3855" stroke="${stroke}" stroke-width="3"/>`;
+          const showNames = $("#labels").checked;
+          const labels = showNames ? lines : [id];
+          labels.forEach((line, j) => {
+            const [, top, , height] = c.textBoxes[id][j];
+            const y = showNames ? top + height / 2 : 0;
+            svg += `<text y="${y}" dominant-baseline="central" text-anchor="middle">${escapeText(line)}</text>`;
+          });
+          svg += "</g>";
+        }
+        el.querySelector(".plot").innerHTML = svg + "</svg>";
+      });
+      const k = Object.keys(metrics)[+$("#metric").value];
+      $("#details").innerHTML = table(
+        ["Anchor", "Example", "Nodes", "Edges", ...algs.map(escapeText)],
+        cases.map((c, j) => {
+          const values = c.results.map((r) => r.stats[k]);
+          return [
+            '<button data-j="' + j + '">' + escapeText(c.anchor) + "</button>",
+            escapeText(c.title),
+            c.graph.nodes.length,
+            c.graph.edges.length,
+            ...values.map((v) => (v === Math.min(...values) ? "~" : "") + fmt(v, k)),
+          ];
+        }),
+      );
+      $("#details tbody").rows[index].className = "active";
+    }
+    document.onchange = draw;
+    function show(i) {
+      $("#case").value = i;
+      draw();
+      $("#compare").scrollIntoView();
+    }
+    $("#details").onclick = (e) => {
+      if (e.target.dataset.j !== undefined) show(e.target.dataset.j);
+    };
+    $("#dense").onclick = () =>
+      show(
+        cases.findIndex((c) => c.graph.nodes.length === Math.max(...cases.map((d) => d.graph.nodes.length))),
+      );
+    $("footer").textContent = "PhysicsKG  /  " + data.version.slice(0, 10) + "  •  Chromium " + data.browser;
+    draw();
+  </script>
+</html>

@@ -12,7 +12,7 @@ const workbench = (() => {
   const padding = 15;         // Extra space around the circle and label.
   const extentScale = 0.95;   // Taper side and bottom padding for large labels.
 
-  // C2 starts from centred rows, then nudges obstructed nodes once.
+  // All staggered layouts start from centred rows and end with one nudge pass.
   const layers = {
     horizontalGap: 16,      // Space between boxes packed along a row.
     verticalGap: 32,        // Space between full rows before compression.
@@ -21,6 +21,15 @@ const workbench = (() => {
     edgeMargin: 6,          // Gap between a circle and an unrelated edge.
     maxMoveFactor: 2        // Maximum axis move in multiples of target clearance.
   };
+
+  // C5 and C6 use integer slots until nudging. A box spans more than one step
+  // but less than two on each axis, so only adjacent slots are excluded.
+  const grid = {columnStep: 60, rowStep: 75};
+  const gridBox = Object.freeze({left: 55, right: 55, top: 35, bottom: 85});
+
+  function gridBounds(graph) {
+    return Object.fromEntries(graph.nodes.map(({id}) => [id, gridBox]));
+  }
 
   // A4 tries turns in this order, retaining the first candidate on a tie.
   const progressive = {
@@ -212,7 +221,9 @@ const workbench = (() => {
     return JSON.stringify({version: 1, dot, ...start}, null, 2) + "\n";
   }
 
-  function directedRows(graph) {
+  const nodeNumberOrder = new Intl.Collator("en", {numeric: true}).compare;
+
+  function directedRows({graph, positions}, compare = (a, b) => positions[a].x - positions[b].x) {
     const remaining = new Set(graph.nodes.map(({id}) => id));
     const incoming = new Map(graph.nodes.map(({id}) => [id, []]));
     for (const {from, to} of graph.edges) incoming.get(to).push(from);
@@ -228,14 +239,13 @@ const workbench = (() => {
       remaining.delete(id);
     }
 
-    return rows;
+    return rows.map(row => row.sort(compare));
   }
 
   function centredRows({graph, positions, anchor, bounds}, rows) {
     const placed = Object.create(null);
     let y = 0;
     for (const row of rows) {
-      row.sort((a, b) => positions[a].x - positions[b].x);
       y += Math.max(...row.map(id => bounds[id].top));
       const totalWidth = row.reduce((sum, id) =>
         sum + bounds[id].left + bounds[id].right + layers.horizontalGap, -layers.horizontalGap);
@@ -253,10 +263,9 @@ const workbench = (() => {
     }]));
   }
 
-  function staggered(input) {
+  function staggered(input, {tryNarrowGaps = false, rows = directedRows(input)} = {}) {
     const {graph, positions, anchor, bounds} = input;
-    const rows = directedRows(graph);
-    const points = centredRows(input, rows); // Also sorts each row by starting x.
+    const points = centredRows(input, rows);
     const anchorY = positions[anchor].y;
     for (const point of Object.values(points)) {
       point.y = anchorY + (point.y - anchorY) * layers.heightFraction;
@@ -298,8 +307,21 @@ const workbench = (() => {
       }
       const obstacles = placed.filter(other => other.top < box.bottom && other.bottom > box.top);
       obstacles.sort((a, b) => right ? a.left - b.left : b.right - a.right);
-      for (const other of obstacles) {
-        if (overlaps(rectangle(point, bounds[id]), other)) point.x = beyond(other);
+      const startX = point.x;
+      for (const [index, other] of obstacles.entries()) {
+        if (!overlaps(rectangle(point, bounds[id]), other)) continue;
+        // Before passing a second obstacle, try sharing the missing clearance
+        // between the two facing edges, within the same limit as nudging.
+        if (tryNarrowGaps && index > 0) {
+          const previous = obstacles[index - 1];
+          const left = right ? previous : other;
+          const rightBox = right ? other : previous;
+          const x = (left.right + rightBox.left + bounds[id].left - bounds[id].right) / 2;
+          const candidate = rectangle({x, y: point.y}, bounds[id]);
+          if ((right ? x >= startX : x <= startX) &&
+              !obstacles.some(box => excessiveOverlap(candidate, box))) return x;
+        }
+        point.x = beyond(other);
       }
       return point.x;
     }
@@ -498,10 +520,170 @@ const workbench = (() => {
     return positions;
   }
 
+  function totalEdgeLength(graph, points) {
+    let length = 0;
+    for (const {from, to} of graph.edges) {
+      length += Math.hypot(points[from].x - points[to].x, points[from].y - points[to].y);
+    }
+    return length;
+  }
+
+  function shortenEdges(input) {
+    const rows = directedRows(input);
+    const place = () => staggered(input, {rows, tryNarrowGaps: true});
+    let best = place();
+    let length = totalEdgeLength(input.graph, best);
+    // One sweep, top to bottom and left to right. A swap can displace later
+    // rows, so compare complete placements. Keep the current order on ties.
+    for (const row of rows) {
+      for (let i = 1; i < row.length; i++) {
+        const left = row[i - 1], right = row[i];
+        [row[i - 1], row[i]] = [right, left];
+        const trial = place();
+        const nextLength = totalEdgeLength(input.graph, trial);
+        if (nextLength < length - distanceEpsilon) {
+          best = trial;
+          length = nextLength;
+        } else {
+          [row[i - 1], row[i]] = [left, right];
+        }
+      }
+    }
+    return nudge(input, best);
+  }
+
+  function gridDistance(a, b) {
+    return Math.hypot((a.column - b.column) * grid.columnStep, (a.level - b.level) * grid.rowStep);
+  }
+
+  // Grow outwards from a central node or an even split, leaving one
+  // empty column between neighbours. Prefer the right on equal offsets.
+  function rowColumns(size, blocked, centreIndex) {
+    const columns = new Array(size);
+    let left = -1, right = 1;
+    if (centreIndex !== undefined) {
+      let offset = 0;
+      while (blocked.has(offset) && blocked.has(-offset)) offset++;
+      const centre = blocked.has(offset) ? -offset : offset;
+      columns[centreIndex] = centre;
+      left = Math.min(-2, centre - 2);
+      right = Math.max(2, centre + 2);
+    }
+    for (let i = (centreIndex ?? size / 2) - 1; i >= 0; i--) {
+      while (blocked.has(left)) left--;
+      columns[i] = left;
+      left -= 2;
+    }
+    for (let i = centreIndex === undefined ? size / 2 : centreIndex + 1; i < size; i++) {
+      while (blocked.has(right)) right++;
+      columns[i] = right;
+      right += 2;
+    }
+    return columns;
+  }
+
+  function assignSlots(rows, incident, tryCentre) {
+    const slots = Object.create(null);
+    let blocked = new Set();
+    for (const [level, row] of rows.entries()) {
+      const middle = Math.floor(row.length / 2);
+      function parentLength(columns) {
+        let length = 0;
+        for (const [index, id] of row.entries()) {
+          for (const {from, to} of incident.get(id)) {
+            if (to === id && slots[from]) length += gridDistance(slots[from], {column: columns[index], level});
+          }
+        }
+        return length;
+      }
+      let columns = rowColumns(row.length, blocked, row.length % 2 ? middle : undefined);
+      // C6 also tries either middle node at zero. Prefer C5 on ties.
+      if (tryCentre && row.length % 2 === 0 && !blocked.has(0)) {
+        let best = parentLength(columns);
+        for (const index of [middle, middle - 1]) {
+          const trial = rowColumns(row.length, blocked, index);
+          const length = parentLength(trial);
+          if (length < best - distanceEpsilon) {
+            columns = trial;
+            best = length;
+          }
+        }
+      }
+      // Only the preceding row can obstruct the next one.
+      blocked = new Set();
+      for (const [index, column] of columns.entries()) {
+        slots[row[index]] = {column, level};
+        for (let dx = -1; dx <= 1; dx++) blocked.add(column + dx);
+      }
+    }
+    return slots;
+  }
+
+  function shortenGridEdges(rows, slots, incident) {
+    // Swapping equal boxes never displaces other nodes. Only edges incident
+    // to the pair change length, and any shared edge has constant length.
+    function length(id) {
+      let sum = 0;
+      for (const {from, to} of incident.get(id)) {
+        sum += gridDistance(slots[from], slots[to]);
+      }
+      return sum;
+    }
+    for (const row of rows) {
+      for (let i = 1; i < row.length; i++) {
+        const a = row[i - 1], b = row[i];
+        const before = length(a) + length(b);
+        [slots[a], slots[b]] = [slots[b], slots[a]];
+        if (length(a) + length(b) < before - distanceEpsilon) {
+          [row[i - 1], row[i]] = [b, a];
+        } else {
+          [slots[a], slots[b]] = [slots[b], slots[a]];
+        }
+      }
+    }
+  }
+
+  function layoutGrid({graph, anchor}, rows, origin, {tryCentre = false} = {}) {
+    const incident = new Map(graph.nodes.map(({id}) => [id, []]));
+    for (const edge of graph.edges) {
+      incident.get(edge.from).push(edge);
+      incident.get(edge.to).push(edge);
+    }
+    const slots = assignSlots(rows, incident, tryCentre);
+    shortenGridEdges(rows, slots, incident);
+    const points = Object.fromEntries(graph.nodes.map(({id}) => [id, {
+      x: origin.x + (slots[id].column - slots[anchor].column) * grid.columnStep,
+      y: origin.y + (slots[id].level - slots[anchor].level) * grid.rowStep
+    }]));
+    return nudge({graph, anchor, bounds: gridBounds(graph)}, points);
+  }
+
+  function gridHierarchy(input) {
+    return layoutGrid(input, directedRows(input), input.positions[input.anchor]);
+  }
+
+  function numberedGrid(input) {
+    // C6 computes everything at the origin, including floating-point nudge
+    // comparisons. Only the final translation uses the starting layout.
+    const rows = directedRows(input, nodeNumberOrder);
+    const points = layoutGrid(input, rows, {x: 0, y: 0}, {tryCentre: true});
+    const anchor = input.positions[input.anchor];
+    for (const point of Object.values(points)) {
+      point.x += anchor.x;
+      point.y += anchor.y;
+    }
+    return points;
+  }
+
   const algorithms = [
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
     {id: "progressive", label: "Progressive Fit++ (A4)", layout: progressiveFit},
-    {id: "nudged", label: "Staggered hierarchy (C2)", layout: input => nudge(input, staggered(input))}
+    {id: "nudged", label: "Staggered hierarchy (C2)", layout: input => nudge(input, staggered(input))},
+    {id: "narrow-gaps", label: "Staggered hierarchy with narrow gaps (C3)",
+      layout: input => nudge(input, staggered(input, {tryNarrowGaps: true}))},
+    {id: "shorter-edges", label: "Staggered hierarchy with shorter edges (C4)", layout: shortenEdges},
+    {id: "grid", label: "Grid hierarchy (C5)", layout: gridHierarchy, bounds: gridBounds},
+    {id: "grid-centre", label: "Grid hierarchy with centre choice (C6)", layout: numberedGrid, bounds: gridBounds}
   ];
 
   function rectangle(position, bounds) {
@@ -551,6 +733,7 @@ const workbench = (() => {
 
   function measure(graph, positions, bounds, startPositions = positions) {
     return {...geometry(graph, positions, bounds, startPositions),
+      edgeLength: totalEdgeLength(graph, positions),
       circleHits: circleConflicts(graph, positions, nodeRadius).length,
       siblingChanges: siblingOrder(graph, startPositions)(positions)};
   }
