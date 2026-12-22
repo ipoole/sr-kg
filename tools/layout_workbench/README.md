@@ -105,6 +105,31 @@ returns a position per node in the same coordinate space.
   already placed parents, keeping the normal split on ties. The next row
   uses the chosen occupancy. Swapping and nudging then run as in C5.
 
+## Why C6 is the preferred candidate
+
+At `bd909df`, we compared all seven algorithms on each example's reachable
+graph using these anchors in workbench order:
+
+| Example | Anchors |
+| --- | --- |
+| Branching | A, B, C |
+| Special relativity | SR-1.9, SR-2.3, SR-1.7 |
+| Noether's theorem | SR-6.6, SR-4.9, SR-4.3 |
+| Radiation reaction | SR-6.12, SR-5.7, SR-6.5 |
+| Einstein field equations | GR-5.6, GR-4.4, GR-5.4 |
+| GR-7.7 | GR-7.7, GR-3.9, GR-4.7 |
+
+Across 18 contexts (351 edge instances), C6 kept every edge downward
+or level and was the only algorithm to reproduce all 18 layouts when
+the starting coordinates were reflected horizontally about the anchor.
+Compared with C5, circle hits fell from 28 to 14 and crossings from 214
+to 196. Mean edge length fell from 192 to 182 units, weighting each
+context equally.
+
+The trade-off is visible at SR-6.12. Crossings rose from 87 to 96 while
+circle hits fell from 20 to 8. The labels for SR-5.9 and SR-6.7 slightly
+overlap there. We accepted that crowding to retain the compact grid.
+
 ## Layout tuning
 
 Edit the commented settings at the tops of the two source files and reload
@@ -140,7 +165,7 @@ graph but have no separate score here. Layout width and height include labels.
 
 Add a candidate to the algorithm list in `layout.js`. The page and the
 measurements will use it through the same position interface. PhysicsKG's
-Fit++ integration is tracked separately in issue #27.
+Fit++ integration is tracked separately in issue #75.
 
 Run the standalone tests from the repository root with a recent Node.js:
 
