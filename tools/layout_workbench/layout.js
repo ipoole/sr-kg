@@ -1,7 +1,7 @@
 "use strict";
 
 const workbench = (() => {
-  const {nodeNumberOrder, nodeRadius, distanceEpsilon, gridBounds, directedRows, edgeConflicts, excessiveOverlap,
+  const {nodeRadius, distanceEpsilon, gridBounds, directedRows, edgeConflicts, overlaps, staggered, sizedBounds, flexibleGrid, sizeAwareGrid,
     nudge, gridHierarchy, numberedGrid, rectangle, edgeSegment} =
     typeof module === "undefined" ? kgGridLayout : require("../../srkg/viewer_assets/grid_layout.js");
 
@@ -14,13 +14,6 @@ const workbench = (() => {
   const gridGap = 48;         // Initial spacing for DOT without saved positions.
   const padding = 15;         // Extra space around the circle and label.
   const extentScale = 0.95;   // Taper side and bottom padding for large labels.
-
-  // All staggered layouts start from centred rows and end with one nudge pass.
-  const layers = {
-    horizontalGap: 16,      // Space between boxes packed along a row.
-    verticalGap: 32,        // Space between full rows before compression.
-    heightFraction: 0.5     // Fraction of the original row spacing to retain.
-  };
 
   // Numerical tolerances for coincident points, rays and nearly tied turns.
   const angleEpsilon = 1e-8;
@@ -197,99 +190,6 @@ const workbench = (() => {
     return JSON.stringify({version: 1, dot, ...start}, null, 2) + "\n";
   }
 
-  function centredRows({graph, positions, anchor, bounds}, rows) {
-    const placed = Object.create(null);
-    let y = 0;
-    for (const row of rows) {
-      y += Math.max(...row.map(id => bounds[id].top));
-      const totalWidth = row.reduce((sum, id) =>
-        sum + bounds[id].left + bounds[id].right + layers.horizontalGap, -layers.horizontalGap);
-      let x = -totalWidth / 2;
-      for (const id of row) {
-        placed[id] = {x: x + bounds[id].left, y};
-        x += bounds[id].left + bounds[id].right + layers.horizontalGap;
-      }
-      y += Math.max(...row.map(id => bounds[id].bottom)) + layers.verticalGap;
-    }
-    const dx = positions[anchor].x - placed[anchor].x;
-    const dy = positions[anchor].y - placed[anchor].y;
-    return Object.fromEntries(graph.nodes.map(({id}) => [id, id === anchor ? {...positions[id]} : {
-      x: placed[id].x + dx, y: placed[id].y + dy
-    }]));
-  }
-
-  function staggered(input, {tryNarrowGaps = false, rows = directedRows(input)} = {}) {
-    const {graph, positions, anchor, bounds} = input;
-    const points = centredRows(input, rows);
-    const anchorY = positions[anchor].y;
-    for (const point of Object.values(points)) {
-      point.y = anchorY + (point.y - anchorY) * layers.heightFraction;
-    }
-    const placed = [];
-    for (const [level, row] of rows.entries()) {
-      const middle = Math.floor(row.length / 2);
-      // Place the centre first, then grow each half outwards in row order.
-      if (row.length % 2) {
-        const id = row[middle];
-        const parent = graph.edges.find(edge =>
-          edge.to === id && rows[level - 1]?.includes(edge.from))?.from;
-        const left = clearX(id, false);
-        const right = clearX(id, true);
-        // Prefer the original side of the parent. If both are on that
-        // side (or neither is), take the smaller displacement.
-        const straddles = parent !== undefined && left < points[parent].x && points[parent].x < right;
-        const preferLeft = straddles ? positions[id].x < positions[parent].x :
-          points[id].x - left < right - points[id].x;
-        place(id, preferLeft ? left : right);
-      }
-      for (let i = middle - 1; i >= 0; i--) {
-        place(row[i], clearX(row[i], false, row[i + 1]));
-      }
-      for (let i = Math.ceil(row.length / 2); i < row.length; i++) {
-        place(row[i], clearX(row[i], true, row[i - 1]));
-      }
-    }
-
-    function clearX(id, right, inner) {
-      const point = {...points[id]};
-      const box = rectangle(point, bounds[id]);
-      function beyond(other) {
-        return right ? other.right + bounds[id].left + layers.horizontalGap : other.left - bounds[id].right - layers.horizontalGap;
-      }
-      if (inner !== undefined) {
-        const limit = beyond(rectangle(points[inner], bounds[inner]));
-        point.x = right ? Math.max(point.x, limit) : Math.min(point.x, limit);
-      }
-      const obstacles = placed.filter(other => other.top < box.bottom && other.bottom > box.top);
-      obstacles.sort((a, b) => right ? a.left - b.left : b.right - a.right);
-      const startX = point.x;
-      for (const [index, other] of obstacles.entries()) {
-        if (!overlaps(rectangle(point, bounds[id]), other)) continue;
-        // Before passing a second obstacle, try sharing the missing clearance
-        // between the two facing edges, within the same limit as nudging.
-        if (tryNarrowGaps && index > 0) {
-          const previous = obstacles[index - 1];
-          const left = right ? previous : other;
-          const rightBox = right ? other : previous;
-          const x = (left.right + rightBox.left + bounds[id].left - bounds[id].right) / 2;
-          const candidate = rectangle({x, y: point.y}, bounds[id]);
-          if ((right ? x >= startX : x <= startX) &&
-              !obstacles.some(box => excessiveOverlap(candidate, box))) return x;
-        }
-        point.x = beyond(other);
-      }
-      return point.x;
-    }
-
-    function place(id, x) {
-      points[id].x = x;
-      placed.push(rectangle(points[id], bounds[id]));
-    }
-    const shift = positions[anchor].x - points[anchor].x;
-    for (const point of Object.values(points)) point.x += shift;
-    return points;
-  }
-
   const fitBaseline = typeof module === "undefined" ? fitPlusPlus : require("./fit_plus_plus.js");
 
   // Save each outgoing fan once. Rotating the whole fan across ±π is free.
@@ -358,146 +258,6 @@ const workbench = (() => {
     return nudge(input, best);
   }
 
-  function sizedBounds(graph) {
-    const boxes = gridBounds(graph);
-    for (const {id, roundedBox} of graph.nodes) {
-      if (!roundedBox) continue;
-      const {halfWidth: w, halfHeight: h} = roundedBox;
-      boxes[id] = {left: w, right: w, top: h, bottom: h};
-    }
-    return boxes;
-  }
-
-  // C7 starts with C6. Keep its small edge-clearance adjustments until a
-  // node moves. All vacant destinations are on the anchor-relative grid.
-  function flexibleGrid(input, horizontal = false, sizeAware = false) {
-    const {graph, anchor} = input;
-    const mixed = sizeAware && graph.nodes.some(n => n.roundedBox);
-    const boxes = mixed ? sizedBounds(graph) : gridBounds(graph);
-    const seed = numberedGrid(input);
-    // Preserve C6's row order, but unpack the boxes using C2's clearance
-    // rules before optimisation. Uniform cases take the exact C8 path.
-    const points = mixed ? staggered({graph, anchor, positions: seed, bounds: boxes}) : seed;
-    const origin = points[anchor];
-    const ids = graph.nodes.map(n => n.id).sort(nodeNumberOrder);
-    const incident = new Map(ids.map(id => [id, []]));
-    for (const edge of graph.edges) {
-      incident.get(edge.from).push(edge);
-      incident.get(edge.to).push(edge);
-    }
-    // Use C6 pitches. Coarsen only for unusually large imported modules
-    // so one box cannot add thousands of candidate rows or columns.
-    const width = Math.max(...ids.map(i => boxes[i].left + boxes[i].right));
-    const height = Math.max(...ids.map(i => boxes[i].top + boxes[i].bottom));
-    const dx = Math.max(60, width / 10), dy = Math.max(75, height / 10);
-    const maxPasses = 8; // Bound interactive work on dense graphs.
-    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-    const obstacles = {nodes: graph.nodes.filter(n => n.roundedBox), edges: graph.edges};
-    const modules = new Set(obstacles.nodes.map(n => n.id));
-    function moduleHits(layout) {
-      return edgeConflicts(obstacles, layout, 0).length;
-    }
-    function clashes(id, target, layout) {
-      const box = rectangle(target, boxes[id]);
-      return ids.some(i => {
-        if (i === id) return false;
-        // A module has no spare label padding to absorb a shallow overlap.
-        const collision = mixed && (modules.has(id) || modules.has(i)) ? overlaps : excessiveOverlap;
-        return collision(box, rectangle(layout[i], boxes[i]));
-      });
-    }
-
-    // Check all horizontal edges: a move can also insert a third node
-    // between two stationary endpoints. Swaps must use both new positions.
-    function adjacent(layout) {
-      return graph.edges.every(({from, to}) => {
-        const a = layout[from], b = layout[to];
-        if (a.y !== b.y) return true;
-        return !ids.some(id => {
-          const p = layout[id];
-          return p.y === a.y && p.x > Math.min(a.x, b.x) && p.x < Math.max(a.x, b.x);
-        });
-      });
-    }
-
-    // For a swap the shared edge length is constant, but its direction
-    // still matters. A shared horizontal edge can reverse in C8 and C9.
-    function saving(id, target, other) {
-      let gain = 0;
-      for (const {from, to} of incident.get(id)) {
-        const neighbour = from === id ? to : from;
-        if (neighbour === other) {
-          if (horizontal && points[id].y === target.y) continue;
-          return -Infinity;
-        }
-        const p = points[neighbour];
-        const drop = from === id ? p.y - target.y : target.y - p.y;
-        if (drop < 0 || (!horizontal && drop === 0)) return -Infinity;
-        gain += distance(points[id], p) - distance(target, p);
-      }
-      return gain;
-    }
-
-    function nudged() {
-      const result = nudge({graph, anchor, bounds: boxes}, {...points});
-      if (mixed && [...modules].some(id => clashes(id, result[id], result))) return points;
-      return horizontal && !adjacent(result) ? points : result;
-    }
-
-    let clearModules = false;
-    for (let pass = 0; pass < maxPasses; pass++) {
-      let changed = false;
-      for (const id of ids) {
-        if (id === anchor) continue;
-        let best = distanceEpsilon, destination, partner;
-        // A shorter edge hidden behind a module is little use. Prefer
-        // fewer blocked edges first, then the greatest length reduction.
-        let hits = clearModules ? moduleHits(points) : 0;
-        function consider(target, other) {
-          let gain = saving(id, target, other);
-          if (other) gain += saving(other, points[id], id);
-          if (!Number.isFinite(gain) || (!hits && gain <= best)) return;
-          const trial = {...points, [id]: target};
-          if (other) trial[other] = points[id];
-          if ((!other || mixed) && clashes(id, target, trial)) return;
-          if (other && mixed && clashes(other, trial[other], trial)) return;
-          if (horizontal && !adjacent(trial)) return;
-          const blocked = clearModules ? moduleHits(trial) : 0;
-          if (blocked > hits || (blocked === hits && gain <= best)) return;
-          hits = blocked;
-          best = gain;
-          destination = target;
-          partner = other;
-        }
-        for (const other of ids) {
-          if (other !== id && other !== anchor) consider(points[other], other);
-        }
-        // Once shortening stalls, allow room to move past a blocking module.
-        const span = Math.ceil(Math.max(...ids.map(i => Math.abs(points[i].x - origin.x))) / dx)
-          + (clearModules ? Math.ceil(width / dx) : 0);
-        const depth = Math.ceil(Math.max(...ids.map(i => points[i].y - origin.y)) / dy)
-          + (clearModules ? Math.ceil(height / dy) : 2);
-        for (let row = horizontal ? 0 : 1; row <= depth; row++) {
-          for (let column = -span; column <= span; column++) {
-            consider({x: origin.x + column * dx, y: origin.y + row * dy});
-          }
-        }
-        if (destination) {
-          if (partner) points[partner] = points[id];
-          points[id] = destination;
-          changed = true;
-        }
-      }
-      if (!changed) {
-        if (!mixed || clearModules || !moduleHits(points)) break;
-        const trial = nudged();
-        if (!moduleHits(trial)) return trial;
-        clearModules = true;
-      }
-    }
-    return nudged();
-  }
-
   const algorithms = [
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
     {id: "nudged", label: "Staggered hierarchy (C2)", layout: input => nudge(input, staggered(input))},
@@ -506,15 +266,10 @@ const workbench = (() => {
     {id: "grid-centre", label: "Grid hierarchy with centre choice (C6)", layout: numberedGrid, bounds: gridBounds},
     {id: "grid-flexible", label: "Flexible grid hierarchy (C7)", layout: flexibleGrid, bounds: gridBounds},
     {id: "grid-horizontal", label: "Flexible grid with horizontal edges (C8)",
-      layout: input => flexibleGrid(input, true), bounds: gridBounds},
+      layout: input => flexibleGrid(input, {horizontal: true}), bounds: gridBounds},
     {id: "grid-sized", label: "Size-aware grid (C9)",
-      layout: input => flexibleGrid(input, true, true), bounds: sizedBounds}
+      layout: sizeAwareGrid, bounds: sizedBounds}
   ];
-
-  function overlaps(a, b) {
-    return Math.max(a.left, b.left) < Math.min(a.right, b.right) &&
-      Math.max(a.top, b.top) < Math.min(a.bottom, b.bottom);
-  }
 
   function intersectRectangle([a, b], rect) {
     let start = 0;

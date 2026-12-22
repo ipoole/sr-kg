@@ -64,7 +64,7 @@ The fixed-grid algorithms still reserve a single slot for a module. Show
 bounds displays that slot, while overlap counts use the full module size.
 
 **Show bounds** displays the collision rectangles used for the overlap
-count. C5 through C8 use fixed boxes for both Start and Result. Long labels can extend
+count. C5 through C9 use fixed boxes for both Start and Result. Long labels can extend
 outside these boxes. Other algorithms use measured boxes that sit halfway
 between the original circle-and-label bounds
 and the previous Fit++ spacing. Each side and the bottom use 95% of the
@@ -178,10 +178,10 @@ The CSV also includes the workbench's own padded collision measurements.
 Edit the commented settings at the tops of the two source files and reload
 the page. Distances are in graph units unless specified.
 
-- [layout.js](layout.js) defines label and padding geometry and C2–C4 spacing.
+- [layout.js](layout.js) defines label and padding geometry.
 - [grid_layout.js](../../srkg/viewer_assets/grid_layout.js) supplies the shared
-  circle geometry, grid placement and nudging code for the workbench and viewer.
-  C5 through C8 use `grid` and `gridBox`. Each box dimension must be larger than one
+  circle geometry, staggered spacing, grid placement and nudging code for the workbench and viewer.
+  C5 through C9 use `grid` and `gridBox`. Each box dimension must be larger than one
   grid step and smaller than two. Both share the nudging settings in `layers`.
   Its 10% overlap limit applies to
   the smaller box dimension on either axis. The default target clearance is
