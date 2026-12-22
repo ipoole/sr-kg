@@ -12,7 +12,7 @@ const workbench = (() => {
   const padding = 15;         // Extra space around the circle and label.
   const extentScale = 0.95;   // Taper side and bottom padding for large labels.
 
-  // C2 starts from centred rows, then nudges obstructed nodes once.
+  // C2 and C3 start from centred rows, then nudge obstructed nodes once.
   const layers = {
     horizontalGap: 16,      // Space between boxes packed along a row.
     verticalGap: 32,        // Space between full rows before compression.
@@ -253,7 +253,7 @@ const workbench = (() => {
     }]));
   }
 
-  function staggered(input) {
+  function staggered(input, {tryNarrowGaps = false} = {}) {
     const {graph, positions, anchor, bounds} = input;
     const rows = directedRows(graph);
     const points = centredRows(input, rows); // Also sorts each row by starting x.
@@ -303,7 +303,7 @@ const workbench = (() => {
         if (!overlaps(rectangle(point, bounds[id]), other)) continue;
         // Before passing a second obstacle, try sharing the missing clearance
         // between the two facing edges, within the same limit as nudging.
-        if (index > 0) {
+        if (tryNarrowGaps && index > 0) {
           const previous = obstacles[index - 1];
           const left = right ? previous : other;
           const rightBox = right ? other : previous;
@@ -514,7 +514,9 @@ const workbench = (() => {
   const algorithms = [
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
     {id: "progressive", label: "Progressive Fit++ (A4)", layout: progressiveFit},
-    {id: "nudged", label: "Staggered hierarchy (C2)", layout: input => nudge(input, staggered(input))}
+    {id: "nudged", label: "Staggered hierarchy (C2)", layout: input => nudge(input, staggered(input))},
+    {id: "narrow-gaps", label: "Staggered hierarchy with narrow gaps (C3)",
+      layout: input => nudge(input, staggered(input, {tryNarrowGaps: true}))}
   ];
 
   function rectangle(position, bounds) {

@@ -75,12 +75,13 @@ returns a position per node in the same coordinate space.
 - **Staggered hierarchy (C2)** is the default. Each node sits one rank below
   its deepest parent. Cycles are broken in DOT order. Rows start in their
   original horizontal order, with half the usual vertical separation. Nodes
-  spread outwards to clear earlier boxes. Before pushing past a narrow gap,
-  try centring the box between the two obstacles. The same 10% overlap
-  allowance applies here and during nudging. A single pass then nudges nodes
+  spread outwards to clear earlier boxes. A single pass then nudges nodes
   away from unrelated edges, trying the shortest moves first. The anchor
   stays fixed. A nudge cannot create a new circle conflict or upward edge.
   The visible boxes and overlap count include permitted shallow overlaps.
+- **Staggered hierarchy with narrow gaps (C3)** also tries centring a node
+  between two obstacles before pushing it past the gap. C3 allows up to 10%
+  box overlap here as well as during nudging. C2 allows it only during nudging.
 
 ## Layout tuning
 
@@ -88,7 +89,7 @@ Edit the commented settings at the tops of the two source files and reload
 the page. Distances are in graph units unless specified.
 
 - [layout.js](layout.js) defines the shared circle, label and padding geometry.
-  `layers` controls C2 spacing and nudging. Its 10% overlap limit applies to
+  `layers` controls C2 and C3 spacing and nudging. Its 10% overlap limit applies to
   the smaller box dimension on either axis. The default target clearance is
   the circle radius plus 6 units. Axis moves are capped at twice that distance.
   `progressive` controls A4 passes, turns, angle threshold and scoring. Larger

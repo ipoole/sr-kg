@@ -104,8 +104,8 @@ test("reference layouts are repeatable and keep the anchor fixed", () => {
   }
 });
 
-test("workbench offers only original Fit++, progressive Fit++ and staggered hierarchy", () => {
-  assert.deepEqual(algorithms.map(({id}) => id), ["fit-plus-plus", "progressive", "nudged"]);
+test("workbench offers both Fit++ variants and both staggered hierarchies", () => {
+  assert.deepEqual(algorithms.map(({id}) => id), ["fit-plus-plus", "progressive", "nudged", "narrow-gaps"]);
 });
 
 const staggered = algorithms.find(candidate => candidate.id === "nudged").layout;
@@ -132,21 +132,24 @@ test("staggered layers preserve order across wide odd and even rows", () => {
   for (const {from, to} of fan.edges) assert.ok(result[from].y < result[to].y);
 });
 
-test("GR-7.7 places GR-4.1 in the narrow gap between GR-4.2 and GR-1.7", () => {
+test("only C3 places GR-4.1 in the narrow gap between GR-4.2 and GR-1.7", () => {
+  const c3 = algorithms.find(candidate => candidate.id === "narrow-gaps").layout;
   const example = require("./examples.js").find(item => item.anchor === "GR-7.7");
   const graph = parseDot(example.dot);
   // Use fixed label widths so the gap is independent of browser fonts.
-  function place(labelWidth) {
+  function place(layout, labelWidth) {
     const boxes = Object.fromEntries(graph.nodes.map(({id}) =>
       [id, nodeBounds(id === "GR-4.1" ? labelWidth : 100, 27, 3)]));
-    return staggered({...example, graph, bounds: boxes});
+    return layout({...example, graph, bounds: boxes});
   }
   // The gap is 157 units wide. A 172.5-unit box fits with shared padding.
-  const result = place(150);
+  const original = place(staggered, 150);
+  assert.ok(original["GR-4.1"].x < original["GR-4.2"].x);
+  const result = place(c3, 150);
   const x = result["GR-4.1"].x;
   assert.ok(x > result["GR-4.2"].x && x < result["GR-1.7"].x);
   // A 201-unit box would require more than 10% overlap on either side.
-  const wider = place(180);
+  const wider = place(c3, 180);
   assert.ok(wider["GR-4.1"].x < wider["GR-4.2"].x);
 });
 
