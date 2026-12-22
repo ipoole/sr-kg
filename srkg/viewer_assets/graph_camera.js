@@ -378,18 +378,6 @@ function kgCreateGraphCamera(options) {
       x: bounds.x - ((available.centerX - containerCenter.x) / scale),
       y: bounds.y - ((available.centerY - containerCenter.y) / scale)
     };
-    if (options.keepPosition) {
-      // Use any spare room on either axis to keep the anchor under the
-      // same screen point, without clipping the enlarged context.
-      var screen = network.canvasToDOM(options.keepPosition);
-      function shift(axis, dimension) {
-        var slack = Math.max(0, available[dimension] / scale - bounds[dimension]) / 2;
-        var desired = options.keepPosition[axis] - (screen[axis] - containerCenter[axis]) / scale;
-        return Math.min(targetPosition[axis] + slack, Math.max(targetPosition[axis] - slack, desired));
-      }
-      targetPosition.x = shift("x", "width");
-      targetPosition.y = shift("y", "height");
-    }
     var animate = options.animation === undefined
       ? cameraAnimationEnabled()
       : options.animation !== false;

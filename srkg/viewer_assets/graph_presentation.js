@@ -254,7 +254,7 @@ function kgCreateGraphPresentation(options) {
   function fittedModuleLabel(title, memberCount, width, height, options) {
     options = options || {};
     var cacheKey = JSON.stringify([
-      String(title), Number(memberCount), Number(width), Number(height), Boolean(options.titleOnly),
+      String(title), Number(memberCount), Number(width), Number(height),
       Number(options.countFontSize || 80),
       Number(options.lineWidthFraction || 0.88),
       Number(options.titleFontCap || 160),
@@ -266,21 +266,11 @@ function kgCreateGraphPresentation(options) {
       return Object.assign({}, fittedModuleLabelCache[cacheKey]);
     }
     var context = moduleTextContext();
-    var countLabel = options.titleOnly ? "" : memberCount + " concept" + (memberCount === 1 ? "" : "s");
-    var countFontSize = options.titleOnly ? 0 : (options.countFontSize || 80);
+    var countLabel = memberCount + " concept" + (memberCount === 1 ? "" : "s");
+    var countFontSize = options.countFontSize || 80;
     var lineWidth = width * (options.lineWidthFraction || 0.88);
-    var weight = options.titleOnly ? "normal " : "bold ";
-    // Compact boxes give the public module code its own line. Some imported
-    // modules have a plain title without a code.
-    var code = options.titleOnly && /^([A-Z]+-\d+)\s+(.+)$/.exec(title);
-    var countFits = true;
-    if (countLabel) {
-      context.font = countFontSize + "px Arial";
-      countFits = context.measureText(countLabel).width <= width * 0.88;
-    }
     function linesAt(size) {
-      context.font = weight + size + "px Arial";
-      if (code) { return [code[1]].concat(wrapModuleTitle(context, code[2], lineWidth)); }
+      context.font = "bold " + size + "px Arial";
       return wrapModuleTitle(context, title, lineWidth);
     }
     // Cap titles in graph-space units: extra box area need not enlarge text.
@@ -291,30 +281,29 @@ function kgCreateGraphPresentation(options) {
       var titleFits = lines.every(function(line) {
         return context.measureText(line).width <= lineWidth;
       });
+      context.font = countFontSize + "px Arial";
       var labelHeight = options.availableHeight || height * 0.84;
       var lineHeightFactor = options.lineHeightFactor || 1.25;
-      if (titleFits && countFits &&
-          (lines.length * Math.max(size, countFontSize) + countFontSize) * lineHeightFactor <= labelHeight) {
+      if ((lines.length * Math.max(size, countFontSize) + countFontSize) * lineHeightFactor <= labelHeight && titleFits &&
+          context.measureText(countLabel).width <= width * 0.88) {
         low = size;
       } else { high = size; }
     }
     var titleLines = linesAt(low);
-    // vis uses the base font as the minimum line height even for bold text.
-    if (options.titleOnly) { countFontSize = low; }
     var verticalShift = Number(options.verticalShift) || 0;
     var titleLineHeight = Math.max(low, countFontSize);
     context.textBaseline = "middle";
-    context.font = weight + low + "px Arial";
+    context.font = "bold " + low + "px Arial";
     var titleAscent = context.measureText(titleLines[0] || "").actualBoundingBoxAscent;
-    if (countLabel) { context.font = countFontSize + "px Arial"; }
-    var countDescent = context.measureText(countLabel || titleLines[titleLines.length - 1]).actualBoundingBoxDescent;
+    context.font = countFontSize + "px Arial";
+    var countDescent = context.measureText(countLabel).actualBoundingBoxDescent;
     if (Number.isFinite(titleAscent) && Number.isFinite(countDescent)) {
       verticalShift -= (titleLineHeight - countFontSize) / 4 + (countDescent - titleAscent) / 2;
     }
     var result = {
       text: titleLines.map(function(line) {
-        return options.titleOnly ? escapeHtml(line) : "<b>" + escapeHtml(line) + "</b>";
-      }).join("\n") + (countLabel ? "\n" + countLabel : ""),
+        return "<b>" + escapeHtml(line) + "</b>";
+      }).join("\n") + "\n" + countLabel,
       size: low,
       countSize: countFontSize,
       // vis starts at the count-font baseline and gives each title line at
