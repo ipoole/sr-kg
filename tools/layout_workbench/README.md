@@ -125,8 +125,9 @@ returns a position per node in the same coordinate space.
   limit on the number of consecutive horizontal edges.
 - **Size-aware grid (C9)** is the experimental default. Concept-only graphs
   follow C8 exactly. Mixed graphs start in C6 row order with C2 spacing.
-  Moves and swaps reserve each module’s full rectangle. Only concept pairs
-  can share padding. If shortening edges and nudging leave a module blocking
+  Moves and swaps reserve each module’s full rectangle plus half a concept
+  radius on each side for arrow clearance. Only concept pairs
+  can share padding. If shortening edges and nudging leave a node blocking
   an edge, the remaining passes favour fewer obstructions before length and
   extend the search by one module footprint. The eight-pass limit still applies.
 

@@ -371,11 +371,13 @@ var kgGridLayout = (() => {
   }
 
   function sizedBounds(graph) {
+    // Leave one concept radius between facing module edges for the arrow.
+    const margin = nodeRadius / 2;
     const boxes = gridBounds(graph);
     for (const {id, roundedBox} of graph.nodes) {
       if (!roundedBox) continue;
       const {halfWidth: w, halfHeight: h} = roundedBox;
-      boxes[id] = {left: w, right: w, top: h, bottom: h};
+      boxes[id] = {left: w + margin, right: w + margin, top: h + margin, bottom: h + margin};
     }
     return boxes;
   }
@@ -404,10 +406,10 @@ var kgGridLayout = (() => {
     const dx = Math.max(grid.columnStep, width / 10), dy = Math.max(grid.rowStep, height / 10);
     const maxPasses = 8; // Bound interactive work on dense graphs.
     const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-    const obstacles = {nodes: graph.nodes.filter(n => n.roundedBox), edges: graph.edges};
-    const modules = new Set(obstacles.nodes.map(n => n.id));
-    function moduleHits(layout) {
-      return edgeConflicts(obstacles, layout, 0).length;
+    const moduleNodes = graph.nodes.filter(n => n.roundedBox);
+    const modules = new Set(moduleNodes.map(n => n.id));
+    function shapeHits(layout) {
+      return edgeConflicts(graph, layout, 0).length;
     }
     function clashes(id, target, layout) {
       const box = rectangle(target, boxes[id]);
@@ -456,15 +458,15 @@ var kgGridLayout = (() => {
       return horizontal && !adjacent(result) ? points : result;
     }
 
-    let clearModules = false;
+    let clearObstructions = false;
     for (let pass = 0; pass < maxPasses; pass++) {
       let changed = false;
       for (const id of ids) {
         if (id === anchor) continue;
         let best = distanceEpsilon, destination, partner;
-        // A shorter edge hidden behind a module is little use. Prefer
+        // A shorter edge hidden behind a node is little use. Prefer
         // fewer blocked edges first, then the greatest length reduction.
-        let hits = clearModules ? moduleHits(points) : 0;
+        let hits = clearObstructions ? shapeHits(points) : 0;
         function consider(target, other) {
           let gain = saving(id, target, other);
           if (other) gain += saving(other, points[id], id);
@@ -474,7 +476,7 @@ var kgGridLayout = (() => {
           if ((!other || mixed) && clashes(id, target, trial)) return;
           if (other && mixed && clashes(other, trial[other], trial)) return;
           if (horizontal && !adjacent(trial)) return;
-          const blocked = clearModules ? moduleHits(trial) : 0;
+          const blocked = clearObstructions ? shapeHits(trial) : 0;
           if (blocked > hits || (blocked === hits && gain <= best)) return;
           hits = blocked;
           best = gain;
@@ -484,11 +486,11 @@ var kgGridLayout = (() => {
         for (const other of ids) {
           if (other !== id && other !== anchor) consider(points[other], other);
         }
-        // Once shortening stalls, allow room to move past a blocking module.
+        // Once shortening stalls, allow room to move past a blocking node.
         const span = Math.ceil(Math.max(...ids.map(i => Math.abs(points[i].x - origin.x))) / dx)
-          + (clearModules ? Math.ceil(width / dx) : 0);
+          + (clearObstructions ? Math.ceil(width / dx) : 0);
         const depth = Math.ceil(Math.max(...ids.map(i => points[i].y - origin.y)) / dy)
-          + (clearModules ? Math.ceil(height / dy) : 2);
+          + (clearObstructions ? Math.ceil(height / dy) : 2);
         for (let row = horizontal ? 0 : 1; row <= depth; row++) {
           for (let column = -span; column <= span; column++) {
             consider({x: origin.x + column * dx, y: origin.y + row * dy});
@@ -501,10 +503,10 @@ var kgGridLayout = (() => {
         }
       }
       if (!changed) {
-        if (!mixed || clearModules || !moduleHits(points)) break;
+        if (!mixed || clearObstructions || !shapeHits(points)) break;
         const trial = nudged();
-        if (!moduleHits(trial)) return trial;
-        clearModules = true;
+        if (!shapeHits(trial)) return trial;
+        clearObstructions = true;
       }
     }
     return nudged();

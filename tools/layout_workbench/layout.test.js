@@ -463,8 +463,8 @@ test("C9 respects module footprints with concept and module anchors", () => {
       }
       for (const {id, roundedBox} of graph.nodes) {
         if (!roundedBox) continue;
-        assert.equal(boxes[id].left, roundedBox.halfWidth);
-        assert.equal(boxes[id].bottom, roundedBox.halfHeight);
+        assert.equal(boxes[id].left, roundedBox.halfWidth + 13.5);
+        assert.equal(boxes[id].bottom, roundedBox.halfHeight + 13.5);
         const a = rectangle(points[id], boxes[id]);
         for (const {id: other} of graph.nodes) {
           if (id === other) continue;
