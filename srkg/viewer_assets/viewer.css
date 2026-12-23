@@ -14,7 +14,7 @@
         box-sizing: border-box;
         display: grid;
         gap: 0;
-        grid-template-columns: minmax(240px, var(--kg-graph-pane-width, 50%)) var(--kg-splitter-width, 7px) minmax(260px, 1fr);
+        grid-template-columns: minmax(240px, var(--kg-graph-pane-width, 66.667%)) var(--kg-splitter-width, 7px) minmax(260px, 1fr);
         height: var(--kg-header-height);
         left: 0;
         padding: 8px 0;
@@ -689,7 +689,7 @@
         box-sizing: border-box;
         display: grid;
         gap: 0;
-        grid-template-columns: minmax(240px, var(--kg-graph-pane-width, 50%)) var(--kg-splitter-width, 7px) minmax(260px, 1fr);
+        grid-template-columns: minmax(240px, var(--kg-graph-pane-width, 66.667%)) var(--kg-splitter-width, 7px) minmax(260px, 1fr);
         left: 0;
         position: fixed;
         right: 0;

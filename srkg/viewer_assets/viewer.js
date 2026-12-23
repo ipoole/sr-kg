@@ -57,6 +57,8 @@
         graphContainer.appendChild(nodeLabelLayer);
         moduleFoldControlLayer.id = "kg_module_fold_controls";
         graphContainer.appendChild(moduleFoldControlLayer);
+        var defaultGraphPercent = 100 * 2 / 3;
+        var workspaceSplitPercent = defaultGraphPercent;
         buildWorkspaceShell();
         nodeTooltip.id = "kg_node_tooltip";
         nodeTooltip.setAttribute("role", "tooltip");
@@ -83,7 +85,7 @@
         var startupMacroActive = false;
         function defaultViewerState() {
           return {
-            contextRule: createContextRule(ContextPreset.DERIVATION, ContextDepth.TWO_HOPS),
+            contextRule: createContextRule(ContextPreset.FOUNDATIONS, ContextDepth.TWO_HOPS),
             displayScope: DisplayScope.OVERVIEW,
             view: "both"
           };
@@ -144,7 +146,6 @@
 
         var derivedFromFullTreeEnabled = false;
         var backlinksFullTreeEnabled = false;
-        var workspaceSplitPercent = 50;
         var workspaceSplitterPointerId = null;
         var contextNoticeTimer = null;
 
@@ -1228,7 +1229,7 @@
 
         function clampWorkspaceSplitPercent(value) {
           var numeric = Number(value);
-          if (!Number.isFinite(numeric)) { return 50; }
+          if (!Number.isFinite(numeric)) { return defaultGraphPercent; }
           return Math.max(28, Math.min(72, numeric));
         }
 
@@ -1236,7 +1237,7 @@
           if (Number.isFinite(Number(value))) {
             workspaceSplitPercent = clampWorkspaceSplitPercent(value);
           } else if (!Number.isFinite(Number(workspaceSplitPercent))) {
-            workspaceSplitPercent = 50;
+            workspaceSplitPercent = defaultGraphPercent;
           }
           var splitWidth = workspaceSplitPercent.toFixed(2) + "%";
           var shell = document.getElementById("kg_workspace");
@@ -4965,6 +4966,7 @@
           viewerState.displayScope = scope;
           var changed = activeNodeId !== (type === "concept" ? id : null) ||
             activeModuleId !== (type === "module" ? id : null);
+          var fitAfterSelection = changed && contextLayout.isActive() && !options.skipHistory;
           if (changed || scopeChanged) { readingTrees.detach(); resetContextFitInteraction(); }
           closeInspection();
           clearTransientConceptHighlight({skipEdgeRestore: true});
@@ -4992,7 +4994,11 @@
             showModule(id);
           }
           if (!options.skipHistory) { pushSelectionHistory(type, id); }
-          revealViewerSelection();
+          if (fitAfterSelection) {
+            fitViewerTarget("context");
+          } else {
+            revealViewerSelection();
+          }
 
           if (statusPrefix === "Selected") {
             document.getElementById("kg_status").textContent = "";
@@ -5788,7 +5794,7 @@
           var startingState = defaultViewerState();
           viewerState.contextRule = startingState.contextRule;
           viewerState.displayScope = startingState.displayScope;
-          applyWorkspaceSplit(50); setViewerView(startingState.view);
+          applyWorkspaceSplit(defaultGraphPercent); setViewerView(startingState.view);
           moduleIdsWithMembers().forEach(unfoldModule);
           applyDefaultModuleFoldState();
           selectDefaultViewerObject(origin); initialiseSelectionHistory();

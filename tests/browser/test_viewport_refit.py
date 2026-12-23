@@ -139,7 +139,7 @@ def test_panel_visibility_preserves_camera_in_browsing_modes(
     details_hidden = _view_state(page)
 
     assert page.locator("body").evaluate("el => el.classList.contains('kg-details-hidden')")
-    assert graph_pane_visible["width"] < shell["width"] * 0.55
+    assert graph_pane_visible["width"] == pytest.approx(shell["width"] * 2 / 3, abs=6)
     assert graph_pane_expanded["width"] > shell["width"] * 0.95
     assert math.isclose(details_hidden["scale"], panes_visible["scale"], abs_tol=1e-6)
     assert _view_distance(details_hidden, panes_visible) < 0.1
@@ -203,6 +203,7 @@ def test_offscreen_selection_is_revealed_without_zooming_or_recentering(browser_
     )
     page.wait_for_timeout(50)
 
+    _close_tools_overlay(page)
     browser_graph.click_concept("3.1")
     page.wait_for_timeout(50)
 
@@ -379,7 +380,7 @@ def test_second_context_fit_contracts_around_selection_until_navigation(browser_
         assert math.isclose(
             restored[node_id]["y"], published["concepts"][node_id]["y"], abs_tol=2
         )
-    assert fit_button.inner_text() == "Fit context"
+    assert fit_button.inner_text() == "Fit++"
     assert page.evaluate("() => kgContextContractionSnapshot().active") is False
 
 
@@ -740,6 +741,7 @@ def test_phone_keyboard_does_not_trigger_rotate_notice(mobile_repo_browser_graph
 @pytest.mark.parametrize("module_id", ["test.m01_foundations", "test.m02_applications"])
 def test_fit_plus_preserves_module_representation(browser_graph, module_id):
     page = browser_graph.page
+    page.locator("#kg_context_preset_select").select_option("derivation")
     node_id = "module::" + module_id
     browser_graph.open_control_section("kg_modules_section")
     page.locator(f'.kg-module-item[data-module-id="{module_id}"]').click()
@@ -804,6 +806,10 @@ def test_fit_plus_preserves_module_representation(browser_graph, module_id):
         }""")
         page.mouse.click(*point)
         page.wait_for_function("kgViewerStateSnapshot().selection.id === '2.1'", timeout=3000)
+        assert not page.evaluate("kgContextContractionSnapshot().active")
+        camera = page.evaluate("[network.getViewPosition(), network.getScale()]")
+        page.locator("#kg_fit_apply").click()
+        assert page.evaluate("[network.getViewPosition(), network.getScale()]") == camera
         page.locator("#kg_history_back").click()
         page.wait_for_function("kgContextContractionSnapshot().active", timeout=3000)
         assert page.evaluate("!nodes.get('2.1').hidden")
@@ -926,6 +932,22 @@ def test_fit_plus_expand_context(browser_graph, select_module):
     assert not page.evaluate("kgExpandedModuleOutlineSnapshot()")
     assert not handle.is_visible()
     assert page.evaluate("kgGlobalLayoutSnapshot()") == published
+
+
+def test_selection_leaving_fit_plus_frames_new_context(browser_graph):
+    page = browser_graph.page
+    browser_graph.click_concept("3.1")
+    _close_tools_overlay(page)
+    _fit_then_contract(page)
+    page.evaluate("network.moveTo({position:{x:5000,y:5000},scale:0.1,animation:false})")
+    page.evaluate("network.emit('click', {nodes:['2.2'], edges:[]})")
+    assert not page.evaluate("kgContextContractionSnapshot().active")
+    assert page.locator("#kg_fit_apply").inner_text() == "Fit++"
+    assert page.evaluate("""() => ['2.2','1.1'].every(id => {
+        const p = network.canvasToDOM(network.getPosition(id));
+        const canvas = network.canvas.frame.canvas;
+        return p.x > 0 && p.x < canvas.clientWidth && p.y > 0 && p.y < canvas.clientHeight;
+    })""")
 
 
 def test_fit_plus_background_edges_stay_inside_open_module(browser_graph):
