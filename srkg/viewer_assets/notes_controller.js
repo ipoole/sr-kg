@@ -17,7 +17,7 @@ function kgCreateNotesController(options) {
   var personalDataStore = options.store, userNotesStorageKey = options.storageKey;
   var safeLocalStorageSet = options.writeStorage;
   var schedulePersonalDataAutoSync = options.onSave;
-  var refreshActiveConcept = options.onContentChange, refreshNodeTooltips = options.onSummariesChange;
+  var refreshActiveConcept = options.onContentChange;
   var userNotesState = loadUserNotes(), editingNoteId = null, editingOccurrence = "";
   var openNotes = new Set();
   function reload() { userNotesState = loadUserNotes(); }
@@ -94,7 +94,6 @@ function kgCreateNotesController(options) {
     safeLocalStorageSet(userNotesStorageKey, JSON.stringify(userNotesState));
     schedulePersonalDataAutoSync();
     setNotesStatus(saved ? "Notes saved locally." : "Could not save notes locally.");
-    refreshNodeTooltips();
     renderNotesOverview();
     return saved;
   }
@@ -883,16 +882,6 @@ function kgCreateNotesController(options) {
     return imported;
   }
 
-  function noteTitlesForConcept(nodeId) {
-    return userNotesState.notes
-      .filter(function(note) {
-        return note.targetType === "concept" && note.targetId === String(nodeId) &&
-          !noteIsDefaultEmpty(note);
-      })
-      .map(function(note) { return note.title || "Untitled note"; })
-      .filter(Boolean);
-  }
-
   return {
     setNotesStatus: setNotesStatus,
     noteAnchorSpecs: noteAnchorSpecs,
@@ -914,7 +903,6 @@ function kgCreateNotesController(options) {
     noteEditorField: noteEditorField,
     closeUserNote: closeUserNote,
     importNotesCsv: importNotesCsv,
-    noteTitlesForConcept: noteTitlesForConcept,
     exportNotes: exportNotes,
     reload: reload,
     openNote: openNote,

@@ -283,7 +283,7 @@
           store: personalDataStore, storageKey: userNotesStorageKey,
           content: contentModel, markup: contentMarkup, writeStorage: safeLocalStorageSet,
           onSave: function() { schedulePersonalDataAutoSync(); },
-          onContentChange: refreshActiveConcept, onSummariesChange: refreshNodeTooltips,
+          onContentChange: refreshActiveConcept,
           onGeometryChange: schedulePanelContentRefit,
           onReveal: function(target) { scrollInfoPanelTargetBelowStickyToc(target, {immediate: true}); }
         });
@@ -304,7 +304,6 @@
         var noteEditorField = notesController.noteEditorField;
         var closeUserNote = notesController.closeUserNote;
         var importNotesCsv = notesController.importNotesCsv;
-        var noteTitlesForConcept = notesController.noteTitlesForConcept;
         var exportNotes = notesController.exportNotes;
         var personalDataController = kgCreatePersonalDataController({
           store: personalDataStore, clientId: function() { return kgCloudSyncConfig.googleDriveClientId; },
@@ -316,7 +315,7 @@
               globalLayoutStore.reload(); applyGlobalLayoutPositions();
             });
             updateLayoutControls();
-            notesController.reload(); studyController.reload(); refreshNodeTooltips();
+            notesController.reload(); studyController.reload();
             renderNotesOverview(); renderStudyScorecard(); updateContentReadCompletionIndicators();
             if (network && network.redraw) { network.redraw(); }
           }
@@ -3134,12 +3133,6 @@
             html += '<div class="kg-tooltip-definition">' + renderTooltipText(definition) + "</div>";
           }
           html += tooltipListHtml("Optional details", optionalDetailTitlesForConcept(concept));
-          var noteTitles = noteTitlesForConcept(nodeId);
-          html += tooltipListHtml("Notes", noteTitles.slice(0, 3));
-          if (noteTitles.length > 3) {
-            html += '<div class="kg-tooltip-section-title">' +
-              (noteTitles.length - 3) + " more notes</div>";
-          }
           return html;
         }
 
