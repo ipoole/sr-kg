@@ -780,7 +780,15 @@ def test_fit_plus_preserves_module_representation(browser_graph, module_id):
     assert after["selection"] == before["selection"]
     assert after["contextRule"] == before["contextRule"]
     visible = page.evaluate("network.getPositions(kgContextContractionSnapshot().nodeIds)")
-    assert sorted(visible) == ["1.1", "2.2", "3.1"]
+    expected = ["1.1", "2.2", "3.1"]
+    if "applications" in module_id:
+        expected.insert(1, "2.1")
+        assert page.evaluate("nodes.get('2.1').opacity") == pytest.approx(0.34)
+        assert page.evaluate("!nodes.get('2.1').hidden")
+        assert page.evaluate("nodes.get('2.2').opacity") == 1
+        assert page.evaluate("edges.get().filter(e => [e.from,e.to].includes('2.1') && !e.hidden)"
+                             ".every(e => ![e.from,e.to].includes('1.1') && e.color.opacity < 0.3)")
+    assert sorted(visible) == expected
     for node_id in initial.keys() & visible.keys():
         assert visible[node_id] == initial[node_id]
     if "applications" in module_id:
@@ -788,6 +796,24 @@ def test_fit_plus_preserves_module_representation(browser_graph, module_id):
             assert visible["3.1"][axis] - visible["2.2"][axis] == pytest.approx(
                 saved_positions["3.1"][axis] - saved_positions["2.2"][axis], abs=1
             )
+    if "applications" in module_id:
+        point = page.evaluate("""() => {
+          const rect = network.canvas.frame.canvas.getBoundingClientRect();
+          const p = network.canvasToDOM(network.getPosition('2.1'));
+          return [rect.left + p.x, rect.top + p.y];
+        }""")
+        page.mouse.click(*point)
+        page.wait_for_function("kgViewerStateSnapshot().selection.id === '2.1'", timeout=3000)
+        page.locator("#kg_history_back").click()
+        page.wait_for_function("kgContextContractionSnapshot().active", timeout=3000)
+        assert page.evaluate("!nodes.get('2.1').hidden")
+        assert page.evaluate("network.getPositions(kgContextContractionSnapshot().nodeIds)") == visible
+        page.locator("#kg_fit_apply").click()
+        assert page.evaluate("nodes.get('2.1').hidden")
+        assert not page.evaluate("kgExpandedModuleOutlineSnapshot()")
+        page.evaluate("history.back()")
+        page.wait_for_function("!nodes.get('2.1').hidden", timeout=3000)
+        assert handle.inner_text() == "−"
     page.locator("#kg_display_scope_select").select_option("full")
     assert not page.evaluate("kgContextContractionSnapshot().active")
     assert page.evaluate("network.getPositions(['1.1','2.1','2.2','3.1'])") == saved_positions
@@ -865,7 +891,7 @@ def test_fit_plus_expand_context(browser_graph, select_module):
 
     origin = positions()
     members = {"3.1", "2.1", "2.2"} & origin.keys()
-    assert len(members) >= 2
+    assert len(members) == 3
     for member in (False, True):
         start = page.evaluate("""member => {
           const frame = kgExpandedModuleOutlineSnapshot().find(b => b.moduleId==='test.m02_applications');
@@ -900,6 +926,26 @@ def test_fit_plus_expand_context(browser_graph, select_module):
     assert not page.evaluate("kgExpandedModuleOutlineSnapshot()")
     assert not handle.is_visible()
     assert page.evaluate("kgGlobalLayoutSnapshot()") == published
+
+
+def test_fit_plus_background_edges_stay_inside_open_module(browser_graph):
+    page = browser_graph.page
+    _close_tools_overlay(page)
+    page.evaluate("""async () => {
+      for (const command of [
+        {command:'set-all-module-representations', value:'folded'},
+        {command:'select', target:'concept:2.2'},
+        {command:'set-context', preset:'foundations', depth:'one-hop'}
+      ]) await kgExecuteViewerCommand(command);
+    }""")
+    _fit_then_contract(page)
+    page.locator("#kg_expand_context_modules").click()
+    # 3.1 requires 2.1 within Applications. The same relation from 2.1
+    # to 1.1 crosses the boundary and must stay hidden.
+    assert page.evaluate("""() => edges.get().some(e => e.from === '3.1' && e.to === '2.1'
+        && !e.hidden && e.color.opacity < 0.3)""")
+    assert not page.evaluate("""() => edges.get().some(e => e.from === '2.1' && e.to === '1.1'
+        && !e.hidden)""")
 
 
 def test_fit_collision_boxes_follow_live_nodes(browser_graph):

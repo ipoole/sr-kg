@@ -39,7 +39,15 @@ modules keep their footprint with half a concept radius of extra clearance
 on each side for arrows. Users can drag nodes to refine the temporary layout.
 Fit++ writes no saved positions. Selecting another concept or module restores
 the underlying layout, and Back can revisit the temporary arrangement.
-While it is active, the Personal editing control is suspended and resumes its
+
+Opening a fitted module exposes all its members at their relative layout
+positions. Other members appear faded and selectable alongside the context.
+Only internal background edges matching the active relationship filter appear.
+Dragging the frame or any member carries the whole group. Folding restores the
+box at its current centre. Repeating Fit++ drops the open boundaries and local
+background, arranging just the context and remaining folded representatives.
+
+While Fit++ is active, the Personal editing control is suspended and resumes its
 previous setting after navigation.
 
 ## Personal persistence and publication

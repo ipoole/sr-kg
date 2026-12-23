@@ -108,6 +108,9 @@ function kgCreateContextLayout(options) {
   function canMove(id) {
     return Boolean(contextContractionState && Object.prototype.hasOwnProperty.call(contextContractionState.finalPositions, String(id)));
   }
+  function hasGroups() {
+    return isActive() && Object.keys(contextContractionState.groups).length > 0;
+  }
   function group(moduleId) {
     return contextContractionState && contextContractionState.groups[moduleId];
   }
@@ -363,7 +366,9 @@ function kgCreateContextLayout(options) {
     // slightly from the saved coordinates due to vis-network rounding.
     var anchor = graphPositionForNode(candidate.anchorId);
     if (!validLayoutPosition(anchor)) { return false; }
+    var removeBackground = hasGroups();
     restoreContextContractionPositions();
+    if (removeBackground) { options.renderGraph(); }
     var restorePositions = {};
     candidate.nodeIds.forEach(function(nodeId) {
       var position = underlyingContextNodePosition(nodeId);
@@ -431,7 +436,7 @@ function kgCreateContextLayout(options) {
   }
 
   return {
-    group, openGroup, closeGroup, moveGroup, followMember, reapplyPositions, primeAfterFold,
+    hasGroups, group, openGroup, closeGroup, moveGroup, followMember, reapplyPositions, primeAfterFold,
     drawCollisionBoxes: drawCollisionBoxes,
     updateFitApplyButton: updateFitApplyButton,
     clearContextFitPriming: clearContextFitPriming,

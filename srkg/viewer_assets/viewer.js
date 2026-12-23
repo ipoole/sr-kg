@@ -378,6 +378,7 @@
         var cameraAnimationEnabled = graphCamera.cameraAnimationEnabled;
         var contextLayout = kgCreateContextLayout({
           network: network, nodes: nodes, edges: edges, originalEdges: originalEdges, camera: graphCamera,
+          renderGraph: renderGraphFromViewerState,
           renderedGraph: function() { return lastGraphRender; },
           beforeFitPlus: function(fitOptions) {
             if (fitOptions && fitOptions.user) { pushFitHistory(); }
@@ -2729,7 +2730,7 @@
 
         /* Module fold actions. */
         function openFittedModule(moduleId) {
-          var members = lastGraphRender.contextNodeIds.filter(id => moduleIdForConcept(id) === moduleId);
+          var members = moduleMemberIds(getModule(moduleId)).map(String);
           return contextLayout.openGroup(moduleId, moduleGraphNodeId(moduleId), members);
         }
         function setSelectedModuleFoldState(moduleId, folded) {
@@ -5495,6 +5496,7 @@
           }
           graphCamera.cancelPendingRestore();
           contextLayout.restoreCheckpoint(snapshot.contextFit || {});
+          if (contextLayout.hasGroups()) { renderGraphFromViewerState(); }
           if (snapshot.camera && snapshot.camera.position) {
             visAdapter.moveCamera({
               position: snapshot.camera.position,
@@ -5878,9 +5880,21 @@
           var included = {};
           var includedIds = scope.includesBackground ? Object.keys(originalNodes) : context.nodeIds;
           includedIds.forEach(function(id) { included[String(id)] = true; });
-          // In both whole-map modes, the context's relation set also filters
-          // edges outside the context. Depth and direction still govern traversal.
-          var allowedRelations = scope.includesBackground ? fullGraphRelationKeep(viewerState.contextRule) : null;
+          // A fitted module reveals its own background without extending the
+          // traversal or admitting background links to other modules.
+          var localModules = new Map();
+          if (contextLayout.hasGroups()) {
+            moduleIdsWithMembers().forEach(function(moduleId) {
+              var group = contextLayout.group(moduleId);
+              if (!group) { return; }
+              group.members.forEach(function(id) {
+                included[id] = true;
+                localModules.set(id, moduleId);
+              });
+            });
+          }
+          var allowedRelations = scope.includesBackground || localModules.size
+            ? fullGraphRelationKeep(viewerState.contextRule) : null;
 
           nodes.update(allNodes.map(function(node) {
             var rendered = baseNodeForRender(node.id);
@@ -5912,7 +5926,9 @@
             var endpointsIncluded = included[String(edge.from)] && included[String(edge.to)];
             rendered.kgContextEdge = inContext && !scope.overview;
             rendered.kgOverviewEdge = scope.overview;
-            if (!endpointsIncluded || (!scope.includesBackground && !inContext)) {
+            var localEdge = localModules.has(String(edge.from)) &&
+              localModules.get(String(edge.from)) === localModules.get(String(edge.to));
+            if (!endpointsIncluded || (!scope.includesBackground && !inContext && !localEdge)) {
               return setEdgeHidden(rendered, true);
             }
             var foreground = scope.overview || inContext;
