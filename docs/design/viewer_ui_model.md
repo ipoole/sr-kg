@@ -66,8 +66,8 @@ without changing selection or semantic context.
 
 **Fit context** frames the selection and its context in the three saved-layout
 modes. Repeated presses only adjust the camera. **Auto layout** replaces
-that button with **Re-layout**. Entering Auto layout, changing selection,
-or changing the context preset starts a new arrangement. Depth changes
+that button with **Re-layout**. Entering Auto layout or changing the
+selection starts a new arrangement. Context and depth changes
 keep surviving nodes in place. Re-layout respects manual placements and
 integrates newly exposed concepts around the existing graph.
 Leaving the mode restores saved positions and fits the context. Home returns
@@ -75,7 +75,7 @@ to Overview.
 
 A selection already on screen keeps its graph coordinates as the new anchor.
 For an expanded module the first member in numerical order anchors the layout
-at the module centre. A one-node context centres the node. See [Layout](layout.md)
+at the module centre. A fresh one-node layout centres the node. See [Layout](layout.md)
 for module expansion and temporary adjustments.
 
 Details use authored individual section folds. Opening or scrolling sections

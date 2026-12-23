@@ -35,7 +35,7 @@ var kgContextGrid = (function() {
       positions[id] = {x: (point.x - origin.x) / scale, y: (point.y - origin.y) / scale};
       if (!change.exposed.has(id)) previous[id] = positions[id];
     }
-    // New depth layers have no displayed positions. Seed each wave from
+    // New context nodes have no displayed positions. Seed each wave from
     // adjacent nodes already on screen, following incoming links upwards.
     while (pending.size) {
       const wave = new Map();
@@ -57,7 +57,7 @@ var kgContextGrid = (function() {
         pending.delete(id);
       }
     }
-    // Shrinking depth only drops nodes. Leave even sub-pixel drags intact.
+    // A smaller context may only drop nodes. Leave even sub-pixel drags intact.
     if (Object.keys(previous).length === graph.nodes.length) return positions;
     return kgGridLayout.pairedLayout({...input, previous});
   }

@@ -37,8 +37,8 @@ edited. Changing display never automatically fits the camera.
 **Auto layout** uses the size-aware C9 layout around a fixed anchor. Folded
 modules keep their footprint with half a concept radius of extra clearance
 on each side for arrows. Users can drag nodes to refine the temporary layout.
-Changing selection or the context preset
-starts a new layout. Depth changes retain the surviving nodes and use C11
+Changing selection starts a new layout.
+Context and depth changes retain the surviving nodes and use C11
 to place additions near their connected neighbours. The camera pans only
 as needed and zooms out only if the new extent requires it.
 

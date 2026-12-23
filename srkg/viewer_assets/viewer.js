@@ -4089,11 +4089,8 @@
         }
 
         function setViewerContextRule(rule) {
-          var previous = viewerState.contextRule;
           var next = createContextRule(rule && rule.preset, rule && rule.depth, rule && rule.customTraversals);
-          var depthOnly = previous.depth !== next.depth && previous.preset === next.preset &&
-            JSON.stringify(previous.customTraversals) === JSON.stringify(next.customTraversals);
-          var change = autoLayoutEnabled() && depthOnly && contextLayout.incrementalStart();
+          var change = autoLayoutEnabled() && contextLayout.incrementalStart();
           var anchor = autoLayoutEnabled() && autoLayoutAnchor(viewerSelectionSnapshot());
           readingTrees.detach();
           resetContextFitInteraction();

@@ -129,3 +129,24 @@ def test_expansion_and_repeat_layout_preserve_manual_placements(browser_graph):
     assert page.evaluate("network.getPosition('1.1')") == pytest.approx(preferred, abs=1)
     page.locator("#kg_fit_apply").click()
     assert page.evaluate("network.getPosition('2.1')") == {"x": 1050, "y": -2400}
+
+
+def test_context_switch_preserves_shared_nodes_and_camera(browser_graph):
+    page = _prepare(browser_graph)
+    preset = page.locator("#kg_context_preset_select")
+    page.locator("#kg_display_scope_select").select_option("auto")
+    page.evaluate("""() => {
+      network.moveNode('2.2', 870, -2300);
+      network.emit('dragEnd', {nodes:['2.2']});
+      network.moveTo({position:network.getPosition('3.1'), scale:0.06, animation:false});
+    }""")
+    shared = "network.getPositions(['3.1','2.2'])"
+    positions = page.evaluate(shared)
+    camera = _camera(page)
+    for context in ["derivation", "foundations"]:
+        preset.select_option(context)
+        assert page.evaluate("nodes.get('2.1').hidden") == (context == "derivation")
+        assert page.evaluate(shared) == positions
+        assert _camera(page) == camera
+    page.locator("#kg_fit_apply").click()
+    assert page.evaluate(shared) == positions
