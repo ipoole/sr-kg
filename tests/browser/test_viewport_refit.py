@@ -272,10 +272,6 @@ def test_fit_skips_animation_on_low_capability_devices(browser_graph):
     assert animation == {"enabled": False, "animation": False}
 
 
-
-
-
-
 @pytest.mark.browser
 def test_second_context_fit_contracts_around_selection_until_navigation(browser_graph):
     page = browser_graph.page
@@ -382,35 +378,6 @@ def test_second_context_fit_contracts_around_selection_until_navigation(browser_
         )
     assert fit_button.inner_text() == "Fit++"
     assert page.evaluate("() => kgContextContractionSnapshot().active") is False
-
-
-@pytest.mark.browser
-def test_contraction_graph_plan_walks_arbitrary_depth_and_keeps_shortest_parents(
-    browser_graph,
-):
-    plan = browser_graph.page.evaluate(
-        """() => kgContractionGraphPlan({
-          anchorId: "root",
-          nodeIds: ["root", "near", "left", "right", "leaf"],
-          adjacency: {
-            root: ["near"],
-            near: ["root", "left", "right"],
-            left: ["near", "leaf"],
-            right: ["near", "leaf"],
-            leaf: ["left", "right"]
-          }
-        })"""
-    )
-
-    assert plan["maximumDepth"] == 3
-    assert plan["depthByNode"] == {
-        "root": 0,
-        "near": 1,
-        "left": 2,
-        "right": 2,
-        "leaf": 3,
-    }
-    assert plan["parentCandidates"]["leaf"] == ["left", "right"]
 
 
 @pytest.mark.browser

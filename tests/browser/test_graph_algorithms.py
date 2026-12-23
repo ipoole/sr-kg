@@ -107,16 +107,6 @@ def test_declared_local_relation_roles_control_context_presets(algorithms_page):
 
 
 @pytest.mark.browser
-def test_contraction_hops_keep_all_shortest_parent_candidates(algorithms_page):
-    result = algorithms_page.evaluate("""() => kgGraphModel.contractionGraphPlan({
-      anchorId:'a',adjacency:{a:['c','b'],b:['a','d'],c:['a','d'],d:['b','c'],z:[]}
-    })""")
-    assert result["depthByNode"] == {"a": 0, "b": 1, "c": 1, "d": 2}
-    assert result["parentCandidates"]["d"] == ["b", "c"]
-    assert result["maximumDepth"] == 2
-
-
-@pytest.mark.browser
 def test_vis_adapter_preserves_precise_positions_and_draw_only_widths(algorithms_page):
     result = algorithms_page.evaluate("""() => {
       const node={x:1.125,y:-2.875,shape:{left:-5,top:-6,width:12,height:14}};

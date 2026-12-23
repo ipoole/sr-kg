@@ -82,27 +82,18 @@ without changing the graph camera.
 
 ## Camera and layout
 
-Pan and zoom affect only the camera. Selecting an off-screen object pans only
-far enough to reveal its current representation and preserves zoom. The Fit
-control explicitly offers Reveal selection, Fit selection, Fit context and Fit
-displayed graph. Context, display, folding, details and viewport changes do not
-fit or rezoom automatically.
+Pan and zoom affect only the camera. Ordinary selection preserves zoom and
+pans just far enough to reveal an off-screen object. **Fit context** frames
+the selection and its context in any graph mode.
 
-Frame offers Reveal selection, Selection, Context and All. The default is Context.
-Selection and its context remain available in each graph mode; module folding
-changes their representation without changing the selected object.
+For an eligible context the button then becomes **Fit++**. It switches to
+Context only, arranges the visible concepts and folded modules around the
+selection, and fits the result. Drag nodes to adjust the temporary layout.
+Open a module to see its members in place, with background concepts faded.
+Use Fit++ again to arrange the individual context concepts.
 
-After **Fit context** frames a selected context in any graph mode, the button becomes **Fit++**. This explicit action contracts the
-represented context breadth-first through its graph structure. One-hop nodes
-move towards the selection first; each later layer then moves towards a newly
-placed parent in the preceding layer. If several shortest routes reach a node,
-the closest candidate parent in its new position is used. Movement stops at
-another node's clearance zone before the result is fitted. In either whole-graph mode,
-background nodes remain fixed. The represented context nodes may then be
-dragged to refine the temporary arrangement. The contraction remains
-presentation state only: saved and manually edited layouts are unchanged, and
-selection, context, scope or module-representation navigation restores the
-underlying positions.
+Selecting a different object leaves Fit++ and fits the new context. Back
+restores the previous arrangement. See [Layout](layout.md) for details.
 
 Node dragging is disabled during ordinary browsing; a drag attempt explains how
 to unlock it. Enable **Tools → Layouts → Edit personal layout** to move nodes and

@@ -34,7 +34,6 @@
       var createContextRule = kgGraphModel.createContextRule;
       var contextPresetTraversals = kgGraphModel.contextPresetTraversals;
       var computeContextSubgraph = kgGraphModel.computeContextSubgraph;
-      var contractionGraphPlan = kgGraphModel.contractionGraphPlan;
 
       function kgAfterReady() {
         var visAdapter = kgCreateVisNetworkAdapter(network);
@@ -4146,8 +4145,6 @@
         }
 
         window.kgCameraAnimationEnabled = cameraAnimationEnabled;
-
-        window.kgContractionGraphPlan = contractionGraphPlan;
 
         window.kgContextContractionSnapshot = contextLayout.snapshot;
 
