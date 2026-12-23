@@ -1778,14 +1778,14 @@ def test_phone_module_masthead_places_contents_to_right_until_open(mobile_repo_b
 
 
 @pytest.mark.browser
-def test_default_startup_honours_domain_metadata_with_two_hop_derivation(shared_repo_browser_graph):
+def test_default_startup_honours_domain_metadata_with_two_hop_foundations(shared_repo_browser_graph):
     page = shared_repo_browser_graph.page
 
     module_id = page.evaluate('kgViewerConfig.domains.find(item => item.initialSelection).initialSelection.split(":")[1]')
     assert page.evaluate("kgViewerStateSnapshot().selection") == {"type": "module", "id": module_id}
     assert page.locator("#info_panel").get_attribute("data-module-id") == module_id
     assert page.locator("#kg_display_scope_select").input_value() == "overview"
-    assert page.locator("#kg_context_preset_select").input_value() == "derivation"
+    assert page.locator("#kg_context_preset_select").input_value() == "foundations"
     assert page.locator("#kg_context_depth_select").input_value() == "two-hops"
     assert page.locator("#kg_view_select").input_value() == "both"
     assert page.locator(".kg-concept-item.active").count() == 0
@@ -1873,18 +1873,19 @@ def test_workspace_splitter_resizes_graph_and_details_panes(browser_graph):
           return {graphWidth: graph.width, detailsWidth: details.width};
         }"""
     )
+    assert before["graphWidth"] == pytest.approx(2 * before["detailsWidth"], abs=2)
     box = splitter.bounding_box()
 
     page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     page.mouse.down()
-    page.mouse.move(box["x"] + box["width"] / 2 + 120, box["y"] + box["height"] / 2)
+    page.mouse.move(box["x"] + box["width"] / 2 - 120, box["y"] + box["height"] / 2)
     page.mouse.up()
     page.wait_for_function(
         """before => {
           const graph = document.getElementById("kg_graph_pane").getBoundingClientRect();
           const details = document.getElementById("kg_details_pane").getBoundingClientRect();
-          return graph.width > before.graphWidth + 70 &&
-            details.width < before.detailsWidth - 70;
+          return graph.width < before.graphWidth - 70 &&
+            details.width > before.detailsWidth + 70;
         }""",
         arg=before,
     )
@@ -1903,8 +1904,8 @@ def test_workspace_splitter_resizes_graph_and_details_panes(browser_graph):
         }"""
     )
 
-    assert after["graphWidth"] > before["graphWidth"] + 70
-    assert after["detailsWidth"] < before["detailsWidth"] - 70
+    assert after["graphWidth"] < before["graphWidth"] - 70
+    assert after["detailsWidth"] > before["detailsWidth"] + 70
 
 
 @pytest.mark.browser
@@ -1970,7 +1971,7 @@ def test_workspace_presents_graph_and_details_as_peer_panes(browser_graph):
     )
 
     assert page.locator("#kg_view_title").inner_text() == "2.2 Gamma"
-    assert abs(metrics["graph"]["width"] - metrics["details"]["width"]) <= 2
+    assert abs(metrics["graph"]["width"] - 2 * metrics["details"]["width"]) <= 2
     assert abs(metrics["graph"]["x"] - metrics["shell"]["x"]) <= 1
     assert metrics["details"]["x"] > metrics["graph"]["x"]
     assert abs(metrics["graph"]["y"] - metrics["details"]["y"]) <= 1

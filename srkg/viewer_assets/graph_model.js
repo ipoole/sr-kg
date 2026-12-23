@@ -161,42 +161,6 @@ var kgGraphModel = (function() {
     };
   }
 
-
-  function contractionGraphPlan(candidate) {
-    var depthByNode = {};
-    var parentCandidates = {};
-    var queue = [candidate.anchorId];
-    depthByNode[candidate.anchorId] = 0;
-
-    while (queue.length > 0) {
-      var current = queue.shift();
-      var nextDepth = depthByNode[current] + 1;
-      (candidate.adjacency[current] || []).forEach(function(neighbour) {
-        if (depthByNode[neighbour] === undefined) {
-          depthByNode[neighbour] = nextDepth;
-          parentCandidates[neighbour] = [current];
-          queue.push(neighbour);
-        } else if (
-          depthByNode[neighbour] === nextDepth &&
-          parentCandidates[neighbour].indexOf(current) === -1
-        ) {
-          parentCandidates[neighbour].push(current);
-        }
-      });
-    }
-    Object.keys(parentCandidates).forEach(function(nodeId) {
-      parentCandidates[nodeId].sort();
-    });
-    return {
-      depthByNode: depthByNode,
-      parentCandidates: parentCandidates,
-      maximumDepth: Object.keys(depthByNode).reduce(function(maximum, nodeId) {
-        return Math.max(maximum, depthByNode[nodeId]);
-      }, 0)
-    };
-  }
-
-
   // Group the visible boundaries of a graph projection. Inputs remain unchanged.
   function groupBoundaryEdges(graphEdges, renderedEdges, representedByConcept, moduleEndpointMembers, prefix) {
     var groups = {};
@@ -230,7 +194,6 @@ var kgGraphModel = (function() {
     contextPresetTraversals: contextPresetTraversals,
     relationContextRole: relationContextRole,
     computeContextSubgraph: computeContextSubgraph,
-    contractionGraphPlan: contractionGraphPlan,
     groupBoundaryEdges: groupBoundaryEdges
   };
 })();

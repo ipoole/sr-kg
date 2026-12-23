@@ -34,7 +34,6 @@
       var createContextRule = kgGraphModel.createContextRule;
       var contextPresetTraversals = kgGraphModel.contextPresetTraversals;
       var computeContextSubgraph = kgGraphModel.computeContextSubgraph;
-      var contractionGraphPlan = kgGraphModel.contractionGraphPlan;
 
       function kgAfterReady() {
         var visAdapter = kgCreateVisNetworkAdapter(network);
@@ -57,6 +56,8 @@
         graphContainer.appendChild(nodeLabelLayer);
         moduleFoldControlLayer.id = "kg_module_fold_controls";
         graphContainer.appendChild(moduleFoldControlLayer);
+        var defaultGraphPercent = 100 * 2 / 3;
+        var workspaceSplitPercent = defaultGraphPercent;
         buildWorkspaceShell();
         nodeTooltip.id = "kg_node_tooltip";
         nodeTooltip.setAttribute("role", "tooltip");
@@ -83,7 +84,7 @@
         var startupMacroActive = false;
         function defaultViewerState() {
           return {
-            contextRule: createContextRule(ContextPreset.DERIVATION, ContextDepth.TWO_HOPS),
+            contextRule: createContextRule(ContextPreset.FOUNDATIONS, ContextDepth.TWO_HOPS),
             displayScope: DisplayScope.OVERVIEW,
             view: "both"
           };
@@ -144,7 +145,6 @@
 
         var derivedFromFullTreeEnabled = false;
         var backlinksFullTreeEnabled = false;
-        var workspaceSplitPercent = 50;
         var workspaceSplitterPointerId = null;
         var contextNoticeTimer = null;
 
@@ -378,18 +378,24 @@
         var cameraAnimationEnabled = graphCamera.cameraAnimationEnabled;
         var contextLayout = kgCreateContextLayout({
           network: network, nodes: nodes, edges: edges, originalEdges: originalEdges, camera: graphCamera,
+          renderGraph: renderGraphFromViewerState,
           renderedGraph: function() { return lastGraphRender; },
+          beforeFitPlus: function(fitOptions) {
+            if (fitOptions && fitOptions.user) { pushFitHistory(); }
+            if (viewerState.displayScope !== DisplayScope.CONTEXT) {
+              setViewerDisplayScope(DisplayScope.CONTEXT);
+            }
+          },
+          contextOnly: function() { return viewerState.displayScope === DisplayScope.CONTEXT; },
           contextRule: function() { return viewerState.contextRule; },
-          selectedConceptId: function() { return activeNodeId; }, readLabels: function() { return nodeLabelEls; },
-          labels: {activeRadiusScale: activeNodeRadiusScale, fontSize: nodeLabelFontSize, hideBelowPx: kgNodeLabelConfig.hideBelowPx},
+          displayId: function(id) {
+            var moduleId = moduleIdFromGraphNodeId(id);
+            if (!moduleId) { return conceptDisplayId(id); }
+            var module = getModule(moduleId);
+            return module && module.title || moduleId;
+          },
           revealSelection: revealViewerSelection, onControlsChange: updateGraphViewControls,
           onPositionsChange: updateNodeLabelPositions, notice: showTransientContextNotice,
-          fixedObstacles: function() {
-            return expandedModuleOutlineSnapshot().map(function(box) {
-              return {left: box.left, right: box.right, top: box.contentBottom,
-                bottom: box.bottom, width: box.width, height: box.footerHeight};
-            });
-          },
           graph: {
             viewerSelectionSnapshot: viewerSelectionSnapshot,
             representedNodeIds: representedNodeIds,
@@ -400,8 +406,7 @@
             selectedModuleIsFolded: selectedModuleIsFolded,
             moduleGraphNodePosition: moduleGraphNodePosition,
             getConcept: getConcept,
-            effectiveConceptPosition: effectiveConceptPosition,
-            conceptFootprintExtents: conceptFootprintExtents
+            effectiveConceptPosition: effectiveConceptPosition
           }
         });
         var updateFitApplyButton = contextLayout.updateFitApplyButton;
@@ -720,8 +725,8 @@
           var expandedOutlines = {};
           var showGraph = graphIsVisible();
           var showCollapse = graphScope().includesBackground || viewerSelectionSnapshot().type !== "concept";
-          if (showGraph && showCollapse) {
-            expandedModuleGeometrySnapshot().forEach(function(outline) {
+          if (showGraph && (showCollapse || contextLayout.isActive())) {
+            (contextLayout.isActive() ? expandedModuleOutlineSnapshot() : expandedModuleGeometrySnapshot()).forEach(function(outline) {
               expandedOutlines[String(outline.moduleId)] = outline;
             });
           }
@@ -1223,7 +1228,7 @@
 
         function clampWorkspaceSplitPercent(value) {
           var numeric = Number(value);
-          if (!Number.isFinite(numeric)) { return 50; }
+          if (!Number.isFinite(numeric)) { return defaultGraphPercent; }
           return Math.max(28, Math.min(72, numeric));
         }
 
@@ -1231,7 +1236,7 @@
           if (Number.isFinite(Number(value))) {
             workspaceSplitPercent = clampWorkspaceSplitPercent(value);
           } else if (!Number.isFinite(Number(workspaceSplitPercent))) {
-            workspaceSplitPercent = 50;
+            workspaceSplitPercent = defaultGraphPercent;
           }
           var splitWidth = workspaceSplitPercent.toFixed(2) + "%";
           var shell = document.getElementById("kg_workspace");
@@ -1607,7 +1612,48 @@
           forward.disabled = navigationIndex >= navigationEnd;
         }
 
+        // Fit++ keeps the selection URL. Store its temporary graph in this
+        // document only and capture later drags/folds when leaving the entry.
+        var fitHistory = new Map();
+
+        function saveFitGraph() {
+          fitHistory.set(navigationIndex, {
+            selection: viewerSelectionSnapshot(),
+            displayScope: viewerState.displayScope,
+            contextRule: cloneSerializable(viewerState.contextRule),
+            modules: captureModuleRepresentations(),
+            fit: contextLayout.capture(),
+            camera: cameraSnapshot()
+          });
+        }
+
+        function restoreFitGraph(graph) {
+          restoreModuleRepresentations(graph.modules);
+          viewerState.contextRule = cloneSerializable(graph.contextRule);
+          viewerState.displayScope = graph.displayScope;
+          var current = viewerSelectionSnapshot();
+          if (current.type !== graph.selection.type || current.id !== graph.selection.id) {
+            selectViewerObject(graph.selection.type, graph.selection.id, null, {
+              preserveGraphMode: true, skipHistory: true
+            });
+          }
+          contextLayout.restoreCheckpoint(graph.fit);
+          renderGraphFromViewerState();
+          updateGraphViewControls();
+          updateGraphContextControls();
+          graphCamera.cancelPendingRestore();
+          visAdapter.moveCamera(Object.assign({}, graph.camera, {animation: false}));
+          updateNodeLabelPositions();
+        }
+
+        function pushFitHistory() {
+          saveFitGraph();
+          pushNavigationEntry(window.history.state, window.location.href);
+          fitHistory.set(navigationIndex, null);
+        }
+
         function initialiseSelectionHistory() {
+          fitHistory.clear();
           navigationSession = String(Date.now()) + ":" + String(Math.random());
           navigationIndex = navigationEnd = 0;
           navigationMoving = false;
@@ -1620,9 +1666,14 @@
           var currentState = window.history.state || {};
           var currentId = type === "module" ? currentState.moduleId : currentState.nodeId;
           if (window.location.hash === entry.hash && currentId === id) { return; }
+          pushNavigationEntry(entry.state, selectionNavigationUrl(entry.hash));
+        }
+
+        function pushNavigationEntry(state, url) {
           navigationIndex += 1;
+          for (var i = navigationIndex; i <= navigationEnd; i++) { fitHistory.delete(i); }
           navigationEnd = navigationIndex;
-          window.history.pushState(navigationHistoryState(entry.state), "", selectionNavigationUrl(entry.hash));
+          window.history.pushState(navigationHistoryState(state), "", url);
           updateHistoryControls();
         }
 
@@ -1653,9 +1704,10 @@
         function allowBrowserHistoryShortcut(e) {
           var direction = browserHistoryShortcutDirection(e);
           if (!direction || e.defaultPrevented) { return; }
+          var beforeIndex = navigationIndex;
           var beforeUrl = window.location.href;
           window.setTimeout(function() {
-            if (window.location.href !== beforeUrl) { return; }
+            if (navigationIndex !== beforeIndex || window.location.href !== beforeUrl) { return; }
             if (direction < 0) {
               window.history.back();
             } else {
@@ -2343,6 +2395,7 @@
           moduleId = String(moduleId);
           var state = foldedModules[moduleId];
           if (!state) { return null; }
+          if (contextLayout.canMove(moduleGraphNodeId(moduleId))) { return state.position; }
           var graphNodePosition = graphPositionForNode(moduleGraphNodeId(moduleId));
           if (graphNodePosition) {
             var offset = state.footprint.offset;
@@ -2431,6 +2484,7 @@
 
         function expandedModuleGeometrySnapshot() {
           return moduleIds().filter(function(moduleId) {
+            if (contextLayout.isActive()) { return Boolean(contextLayout.group(moduleId)); }
             if (selectedModuleIsFolded(moduleId)) { return false; }
             return moduleMemberIds(getModule(moduleId)).some(function(conceptId) {
               var node = nodes.get(conceptId);
@@ -2439,13 +2493,16 @@
           }).map(function(moduleId) {
             var footprint = moduleFootprintCache[String(moduleId)] || moduleFootprint(moduleId);
             moduleFootprintCache[String(moduleId)] = footprint;
+            var group = contextLayout.group(moduleId);
+            var dx = group ? group.centre.x - footprint.x : 0;
+            var dy = group ? group.centre.y - footprint.y : 0;
             return {
               moduleId: moduleId,
-              left: footprint.left,
-              right: footprint.right,
-              top: footprint.top,
-              bottom: footprint.bottom,
-              contentBottom: footprint.contentBottom,
+              left: footprint.left + dx,
+              right: footprint.right + dx,
+              top: footprint.top + dy,
+              bottom: footprint.bottom + dy,
+              contentBottom: footprint.contentBottom + dy,
               footerHeight: footprint.footerHeight,
               width: footprint.width,
               height: footprint.height,
@@ -2458,7 +2515,7 @@
         }
 
         function expandedModuleOutlineSnapshot() {
-          return graphScope().includesBackground
+          return graphScope().includesBackground || contextLayout.isActive()
             ? expandedModuleGeometrySnapshot()
             : [];
         }
@@ -2480,7 +2537,10 @@
         function moduleGraphNode(moduleId) {
           var module = getModule(moduleId) || {};
           var memberCount = moduleMemberIds(module).length;
-          var position = moduleGraphNodePosition(moduleId);
+          // Font loading can rebuild the box after Fit++. Keep its live centre
+          // without changing the underlying module anchor.
+          var nodeId = moduleGraphNodeId(moduleId);
+          var position = contextLayout.canMove(nodeId) && nodes.get(nodeId) ? graphPositionForNode(nodeId) : moduleGraphNodePosition(moduleId);
           var footprint = foldedModules[String(moduleId)].footprint;
           var hasGraphic = Boolean(module.svg_icon);
           var selectedConceptProxyId = selectedConceptInFoldedModule(moduleId);
@@ -2669,17 +2729,25 @@
         }
 
         /* Module fold actions. */
+        function openFittedModule(moduleId) {
+          var members = moduleMemberIds(getModule(moduleId)).map(String);
+          return contextLayout.openGroup(moduleId, moduleGraphNodeId(moduleId), members);
+        }
         function setSelectedModuleFoldState(moduleId, folded) {
           if (!getModule(moduleId)) { return; }
-          resetContextFitInteraction();
           moduleId = String(moduleId);
+          var fitted = contextLayout.isActive() && (folded
+            ? contextLayout.group(moduleId) : openFittedModule(moduleId));
+          if (!fitted) { resetContextFitInteraction(); }
           if (folded) {
             foldModule(moduleId);
+            if (fitted) contextLayout.closeGroup(moduleId, moduleGraphNodeId(moduleId));
           } else {
             unfoldModule(moduleId);
           }
 
           renderGraphFromViewerState();
+          if (fitted) contextLayout.primeAfterFold();
           if (activeModuleId === moduleId) {
             showModule(moduleId, {preserveSectionContext: true});
           }
@@ -4078,8 +4146,6 @@
 
         window.kgCameraAnimationEnabled = cameraAnimationEnabled;
 
-        window.kgContractionGraphPlan = contractionGraphPlan;
-
         window.kgContextContractionSnapshot = contextLayout.snapshot;
 
         function contextTraversalLabelParts(relation, direction) {
@@ -4891,11 +4957,13 @@
             return;
           }
 
+          if (!options.skipHistory && fitHistory.has(navigationIndex)) { saveFitGraph(); }
           var scope = displayScopeForSelection(type, options.preserveGraphMode);
           var scopeChanged = scope !== viewerState.displayScope;
           viewerState.displayScope = scope;
           var changed = activeNodeId !== (type === "concept" ? id : null) ||
             activeModuleId !== (type === "module" ? id : null);
+          var fitAfterSelection = changed && contextLayout.isActive() && !options.skipHistory;
           if (changed || scopeChanged) { readingTrees.detach(); resetContextFitInteraction(); }
           closeInspection();
           clearTransientConceptHighlight({skipEdgeRestore: true});
@@ -4923,7 +4991,11 @@
             showModule(id);
           }
           if (!options.skipHistory) { pushSelectionHistory(type, id); }
-          revealViewerSelection();
+          if (fitAfterSelection) {
+            fitViewerTarget("context");
+          } else {
+            revealViewerSelection();
+          }
 
           if (statusPrefix === "Selected") {
             document.getElementById("kg_status").textContent = "";
@@ -4976,9 +5048,10 @@
         }
 
         function expandContextModules() {
-          resetContextFitInteraction();
+          if (!contextLayout.isActive()) resetContextFitInteraction();
           if (lastGraphRender && unfoldContextModules(lastGraphRender.contextNodeIds)) {
             refreshGraphAfterModuleFoldChange();
+            if (contextLayout.isActive()) contextLayout.primeAfterFold();
           }
         }
 
@@ -4987,6 +5060,7 @@
           contextIds.forEach(function(conceptId) {
             var moduleId = moduleIdForConcept(conceptId);
             if (!moduleId || !selectedModuleIsFolded(moduleId)) { return; }
+            if (contextLayout.isActive()) openFittedModule(moduleId);
             unfoldModule(moduleId);
             changed = true;
           });
@@ -5141,7 +5215,10 @@
             } else if (name === "fit") {
               fitViewerTarget(commandEnumValue(
                 command, "value", ["reveal", "selection", "context", "displayed"]
-              ), {animation: !options.replaying});
+              ), {
+                animation: !options.replaying,
+                user: options.origin === "user" && !options.replaying && !(tutorialRecorder && tutorialRecorder.active())
+              });
             } else if (name === "place-context-node") {
               contextLayout.placeNode(placementNodeId(command.target), placementNodeId(command.anchor), {x:command.x, y:command.y});
             } else if (name === "open-reading-tree") {
@@ -5286,13 +5363,17 @@
           };
         }
 
-        function captureTutorialPresentation() {
+        function captureModuleRepresentations() {
           var moduleRepresentation = {};
           moduleIdsWithMembers().forEach(function(moduleId) {
             moduleRepresentation[String(moduleId)] = selectedModuleIsFolded(moduleId)
               ? "folded"
               : "expanded";
           });
+          return moduleRepresentation;
+        }
+
+        function captureTutorialPresentation() {
           return {
             schemaVersion: 1,
             selection: viewerSelectionSnapshot(),
@@ -5303,7 +5384,7 @@
             ),
             displayScope: viewerState.displayScope,
             view: viewerState.view,
-            moduleRepresentation: moduleRepresentation,
+            moduleRepresentation: captureModuleRepresentations(),
             details: tutorialDetailsSnapshot(),
             reading: readingTrees.capture(),
             contextFit: contextLayout.capture(),
@@ -5331,7 +5412,7 @@
           });
         }
 
-        function restoreTutorialModuleRepresentations(representations) {
+        function restoreModuleRepresentations(representations) {
           resetContextFitInteraction();
           moduleIdsWithMembers().forEach(function(moduleId) {
             var folded = representations && representations[moduleId] === "folded";
@@ -5357,7 +5438,7 @@
             snapshot.contextRule && snapshot.contextRule.customTraversals
           );
           viewerState.displayScope = normaliseDisplayScope(snapshot.displayScope);
-          restoreTutorialModuleRepresentations(snapshot.moduleRepresentation || {});
+          restoreModuleRepresentations(snapshot.moduleRepresentation || {});
 
           readingTrees.restore(snapshot.reading);
           var selection = snapshot.selection || {type: "none", id: null};
@@ -5418,6 +5499,7 @@
           }
           graphCamera.cancelPendingRestore();
           contextLayout.restoreCheckpoint(snapshot.contextFit || {});
+          if (contextLayout.hasGroups()) { renderGraphFromViewerState(); }
           if (snapshot.camera && snapshot.camera.position) {
             visAdapter.moveCamera({
               position: snapshot.camera.position,
@@ -5709,7 +5791,7 @@
           var startingState = defaultViewerState();
           viewerState.contextRule = startingState.contextRule;
           viewerState.displayScope = startingState.displayScope;
-          applyWorkspaceSplit(50); setViewerView(startingState.view);
+          applyWorkspaceSplit(defaultGraphPercent); setViewerView(startingState.view);
           moduleIdsWithMembers().forEach(unfoldModule);
           applyDefaultModuleFoldState();
           selectDefaultViewerObject(origin); initialiseSelectionHistory();
@@ -5801,9 +5883,21 @@
           var included = {};
           var includedIds = scope.includesBackground ? Object.keys(originalNodes) : context.nodeIds;
           includedIds.forEach(function(id) { included[String(id)] = true; });
-          // In both whole-map modes, the context's relation set also filters
-          // edges outside the context. Depth and direction still govern traversal.
-          var allowedRelations = scope.includesBackground ? fullGraphRelationKeep(viewerState.contextRule) : null;
+          // A fitted module reveals its own background without extending the
+          // traversal or admitting background links to other modules.
+          var localModules = new Map();
+          if (contextLayout.hasGroups()) {
+            moduleIdsWithMembers().forEach(function(moduleId) {
+              var group = contextLayout.group(moduleId);
+              if (!group) { return; }
+              group.members.forEach(function(id) {
+                included[id] = true;
+                localModules.set(id, moduleId);
+              });
+            });
+          }
+          var allowedRelations = scope.includesBackground || localModules.size
+            ? fullGraphRelationKeep(viewerState.contextRule) : null;
 
           nodes.update(allNodes.map(function(node) {
             var rendered = baseNodeForRender(node.id);
@@ -5835,7 +5929,9 @@
             var endpointsIncluded = included[String(edge.from)] && included[String(edge.to)];
             rendered.kgContextEdge = inContext && !scope.overview;
             rendered.kgOverviewEdge = scope.overview;
-            if (!endpointsIncluded || (!scope.includesBackground && !inContext)) {
+            var localEdge = localModules.has(String(edge.from)) &&
+              localModules.get(String(edge.from)) === localModules.get(String(edge.to));
+            if (!endpointsIncluded || (!scope.includesBackground && !inContext && !localEdge)) {
               return setEdgeHidden(rendered, true);
             }
             var foreground = scope.overview || inContext;
@@ -5860,6 +5956,7 @@
           }));
 
           var fitIds = applyFoldedModuleOverlay(Object.keys(included), scope);
+          contextLayout.reapplyPositions();
 
           // Cross-module edges pass below expanded module backgrounds. Within-
           // module edges remain in the normal foreground pass in both map modes.
@@ -6125,13 +6222,16 @@
         });
 
         var expandedModulesForFrame = [];
+        var fitBounds = document.getElementById("kg_fit_bounds");
+        fitBounds.addEventListener("change", function() { network.redraw(); });
         network.on("beforeDrawing", function(ctx) {
+          if (fitBounds.checked) { contextLayout.drawCollisionBoxes(ctx); }
           expandedModulesForFrame = expandedModuleOutlineSnapshot();
           updateRenderedEdgeWidths();
           if (graphScope().includesBackground) {
             visAdapter.drawLayeredEdges(ctx, graphPresentation.clipModuleEdgeEndpoints);
-            graphPresentation.drawExpandedModuleBackgrounds(ctx, expandedModulesForFrame);
           }
+          graphPresentation.drawExpandedModuleBackgrounds(ctx, expandedModulesForFrame);
         });
         network.on("afterDrawing", function(ctx) {
           if (!initialGraphProjectionReady) { return; }
@@ -6144,7 +6244,11 @@
           graphPresentation.drawExpandedModuleLabels(ctx, expandedModulesForFrame);
           updateNodeLabelPositions();
         });
+        network.on("dragging", function(params) {
+          if (params.nodes && params.nodes.length) contextLayout.followMember(params.nodes[0]);
+        });
         network.on("dragEnd", function(params) {
+          if (params.nodes && params.nodes.length) contextLayout.followMember(params.nodes[0]);
           updateLayoutFromDrag(params);
           updateNodeLabelPositions();
         });
@@ -6176,6 +6280,33 @@
           if (!network.getNodeAt || !graphIsVisible()) { return null; }
           return network.getNodeAt(pointerOffset(e, graphCanvas || graphContainer));
         }
+        // The frame is painted on the canvas, so a drag starting between
+        // its concepts would otherwise pan the whole graph.
+        var frameDrag = null;
+        graphContainer.addEventListener("pointerdown", function(e) {
+          if (e.target !== graphCanvas || !e.isPrimary || e.button !== 0 ||
+              !contextLayout.isActive() || graphNodeAtPointerEvent(e)) return;
+          var p = network.DOMtoCanvas(pointerOffset(e, graphCanvas));
+          var frame = expandedModuleOutlineSnapshot().find(box =>
+            p.x >= box.left && p.x <= box.right && p.y >= box.top && p.y <= box.bottom);
+          if (!frame) return;
+          e.preventDefault();
+          e.stopPropagation();
+          graphCanvas.setPointerCapture(e.pointerId);
+          frameDrag = {pointer: e.pointerId, moduleId: frame.moduleId,
+            group: contextLayout.group(frame.moduleId), point: p};
+        }, true);
+        graphContainer.addEventListener("pointermove", function(e) {
+          if (!frameDrag || frameDrag.pointer !== e.pointerId ||
+              frameDrag.group !== contextLayout.group(frameDrag.moduleId)) return;
+          var p = network.DOMtoCanvas(pointerOffset(e, graphCanvas));
+          contextLayout.moveGroup(frameDrag.group, p.x - frameDrag.point.x, p.y - frameDrag.point.y);
+          frameDrag.point = p;
+          updateNodeLabelPositions();
+        }, true);
+        graphContainer.addEventListener("lostpointercapture", function(e) {
+          if (frameDrag && frameDrag.pointer === e.pointerId) frameDrag = null;
+        }, true);
         // The surface receives pointer motion while the locked canvas receives no input.
         function clearTutorialGraphInspection() {
           if (tutorialInspectionTarget !== null) { hideNodeTooltip(); }
@@ -6276,12 +6407,15 @@
         window.addEventListener("popstate", function(event) {
           var marker = event.state && event.state.kgNavigation;
           if (marker && marker.session === navigationSession) {
+            if (fitHistory.has(navigationIndex)) { saveFitGraph(); }
             navigationIndex = marker.index;
             navigationMoving = false;
           } else {
             initialiseSelectionHistory();
           }
           updateHistoryControls();
+          var graph = fitHistory.get(navigationIndex);
+          if (graph) { restoreFitGraph(graph); return; }
           var nodeId = event.state && event.state.nodeId;
           var moduleId = event.state && event.state.moduleId;
           if (!nodeId) {

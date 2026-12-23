@@ -99,6 +99,10 @@
         <div id="kg_layout_edit_message" class="kg-layout-status">
           Node dragging is off.
         </div>
+        <label class="kg-layout-edit-toggle">
+          <input id="kg_fit_bounds" type="checkbox">
+          <span>Show Fit++ collision boxes</span>
+        </label>
         <div id="kg_layout_status" class="kg-layout-status" aria-live="polite"></div>
         <div id="kg_layout_revision_warning" class="kg-layout-warning" hidden>
           <div>A newer published layout is available.</div>
@@ -163,8 +167,8 @@
             <select id="kg_context_preset_select" class="kg-canvas-select" aria-label="Context rule" aria-describedby="kg_context_help" title="Choose the relationships used to find context around the selection. In both whole-graph modes, also filters which edges are shown.">
               <option value="connections">Connections</option>
               <option value="prerequisites">Prerequisites</option>
-              <option value="derivation" selected>Derivation</option>
-              <option value="foundations">Foundations</option>
+              <option value="derivation">Derivation</option>
+              <option value="foundations" selected>Foundations</option>
               <option value="uses">Uses</option>
               <option value="related">Related</option>
               <option value="custom">Custom…</option>

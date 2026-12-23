@@ -132,13 +132,11 @@ An explicit camera operation that chooses a centre and zoom to frame a named set
 of displayed objects, such as **Fit selection**, **Fit context**, or **Fit full
 graph**. Fit changes only the camera.
 
-After **Fit context** with an eligible selected representation, **Fit++** is a
-distinct explicit presentation action: it temporarily contracts the represented
-context breadth-first along its graph structure and then fits the camera. Each
-depth moves towards a newly placed parent at the preceding depth; the closest
-parent is used where several shortest routes exist. In both whole-graph modes, background
-nodes remain fixed. It changes no saved or manually edited layout and is
-discarded when the user navigates away.
+**Fit++** is a temporary layout action offered after **Fit context** for an
+eligible selection. It switches to Context only, arranges the represented
+context around the selection and frames the result. It leaves saved layouts
+unchanged. Selecting a different object restores the underlying layout and
+fits its context.
 
 The distinctions are:
 

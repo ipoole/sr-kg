@@ -347,7 +347,7 @@ def test_sync_preserves_fitpp_but_navigation_uses_latest_saved_layout(browser_gr
     page.wait_for_function("typeof window.__finishSync === 'function'")
     _close_tools_overlay(page)
     _fit_then_contract(page)
-    ids = page.evaluate('Object.keys(kgContextContractionSnapshot().depthByNode)')
+    ids = page.evaluate('kgContextContractionSnapshot().nodeIds')
     compact = page.evaluate('ids=>network.getPositions(ids)', ids)
     canonical = page.evaluate('kgGlobalLayoutSnapshot()')
     camera = page.evaluate('({position:network.getViewPosition(),scale:network.getScale()})')

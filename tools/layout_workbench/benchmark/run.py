@@ -18,13 +18,16 @@ ANCHORS = [
     ("SR-6.12", "SR-5.7", "SR-6.5"),
     ("GR-5.6", "GR-4.4", "GR-5.4"),
     ("GR-7.7", "GR-3.9", "GR-4.7"),
+    ("GR-1.6", "GR-1.2", "MATHS-2.3"),
 ]
 
 
 def collect(page, rounds):
     page.goto((HERE.parent / "index.html").as_uri())
     page.evaluate("document.fonts.ready")
-    examples = page.evaluate("layoutExamples.map(example => example.anchor ?? parseDot(example.dot).nodes[0].id)")
+    examples = page.evaluate("layoutExamples.map(example => example.mixed ? null : example.anchor ?? parseDot(example.dot).nodes[0].id)")
+    assert sorted(filter(None, examples)) == sorted(group[0] for group in ANCHORS)
+    assert all(len(set(group)) == 3 for group in ANCHORS)
     measure = (HERE / "measure.js").read_text()
     cases = []
     for group in ANCHORS:
@@ -50,6 +53,9 @@ def main():
         page = browser.new_page(viewport={"width": 1500, "height": 1000})
         if not args.report_only:
             revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=HERE, text=True)
+            dirty = subprocess.check_output(["git", "status", "--porcelain", "--", ".."], cwd=HERE)
+            if dirty:
+                revision = revision.strip() + " + local changes"
             data = dict(version=revision.strip(), browser=browser.version, rounds=9)
             data["cases"] = collect(page, data["rounds"])
             raw.write_text(json.dumps(data))

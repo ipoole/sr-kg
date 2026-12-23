@@ -329,7 +329,7 @@
       ". Fewest crossings — " +
       leaders("crossings") +
       ".";
-    const defaultCase = cases.findIndex((c) => c.anchor === "GR-4.7");
+    const defaultCase = cases.findIndex((c) => c.anchor === "GR-1.6");
     $("#case").value = Math.max(0, defaultCase);
     $("#metric").innerHTML = opts(Object.values(metrics));
     $("#metric").value = 6;
@@ -442,7 +442,7 @@
       show(
         cases.findIndex((c) => c.graph.nodes.length === Math.max(...cases.map((d) => d.graph.nodes.length))),
       );
-    $("footer").textContent = "PhysicsKG  /  " + data.version.slice(0, 10) + "  •  Chromium " + data.browser;
+    $("footer").textContent = "PhysicsKG  /  " + data.version.slice(0, 10) + (data.version.includes(" + ") ? " + local changes" : "") + "  •  Chromium " + data.browser;
     draw();
   </script>
 </html>
