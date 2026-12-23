@@ -4,6 +4,10 @@ const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
   algorithms, rectangle, visibleSegment, measure, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack, reachableGraph
 } = workbench;
+const transitions = incrementalCases(layoutExamples, workbench);
+const incrementalAlgorithms = [workbench.incremental, workbench.paired];
+const allAlgorithms = [...algorithms, ...incrementalAlgorithms];
+let previousGraph;
 const byId = id => document.getElementById(id);
 const svg = byId("graph");
 const anchorInput = byId("anchor");
@@ -25,7 +29,9 @@ let drag;
 
 function status(text = dirty ? "Save the starting layout before running an algorithm." : "", error = false) {
   const output = byId("status");
-  const counts = `Context: ${graph.nodes.length} of ${fullGraph.nodes.length} nodes · ${graph.edges.length} edges`;
+  const current = view === "previous" ? previousGraph : graph;
+  const counts = previousGraph ? `${current.nodes.length} nodes · ${current.edges.length} edges`
+    : `Context: ${graph.nodes.length} of ${fullGraph.nodes.length} nodes · ${graph.edges.length} edges`;
   output.textContent = error ? text : [counts, text].filter(Boolean).join(" · ");
   output.classList.toggle("error", error);
 }
@@ -37,20 +43,23 @@ function svgElement(name, attributes) {
 }
 
 function visiblePositions() {
+  if (view === "previous") return start.previous.positions;
   return view === "result" ? result : draft.positions;
 }
 
-function collisionBounds() {
+function collisionBounds(stage = view) {
+  if (stage === "previous") return workbench.incremental.bounds(previousGraph);
   if (result) return resultBounds;
-  const selected = algorithms.find(item => item.id === byId("algorithm").value);
+  const selected = allAlgorithms.find(item => item.id === byId("algorithm").value);
   return selected.bounds ? selected.bounds(graph) : bounds;
 }
 
 function showGraph() {
+  const displayed = view === "previous" ? previousGraph : graph;
   const positions = visiblePositions();
   const boxes = collisionBounds();
-  const shapes = new Map(graph.nodes.map(n => [n.id, n.roundedBox]));
-  const lines = graph.edges.flatMap(({from, to}) => {
+  const shapes = new Map(displayed.nodes.map(n => [n.id, n.roundedBox]));
+  const lines = displayed.edges.flatMap(({from, to}) => {
     const segment = visibleSegment(positions[from], positions[to], shapes.get(from), shapes.get(to));
     if (!segment) return [];
     const [a, b] = segment;
@@ -59,12 +68,13 @@ function showGraph() {
     })];
   });
   byId("edges").replaceChildren(...lines);
-  const items = graph.nodes.map(({id, lines, roundedBox: box, fontSize}) => {
+  const items = displayed.nodes.map(({id, lines, roundedBox: box, fontSize}) => {
     const {x, y} = positions[id];
     const group = svgElement("g", {
       "data-node": id,
       transform: `translate(${x} ${y})`,
-      class: id === draft.anchor ? "anchor" : ""
+      class: id === draft.anchor ? "anchor" :
+        start.previous && !Object.hasOwn(start.previous.positions, id) ? "added" : ""
     });
     if (byId("show-bounds").checked) {
       const {left, right, top, bottom} = boxes[id];
@@ -106,14 +116,25 @@ const measurements = [
 ];
 
 function showMeasurements() {
-  const boxes = collisionBounds();
+  const boxes = collisionBounds("start");
   // A fixed grid slot can be much smaller than the module it represents.
   // Count overlaps using the full module even for the fixed-grid baselines.
   const footprints = Object.fromEntries(graph.nodes.map(({id, roundedBox}) =>
     [id, roundedBox ? bounds[id] : boxes[id]]));
   const before = measure(graph, draft.positions, footprints);
   const after = result && measure(graph, result, footprints, start.positions);
-  const rows = measurements.map(([label, key, format = String]) => {
+  const rowsToShow = [...measurements];
+  if (start.previous) {
+    for (const [metrics, positions] of [[before, draft.positions], [after, result]]) {
+      if (metrics) Object.assign(metrics, workbench.displacement(graph, start.previous.positions, start.positions, positions));
+    }
+    rowsToShow.splice(0, 1, ...[
+      ["Retained · mean movement", "retainedMean"],
+      ["Retained · maximum movement", "retainedMax"],
+      ["Added · mean movement", "addedMean"]
+    ].map(([label, key]) => [label, key, value => value.toFixed(1)]));
+  }
+  const rows = rowsToShow.map(([label, key, format = String]) => {
     const row = document.createElement("tr");
     const cell = document.createElement("th");
     cell.scope = "row";
@@ -131,6 +152,10 @@ function showMeasurements() {
 
 function refresh() {
   svg.dataset.view = view;
+  anchorInput.disabled = !!previousGraph;
+  byId("show-previous").hidden = !previousGraph;
+  byId("show-previous").setAttribute("aria-pressed", String(view === "previous"));
+  byId("change-help").hidden = !previousGraph;
   anchorInput.value = draft.anchor;
   byId("show-start").setAttribute("aria-pressed", String(view === "start"));
   byId("show-result").setAttribute("aria-pressed", String(view === "result"));
@@ -142,13 +167,22 @@ function refresh() {
   showMeasurements();
 }
 
-function fit() {
+function fit(shared = false) {
   const positions = visiblePositions();
-  const boxes = graph.nodes.map(({id}) => rectangle(positions[id], bounds[id]));
+  const displayed = view === "previous" ? previousGraph : graph;
+  const boxes = displayed.nodes.map(({id}) => rectangle(positions[id], bounds[id]));
   // A fixed grid box can extend beyond a short label or fall inside a long one.
   const collision = collisionBounds();
   if (collision !== bounds) {
-    for (const {id} of graph.nodes) boxes.push(rectangle(positions[id], collision[id]));
+    for (const {id} of displayed.nodes) boxes.push(rectangle(positions[id], collision[id]));
+  }
+  if (shared && previousGraph) {
+    // One frame for the three stages keeps unchanged nodes fixed on screen.
+    for (const [g, points] of [[previousGraph, start.previous.positions], [graph, draft.positions], [graph, result]]) {
+      if (!points) continue;
+      const sizes = workbench.incremental.bounds(g);
+      for (const {id} of g.nodes) boxes.push(rectangle(points[id], sizes[id]));
+    }
   }
   const left = Math.min(...boxes.map(box => box.left));
   const right = Math.max(...boxes.map(box => box.right));
@@ -185,8 +219,15 @@ function zoom(factor) {
 
 function load(dot, data = {}) {
   const nextGraph = data.graph ?? parseDot(dot);
+  previousGraph = data.start?.previous ? parseDot(data.start.previous.dot) : null;
+  const currentAlgorithm = byId("algorithm");
+  for (const {id} of incrementalAlgorithms) {
+    currentAlgorithm.querySelector('[value="' + id + '"]').disabled = !previousGraph;
+  }
+  if (previousGraph) currentAlgorithm.value = workbench.paired.id;
+  else if (currentAlgorithm.selectedOptions[0].disabled) currentAlgorithm.value = "grid-sized";
   const textWidth = text => context.measureText(text).width;
-  const nextBounds = Object.fromEntries(nextGraph.nodes.map(node => {
+  const nextBounds = Object.fromEntries([...(previousGraph?.nodes ?? []), ...nextGraph.nodes].map(node => {
     if (node.roundedBox) {
       const {halfWidth: w, halfHeight: h} = node.roundedBox;
       node.lines = [];
@@ -223,13 +264,14 @@ function load(dot, data = {}) {
   view = "start";
   byId("dot").value = dot;
   anchorInput.replaceChildren(...fullGraph.nodes.map(({id, label}) => new Option(label.replaceAll("\n", " ") || id, id)));
-  fit();
+  fit(true);
   refresh();
   status();
 }
 
 function loadExample() {
-  const example = layoutExamples[Number(byId("example").value)];
+  const example = [...layoutExamples, ...transitions][Number(byId("example").value)];
+  if (example.start) return load(example.dot, {start: structuredClone(example.start)});
   const start = example.positions && captureStart(example.positions, example.anchor);
   load(example.dot, {start});
 }
@@ -279,7 +321,7 @@ svg.addEventListener("pointerdown", event => {
   const id = event.target.closest("[data-node]")?.dataset.node;
   const point = graphPoint(event);
   drag = {id, pointer: event.pointerId, clientX: event.clientX, clientY: event.clientY, moved: false};
-  if (id === undefined) {
+  if (id === undefined || view === "previous") {
     drag.pan = {camera, point, matrix: svg.getScreenCTM().inverse()};
   } else {
     drag.positions = visiblePositions();
@@ -326,14 +368,18 @@ function endDrag(event) {
     result = null;
     refresh();
     status();
-  } else if (event.type === "pointerup") selectAnchor(id);
+  } else if (!previousGraph && event.type === "pointerup") selectAnchor(id);
 }
 svg.addEventListener("pointerup", endDrag);
 svg.addEventListener("pointercancel", endDrag);
 svg.addEventListener("lostpointercapture", endDrag);
 
 byId("example").replaceChildren(...layoutExamples.map(({title}, i) => new Option(title, i)));
-byId("algorithm").replaceChildren(...algorithms.map(({label, id}) => new Option(label, id)));
+const group = document.createElement("optgroup");
+group.label = "Incremental · C10 / C11";
+group.append(...transitions.map(({title}, i) => new Option(title, layoutExamples.length + i)));
+byId("example").append(group);
+byId("algorithm").replaceChildren(...allAlgorithms.map(({label, id}) => new Option(label, id)));
 byId("algorithm").value = "grid-sized";
 byId("algorithm").addEventListener("change", () => {
   if (!result) refresh();
@@ -356,20 +402,21 @@ onFile(byId("case-file"), text => {
 });
 byId("save-case").addEventListener("click", downloadCase);
 anchorInput.addEventListener("change", () => selectAnchor(anchorInput.value));
-byId("fit").addEventListener("click", fit);
+byId("fit").addEventListener("click", () => fit());
 byId("show-bounds").addEventListener("change", showGraph);
 byId("zoom-out").addEventListener("click", () => zoom(1.25));
 byId("zoom-in").addEventListener("click", () => zoom(0.8));
-for (const next of ["start", "result"]) {
+for (const next of ["previous", "start", "result"]) {
   byId(`show-${next}`).addEventListener("click", () => {
     if (view === next) return;
     view = next;
-    fit();
+    if (!previousGraph) fit();
     refresh();
+    if (previousGraph) status();
   });
 }
 byId("save-start").addEventListener("click", () => {
-  start = captureStart(draft.positions, draft.anchor);
+  start = {...start, ...captureStart(draft.positions, draft.anchor)};
   dirty = false;
   refresh();
   status("Starting layout saved.");
@@ -379,17 +426,17 @@ byId("reset").addEventListener("click", () => {
   result = null;
   dirty = false;
   view = "start";
-  fit();
+  fit(true);
   refresh();
   status("Starting layout restored.");
 });
 byId("run").addEventListener("click", () => {
-  const algorithm = algorithms.find(({id}) => id === byId("algorithm").value);
+  const algorithm = allAlgorithms.find(({id}) => id === byId("algorithm").value);
   const positions = Object.fromEntries(graph.nodes.map(({id}) => [id, {...start.positions[id]}]));
   resultBounds = algorithm.bounds ? algorithm.bounds(graph) : bounds;
-  result = algorithm.layout({graph, bounds: resultBounds, positions, anchor: start.anchor});
+  result = algorithm.layout({graph, bounds: resultBounds, positions, anchor: start.anchor, previous: start.previous?.positions});
   view = "result";
-  fit();
+  fit(true);
   refresh();
   status(algorithm.label);
 });

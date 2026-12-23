@@ -183,7 +183,13 @@ const workbench = (() => {
       }
       return [id, {x: p.x, y: p.y}];
     }));
-    return {dot: data.dot, graph, start: captureStart(positions, data.anchor)};
+    const start = captureStart(positions, data.anchor);
+    if (data.previous) {
+      const prior = decodeCase(JSON.stringify({version: 1, anchor: data.anchor,
+        dot: data.previous.dot, positions: data.previous.positions}));
+      start.previous = {dot: prior.dot, positions: prior.start.positions};
+    }
+    return {dot: data.dot, graph, start};
   }
 
   function encodeCase(dot, start) {
@@ -256,6 +262,141 @@ const workbench = (() => {
       }
     }
     return nudge(input, best);
+  }
+
+  // C10 uses the exposed concept centres as preferences. Retained nodes
+  // (including manual adjustments) are immutable obstacles, never candidates.
+  function incrementalLayout({graph, positions, anchor, previous}) {
+    const bounds = sizedBounds(graph);
+    const points = captureStart(positions, anchor).positions;
+    const retained = id => id === anchor || Object.hasOwn(previous, id);
+    const added = graph.nodes.filter(n => !retained(n.id));
+    const placed = new Set(graph.nodes.filter(n => retained(n.id)).map(n => n.id));
+    const step = nodeRadius; // Half a concept diameter between probes.
+    const extraRings = 3; // Stay local unless an edge passes through a node.
+    const maxRings = 12; // Bound the search even for unusually large modules.
+
+    function place(id) {
+      const active = {
+        nodes: graph.nodes.filter(n => placed.has(n.id)),
+        edges: graph.edges.filter(e => placed.has(e.from) && placed.has(e.to))
+      };
+      const links = active.edges.filter(e => e.from === id || e.to === id);
+      const obstacles = active.nodes.filter(n => n.id !== id)
+        .map(n => rectangle(points[n.id], bounds[n.id]));
+      const origin = positions[id];
+      let best, score;
+      function consider(p) {
+        const box = rectangle(p, bounds[id]);
+        if (obstacles.some(other => overlaps(box, other))) return;
+        points[id] = p;
+        const hits = edgeConflicts(active, points, 0).length;
+        const upward = links.filter(e => points[e.to].y < points[e.from].y).length;
+        const distance = Math.hypot(p.x - origin.x, p.y - origin.y);
+        // Prioritise clear edges, then direction. One extra unit of movement
+        // must save at least one unit of mean incident edge length.
+        const length = totalEdgeLength({edges: links}, points) / Math.max(1, links.length);
+        const candidate = [hits, upward, distance + length, distance];
+        const diff = score && candidate.findIndex((n, i) => n !== score[i]);
+        if (!score || (diff >= 0 && candidate[diff] < score[diff])) {
+          score = candidate;
+          best = p;
+        }
+      }
+      // Always include the previous pass, even when the neighbourhood is
+      // crowded. Search square perimeters so probes never repeat.
+      consider(points[id]);
+      let firstFree = best ? 0 : Infinity;
+      for (let ring = 0; ring <= maxRings; ring++) {
+        for (let i = -ring; i <= ring; i++) {
+          for (const j of ring === 0 ? [0] : [-ring, ring]) {
+            consider({x: origin.x + step * i, y: origin.y + step * j});
+            if (Math.abs(i) < ring) consider({x: origin.x + step * j, y: origin.y + step * i});
+          }
+        }
+        if (!best) continue;
+        firstFree = Math.min(firstFree, ring);
+        if (ring >= firstFree + extraRings && score[0] === 0) break;
+      }
+      if (!best) {
+        // The free region can be further away than our probe budget.
+        const left = Math.min(...obstacles.map(box => box.left));
+        const right = Math.max(...obstacles.map(box => box.right));
+        consider({x: left - bounds[id].right - 1, y: origin.y});
+        consider({x: right + bounds[id].left + 1, y: origin.y});
+      }
+      points[id] = best;
+    }
+
+    // Walk out from the existing graph, parents first. Revisit each addition
+    // once with all its links present, including links to later siblings.
+    const order = [];
+    while (added.length) {
+      const index = added.findIndex(n => graph.edges.some(e => e.to === n.id && placed.has(e.from)));
+      const [{id}] = added.splice(Math.max(0, index), 1);
+      placed.add(id);
+      order.push(id);
+      place(id);
+    }
+    order.reverse().forEach(place);
+    return points;
+  }
+
+  const incremental = {id: "incremental", label: "Incremental layout (C10)",
+    layout: incrementalLayout, bounds: sizedBounds};
+
+  // C11 adds one pass over C10. Try the smallest separating translation
+  // on each axis when exactly one new neighbour blocks a preferred site.
+  function pairedLayout(input) {
+    const {graph, positions, previous, anchor} = input;
+    const bounds = sizedBounds(graph);
+    const movable = id => id !== anchor && !Object.hasOwn(previous, id);
+    let points = incrementalLayout(input);
+    let best = measure(graph, points, bounds, positions);
+    for (const {id} of graph.nodes) {
+      if (!movable(id)) continue;
+      const target = rectangle(positions[id], bounds[id]);
+      const blockers = graph.nodes.filter(n => n.id !== id &&
+        overlaps(target, rectangle(points[n.id], bounds[n.id])));
+      if (blockers.length !== 1 || !movable(blockers[0].id)) continue;
+      const other = blockers[0].id;
+      const origin = points[other];
+      const box = rectangle(origin, bounds[other]);
+      // A tiny gap avoids rounding a touching pair back into overlap.
+      const offsets = [
+        [target.right - box.left + distanceEpsilon, 0],
+        [target.left - box.right - distanceEpsilon, 0],
+        [0, target.bottom - box.top + distanceEpsilon],
+        [0, target.top - box.bottom - distanceEpsilon]
+      ];
+      for (const [dx, dy] of offsets) {
+        if (Math.hypot(dx, dy) > nodeRadius + distanceEpsilon) continue;
+        const trial = {...points, [id]: {...positions[id]}, [other]: {x: origin.x + dx, y: origin.y + dy}};
+        const score = measure(graph, trial, bounds, positions);
+        // Only accept a joint improvement. Avoid trading a local fix for
+        // extra crossings, obstructions or displacement somewhere else.
+        if (score.overlaps > best.overlaps || score.circleHits > best.circleHits ||
+            score.upward > best.upward || score.crossings > best.crossings ||
+            score.movement > best.movement || score.edgeLength > best.edgeLength) continue;
+        points = trial;
+        best = score;
+      }
+    }
+    return points;
+  }
+
+  const paired = {id: "paired", label: "Incremental with neighbour nudge (C11)",
+    layout: pairedLayout, bounds: sizedBounds};
+
+  function displacement(graph, previous, start, result) {
+    const retained = [], added = [];
+    for (const {id} of graph.nodes) {
+      const old = Object.hasOwn(previous, id);
+      const p = old ? previous[id] : start[id];
+      (old ? retained : added).push(Math.hypot(p.x - result[id].x, p.y - result[id].y));
+    }
+    const mean = values => values.reduce((sum, d) => sum + d, 0) / Math.max(1, values.length);
+    return {retainedMean: mean(retained), retainedMax: Math.max(0, ...retained), addedMean: mean(added)};
   }
 
   const algorithms = [
@@ -362,7 +503,7 @@ const workbench = (() => {
 
   return {parseDot, gridPositions, nodeBounds, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack,
     captureStart, decodeCase, encodeCase,
-    algorithms, rectangle, edgeSegment, visibleSegment, measure, reachableGraph, nudge};
+    algorithms, incremental, paired, displacement, rectangle, edgeSegment, visibleSegment, measure, reachableGraph, nudge};
 })();
 
 if (typeof module !== "undefined") module.exports = workbench;
