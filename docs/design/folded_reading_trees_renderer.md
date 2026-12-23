@@ -44,7 +44,9 @@ has no full-width action; deeper concepts/local clarifications can offer it.
 
 Each card has Depth and Synchronise graph. Synchronisation starts
 off. Enabling it keeps Selection at the root, sets the recipe’s Context/depth,
-uses Context only, reveals its context modules and fits the context. Details-only
+enters Auto layout and reveals its context modules. Depth changes use
+incremental placement. Unchecking restores the prior graph mode unless a
+subsequent graph mode choice superseded it. Mode changes keep the marker. Details-only
 view becomes Both so the map is visible; graph-only view stays unchanged. Only one card
 can synchronise. Manual selection/context changes, closing that card or reading
 in another unsynchronised tree detach the marker; the graph settings remain.

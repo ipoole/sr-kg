@@ -12,7 +12,7 @@ function kgCreateReadingTrees(options) {
       kinds: ["definition", "explanation", "intuition", "example"]}
   };
   var root = null, entries = new Map(), entryIds = new Map(), quietToggles = new WeakMap(), serial = 0, trees = {};
-  var synchronised = null, position = null, activeRecipe = null;
+  var previousScope = null, synchronised = null, position = null, activeRecipe = null;
   var preferredDepths = {}, pendingCheckpoint = null;
   var focusStack = [], resumeFocus = [];
   var blockOwners = {};
@@ -62,11 +62,21 @@ function kgCreateReadingTrees(options) {
     });
   }
   function detach() {
+    previousScope = null;
     synchronised = null; updateControls(); options.onPosition();
   }
+  // Explicitly unchecking restores the mode. Navigation and closing the
+  // tree only detach its marker, leaving the current graph alone.
+  function unsynchronise() {
+    var scope = previousScope;
+    detach();
+    if (scope && scope !== options.graphScope()) options.restoreScope(scope);
+  }
   function synchronise(tree) {
+    var entering = !synchronised;
+    if (entering) previousScope = options.graphScope();
     synchronised = tree.recipe; activeRecipe = tree.recipe; position = position || root;
-    var ready = options.onSynchronise(root, treeRule(tree));
+    var ready = options.onSynchronise(root, treeRule(tree), entering);
     updateControls(); options.onPosition();
     return ready;
   }
@@ -86,6 +96,7 @@ function kgCreateReadingTrees(options) {
         entries.set(record[0], found); entryIds.set(found.id, found);
         if (found.kind === "tree") { trees[recipe].entry = found; }
       });
+      previousScope = saved.previousScope || null;
       synchronised = saved.synchronised; position = saved.position;
       activeRecipe = saved.activeRecipe; resumeFocus = saved.focus.slice();
       return;
@@ -338,7 +349,7 @@ function kgCreateReadingTrees(options) {
       delete record.tree; records.push([key, record]);
     });
     return {root: root, serial: serial, depthChoices: Object.assign({}, preferredDepths),
-      depths: depths, entries: records, synchronised: synchronised, position: position,
+      depths: depths, entries: records, previousScope: previousScope, synchronised: synchronised, position: position,
       activeRecipe: activeRecipe, focus: focusStack.map(function(item) { return item.targetId; })};
   }
   async function openForTutorial(recipe, node, depth, sync, blockId, open) {
@@ -375,7 +386,7 @@ function kgCreateReadingTrees(options) {
     // Finish the lazy statements before the tutorial measures or frames them.
     await options.typeset(card);
     if (sync === true) { await synchronise(tree); }
-    else if (sync === false) { detach(); }
+    else if (sync === false) { unsynchronise(); }
     if (blockId && open !== false) { return target; }
     return node ? target.parentElement : card;
   }
@@ -426,13 +437,14 @@ function kgCreateReadingTrees(options) {
     }
     if (target.classList.contains("kg-reading-sync")) {
       var tree = trees[target.getAttribute("data-reading-recipe")];
-      if (target.checked) { visit(tree, root); synchronise(tree); } else { detach(); }
+      if (target.checked) { visit(tree, root); synchronise(tree); } else { unsynchronise(); }
       return true;
     }
     return false;
   }
   return {beginPage: beginPage, render: render, afterRender: afterRender, restored: restored, toggled: toggled,
     restoreFocus: restoreFocus, prepareFold: prepareFold, focusButton: focusButton, click: click, change: change, detach: detach,
+    graphScopeChanged: function() { previousScope = null; },
     capture: capture, restore: function(checkpoint) { pendingCheckpoint = checkpoint || null; },
     openForTutorial: openForTutorial, commandFor:commandFor,
     reset: function() {

@@ -80,7 +80,7 @@ def test_macro_synchronises_and_leaves_the_reading_tree_attached(macro_viewer, p
         state = page.evaluate("kgViewerStateSnapshot()")
         assert state["selection"] == {"type": "concept", "id": "2.2"}
         assert state["view"] == "both"
-        assert state["displayScope"] == "context"
+        assert state["displayScope"] == "auto"
         assert state["contextRule"]["preset"] == "foundations"
         assert state["contextRule"]["depth"] == "two-hops"
         assert page.locator('.kg-reading-tree[data-reading-recipe="teaching"] .kg-reading-sync').is_checked()

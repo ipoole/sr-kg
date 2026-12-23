@@ -214,9 +214,11 @@
           typeset: function(element) { return typesetInfoPanel({element: element}); },
           clearMath: function(element) { detailsView.clearMathTypesetting(element); },
           onPosition: function() { if (initialGraphProjectionReady) { network.redraw(); } },
-          onSynchronise: function(id, rule) {
+          graphScope: function() { return viewerState.displayScope; },
+          restoreScope: setViewerDisplayScope,
+          onSynchronise: function(id, rule, entering) {
             if (activeNodeId !== id) { return; }
-            return showContextInGraph(createContextRule(rule.preset, rule.depth), {readingTree: true});
+            return showContextInGraph(createContextRule(rule.preset, rule.depth), {readingTree: true, entering: entering});
           }
         });
         window.kgReadingTrees = {snapshot: readingTrees.snapshot};
@@ -4107,12 +4109,13 @@
         }
 
         async function showContextInGraph(rule, options) {
+          var fromReadingTree = Boolean(options && options.readingTree);
+          var change = fromReadingTree && autoLayoutEnabled() && contextLayout.incrementalStart();
           resetContextFitInteraction();
           viewerState.contextRule = rule;
-          var fromReadingTree = Boolean(options && options.readingTree);
           var context = computeViewerContext(viewerSelectionSnapshot(), rule);
           if (fromReadingTree) {
-            viewerState.displayScope = DisplayScope.CONTEXT;
+            if (options.entering) viewerState.displayScope = DisplayScope.AUTO;
             unfoldContextModules(context.nodeIds);
             updateGraphViewControls();
           }
@@ -4127,10 +4130,12 @@
           pendingContextFit = null;
           if (!graphIsVisible() || (fromReadingTree && !readingTrees.snapshot().synchronised)) { return; }
           clearContextFitPriming();
-          fitViewerTarget("context");
+          if (fromReadingTree && autoLayoutEnabled()) arrangeAutoLayout(null, change);
+          else fitViewerTarget("context");
         }
 
         function setViewerDisplayScope(scope, manual) {
+          readingTrees.graphScopeChanged();
           var leavingAuto = autoLayoutEnabled();
           var anchor = scope === DisplayScope.AUTO && autoLayoutAnchor(viewerSelectionSnapshot());
           if (manual && scope === DisplayScope.AUTO && !leavingAuto) { pushFitHistory(); }

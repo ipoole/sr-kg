@@ -86,11 +86,12 @@ Show in graph in Derived from or Where this is used explicitly sets Derivation
 or Uses and the section's one-hop/Full-tree depth. It changes Details-only to
 Both, sets Frame Context and fits after the panes resize. It preserves Graph
 mode, selection and module folding, and never invokes Fit++ automatically.
-Synchronise graph uses the reading tree's preset and depth, switches to Context
-only, and expands the modules needed by that context. It keeps the reading tree
-attached so the graph marks the current reading position. Both actions apply
-their graph changes before rendering and fit after the panes settle. Changing
-selection or context cancels any pending fit.
+Synchronise graph enters Auto layout, applies the reading tree's preset and
+depth, and expands the modules needed by that context. The graph marks the
+current reading position. Changing tree depth keeps shared nodes in place
+in Auto layout. Unchecking restores the previous graph mode unless the user
+has chosen another mode while synchronised. The context and expanded modules
+remain. Changing selection or context cancels any pending fit.
 Concept previews and edge inspection are temporary inspection, with explicit
 endpoint selection actions; they do not replace the main selection details.
 
