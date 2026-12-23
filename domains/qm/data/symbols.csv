@@ -26,3 +26,5 @@ qm.identity,I,Identity operator,qm.spread.centred,identity,,,,Leaves every vecto
 qm.boltzmann,k,Boltzmann constant,qm.planck.steps,boltzmann thermal energy,B,,,Converts absolute temperature \(T\) to the thermal energy scale \(k_B T\).
 qm.bra,⟨ψ∣,Bra,qm.state.notation,dual vector bra ket,,,,The linear map that takes a ket to its overlap with the specified state.
 qm.probability_density,ρ(x),Position probability density,qm.wavefunction.density,rho distribution position,,,,"The probability per unit length at \(x\), equal to \(|\psi(x)|^2\)."
+qm.position_spread,Δx,Position spread,qm.spread.definition,delta x uncertainty,,,,Standard deviation of the measured positions along one axis for a fixed preparation.
+qm.momentum_spread,Δp,Momentum spread,qm.spread.definition,delta p uncertainty,,,,Standard deviation of the corresponding component of momentum for a fixed preparation.

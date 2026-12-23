@@ -6,11 +6,11 @@ qm.matter_waves.phase,qm.h
 qm.state.geometry,qm.bra qm.conjugate
 qm.superposition.amplitudes,qm.conjugate
 qm.wavefunction.norm,qm.ket qm.conjugate
-qm.wave_packet.definition,qm.p qm.hbar qm.h
+qm.wave_packet.definition,qm.p qm.hbar
 qm.wave_packet.fourier,qm.psi qm.p qm.i qm.hbar
 qm.eigenstate.definition,qm.operator
 qm.expectation.mean,qm.ket qm.operator
-qm.position_momentum.definition,qm.i qm.hbar qm.h
+qm.position_momentum.definition,qm.i qm.hbar
 qm.hamiltonian.definition,qm.momentum qm.position
 qm.schrodinger.definition,qm.i qm.hbar qm.hamiltonian
 qm.stationary_state.definition,qm.hamiltonian
@@ -18,9 +18,9 @@ qm.stationary_state.separation,qm.i qm.hbar qm.hamiltonian qm.energy
 qm.spread.centred,qm.ket qm.operator qm.mean qm.norm
 qm.commutator.definition,qm.operator
 qm.canonical_commutation.definition,qm.position qm.momentum qm.i qm.hbar qm.identity
-qm.robertson.definition,qm.spread qm.mean qm.commutator
+qm.robertson.definition,qm.operator qm.spread qm.mean qm.commutator
 qm.robertson.schwarz,qm.norm qm.overlap
-qm.heisenberg.definition,qm.hbar
+qm.heisenberg.definition,qm.position_spread qm.momentum_spread qm.hbar
 qm.planck.steps,qm.h qm.nu
 qm.compton_scattering.recoil,qm.h
 qm.photon.threshold,qm.h qm.nu
@@ -34,15 +34,15 @@ qm.observable.real,qm.operator
 qm.eigenstate.degenerate,qm.operator
 qm.born_rule.interval,qm.psi
 qm.position_momentum.differentiate,qm.p qm.i qm.hbar qm.momentum
-qm.position_momentum.multiply,qm.psi
+qm.position_momentum.multiply,qm.position qm.psi
 qm.hamiltonian.curvature,qm.p qm.i qm.hbar qm.hamiltonian
 qm.schrodinger.norm,qm.i qm.hamiltonian qm.hbar qm.norm
 qm.free_particle.dispersion,qm.i qm.k qm.omega qm.hbar qm.p
 qm.stationary_state.relative,qm.i qm.energy qm.hbar
-qm.infinite_well.spectrum,qm.energy qm.hbar
+qm.infinite_well.spectrum,qm.hbar qm.energy qm.k
 qm.canonical_commutation.product,qm.position qm.momentum qm.i qm.hbar qm.identity
 qm.robertson.bound,qm.operator qm.mean qm.identity qm.spread qm.overlap qm.i qm.commutator
-qm.heisenberg.prepare,qm.i qm.hbar qm.identity
+qm.heisenberg.prepare,qm.i qm.hbar qm.identity qm.position_spread qm.momentum_spread
 qm.heisenberg.gaussian,qm.psi qm.probability_density qm.momentum qm.i qm.hbar qm.mean
 qm.planck.mean,qm.h qm.nu qm.boltzmann
 qm.photon.ledger,qm.h qm.nu qm.p qm.lambda
@@ -70,6 +70,11 @@ qm.canonical_commutation.test,qm.psi qm.i qm.hbar
 qm.canonical_commutation.impossible,qm.position qm.momentum qm.i qm.hbar
 qm.robertson.projection,qm.overlap qm.norm
 qm.robertson.zero,qm.operator
-qm.heisenberg.numbers,qm.hbar
+qm.heisenberg.numbers,qm.hbar qm.position_spread
 qm.wavefunction.density,qm.psi
 qm.expectation.frequencies,qm.probability_density
+qm.wavefunction.definition,qm.psi
+qm.observable.definition,qm.position qm.momentum qm.hamiltonian
+qm.free_particle.definition,qm.p qm.hbar
+qm.infinite_well.definition,qm.hbar
+qm.heisenberg.meaning,qm.position_spread

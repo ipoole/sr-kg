@@ -12,17 +12,17 @@ qm.superposition,qm.double_slit,qm.SUPPORTED_BY,Adding amplitudes before squarin
 qm.wavefunction,qm.state,CONSTRUCTED_FROM,The position representation assigns an amplitude to each position for a given pure state.
 qm.wave_packet,qm.wavefunction,REQUIRES,Localisation describes how the wavefunction is concentrated in space.
 qm.wave_packet,qm.superposition,CONSTRUCTED_FROM,Complex coefficients determine how the components interfere.
-qm.wave_packet,qm.matter_waves,CONSTRUCTED_FROM,The wavelength associated with each momentum fixes the spatial oscillation of that component.
+qm.wave_packet,qm.matter_waves,CONSTRUCTED_FROM,The de Broglie relation fixes the spatial phase of each momentum component in the Fourier sum.
 qm.observable,qm.state,REQUIRES,The state space supplies the vectors on which an observable acts.
 qm.eigenstate,qm.observable,REQUIRES,The operator defines which vectors have a definite measured value.
 qm.born_rule,qm.eigenstate,REQUIRES,The eigenvectors for a discrete outcome span the subspace used to calculate its probability.
 qm.born_rule,qm.wavefunction,REQUIRES,Position probabilities use the squared magnitude of the position amplitude.
 qm.born_rule,qm.superposition,REQUIRES,For coherent alternatives the rule acts on the sum of amplitudes and produces an interference term.
 qm.expectation,qm.born_rule,CONSTRUCTED_FROM,The Born probabilities supply the weights in the mean.
-qm.position_momentum,qm.wave_packet,DERIVES_FROM,Differentiating each Fourier component extracts its momentum after multiplication by minus i times the reduced Planck constant.
+qm.position_momentum,qm.wave_packet,DERIVES_FROM,Each plane-wave component carries its own momentum. Differentiating the Fourier sum and multiplying by −iℏ weights each component by that momentum.
 qm.position_momentum,qm.eigenstate,REQUIRES,A plane wave labelled by momentum must be an eigenfunction with that momentum as its eigenvalue.
 qm.hamiltonian,qm.position_momentum,CONSTRUCTED_FROM,The kinetic term uses momentum squared and the potential depends on position.
-qm.schrodinger,qm.hamiltonian,REQUIRES,The Hamiltonian specifies the generator of the evolution.
+qm.schrodinger,qm.hamiltonian,REQUIRES,The energy operator acts on the current state to determine its time derivative.
 qm.free_particle,qm.schrodinger,DERIVES_FROM,Substituting a plane wave into the free evolution equation fixes its frequency for each momentum.
 qm.free_particle,qm.matter_waves,RELATED,The wavelength of a free momentum eigenstate agrees with the matter-wave relation.
 qm.stationary_state,qm.schrodinger,DERIVES_FROM,Separating the time factor yields the time-independent energy equation.
@@ -30,10 +30,10 @@ qm.stationary_state,qm.line_spectra,RELATED,Differences between energy eigenvalu
 qm.infinite_well,qm.stationary_state,DERIVES_FROM,Imposing both wall conditions on the stationary solutions selects the discrete energy spectrum.
 qm.spread,qm.expectation,CONSTRUCTED_FROM,The variance is the expectation of the squared deviation from the mean.
 qm.commutator,qm.observable,REQUIRES,The two observables supply the operators whose products are compared.
-qm.canonical_commutation,qm.position_momentum,DERIVES_FROM,Applying the derivative to a product leaves a term proportional to the state.
+qm.canonical_commutation,qm.position_momentum,DERIVES_FROM,Multiplication by position and differentiation in the opposite order differ by the term in which the derivative acts on the coordinate itself.
 qm.canonical_commutation,qm.commutator,CONSTRUCTED_FROM,Subtracting the two ordered products defines the quantity being evaluated.
-qm.robertson,qm.spread,REQUIRES,The bound concerns the product of two statistical spreads.
-qm.robertson,qm.commutator,REQUIRES,The mean of the operator difference fixes the lower bound.
+qm.robertson,qm.spread,REQUIRES,Subtracting each mean produces a vector whose length is the corresponding standard deviation.
+qm.robertson,qm.commutator,REQUIRES,Subtracting the two ordered products isolates the imaginary part of the overlap between the centred vectors.
 qm.heisenberg,qm.robertson,DERIVES_FROM,The general inequality supplies the bound on the product of spreads.
 qm.heisenberg,qm.canonical_commutation,DERIVES_FROM,The position–momentum commutator fixes the magnitude of the bound.
 qm.photon,sr.momentum_four_vector,REQUIRES,The relativistic energy–momentum relation fixes photon momentum and the recoil energy of a struck electron.

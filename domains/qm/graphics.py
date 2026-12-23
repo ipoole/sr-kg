@@ -110,9 +110,9 @@ def motif(key):
         return (line([(378,137),(378,380)],TEAL,6) + arrow(90,380,445,380,BLUE)
                 + arrow(90,380,378,137))
     if key=="heisenberg":
-        return (curve(lambda t: 280/(1+5*t),GOLD,425,112,450)
+        return (curve(lambda t: 280/(1+338*t/50),GOLD,425,112,450)
                 + line([(62,76),(62,425),(460,425)],BLUE)
-                + dot(180,280,14,TEAL) + dot(310,196,14,TEAL))
+                + dot(162,285,14,TEAL) + dot(310,196,14,TEAL))
     raise KeyError(key)
 
 
@@ -140,7 +140,7 @@ LABELS = {
     "free_particle": ("A moving packet", "later →"),
     "stationary_state": ("Stationary density", "∣ψ(x,t)∣²"),
     "infinite_well": ("Allowed standing waves", "n = 1, 2, 3"),
-    "spread": ("Width of a distribution", "one Δ either side"),
+    "spread": ("Width of a distribution", "one standard deviation"),
     "commutator": ("Two orders of action", "PS versus SP"),
     "canonical_commutation": ("Product rule", "d(xψ)/dx − xψ′ = ψ"),
     "robertson": ("Bounding an overlap", "projection ≤ length"),
