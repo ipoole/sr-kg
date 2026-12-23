@@ -1,7 +1,8 @@
 "use strict";
 
 const workbench = (() => {
-  const {nodeRadius, distanceEpsilon, gridBounds, directedRows, edgeConflicts, overlaps, staggered, sizedBounds, flexibleGrid, sizeAwareGrid,
+  const {incrementalLayout, pairedLayout, geometry, visibleSegment, totalEdgeLength,
+    nodeRadius, distanceEpsilon, gridBounds, directedRows, staggered, sizedBounds, flexibleGrid, sizeAwareGrid,
     nudge, gridHierarchy, numberedGrid, rectangle, edgeSegment} =
     typeof module === "undefined" ? kgGridLayout : require("../../srkg/viewer_assets/grid_layout.js");
 
@@ -232,14 +233,6 @@ const workbench = (() => {
     return points => checks.reduce((sum, changed) => sum + Number(changed(points)), 0);
   }
 
-  function totalEdgeLength(graph, points) {
-    let length = 0;
-    for (const {from, to} of graph.edges) {
-      length += Math.hypot(points[from].x - points[to].x, points[from].y - points[to].y);
-    }
-    return length;
-  }
-
   function shortenEdges(input) {
     const rows = directedRows(input);
     const place = () => staggered(input, {rows, tryNarrowGaps: true});
@@ -264,126 +257,8 @@ const workbench = (() => {
     return nudge(input, best);
   }
 
-  // C10 uses the exposed concept centres as preferences. Retained nodes
-  // (including manual adjustments) are immutable obstacles, never candidates.
-  function incrementalLayout({graph, positions, anchor, previous}) {
-    const bounds = sizedBounds(graph);
-    const points = captureStart(positions, anchor).positions;
-    const retained = id => id === anchor || Object.hasOwn(previous, id);
-    const added = graph.nodes.filter(n => !retained(n.id));
-    const placed = new Set(graph.nodes.filter(n => retained(n.id)).map(n => n.id));
-    const step = nodeRadius; // Half a concept diameter between probes.
-    const extraRings = 3; // Stay local unless an edge passes through a node.
-    const maxRings = 12; // Bound the search even for unusually large modules.
-
-    function place(id) {
-      const active = {
-        nodes: graph.nodes.filter(n => placed.has(n.id)),
-        edges: graph.edges.filter(e => placed.has(e.from) && placed.has(e.to))
-      };
-      const links = active.edges.filter(e => e.from === id || e.to === id);
-      const obstacles = active.nodes.filter(n => n.id !== id)
-        .map(n => rectangle(points[n.id], bounds[n.id]));
-      const origin = positions[id];
-      let best, score;
-      function consider(p) {
-        const box = rectangle(p, bounds[id]);
-        if (obstacles.some(other => overlaps(box, other))) return;
-        points[id] = p;
-        const hits = edgeConflicts(active, points, 0).length;
-        const upward = links.filter(e => points[e.to].y < points[e.from].y).length;
-        const distance = Math.hypot(p.x - origin.x, p.y - origin.y);
-        // Prioritise clear edges, then direction. One extra unit of movement
-        // must save at least one unit of mean incident edge length.
-        const length = totalEdgeLength({edges: links}, points) / Math.max(1, links.length);
-        const candidate = [hits, upward, distance + length, distance];
-        const diff = score && candidate.findIndex((n, i) => n !== score[i]);
-        if (!score || (diff >= 0 && candidate[diff] < score[diff])) {
-          score = candidate;
-          best = p;
-        }
-      }
-      // Always include the previous pass, even when the neighbourhood is
-      // crowded. Search square perimeters so probes never repeat.
-      consider(points[id]);
-      let firstFree = best ? 0 : Infinity;
-      for (let ring = 0; ring <= maxRings; ring++) {
-        for (let i = -ring; i <= ring; i++) {
-          for (const j of ring === 0 ? [0] : [-ring, ring]) {
-            consider({x: origin.x + step * i, y: origin.y + step * j});
-            if (Math.abs(i) < ring) consider({x: origin.x + step * j, y: origin.y + step * i});
-          }
-        }
-        if (!best) continue;
-        firstFree = Math.min(firstFree, ring);
-        if (ring >= firstFree + extraRings && score[0] === 0) break;
-      }
-      if (!best) {
-        // The free region can be further away than our probe budget.
-        const left = Math.min(...obstacles.map(box => box.left));
-        const right = Math.max(...obstacles.map(box => box.right));
-        consider({x: left - bounds[id].right - 1, y: origin.y});
-        consider({x: right + bounds[id].left + 1, y: origin.y});
-      }
-      points[id] = best;
-    }
-
-    // Walk out from the existing graph, parents first. Revisit each addition
-    // once with all its links present, including links to later siblings.
-    const order = [];
-    while (added.length) {
-      const index = added.findIndex(n => graph.edges.some(e => e.to === n.id && placed.has(e.from)));
-      const [{id}] = added.splice(Math.max(0, index), 1);
-      placed.add(id);
-      order.push(id);
-      place(id);
-    }
-    order.reverse().forEach(place);
-    return points;
-  }
-
   const incremental = {id: "incremental", label: "Incremental layout (C10)",
     layout: incrementalLayout, bounds: sizedBounds};
-
-  // C11 adds one pass over C10. Try the smallest separating translation
-  // on each axis when exactly one new neighbour blocks a preferred site.
-  function pairedLayout(input) {
-    const {graph, positions, previous, anchor} = input;
-    const bounds = sizedBounds(graph);
-    const movable = id => id !== anchor && !Object.hasOwn(previous, id);
-    let points = incrementalLayout(input);
-    let best = measure(graph, points, bounds, positions);
-    for (const {id} of graph.nodes) {
-      if (!movable(id)) continue;
-      const target = rectangle(positions[id], bounds[id]);
-      const blockers = graph.nodes.filter(n => n.id !== id &&
-        overlaps(target, rectangle(points[n.id], bounds[n.id])));
-      if (blockers.length !== 1 || !movable(blockers[0].id)) continue;
-      const other = blockers[0].id;
-      const origin = points[other];
-      const box = rectangle(origin, bounds[other]);
-      // A tiny gap avoids rounding a touching pair back into overlap.
-      const offsets = [
-        [target.right - box.left + distanceEpsilon, 0],
-        [target.left - box.right - distanceEpsilon, 0],
-        [0, target.bottom - box.top + distanceEpsilon],
-        [0, target.top - box.bottom - distanceEpsilon]
-      ];
-      for (const [dx, dy] of offsets) {
-        if (Math.hypot(dx, dy) > nodeRadius + distanceEpsilon) continue;
-        const trial = {...points, [id]: {...positions[id]}, [other]: {x: origin.x + dx, y: origin.y + dy}};
-        const score = measure(graph, trial, bounds, positions);
-        // Only accept a joint improvement. Avoid trading a local fix for
-        // extra crossings, obstructions or displacement somewhere else.
-        if (score.overlaps > best.overlaps || score.circleHits > best.circleHits ||
-            score.upward > best.upward || score.crossings > best.crossings ||
-            score.movement > best.movement || score.edgeLength > best.edgeLength) continue;
-        points = trial;
-        best = score;
-      }
-    }
-    return points;
-  }
 
   const paired = {id: "paired", label: "Incremental with neighbour nudge (C11)",
     layout: pairedLayout, bounds: sizedBounds};
@@ -412,93 +287,9 @@ const workbench = (() => {
       layout: sizeAwareGrid, bounds: sizedBounds}
   ];
 
-  function intersectRectangle([a, b], rect) {
-    let start = 0;
-    let end = 1;
-    for (const [axis, low, high] of [["x", rect.left, rect.right], ["y", rect.top, rect.bottom]]) {
-      const delta = b[axis] - a[axis];
-      if (!delta) {
-        if (a[axis] <= low || a[axis] >= high) return false;
-        continue;
-      }
-      const first = (low - a[axis]) / delta;
-      const second = (high - a[axis]) / delta;
-      start = Math.max(start, Math.min(first, second));
-      end = Math.min(end, Math.max(first, second));
-      if (start >= end) return false;
-    }
-    return true;
-  }
-
-  function crosses([a, b], [c, d]) {
-    const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
-    return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
-  }
-
   function measure(graph, positions, bounds, startPositions = positions) {
     return {...geometry(graph, positions, bounds, startPositions),
-      edgeLength: totalEdgeLength(graph, positions),
-      circleHits: edgeConflicts(graph, positions, 0).length,
       siblingChanges: siblingOrder(graph, startPositions)(positions)};
-  }
-
-  // Distance along a unit ray to a rounded rectangle. Only rays that
-  // miss both straight sides need the corner-circle intersection.
-  function boundary(box, ux, uy) {
-    if (!box) return nodeRadius;
-    const {halfWidth: w, halfHeight: h, radius: r} = box;
-    const t = Math.min(w / ux, h / uy);
-    if (ux * t <= w - r || uy * t <= h - r) return t;
-    const along = ux * (w - r) + uy * (h - r);
-    const across = ux * (h - r) - uy * (w - r);
-    return along + Math.sqrt(Math.max(0, r * r - across * across));
-  }
-
-  function visibleSegment(a, b, source, target) {
-    if (!source && !target) return edgeSegment(a, b);
-    const length = Math.hypot(b.x - a.x, b.y - a.y);
-    if (!length) return null;
-    const x = (b.x - a.x) / length, y = (b.y - a.y) / length;
-    const start = boundary(source, Math.abs(x), Math.abs(y));
-    const end = boundary(target, Math.abs(x), Math.abs(y));
-    if (start + end >= length) return null;
-    return [{x: a.x + start * x, y: a.y + start * y}, {x: b.x - end * x, y: b.y - end * y}];
-  }
-
-  function geometry(graph, positions, bounds, startPositions) {
-    const boxes = graph.nodes.map(({id}) => [id, rectangle(positions[id], bounds[id])]);
-    let overlapCount = 0;
-    let reversals = 0;
-    boxes.forEach(([left, a], index) => {
-      for (const [right, b] of boxes.slice(index + 1)) {
-        if (overlaps(a, b)) overlapCount += 1;
-        const before = startPositions[left].x - startPositions[right].x;
-        const after = positions[left].x - positions[right].x;
-        if (Math.abs(before) > distanceEpsilon && Math.abs(after) > distanceEpsilon && before * after < 0) reversals++;
-      }
-    });
-    const shapes = new Map(graph.nodes.map(n => [n.id, n.roundedBox]));
-    const segments = graph.edges.map(edge => ({...edge,
-      segment: visibleSegment(positions[edge.from], positions[edge.to], shapes.get(edge.from), shapes.get(edge.to))
-    })).filter(edge => edge.segment);
-    let edgeThroughNode = 0;
-    let crossings = 0;
-    segments.forEach(({from, to, segment}, index) => {
-      for (const [id, box] of boxes) {
-        if (id !== from && id !== to && intersectRectangle(segment, box)) edgeThroughNode += 1;
-      }
-      for (const other of segments.slice(index + 1)) {
-        if ([other.from, other.to].some(id => id === from || id === to)) continue;
-        if (crosses(segment, other.segment)) crossings += 1;
-      }
-    });
-    const movement = graph.nodes.reduce((sum, {id}) => sum + Math.hypot(
-      positions[id].x - startPositions[id].x, positions[id].y - startPositions[id].y
-    ), 0) / graph.nodes.length;
-    const upward = graph.edges.filter(({from, to}) => positions[to].y < positions[from].y - distanceEpsilon).length;
-    const width = Math.max(...boxes.map(([, b]) => b.right)) - Math.min(...boxes.map(([, b]) => b.left));
-    const height = Math.max(...boxes.map(([, b]) => b.bottom)) - Math.min(...boxes.map(([, b]) => b.top));
-    return {movement, reversals, overlaps: overlapCount, upward, crossings, edgeThroughNode, width, height};
   }
 
   return {parseDot, gridPositions, nodeBounds, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack,

@@ -222,6 +222,8 @@ the page. Distances are in graph units unless specified.
 - [layout.js](layout.js) defines label and padding geometry.
 - [grid_layout.js](../../srkg/viewer_assets/grid_layout.js) supplies the shared
   circle geometry, staggered spacing, grid placement and nudging code for the workbench and viewer.
+  C10 and C11 also live here. They take preferred positions and a map of previous
+  positions in workbench units. The viewer currently runs C9 for every fresh layout.
   C5 through C9 use `grid` and `gridBox`. Each box dimension must be larger than one
   grid step and smaller than two. Both share the nudging settings in `layers`.
   Its 10% overlap limit applies to
