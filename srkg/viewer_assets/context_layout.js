@@ -215,7 +215,6 @@ function kgCreateContextLayout(options) {
     contextContractionState = checkpoint.contraction ? JSON.parse(JSON.stringify(checkpoint.contraction)) : null;
     if (!contextContractionState) { return; }
     reapplyPositions();
-
   }
   function preserveDuringLayoutReload(reload) {
     var state = contextContractionState;
@@ -341,10 +340,10 @@ function kgCreateContextLayout(options) {
     };
   }
 
-  function arrangeCurrentContext(candidate) {
+  function arrangeCurrentContext(candidate, anchorPosition) {
     // On a repeat fit the live anchor may have been dragged, or differ
     // slightly from the saved coordinates due to vis-network rounding.
-    var anchor = graphPositionForNode(candidate.anchorId);
+    var anchor = anchorPosition || graphPositionForNode(candidate.anchorId);
     if (!validLayoutPosition(anchor)) { return false; }
     var removeBackground = hasGroups();
     restoreContextContractionPositions();
@@ -396,7 +395,7 @@ function kgCreateContextLayout(options) {
     // The interactive control always follows the selected graph mode.
     if (target === "context" && options.autoLayout()) {
       var candidate = contextContractionCandidate();
-      if (candidate) { arrangeCurrentContext(candidate); }
+      if (candidate) { arrangeCurrentContext(candidate, fitOptions && fitOptions.anchorPosition); }
       fitNodesToAvailableRect(ids, {maxScale: 0.85, animation: animate, duration: 250});
       return;
     }

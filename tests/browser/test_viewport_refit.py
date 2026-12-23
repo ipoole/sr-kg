@@ -267,7 +267,7 @@ def test_fit_skips_animation_on_low_capability_devices(browser_graph):
 
 
 @pytest.mark.browser
-def test_second_context_fit_contracts_around_selection_until_navigation(browser_graph):
+def test_auto_layout_preserves_personal_coordinates_until_exit(browser_graph):
     page = browser_graph.page
     page.clock.install()
     page.locator("#kg_context_preset_select").select_option("foundations")
@@ -362,6 +362,8 @@ def test_second_context_fit_contracts_around_selection_until_navigation(browser_
     assert page.evaluate("kgGlobalLayoutSnapshot()") == published
 
     browser_graph.click_concept("2.1")
+    assert page.evaluate("network.getPosition('2.1')") == {"x": 777, "y": 888}
+    page.locator("#kg_display_scope_select").select_option("context")
     restored = page.evaluate("ids => network.getPositions(ids)", ids)
     for node_id in ids:
         assert math.isclose(
@@ -370,7 +372,7 @@ def test_second_context_fit_contracts_around_selection_until_navigation(browser_
         assert math.isclose(
             restored[node_id]["y"], published["concepts"][node_id]["y"], abs_tol=2
         )
-    assert fit_button.inner_text() == "Re-layout"
+    assert fit_button.inner_text() == "Fit context"
     assert page.evaluate("() => kgContextContractionSnapshot().active") is False
 
 
@@ -450,6 +452,8 @@ def test_fit_plus_unlocks_only_context_and_suspends_personal_editing(browser_gra
     assert not page.locator("#kg_context_notice").is_visible()
 
     browser_graph.click_concept("2.1")
+    assert personal_toggle.is_disabled()
+    page.locator("#kg_display_scope_select").select_option("context")
     assert personal_toggle.is_enabled()
     assert personal_toggle.is_checked()
     assert page.evaluate("() => kgPersistentLayoutEditingEnabled()") is True
@@ -511,9 +515,10 @@ def test_context_contraction_uses_folded_module_as_selection_anchor(browser_grap
         "() => publishedLayout.modules"
     )
 
-    # Navigating to another concept represented by the same folded module still
-    # discards the contracted presentation.
+    # The same folded representative stays anchored until we leave Auto layout.
     browser_graph.click_concept("2.1")
+    assert page.evaluate("id => network.getPosition(id)", module_node_id) == {"x": 444, "y": 555}
+    page.locator("#kg_display_scope_select").select_option("context")
     restored_anchor = page.evaluate(
         "id => network.getPositions([id])[id]", module_node_id
     )
@@ -766,12 +771,11 @@ def test_fit_plus_preserves_module_representation(browser_graph, module_id):
         }""")
         page.mouse.click(*point)
         page.wait_for_function("kgViewerStateSnapshot().selection.id === '2.1'", timeout=3000)
-        assert not page.evaluate("kgContextContractionSnapshot().active")
-        camera = page.evaluate("[network.getViewPosition(), network.getScale()]")
-        page.locator("#kg_fit_apply").click()
-        assert page.evaluate("[network.getViewPosition(), network.getScale()]") == camera
+        assert page.evaluate("kgContextContractionSnapshot().anchorId") == "2.1"
+        assert page.evaluate("network.getPosition('2.1')") == pytest.approx(visible["2.1"], abs=1)
+        assert not page.evaluate("kgExpandedModuleOutlineSnapshot()")
         page.locator("#kg_history_back").click()
-        page.wait_for_function("kgContextContractionSnapshot().active", timeout=3000)
+        page.wait_for_function("kgViewerStateSnapshot().selection.id === '3.1'", timeout=3000)
         assert page.evaluate("!nodes.get('2.1').hidden")
         assert page.evaluate("network.getPositions(kgContextContractionSnapshot().nodeIds)") == visible
         page.locator("#kg_fit_apply").click()
@@ -894,14 +898,14 @@ def test_fit_plus_expand_context(browser_graph, select_module):
     assert page.evaluate("kgGlobalLayoutSnapshot()") == published
 
 
-def test_selection_leaving_fit_plus_frames_new_context(browser_graph):
+def test_auto_layout_frames_new_context(browser_graph):
     page = browser_graph.page
     browser_graph.click_concept("3.1")
     _close_tools_overlay(page)
     _auto_layout(page)
     page.evaluate("network.moveTo({position:{x:5000,y:5000},scale:0.1,animation:false})")
     page.evaluate("network.emit('click', {nodes:['2.2'], edges:[]})")
-    assert not page.evaluate("kgContextContractionSnapshot().active")
+    assert page.evaluate("kgContextContractionSnapshot().anchorId") == "2.2"
     assert page.locator("#kg_fit_apply").inner_text() == "Re-layout"
     assert page.evaluate("""() => ['2.2','1.1'].every(id => {
         const p = network.canvasToDOM(network.getPosition(id));
@@ -961,4 +965,6 @@ def test_fit_collision_boxes_follow_live_nodes(browser_graph):
     expected = [777 - 55 * scale, 888 - 35 * scale, 110 * scale, 120 * scale]
     assert any(rect == pytest.approx(expected) for rect in boxes())
     page.locator("#kg_context_depth_select").select_option("three-hops")
+    assert boxes()
+    page.locator("#kg_display_scope_select").select_option("context")
     assert not boxes()

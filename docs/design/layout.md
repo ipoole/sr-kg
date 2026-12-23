@@ -34,21 +34,22 @@ layout** enables it; moves are saved as browser-local overrides. Editing is
 independent of Full graph or Context-only display; Hidden display cannot be
 edited. Changing display never automatically fits the camera.
 
-**Fit++** uses the size-aware C9 layout around a fixed anchor. Folded
+**Auto layout** uses the size-aware C9 layout around a fixed anchor. Folded
 modules keep their footprint with half a concept radius of extra clearance
 on each side for arrows. Users can drag nodes to refine the temporary layout.
-Fit++ writes no saved positions. Selecting another concept or module restores
-the underlying layout, and Back can revisit the temporary arrangement.
+Changing selection, context or depth runs C9 again. The viewer uses C9 for
+all arrangements at this stage. The shared C10 and C11 implementations are
+available for incremental experiments in the workbench.
 
 Opening a fitted module exposes all its members at their relative layout
 positions. Other members appear faded and selectable alongside the context.
 Only internal background edges matching the active relationship filter appear.
 Dragging the frame or any member carries the whole group. Folding restores the
-box at its current centre. Repeating Fit++ drops the open boundaries and local
+box at its current centre. Re-layout drops the open boundaries and local
 background, arranging just the context and remaining folded representatives.
 
-While Fit++ is active, the Personal editing control is suspended and resumes its
-previous setting after navigation.
+While Auto layout is active, personal editing is suspended. Leaving the mode
+restores saved coordinates and the previous editing setting.
 
 ## Personal persistence and publication
 

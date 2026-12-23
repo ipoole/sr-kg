@@ -2397,7 +2397,7 @@
           moduleId = String(moduleId);
           var state = foldedModules[moduleId];
           if (!state) { return null; }
-          if (contextLayout.canMove(moduleGraphNodeId(moduleId))) { return state.position; }
+          if (autoLayoutEnabled() || contextLayout.canMove(moduleGraphNodeId(moduleId))) { return state.position; }
           var graphNodePosition = graphPositionForNode(moduleGraphNodeId(moduleId));
           if (graphNodePosition) {
             var offset = state.footprint.offset;
@@ -2750,6 +2750,7 @@
 
           renderGraphFromViewerState();
           if (fitted) contextLayout.primeAfterFold();
+          else if (autoLayoutEnabled()) arrangeAutoLayout();
           if (activeModuleId === moduleId) {
             showModule(moduleId, {preserveSectionContext: true});
           }
@@ -2777,6 +2778,7 @@
 
         function refreshGraphAfterModuleFoldChange() {
           renderGraphFromViewerState();
+          if (autoLayoutEnabled() && !contextLayout.isActive()) { arrangeAutoLayout(); }
         }
 
         function foldAllModules() {
@@ -4066,7 +4068,27 @@
           summary.setAttribute("aria-label", fullSummary);
         }
 
+        // Capture the visible representative before restoring saved coordinates.
+        // Expanded modules have no single node. Place their first numbered
+        // member at the centre of the module, including any group drag.
+        function autoLayoutAnchor(selection) {
+          if (selection.type === "module" && !selectedModuleIsFolded(selection.id)) {
+            var group = contextLayout.group(selection.id);
+            return group ? group.centre : moduleGraphNodePosition(selection.id);
+          }
+          var id = selectionRepresentationNodeIds(selection)[0];
+          return id && visibleGraphNode(id) ? graphPositionForNode(id) : null;
+        }
+
+        function arrangeAutoLayout(anchorPosition) {
+          fitViewerTarget("context", {
+            anchorPosition: anchorPosition || autoLayoutAnchor(viewerSelectionSnapshot()),
+            animation: false
+          });
+        }
+
         function setViewerContextRule(rule) {
+          var anchor = autoLayoutEnabled() && autoLayoutAnchor(viewerSelectionSnapshot());
           readingTrees.detach();
           resetContextFitInteraction();
           viewerState.contextRule = createContextRule(
@@ -4075,6 +4097,7 @@
             rule && rule.customTraversals
           );
           renderGraphFromViewerState();
+          if (autoLayoutEnabled()) { arrangeAutoLayout(anchor); }
         }
 
         function showRelationshipSectionInGraph(preset, fullTree) {
@@ -4110,12 +4133,14 @@
 
         function setViewerDisplayScope(scope, manual) {
           var leavingAuto = autoLayoutEnabled();
+          var anchor = scope === DisplayScope.AUTO && autoLayoutAnchor(viewerSelectionSnapshot());
           if (manual && scope === DisplayScope.AUTO && !leavingAuto) { pushFitHistory(); }
           resetContextFitInteraction();
           viewerState.displayScope = normaliseDisplayScope(scope);
           updateGraphViewControls();
           renderGraphFromViewerState();
-          if (autoLayoutEnabled() || leavingAuto) { fitViewerTarget("context"); }
+          if (autoLayoutEnabled()) { arrangeAutoLayout(anchor); }
+          else if (leavingAuto) { fitViewerTarget("context"); }
         }
 
         function representedNodeIds(conceptIds) {
@@ -4969,6 +4994,8 @@
           viewerState.displayScope = scope;
           var changed = activeNodeId !== (type === "concept" ? id : null) ||
             activeModuleId !== (type === "module" ? id : null);
+          var arrange = autoLayoutEnabled() && (changed || !contextLayout.isActive());
+          var anchor = arrange && autoLayoutAnchor({type: type, id: id});
           var fitAfterSelection = changed && contextLayout.isActive() && !options.skipHistory;
           if (changed || scopeChanged) { readingTrees.detach(); resetContextFitInteraction(); }
           closeInspection();
@@ -4996,8 +5023,13 @@
           } else {
             showModule(id);
           }
-          if (!options.skipHistory) { pushSelectionHistory(type, id); }
-          if (fitAfterSelection) {
+          if (!options.skipHistory) {
+            pushSelectionHistory(type, id);
+            if (autoLayoutEnabled() && !fitHistory.has(navigationIndex)) { fitHistory.set(navigationIndex, null); }
+          }
+          if (arrange) {
+            arrangeAutoLayout(anchor);
+          } else if (fitAfterSelection) {
             fitViewerTarget("context");
           } else {
             revealViewerSelection();
@@ -5225,6 +5257,7 @@
                 command, "value", ["reveal", "selection", "context", "displayed"]
               ), {
                 animation: !options.replaying,
+                anchorPosition: autoLayoutEnabled() ? autoLayoutAnchor(viewerSelectionSnapshot()) : null,
                 legacy: options.origin !== "user" || options.replaying
               });
             } else if (name === "place-context-node") {
