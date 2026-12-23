@@ -2,7 +2,7 @@
 
 const {
   parseDot, gridPositions, nodeBounds, captureStart, decodeCase, encodeCase,
-  algorithms, rectangle, edgeSegment, measure, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack, reachableGraph
+  algorithms, rectangle, visibleSegment, measure, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack, reachableGraph
 } = workbench;
 const byId = id => document.getElementById(id);
 const svg = byId("graph");
@@ -17,6 +17,7 @@ let bounds;
 let start;
 let draft;
 let result;
+let resultBounds;
 let dirty = false;
 let view = "start";
 let camera;
@@ -39,10 +40,18 @@ function visiblePositions() {
   return view === "result" ? result : draft.positions;
 }
 
+function collisionBounds() {
+  if (result) return resultBounds;
+  const selected = algorithms.find(item => item.id === byId("algorithm").value);
+  return selected.bounds ? selected.bounds(graph) : bounds;
+}
+
 function showGraph() {
   const positions = visiblePositions();
+  const boxes = collisionBounds();
+  const shapes = new Map(graph.nodes.map(n => [n.id, n.roundedBox]));
   const lines = graph.edges.flatMap(({from, to}) => {
-    const segment = edgeSegment(positions[from], positions[to]);
+    const segment = visibleSegment(positions[from], positions[to], shapes.get(from), shapes.get(to));
     if (!segment) return [];
     const [a, b] = segment;
     return [svgElement("line", {
@@ -50,7 +59,7 @@ function showGraph() {
     })];
   });
   byId("edges").replaceChildren(...lines);
-  const items = graph.nodes.map(({id, lines}) => {
+  const items = graph.nodes.map(({id, lines, roundedBox: box, fontSize}) => {
     const {x, y} = positions[id];
     const group = svgElement("g", {
       "data-node": id,
@@ -58,15 +67,23 @@ function showGraph() {
       class: id === draft.anchor ? "anchor" : ""
     });
     if (byId("show-bounds").checked) {
-      const {left, right, top, bottom} = bounds[id];
+      const {left, right, top, bottom} = boxes[id];
       group.append(svgElement("rect", {
         x: -left, y: -top, width: left + right, height: top + bottom
       }));
     }
-    const circle = svgElement("circle", {r: nodeRadius});
-    group.append(circle);
+    group.append(box ? svgElement("rect", {
+      class: "module", x: -box.halfWidth, y: -box.halfHeight,
+      width: 2 * box.halfWidth, height: 2 * box.halfHeight, rx: box.radius
+    }) : svgElement("circle", {r: nodeRadius}));
     lines.forEach((line, index) => {
-      const text = svgElement("text", {y: nodeRadius + labelOffset + index * labelLineHeight});
+      const y = box ? (index - (lines.length - 1) / 2) * fontSize * 1.25
+        : nodeRadius + labelOffset + index * labelLineHeight;
+      const text = svgElement("text", {y});
+      if (box) {
+        text.style.fontSize = fontSize + "px";
+        text.setAttribute("dominant-baseline", "central");
+      }
       text.textContent = line;
       group.append(text);
     });
@@ -77,19 +94,25 @@ function showGraph() {
 
 const measurements = [
   ["Mean node movement", "movement", value => value.toFixed(1)],
+  ["Total edge length", "edgeLength", Math.round],
   ["Left–right reversals", "reversals"],
   ["Parents with reordered children", "siblingChanges"],
   ["Node and label overlaps", "overlaps"],
   ["Upward edges", "upward"],
   ["Edge crossings", "crossings"],
-  ["Edge hits on circles", "circleHits"],
+  ["Edge hits on node shapes", "circleHits"],
   ["Edge hits on nodes or labels", "edgeThroughNode"],
   ["Layout width × height", "size", data => `${Math.round(data.width)} × ${Math.round(data.height)}`]
 ];
 
 function showMeasurements() {
-  const before = measure(graph, draft.positions, bounds);
-  const after = result && measure(graph, result, bounds, start.positions);
+  const boxes = collisionBounds();
+  // A fixed grid slot can be much smaller than the module it represents.
+  // Count overlaps using the full module even for the fixed-grid baselines.
+  const footprints = Object.fromEntries(graph.nodes.map(({id, roundedBox}) =>
+    [id, roundedBox ? bounds[id] : boxes[id]]));
+  const before = measure(graph, draft.positions, footprints);
+  const after = result && measure(graph, result, footprints, start.positions);
   const rows = measurements.map(([label, key, format = String]) => {
     const row = document.createElement("tr");
     const cell = document.createElement("th");
@@ -122,6 +145,11 @@ function refresh() {
 function fit() {
   const positions = visiblePositions();
   const boxes = graph.nodes.map(({id}) => rectangle(positions[id], bounds[id]));
+  // A fixed grid box can extend beyond a short label or fall inside a long one.
+  const collision = collisionBounds();
+  if (collision !== bounds) {
+    for (const {id} of graph.nodes) boxes.push(rectangle(positions[id], collision[id]));
+  }
   const left = Math.min(...boxes.map(box => box.left));
   const right = Math.max(...boxes.map(box => box.right));
   const top = Math.min(...boxes.map(box => box.top));
@@ -159,6 +187,24 @@ function load(dot, data = {}) {
   const nextGraph = data.graph ?? parseDot(dot);
   const textWidth = text => context.measureText(text).width;
   const nextBounds = Object.fromEntries(nextGraph.nodes.map(node => {
+    if (node.roundedBox) {
+      const {halfWidth: w, halfHeight: h} = node.roundedBox;
+      node.lines = [];
+      for (const line of node.label.split("\n")) {
+        let current = "";
+        for (const word of line.split(/\s+/)) {
+          const next = current ? current + " " + word : word;
+          if (current && textWidth(next) > w * 1.2) {
+            node.lines.push(current);
+            current = word;
+          } else current = next;
+        }
+        node.lines.push(current);
+      }
+      const widest = Math.max(1, ...node.lines.map(textWidth));
+      node.fontSize = Math.min(22, 13 * 1.7 * w / widest, 1.3 * h / node.lines.length);
+      return [node.id, {left: w, right: w, top: h, bottom: h}];
+    }
     node.lines = labelLines(node.label, textWidth);
     const width = Math.max(...node.lines.map(textWidth));
     return [node.id, nodeBounds(width + labelWidthSlack, nodeRadius, node.lines.length)];
@@ -231,14 +277,14 @@ function graphPoint(event) {
 svg.addEventListener("pointerdown", event => {
   if (event.button !== 0 || drag) return;
   const id = event.target.closest("[data-node]")?.dataset.node;
-  if (id !== undefined && view !== "start") return;
   const point = graphPoint(event);
   drag = {id, pointer: event.pointerId, clientX: event.clientX, clientY: event.clientY, moved: false};
   if (id === undefined) {
     drag.pan = {camera, point, matrix: svg.getScreenCTM().inverse()};
   } else {
-    drag.offsetX = draft.positions[id].x - point.x;
-    drag.offsetY = draft.positions[id].y - point.y;
+    drag.positions = visiblePositions();
+    drag.offsetX = drag.positions[id].x - point.x;
+    drag.offsetY = drag.positions[id].y - point.y;
   }
   svg.setPointerCapture(event.pointerId);
 });
@@ -256,11 +302,12 @@ svg.addEventListener("pointermove", event => {
     return;
   }
   const point = graphPoint(event);
-  draft.positions[drag.id] = {
+  drag.positions[drag.id] = {
     x: Math.max(-1e6, Math.min(1e6, point.x + drag.offsetX)),
     y: Math.max(-1e6, Math.min(1e6, point.y + drag.offsetY))
   };
   showGraph();
+  if (view === "result") showMeasurements();
 });
 
 function endDrag(event) {
@@ -269,6 +316,11 @@ function endDrag(event) {
   drag = null;
   svg.classList.remove("dragging");
   if (pan) return;
+  if (view === "result") {
+    // A click must not change the anchor and discard the adjusted result.
+    if (moved) status("Result adjusted. Run layout again to replace it.");
+    return;
+  }
   if (moved) {
     dirty = true;
     result = null;
@@ -282,7 +334,10 @@ svg.addEventListener("lostpointercapture", endDrag);
 
 byId("example").replaceChildren(...layoutExamples.map(({title}, i) => new Option(title, i)));
 byId("algorithm").replaceChildren(...algorithms.map(({label, id}) => new Option(label, id)));
-byId("algorithm").value = "nudged";
+byId("algorithm").value = "grid-sized";
+byId("algorithm").addEventListener("change", () => {
+  if (!result) refresh();
+});
 byId("example").addEventListener("change", loadExample);
 byId("load-dot").addEventListener("click", () => {
   try {
@@ -331,8 +386,8 @@ byId("reset").addEventListener("click", () => {
 byId("run").addEventListener("click", () => {
   const algorithm = algorithms.find(({id}) => id === byId("algorithm").value);
   const positions = Object.fromEntries(graph.nodes.map(({id}) => [id, {...start.positions[id]}]));
-  const visibleBounds = Object.fromEntries(graph.nodes.map(({id}) => [id, bounds[id]]));
-  result = algorithm.layout({graph, bounds: visibleBounds, positions, anchor: start.anchor});
+  resultBounds = algorithm.bounds ? algorithm.bounds(graph) : bounds;
+  result = algorithm.layout({graph, bounds: resultBounds, positions, anchor: start.anchor});
   view = "result";
   fit();
   refresh();

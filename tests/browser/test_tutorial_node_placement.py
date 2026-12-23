@@ -139,8 +139,10 @@ def test_active_placement_rejects_wrong_anchor_outside_nodes_and_invalid_offsets
         {command:'set-all-module-representations',value:'expanded'},
         {command:'select',target:'concept:3.1'},
         {command:'set-context',preset:'derivation',depth:'one-hop'},
+        {command:'set-display-scope',value:'context'},
         {command:'fit',value:'context'}, {command:'fit',value:'context'}
       ]) await kgExecuteViewerCommand(command);
+      if (!kgContextContractionSnapshot().active) throw Error('Expected Fit++');
       const before=kgCaptureTutorialPresentation(),layout=kgGlobalLayoutSnapshot();
       let rejected=0;
       for(const fields of [

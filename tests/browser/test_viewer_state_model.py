@@ -26,7 +26,7 @@ def test_viewer_state_snapshot_adapts_existing_selection_and_scope(browser_graph
     assert page.evaluate("() => kgViewerStateSnapshot()") == {
         "selection": {"type": "module", "id": "test.m01_foundations"},
         "contextRule": {
-            "preset": "derivation",
+            "preset": "foundations",
             "depth": "two-hops",
             "customTraversals": [],
         },

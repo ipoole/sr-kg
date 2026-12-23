@@ -744,7 +744,7 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
                 assert presentation["contextRule"]["depth"] == depth
                 fit = page.evaluate("kgContextContractionSnapshot()")
                 assert fit["active"]
-                assert len(fit["depthByNode"]) > 2
+                assert len(fit["nodeIds"]) > 2
                 page.wait_for_function("network.getScale() >= 0.3", timeout=2000)
             if step_id == "inspect-details":
                 graphic = page.locator("#info_panel > .content-block-graphic, #info_panel > .concept-figure").first

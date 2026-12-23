@@ -117,6 +117,7 @@ def inject_controls(
     )
     js = "".join(_script_tag(_asset_text(name)) for name in (
         "layout_geometry.js",
+        "grid_layout.js",
         "global_layout.js",
         "graph_camera.js",
         "graph_palette.js",

@@ -107,16 +107,6 @@ def test_declared_local_relation_roles_control_context_presets(algorithms_page):
 
 
 @pytest.mark.browser
-def test_contraction_hops_keep_all_shortest_parent_candidates(algorithms_page):
-    result = algorithms_page.evaluate("""() => kgGraphModel.contractionGraphPlan({
-      anchorId:'a',adjacency:{a:['c','b'],b:['a','d'],c:['a','d'],d:['b','c'],z:[]}
-    })""")
-    assert result["depthByNode"] == {"a": 0, "b": 1, "c": 1, "d": 2}
-    assert result["parentCandidates"]["d"] == ["b", "c"]
-    assert result["maximumDepth"] == 2
-
-
-@pytest.mark.browser
 def test_vis_adapter_preserves_precise_positions_and_draw_only_widths(algorithms_page):
     result = algorithms_page.evaluate("""() => {
       const node={x:1.125,y:-2.875,shape:{left:-5,top:-6,width:12,height:14}};
@@ -178,3 +168,70 @@ def test_overview_edges_clip_both_endpoints_and_fade_beneath_expanded_modules(al
     assert result['exposed'] == [255, 0, 0, 255]
     assert result['faded'][1] > 200 and result['faded'][2] > 200
     assert result['restored']
+
+
+@pytest.mark.browser
+def test_context_grid_projects_folded_edges_and_scales_workbench_layout(algorithms_page):
+    page = algorithms_page
+    for asset in ("grid_layout.js", "context_layout.js"):
+        page.add_script_tag(path=str(ASSETS / asset))
+    result = page.evaluate("""() => {
+      const ids = ['anchor', 'a', 'z', 'module::m'];
+      const numbers = {anchor:'SR-2.1', a:'SR-1.10', z:'SR-1.9', 'module::m':'GR-1'};
+      const graph = kgContextGrid.project(ids, [
+        {from:'anchor',to:'a'}, {from:'anchor',to:'z'},
+        {from:'a',to:'m1'}, {from:'a',to:'m2'}, {from:'z',to:'m2'},
+        {from:'m1',to:'m2'}, {from:'outside',to:'a'}
+      ], ids => ids.map(id => id.startsWith('m') ? 'module::m' : id));
+      const candidate = {graph, anchorId:'anchor'};
+      const run = positions => kgContextGrid.layout(candidate, positions, id => numbers[id]);
+      const anchor = {x:123.25,y:-17.75};
+      const actual = run({anchor, a:{x:-250,y:0}, z:{x:200,y:0}});
+      const workbench = kgGridLayout.sizeAwareGrid({
+        graph:{nodes:ids.map(id => ({id:numbers[id]})),
+               edges:graph.edges.map(e => ({from:numbers[e.from], to:numbers[e.to]}))},
+        anchor:numbers.anchor, positions:{[numbers.anchor]:{x:0,y:0}}
+      });
+      const expected = Object.fromEntries(ids.map(id => {
+        const p = workbench[numbers[id]];
+        return [id,{x:anchor.x+p.x*kgContextGrid.scale, y:anchor.y+p.y*kgContextGrid.scale}];
+      }));
+      return {edges:graph.edges, actual, expected, withoutStart:run({anchor})};
+    }""")
+    assert result["edges"] == [
+        {"from": "anchor", "to": "a"}, {"from": "anchor", "to": "z"},
+        {"from": "a", "to": "module::m"}, {"from": "z", "to": "module::m"},
+    ]
+    assert result["actual"] == result["expected"] == result["withoutStart"]
+    assert result["actual"]["z"]["x"] < result["actual"]["a"]["x"]
+
+
+@pytest.mark.browser
+def test_mixed_fit_uses_stable_parent_order_and_full_module_sizes(algorithms_page):
+    """GR-1.6 has a shared prerequisite reached through two folded paths."""
+    for asset in ("grid_layout.js", "context_layout.js"):
+        algorithms_page.add_script_tag(path=str(ASSETS / asset))
+    result = algorithms_page.evaluate("""() => {
+      const graph = {
+        nodes: [
+          {id: 'GR-1.1'}, {id: 'GR-1.2'}, {id: 'GR-1.6'},
+          {id: 'MATHS-1', roundedBox: {halfWidth:97.125, halfHeight:206.78, radius:34.97}},
+          {id: 'MATHS-2', roundedBox: {halfWidth:76.2, halfHeight:129.645, radius:27.43}},
+          {id: 'SR-1', roundedBox: {halfWidth:166.99, halfHeight:179.6, radius:60.12}}
+        ],
+        edges: [
+          {from:'GR-1.2', to:'GR-1.1'}, {from:'GR-1.6', to:'GR-1.2'},
+          {from:'GR-1.2', to:'MATHS-1'}, {from:'GR-1.2', to:'SR-1'},
+          {from:'GR-1.6', to:'MATHS-2'}, {from:'MATHS-2', to:'MATHS-1'}
+        ]
+      };
+      const anchor = 'GR-1.6', positions = {[anchor]: {x:0,y:0}};
+      const expected = kgGridLayout.sizeAwareGrid({graph, anchor, positions});
+      graph.edges.reverse();
+      graph.nodes.reverse();
+      const actual = kgContextGrid.layout({graph,anchorId:anchor}, positions, id=>id);
+      return Object.keys(actual).map(id => Math.hypot(
+        actual[id].x / kgContextGrid.scale - expected[id].x,
+        actual[id].y / kgContextGrid.scale - expected[id].y));
+    }""")
+    assert max(result) < 1e-6

@@ -187,10 +187,11 @@ through callbacks rather than captured once at controller construction.
 
 | Owner | Responsibility |
 | --- | --- |
-| `graph_model.js` | Stateless context traversal, folded-boundary grouping and shortest-hop Fit++ planning. |
+| `graph_model.js` | Stateless context traversal and folded-boundary grouping. |
 | `vis_network_adapter.js` | All direct `network.body`/`network.canvas` access: precise positions, borrowed geometry, curve points and draw-only widths. Also owns safe camera movement, handling vis 9.1.2 animation replacement before its first frame through public redraw/move calls. |
 | `global_layout.js` | Published/personal positions, revision state, debounced persistence and reset. |
 | `graph_camera.js` | Panel-aware framing/reveal, animation capability and cancellation of deferred camera restores. |
+| `grid_layout.js` | Size-aware grid placement shared by Fit++ and the layout workbench. |
 | `context_layout.js` | Fit/Fit++ priming, temporary coordinates/drag membership and tutorial checkpoints. |
 | `layout_geometry.js`, `module_geometry.js` | Stateless collision/position helpers and module footprint geometry. |
 | `graph_presentation.js` | Canvas faces, outlines, completion ticks, SVG-image and fitted-label caches. |
@@ -283,8 +284,8 @@ bounds plus a shared reserved title footer, rather than a separately authored
 rectangle. The footer extends only the bottom in both folded and expanded forms;
 the resulting bounds drive clipping, framing and folded collision geometry.
 
-Fit changes the camera. Fit++ additionally contracts the context using graph-hop
-order and collision footprints, retaining the selected anchor. Its coordinates
+Fit changes the camera. Fit++ switches to Context only and applies the shared
+size-aware grid layout, retaining the selected anchor. Its coordinates
 are temporary, can be adjusted manually, and reset on navigation. Personal layout
 editing is an explicit persistent operation. These presentation changes must stay
 separate from the authored KB and from the profile's saved layout.
