@@ -22,22 +22,81 @@ var kgContextGrid = (function() {
     return {nodes: nodeIds.map(function(id) { return {id: id}; }), edges: directed};
   }
 
-  function layout(candidate, positions, displayId) {
+  function incrementalPoints(input, change, origin) {
+    const {graph, positions} = input;
+    const previous = {};
+    const pending = new Set();
+    for (const {id} of graph.nodes) {
+      const point = change.live[id];
+      if (!point) {
+        pending.add(id);
+        continue;
+      }
+      positions[id] = {x: (point.x - origin.x) / scale, y: (point.y - origin.y) / scale};
+      if (!change.exposed.has(id)) previous[id] = positions[id];
+    }
+    // New depth layers have no displayed positions. Seed each wave from
+    // adjacent nodes already on screen, following incoming links upwards.
+    while (pending.size) {
+      const wave = new Map();
+      for (const {from, to} of graph.edges) {
+        if (pending.has(from) === pending.has(to)) continue;
+        const [id, near, direction] = pending.has(to) ? [to, from, 1] : [from, to, -1];
+        const base = positions[near];
+        if (!wave.has(id)) wave.set(id, []);
+        wave.get(id).push({x: base.x, y: base.y + direction * 2 * kgGridLayout.nodeRadius});
+      }
+      if (!wave.size) {
+        // Disconnected module members can have no link to a retained node.
+        for (const id of pending) positions[id] = {x: 0, y: 0};
+        break;
+      }
+      for (const [id, neighbours] of wave) {
+        const mean = axis => neighbours.reduce((sum, p) => sum + p[axis], 0) / neighbours.length;
+        positions[id] = {x: mean("x"), y: mean("y")};
+        pending.delete(id);
+      }
+    }
+    // Shrinking depth only drops nodes. Leave even sub-pixel drags intact.
+    if (Object.keys(previous).length === graph.nodes.length) return positions;
+    return kgGridLayout.pairedLayout({...input, previous});
+  }
+
+  function layout(candidate, positions, displayId, change) {
     var compare = kgGridLayout.nodeNumberOrder;
     var anchor = positions[candidate.anchorId];
     // Context traversal can enumerate equally ranked parents in different
     // orders. Use public numbering for placement and for breaking ties.
     function order(a, b) { return compare(displayId(a), displayId(b)) || compare(a, b); }
     var graph = candidate.graph;
-    var points = kgGridLayout.sizeAwareGrid({
+    var input = {
       graph: {
         nodes: graph.nodes.slice().sort((a, b) => order(a.id, b.id)),
         edges: graph.edges.slice().sort((a, b) => order(a.from, b.from) || order(a.to, b.to))
       },
       anchor: candidate.anchorId,
       positions: {[candidate.anchorId]: {x: 0, y: 0}}
-    }, {order: order});
-    Object.values(points).forEach(function(point) {
+    };
+    let points;
+    if (!change || change.fresh) {
+      points = kgGridLayout.sizeAwareGrid(input, {order});
+      if (change) {
+        // Use the fresh grid as preferences for everything except manual placements.
+        const previous = {};
+        for (const id of change.pinned) {
+          const p = change.live[id];
+          previous[id] = points[id] = {x: (p.x - anchor.x) / scale, y: (p.y - anchor.y) / scale};
+        }
+        points = kgGridLayout.pairedLayout({...input, positions: points, previous});
+      }
+    } else {
+      points = incrementalPoints(input, change, anchor);
+    }
+    Object.entries(points).forEach(function([id, point]) {
+      if (change && change.live[id] && (change.fresh ? change.pinned.includes(id) : !change.exposed.has(id))) {
+        points[id] = {...change.live[id]};
+        return;
+      }
       point.x = anchor.x + point.x * scale;
       point.y = anchor.y + point.y * scale;
     });
@@ -181,6 +240,10 @@ function kgCreateContextLayout(options) {
   function recordDrag(id, position) {
     if (canMove(id) && validLayoutPosition(position)) {
       contextContractionState.finalPositions[String(id)] = copyLayoutPosition(position);
+      if (options.autoLayout() && !memberGroup(id)) {
+        const pinned = contextContractionState.pinned ||= [];
+        if (!pinned.includes(id)) pinned.push(id);
+      }
     }
   }
   function movementSnapshot() {
@@ -256,7 +319,8 @@ function kgCreateContextLayout(options) {
     button.setAttribute("data-fit-action", auto ? "relayout" : "fit");
     button.setAttribute("aria-label", hasTarget ? button.textContent : "No context available to fit");
     button.title = !hasTarget ? "No context is available to fit"
-      : auto ? "Arrange the context again and fit it into view. This replaces temporary adjustments."
+      : auto && hasGroups() ? "Place the exposed concepts around existing nodes. Drag the group to guide placement."
+      : auto ? "Arrange around manually moved nodes. Leave Auto layout to clear adjustments."
       : "Fit the selected context into view without moving nodes.";
     document.getElementById("kg_fit_help").textContent = button.title;
   }
@@ -340,10 +404,20 @@ function kgCreateContextLayout(options) {
     };
   }
 
-  function arrangeCurrentContext(candidate, anchorPosition) {
+  // Capture before resetting the temporary arrangement. A just-opened
+  // member has a preferred position, but is free to move within C11.
+  function incrementalStart() {
+    if (!isActive()) return null;
+    const live = Object.fromEntries(Object.keys(contextContractionState.finalPositions)
+      .map(id => [id, graphPositionForNode(id)]));
+    const exposed = new Set(Object.values(contextContractionState.groups).flatMap(g => g.members));
+    return {live, exposed, pinned: contextContractionState.pinned || []};
+  }
+
+  function arrangeCurrentContext(candidate, anchorPosition, change) {
     // On a repeat fit the live anchor may have been dragged, or differ
     // slightly from the saved coordinates due to vis-network rounding.
-    var anchor = anchorPosition || graphPositionForNode(candidate.anchorId);
+    var anchor = (change && change.live[candidate.anchorId]) || anchorPosition || graphPositionForNode(candidate.anchorId);
     if (!validLayoutPosition(anchor)) { return false; }
     var removeBackground = hasGroups();
     restoreContextContractionPositions();
@@ -355,14 +429,13 @@ function kgCreateContextLayout(options) {
         restorePositions[nodeId] = copyLayoutPosition(position);
       }
     });
-    // C9 needs only the live anchor position. Other positions are saved
-    // exclusively for restoring the user's layout after temporary exploration.
-    var positions = kgContextGrid.layout(candidate, {[candidate.anchorId]: anchor}, options.displayId);
+    var positions = kgContextGrid.layout(candidate, {[candidate.anchorId]: anchor}, options.displayId, change);
     candidate.nodeIds.forEach(function(id) {
       network.moveNode(id, positions[id].x, positions[id].y);
     });
     contextContractionState = {
       groups: {},
+      pinned: change ? change.pinned.filter(id => Object.hasOwn(positions, id)) : [],
       key: candidate.key,
       anchorId: candidate.anchorId,
       restorePositions: restorePositions,
@@ -395,8 +468,13 @@ function kgCreateContextLayout(options) {
     // The interactive control always follows the selected graph mode.
     if (target === "context" && options.autoLayout()) {
       var candidate = contextContractionCandidate();
-      if (candidate) { arrangeCurrentContext(candidate, fitOptions && fitOptions.anchorPosition); }
-      fitNodesToAvailableRect(ids, {maxScale: 0.85, animation: animate, duration: 250});
+      var change = fitOptions && fitOptions.change;
+      if (!change && isActive() && (hasGroups() || contextContractionState.pinned?.length)) {
+        change = incrementalStart();
+        change.fresh = !hasGroups();
+      }
+      if (candidate) { arrangeCurrentContext(candidate, fitOptions && fitOptions.anchorPosition, change); }
+      fitNodesToAvailableRect(ids, {maxScale: 0.85, animation: animate, duration: 250, preserveView: !!change && !change.fresh});
       return;
     }
     var contractionCandidate = target === "context" && fitOptions && fitOptions.legacy
@@ -423,7 +501,7 @@ function kgCreateContextLayout(options) {
   }
 
   return {
-    hasGroups, group, openGroup, closeGroup, moveGroup, followMember, reapplyPositions, primeAfterFold,
+    incrementalStart, hasGroups, group, openGroup, closeGroup, moveGroup, followMember, reapplyPositions, primeAfterFold,
     drawCollisionBoxes: drawCollisionBoxes,
     updateFitApplyButton: updateFitApplyButton,
     clearContextFitPriming: clearContextFitPriming,

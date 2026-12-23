@@ -37,16 +37,24 @@ edited. Changing display never automatically fits the camera.
 **Auto layout** uses the size-aware C9 layout around a fixed anchor. Folded
 modules keep their footprint with half a concept radius of extra clearance
 on each side for arrows. Users can drag nodes to refine the temporary layout.
-Changing selection, context or depth runs C9 again. The viewer uses C9 for
-all arrangements at this stage. The shared C10 and C11 implementations are
-available for incremental experiments in the workbench.
+Changing selection or the context preset
+starts a new layout. Depth changes retain the surviving nodes and use C11
+to place additions near their connected neighbours. The camera pans only
+as needed and zooms out only if the new extent requires it.
+
+Re-layout keeps individually dragged nodes fixed for as long as they remain
+in this context. It uses C9 to suggest positions for the other nodes and C11
+to fit them around the fixed nodes. Leaving and re-entering Auto layout
+clears manual adjustments.
 
 Opening a fitted module exposes all its members at their relative layout
 positions. Other members appear faded and selectable alongside the context.
 Only internal background edges matching the active relationship filter appear.
 Dragging the frame or any member carries the whole group. Folding restores the
 box at its current centre. Re-layout drops the open boundaries and local
-background, arranging just the context and remaining folded representatives.
+background. In this case C11 keeps all surviving representatives fixed and
+uses the exposed concepts’ live positions as preferences. A group drag
+guides placement without fixing every member in place.
 
 While Auto layout is active, personal editing is suspended. Leaving the mode
 restores saved coordinates and the previous editing setting.

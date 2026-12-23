@@ -67,7 +67,9 @@ without changing selection or semantic context.
 **Fit context** frames the selection and its context in the three saved-layout
 modes. Repeated presses only adjust the camera. **Auto layout** replaces
 that button with **Re-layout**. Entering Auto layout, changing selection,
-changing the context rule or pressing Re-layout arranges and fits the context.
+or changing the context preset starts a new arrangement. Depth changes
+keep surviving nodes in place. Re-layout respects manual placements and
+integrates newly exposed concepts around the existing graph.
 Leaving the mode restores saved positions and fits the context. Home returns
 to Overview.
 

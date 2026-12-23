@@ -75,3 +75,57 @@ def test_auto_layout_accepts_expanded_module_and_bulk_fold_changes(browser_graph
         page.evaluate("value => kgExecuteViewerCommand({command:'set-all-module-representations',value})", state)
         assert page.evaluate("kgContextContractionSnapshot().active")
         assert page.locator("#kg_display_scope_select").input_value() == "auto"
+
+
+def _camera(page):
+    return page.evaluate("[network.getViewPosition(),network.getScale()]")
+
+
+def test_depth_grows_and_shrinks_around_adjustments(browser_graph):
+    page = _prepare(browser_graph)
+    depth = page.locator("#kg_context_depth_select")
+    depth.select_option("one-hop")
+    page.locator("#kg_display_scope_select").select_option("auto")
+    page.evaluate("""() => {
+      network.moveNode('2.1', 870, -2300);
+      network.emit('dragEnd', {nodes:['2.1']});
+      network.moveTo({position:network.getPosition('3.1'), scale:0.06, animation:false});
+    }""")
+    ids = ["3.1", "2.1", "2.2"]
+    retained = page.evaluate("ids => network.getPositions(ids)", ids)
+    camera = _camera(page)
+    depth.select_option("two-hops")
+    assert page.evaluate("ids => network.getPositions(ids)", ids) == retained
+    assert _camera(page) == camera
+    assert "1.1" in page.evaluate("kgContextContractionSnapshot().nodeIds")
+    depth.select_option("one-hop")
+    assert page.evaluate("ids => network.getPositions(ids)", ids) == retained
+    assert _camera(page) == camera
+    assert page.evaluate("nodes.get('1.1').hidden")
+    page.locator("#kg_fit_apply").click()
+    assert page.evaluate("network.getPosition('2.1')") == retained["2.1"]
+    mode = page.locator("#kg_display_scope_select")
+    mode.select_option("context")
+    mode.select_option("auto")
+    assert page.evaluate("network.getPosition('2.1')") != retained["2.1"]
+
+
+def test_expansion_and_repeat_layout_preserve_manual_placements(browser_graph):
+    page = _prepare(browser_graph)
+    page.evaluate("""kgExecuteViewerCommand({command:'set-module-representation',
+        target:'module:test.m01_foundations',value:'folded'})""")
+    page.locator("#kg_display_scope_select").select_option("auto")
+    page.evaluate("""() => {
+      network.moveNode('2.1', 1050, -2400);
+      network.emit('dragEnd', {nodes:['2.1']});
+      network.moveNode('module::test.m01_foundations', 300, 900);
+      network.emit('dragEnd', {nodes:['module::test.m01_foundations']});
+    }""")
+    page.locator("#kg_expand_context_modules").click()
+    preferred = page.evaluate("network.getPosition('1.1')")
+    page.locator("#kg_fit_apply").click()
+    assert not page.evaluate("kgExpandedModuleOutlineSnapshot()")
+    assert page.evaluate("network.getPosition('2.1')") == {"x": 1050, "y": -2400}
+    assert page.evaluate("network.getPosition('1.1')") == pytest.approx(preferred, abs=1)
+    page.locator("#kg_fit_apply").click()
+    assert page.evaluate("network.getPosition('2.1')") == {"x": 1050, "y": -2400}
