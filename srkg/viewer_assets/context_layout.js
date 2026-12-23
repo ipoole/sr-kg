@@ -211,8 +211,8 @@ function kgCreateContextLayout(options) {
           }))}) : null};
   }
   function restoreCheckpoint(checkpoint) {
-    if (!options.contextOnly()) { return; }
     contextFitPrimedKey = checkpoint.primedKey || null;
+    if (!options.contextOnly()) { return; }
     contextContractionState = checkpoint.contraction ? JSON.parse(JSON.stringify(checkpoint.contraction)) : null;
     if (!contextContractionState) { return; }
     reapplyPositions();
@@ -252,7 +252,7 @@ function kgCreateContextLayout(options) {
     var hasTarget = selection.type !== "none" && representedNodeIds(
       lastGraphRender ? lastGraphRender.contextNodeIds : []
     ).length > 0;
-    var primed = hasTarget && options.contextOnly() && Boolean(contextFitPrimedKey);
+    var primed = hasTarget && Boolean(contextFitPrimedKey);
     button.disabled = !hasTarget;
     button.textContent = primed ? "Fit++" : "Fit context";
     button.setAttribute("data-fit-action", primed ? "contract" : "fit");
@@ -265,10 +265,9 @@ function kgCreateContextLayout(options) {
     button.title = !hasTarget
       ? "No context is available to fit"
       : primed
-        ? "Temporarily compact the context around the selection, then fit it into view. Navigate away to restore the layout."
-        : options.contextOnly()
-          ? "Fit the selected context into view. Press again for a temporary compact arrangement."
-          : "Fit the selected context into view. Choose Context only to use Fit++.";
+        ? (options.contextOnly() ? "Temporarily compact" : "Switch to Context only and temporarily compact") +
+          " the context around the selection, then fit it into view. Use Back to restore the previous view."
+        : "Fit the selected context into view. Press again for a temporary compact arrangement.";
     document.getElementById("kg_fit_help").textContent = button.title;
   }
 
@@ -322,7 +321,6 @@ function kgCreateContextLayout(options) {
   }
 
   function contextContractionCandidate() {
-    if (!options.contextOnly()) { return null; }
     var lastGraphRender = options.renderedGraph();
     var selection = viewerSelectionSnapshot();
     if (
@@ -416,6 +414,7 @@ function kgCreateContextLayout(options) {
       contractionCandidate &&
       contextFitPrimedKey === contractionCandidate.key
     ) {
+      options.beforeFitPlus(fitOptions);
       clearContextFitPriming();
       if (arrangeCurrentContext(contractionCandidate)) {
         ids = contractionCandidate.nodeIds;

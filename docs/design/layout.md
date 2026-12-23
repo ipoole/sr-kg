@@ -34,10 +34,11 @@ layout** enables it; moves are saved as browser-local overrides. Editing is
 independent of Full graph or Context-only display; Hidden display cannot be
 edited. Changing display never automatically fits the camera.
 
-**Fit++** contraction temporarily moves only the represented context
-breadth-first through its graph structure. Those context nodes can then be
-dragged to refine the temporary arrangement; background nodes remain locked.
-Fit++ writes no saved positions and navigation restores the underlying layout.
+**Fit++** uses the size-aware C9 layout around a fixed anchor. Folded
+modules keep their footprint with half a concept radius of extra clearance
+on each side for arrows. Users can drag nodes to refine the temporary layout.
+Fit++ writes no saved positions. Selecting another concept or module restores
+the underlying layout, and Back can revisit the temporary arrangement.
 While it is active, the Personal editing control is suspended and resumes its
 previous setting after navigation.
 

@@ -379,6 +379,12 @@
         var contextLayout = kgCreateContextLayout({
           network: network, nodes: nodes, edges: edges, originalEdges: originalEdges, camera: graphCamera,
           renderedGraph: function() { return lastGraphRender; },
+          beforeFitPlus: function(fitOptions) {
+            if (fitOptions && fitOptions.user) { pushFitHistory(); }
+            if (viewerState.displayScope !== DisplayScope.CONTEXT) {
+              setViewerDisplayScope(DisplayScope.CONTEXT);
+            }
+          },
           contextOnly: function() { return viewerState.displayScope === DisplayScope.CONTEXT; },
           contextRule: function() { return viewerState.contextRule; },
           displayId: function(id) {
@@ -1605,7 +1611,48 @@
           forward.disabled = navigationIndex >= navigationEnd;
         }
 
+        // Fit++ keeps the selection URL. Store its temporary graph in this
+        // document only and capture later drags/folds when leaving the entry.
+        var fitHistory = new Map();
+
+        function saveFitGraph() {
+          fitHistory.set(navigationIndex, {
+            selection: viewerSelectionSnapshot(),
+            displayScope: viewerState.displayScope,
+            contextRule: cloneSerializable(viewerState.contextRule),
+            modules: captureModuleRepresentations(),
+            fit: contextLayout.capture(),
+            camera: cameraSnapshot()
+          });
+        }
+
+        function restoreFitGraph(graph) {
+          restoreModuleRepresentations(graph.modules);
+          viewerState.contextRule = cloneSerializable(graph.contextRule);
+          viewerState.displayScope = graph.displayScope;
+          var current = viewerSelectionSnapshot();
+          if (current.type !== graph.selection.type || current.id !== graph.selection.id) {
+            selectViewerObject(graph.selection.type, graph.selection.id, null, {
+              preserveGraphMode: true, skipHistory: true
+            });
+          }
+          contextLayout.restoreCheckpoint(graph.fit);
+          renderGraphFromViewerState();
+          updateGraphViewControls();
+          updateGraphContextControls();
+          graphCamera.cancelPendingRestore();
+          visAdapter.moveCamera(Object.assign({}, graph.camera, {animation: false}));
+          updateNodeLabelPositions();
+        }
+
+        function pushFitHistory() {
+          saveFitGraph();
+          pushNavigationEntry(window.history.state, window.location.href);
+          fitHistory.set(navigationIndex, null);
+        }
+
         function initialiseSelectionHistory() {
+          fitHistory.clear();
           navigationSession = String(Date.now()) + ":" + String(Math.random());
           navigationIndex = navigationEnd = 0;
           navigationMoving = false;
@@ -1618,9 +1665,14 @@
           var currentState = window.history.state || {};
           var currentId = type === "module" ? currentState.moduleId : currentState.nodeId;
           if (window.location.hash === entry.hash && currentId === id) { return; }
+          pushNavigationEntry(entry.state, selectionNavigationUrl(entry.hash));
+        }
+
+        function pushNavigationEntry(state, url) {
           navigationIndex += 1;
+          for (var i = navigationIndex; i <= navigationEnd; i++) { fitHistory.delete(i); }
           navigationEnd = navigationIndex;
-          window.history.pushState(navigationHistoryState(entry.state), "", selectionNavigationUrl(entry.hash));
+          window.history.pushState(navigationHistoryState(state), "", url);
           updateHistoryControls();
         }
 
@@ -1651,9 +1703,10 @@
         function allowBrowserHistoryShortcut(e) {
           var direction = browserHistoryShortcutDirection(e);
           if (!direction || e.defaultPrevented) { return; }
+          var beforeIndex = navigationIndex;
           var beforeUrl = window.location.href;
           window.setTimeout(function() {
-            if (window.location.href !== beforeUrl) { return; }
+            if (navigationIndex !== beforeIndex || window.location.href !== beforeUrl) { return; }
             if (direction < 0) {
               window.history.back();
             } else {
@@ -4905,6 +4958,7 @@
             return;
           }
 
+          if (!options.skipHistory && fitHistory.has(navigationIndex)) { saveFitGraph(); }
           var scope = displayScopeForSelection(type, options.preserveGraphMode);
           var scopeChanged = scope !== viewerState.displayScope;
           viewerState.displayScope = scope;
@@ -5157,7 +5211,10 @@
             } else if (name === "fit") {
               fitViewerTarget(commandEnumValue(
                 command, "value", ["reveal", "selection", "context", "displayed"]
-              ), {animation: !options.replaying});
+              ), {
+                animation: !options.replaying,
+                user: options.origin === "user" && !options.replaying && !(tutorialRecorder && tutorialRecorder.active())
+              });
             } else if (name === "place-context-node") {
               contextLayout.placeNode(placementNodeId(command.target), placementNodeId(command.anchor), {x:command.x, y:command.y});
             } else if (name === "open-reading-tree") {
@@ -5302,13 +5359,17 @@
           };
         }
 
-        function captureTutorialPresentation() {
+        function captureModuleRepresentations() {
           var moduleRepresentation = {};
           moduleIdsWithMembers().forEach(function(moduleId) {
             moduleRepresentation[String(moduleId)] = selectedModuleIsFolded(moduleId)
               ? "folded"
               : "expanded";
           });
+          return moduleRepresentation;
+        }
+
+        function captureTutorialPresentation() {
           return {
             schemaVersion: 1,
             selection: viewerSelectionSnapshot(),
@@ -5319,7 +5380,7 @@
             ),
             displayScope: viewerState.displayScope,
             view: viewerState.view,
-            moduleRepresentation: moduleRepresentation,
+            moduleRepresentation: captureModuleRepresentations(),
             details: tutorialDetailsSnapshot(),
             reading: readingTrees.capture(),
             contextFit: contextLayout.capture(),
@@ -5347,7 +5408,7 @@
           });
         }
 
-        function restoreTutorialModuleRepresentations(representations) {
+        function restoreModuleRepresentations(representations) {
           resetContextFitInteraction();
           moduleIdsWithMembers().forEach(function(moduleId) {
             var folded = representations && representations[moduleId] === "folded";
@@ -5373,7 +5434,7 @@
             snapshot.contextRule && snapshot.contextRule.customTraversals
           );
           viewerState.displayScope = normaliseDisplayScope(snapshot.displayScope);
-          restoreTutorialModuleRepresentations(snapshot.moduleRepresentation || {});
+          restoreModuleRepresentations(snapshot.moduleRepresentation || {});
 
           readingTrees.restore(snapshot.reading);
           var selection = snapshot.selection || {type: "none", id: null};
@@ -6327,12 +6388,15 @@
         window.addEventListener("popstate", function(event) {
           var marker = event.state && event.state.kgNavigation;
           if (marker && marker.session === navigationSession) {
+            if (fitHistory.has(navigationIndex)) { saveFitGraph(); }
             navigationIndex = marker.index;
             navigationMoving = false;
           } else {
             initialiseSelectionHistory();
           }
           updateHistoryControls();
+          var graph = fitHistory.get(navigationIndex);
+          if (graph) { restoreFitGraph(graph); return; }
           var nodeId = event.state && event.state.nodeId;
           var moduleId = event.state && event.state.moduleId;
           if (!nodeId) {

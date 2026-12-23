@@ -65,13 +65,13 @@ without changing selection or semantic context.
 
 ## Camera, details and layout
 
-Frame offers Reveal selection, Selection, Context and All. Fit changes the
-camera, never the authored or Personal layout. Fit context arms Fit++ in any
-Graph mode. The second press contracts represented context nodes breadth-first,
-keeping the selection anchor fixed and leaving collision clearance. Where
-several shortest routes reach a node, the closest newly placed parent is used.
-Only those context nodes become temporarily draggable. Background nodes and
-saved layouts remain fixed; navigation discards the temporary arrangement.
+Fit context frames the selected context in any Graph mode. If the context has
+a single visible anchor and at least one other node, the button becomes Fit++.
+The second press switches to Context only and arranges the graph around the
+fixed anchor. A manual Fit++ creates one history entry. Back restores the
+previous Graph mode, camera, folds and layout. Forward restores the fitted
+view, including subsequent drags and folds. These snapshots live only in the
+current document. Tutorial and macro replay do not add Fit++ history entries.
 
 Details use authored individual section folds. Opening or scrolling sections
 does not change the graph. A separate Folded reading mode is retired; global

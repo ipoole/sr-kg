@@ -414,7 +414,7 @@ def test_contraction_graph_plan_walks_arbitrary_depth_and_keeps_shortest_parents
 
 @pytest.mark.browser
 @pytest.mark.parametrize("scope", ["full", "overview"])
-def test_leaving_fit_plus_restores_layout_and_repeated_fits_only_move_camera(browser_graph, scope):
+def test_fit_plus_switches_scope_and_round_trips_history(browser_graph, scope):
     page = browser_graph.page
     browser_graph.click_concept("3.1")
     _close_tools_overlay(page)
@@ -424,16 +424,28 @@ def test_leaving_fit_plus_restores_layout_and_repeated_fits_only_move_camera(bro
     _fit_then_contract(page)
     assert page.evaluate("ids => network.getPositions(ids)", ids) != before
     page.locator("#kg_display_scope_select").select_option(scope)
-    for _ in range(3):
-        button = page.locator("#kg_fit_apply")
-        button.click()
-        assert button.inner_text() == "Fit context"
-        assert "again" not in button.get_attribute("title")
-        assert not page.evaluate("kgContextContractionSnapshot().active")
-        assert not page.evaluate("kgContextContractionSnapshot().primed")
-        restored = page.evaluate("ids => network.getPositions(ids)", ids)
-        for id in ids:
-            assert restored[id] == pytest.approx(before[id], abs=1)
+    _disable_camera_animation(page)
+    button = page.locator("#kg_fit_apply")
+    button.click()
+    assert button.inner_text() == "Fit++"
+    assert "Switch to Context only" in button.get_attribute("title")
+    page.evaluate("network.moveTo({position:{x:123,y:456}, scale:0.6, animation:false})")
+    button.click()
+    assert page.locator("#kg_display_scope_select").input_value() == "context"
+    assert page.evaluate("kgContextContractionSnapshot().active")
+    page.evaluate("network.moveNode('3.1', 70, 90)")
+    page.evaluate("history.back()")
+    page.wait_for_function("!kgContextContractionSnapshot().active")
+    assert page.locator("#kg_display_scope_select").input_value() == scope
+    assert button.inner_text() == "Fit++"
+    assert page.evaluate("network.getScale()") == pytest.approx(0.6)
+    assert page.evaluate("network.getViewPosition()") == pytest.approx({"x": 123, "y": 456})
+    restored = page.evaluate("ids => network.getPositions(ids)", ids)
+    for id in ids:
+        assert restored[id] == pytest.approx(before[id], abs=1)
+    page.locator("#kg_history_forward").click()
+    page.wait_for_function("kgContextContractionSnapshot().active")
+    assert page.evaluate("network.getPositions(['3.1'])['3.1']") == {"x": 70, "y": 90}
 
 
 @pytest.mark.browser
