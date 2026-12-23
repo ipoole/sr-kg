@@ -148,7 +148,7 @@ def test_sync_prepares_context_then_reading_position_leaves_camera_alone(reading
     assert renders == 1
     assert page.evaluate("kgCaptureTutorialPresentation().moduleRepresentation")[module_id] == "expanded"
     page.wait_for_function("kgViewerStateSnapshot().displayScope==='context'")
-    page.wait_for_function("kgContextContractionSnapshot().primed")
+    assert page.locator("#kg_fit_apply").inner_text() == "Fit context"
     page.wait_for_timeout(500)
     camera = page.evaluate("({pos:network.getViewPosition(),scale:network.getScale(),folds:kgViewerStateSnapshot().selection})")
     assert page.evaluate("kgViewerStateSnapshot().contextRule.preset") == "foundations"

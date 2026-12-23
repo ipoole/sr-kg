@@ -21,6 +21,7 @@
           <option value="overview" selected>Overview</option>
           <option value="full">Context + background</option>
           <option value="context">Context only</option>
+          <option value="auto">Auto layout</option>
         </select>
       </div>
       __TITLE_HTML__
@@ -101,7 +102,7 @@
         </div>
         <label class="kg-layout-edit-toggle">
           <input id="kg_fit_bounds" type="checkbox">
-          <span>Show Fit++ collision boxes</span>
+          <span>Show layout collision boxes</span>
         </label>
         <div id="kg_layout_status" class="kg-layout-status" aria-live="polite"></div>
         <div id="kg_layout_revision_warning" class="kg-layout-warning" hidden>
@@ -312,7 +313,7 @@
           <h3>Choose what to see</h3>
           <ul>
             <li>View chooses Graph, Details or Both. On phones, use one pane at a time for more room.</li>
-            <li>Graph chooses Overview, Context + background or Context only.</li>
+            <li>Graph chooses Overview, Context + background, Context only or Auto layout.</li>
             <li>Context chooses the connections to follow; Depth chooses how far. Try Derivation or Foundations, then Fit.</li>
           </ul>
         </section>

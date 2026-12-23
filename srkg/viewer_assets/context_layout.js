@@ -57,10 +57,6 @@ function kgCreateContextLayout(options) {
   var cameraAnimationEnabled = graphCamera.cameraAnimationEnabled;
   var revealViewerSelection = options.revealSelection;
   var updateGraphViewControls = options.onControlsChange, updateNodeLabelPositions = options.onPositionsChange;
-  var showNotice = options.notice;
-  function showTemporaryNotice() {
-    showNotice("Temporary draggable layout", "context-contracted");
-  }
 
   var contextFitPrimedKey = null, contextContractionState = null;
   var viewerSelectionSnapshot = options.graph.viewerSelectionSnapshot;
@@ -204,7 +200,7 @@ function kgCreateContextLayout(options) {
     network.moveNode(id, position.x, position.y);
     followMember(id);
     recordDrag(id, position);
-    updateNodeLabelPositions(); showTemporaryNotice();
+    updateNodeLabelPositions();
   }
   function capture() {
     return {primedKey: contextFitPrimedKey, contraction: contextContractionState
@@ -215,11 +211,11 @@ function kgCreateContextLayout(options) {
   }
   function restoreCheckpoint(checkpoint) {
     contextFitPrimedKey = checkpoint.primedKey || null;
-    if (!options.contextOnly()) { return; }
+    if (!options.contextOnly() && !options.autoLayout()) { return; }
     contextContractionState = checkpoint.contraction ? JSON.parse(JSON.stringify(checkpoint.contraction)) : null;
     if (!contextContractionState) { return; }
     reapplyPositions();
-    showTemporaryNotice();
+
   }
   function preserveDuringLayoutReload(reload) {
     var state = contextContractionState;
@@ -255,22 +251,14 @@ function kgCreateContextLayout(options) {
     var hasTarget = selection.type !== "none" && representedNodeIds(
       lastGraphRender ? lastGraphRender.contextNodeIds : []
     ).length > 0;
-    var primed = hasTarget && Boolean(contextFitPrimedKey);
+    var auto = options.autoLayout();
     button.disabled = !hasTarget;
-    button.textContent = primed ? "Fit++" : "Fit context";
-    button.setAttribute("data-fit-action", primed ? "contract" : "fit");
-    button.setAttribute(
-      "aria-label",
-      !hasTarget
-        ? "No context available to fit"
-        : primed ? "Temporarily contract and fit this context" : "Fit context"
-    );
-    button.title = !hasTarget
-      ? "No context is available to fit"
-      : primed
-        ? (options.contextOnly() ? "Temporarily compact" : "Switch to Context only and temporarily compact") +
-          " the context around the selection, then fit it into view. Use Back to restore the previous view."
-        : "Fit the selected context into view. Press again for a temporary compact arrangement.";
+    button.textContent = auto ? "Re-layout" : "Fit context";
+    button.setAttribute("data-fit-action", auto ? "relayout" : "fit");
+    button.setAttribute("aria-label", hasTarget ? button.textContent : "No context available to fit");
+    button.title = !hasTarget ? "No context is available to fit"
+      : auto ? "Arrange the context again and fit it into view. This replaces temporary adjustments."
+      : "Fit the selected context into view without moving nodes.";
     document.getElementById("kg_fit_help").textContent = button.title;
   }
 
@@ -288,10 +276,6 @@ function kgCreateContextLayout(options) {
       }
     });
     contextContractionState = null;
-    var notice = document.getElementById("kg_context_notice");
-    if (notice && notice.getAttribute("data-kind") === "context-contracted") {
-      showNotice("", "context-contracted");
-    }
     updateGraphViewControls();
     updateNodeLabelPositions();
     return true;
@@ -314,10 +298,6 @@ function kgCreateContextLayout(options) {
       restoreContextContractionPositions();
     } else {
       contextContractionState = null;
-      var notice = document.getElementById("kg_context_notice");
-      if (notice && notice.getAttribute("data-kind") === "context-contracted") {
-        showNotice("", "context-contracted");
-      }
       updateGraphViewControls();
     }
     clearContextFitPriming();
@@ -333,17 +313,17 @@ function kgCreateContextLayout(options) {
       return null;
     }
     var anchorIds = selectionRepresentationNodeIds(selection);
-    if (selection.type === "module" && group(selection.id) && anchorIds.length > 1) {
+    if (selection.type === "module" && (options.autoLayout() || group(selection.id)) && anchorIds.length > 1) {
       anchorIds = anchorIds.sort((a, b) => kgGridLayout.nodeNumberOrder(options.displayId(a), options.displayId(b))).slice(0, 1);
     }
     var nodeIds = representedNodeIds(lastGraphRender.contextNodeIds);
-    if (anchorIds.length !== 1 || nodeIds.length < 2) { return null; }
+    if (anchorIds.length !== 1) { return null; }
     var anchorId = String(anchorIds[0]);
     if (nodeIds.indexOf(anchorId) === -1 || !visibleGraphNode(anchorId)) { return null; }
     nodeIds = nodeIds.map(String).filter(function(id, index, values) {
       return visibleGraphNode(id) && values.indexOf(id) === index;
     });
-    if (nodeIds.length < 2) { return null; }
+    if (nodeIds.length < (options.autoLayout() ? 1 : 2)) { return null; }
     var contextEdges = (lastGraphRender.contextEdgeIds || []).map(function(edgeId) {
       return originalEdges[String(edgeId)] || edges.get(String(edgeId));
     });
@@ -391,7 +371,7 @@ function kgCreateContextLayout(options) {
     };
     updateGraphViewControls();
     updateNodeLabelPositions();
-    showTemporaryNotice();
+
     return true;
   }
 
@@ -412,14 +392,22 @@ function kgCreateContextLayout(options) {
     } else {
       ids = representedNodeIds(lastGraphRender ? lastGraphRender.contextNodeIds : []);
     }
-    var contractionCandidate = target === "context"
+    // Only old command sequences use consecutive context fits for placement.
+    // The interactive control always follows the selected graph mode.
+    if (target === "context" && options.autoLayout()) {
+      var candidate = contextContractionCandidate();
+      if (candidate) { arrangeCurrentContext(candidate); }
+      fitNodesToAvailableRect(ids, {maxScale: 0.85, animation: animate, duration: 250});
+      return;
+    }
+    var contractionCandidate = target === "context" && fitOptions && fitOptions.legacy
       ? contextContractionCandidate()
       : null;
     if (
       contractionCandidate &&
       contextFitPrimedKey === contractionCandidate.key
     ) {
-      options.beforeFitPlus(fitOptions);
+      options.beforeFitPlus();
       clearContextFitPriming();
       if (arrangeCurrentContext(contractionCandidate)) {
         ids = contractionCandidate.nodeIds;
@@ -443,7 +431,6 @@ function kgCreateContextLayout(options) {
     resetContextFitInteraction: resetContextFitInteraction,
     fitViewerTarget: fitViewerTarget,
     isActive: isActive,
-    showTemporaryNotice: showTemporaryNotice,
     canMove: canMove,
     recordDrag: recordDrag,
     movementSnapshot: movementSnapshot,

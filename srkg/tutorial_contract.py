@@ -54,7 +54,8 @@ COMMANDS = {
     'home': command('Restore the starting view'),
     'select': command('Select a concept or module', field('target', 'Selection', 'object'), pointer='graph:{target}'),
     'set-display-scope': command('Choose graph mode', choice('value', 'Graph mode', [
-        ('overview', 'Overview'), ('full', 'Context + background'), ('context', 'Context only')]), pointer='control:display-scope'),
+        ('overview', 'Overview'), ('full', 'Context + background'), ('context', 'Context only'),
+        ('auto', 'Auto layout')]), pointer='control:display-scope'),
     'set-context': command('Choose context and depth', choice('preset', 'Context', CONTEXT_CHOICES),
         choice('depth', 'Depth', DEPTH_CHOICES, 'two-hops'), pointer='control:context'),
     'set-view': command('Choose visible panes', choice('value', 'View', [

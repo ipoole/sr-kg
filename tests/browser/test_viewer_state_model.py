@@ -21,7 +21,7 @@ def test_viewer_state_snapshot_adapts_existing_selection_and_scope(browser_graph
     page = browser_graph.page
     assert page.locator('#kg_display_scope_select option').evaluate_all(
         '(options) => options.map(option => option.value)'
-    ) == ['overview', 'full', 'context']
+    ) == ['overview', 'full', 'context', 'auto']
 
     assert page.evaluate("() => kgViewerStateSnapshot()") == {
         "selection": {"type": "module", "id": "test.m01_foundations"},
