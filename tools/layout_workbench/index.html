@@ -9,6 +9,7 @@
   <script defer src="../../srkg/viewer_assets/grid_layout.js"></script>
   <script defer src="layout.js"></script>
   <script defer src="examples.js"></script>
+  <script defer src="incremental_cases.js"></script>
   <script defer src="workbench.js"></script>
 </head>
 <body>
@@ -26,6 +27,7 @@
         <label for="example">Example</label>
         <select id="example"></select>
       </div>
+      <p id="change-help" hidden>Before shows the C9 layout. Start highlights added concepts in green. Compare C11, C10 and C9 from the same start.</p>
       <div class="input-group source">
         <label for="dot">DOT source</label>
         <textarea id="dot" spellcheck="false" wrap="off"></textarea>
@@ -40,6 +42,7 @@
       <div class="graph-toolbar">
         <div class="controls">
           <div class="tabs" role="group" aria-label="Layout shown">
+            <button id="show-previous" hidden>Before</button>
             <button id="show-start" aria-pressed="true">Start</button>
             <button id="show-result" aria-pressed="false" disabled>Result</button>
           </div>

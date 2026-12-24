@@ -476,3 +476,81 @@ test("C9 respects module footprints with concept and module anchors", () => {
     }
   }
 });
+
+const {incremental, paired, displacement, nodeRadius} = require("./layout.js");
+const transitions = require("./incremental_cases.js")(require("./examples.js"), require("./layout.js"));
+
+for (const example of transitions) {
+  test("C10 holds retained nodes and clears new footprints: " + example.title, () => {
+    const {graph, start} = decodeCase(encodeCase(example.dot, example.start));
+    assert.deepEqual(start, example.start);
+    assert.deepEqual(reachableGraph(graph, start.anchor), graph);
+    const input = {graph, positions: start.positions, previous: start.previous.positions, anchor: start.anchor};
+    const saved = JSON.stringify(input);
+    const result = incremental.layout(input);
+    assert.deepEqual(incremental.layout(input), result);
+    assert.equal(JSON.stringify(input), saved);
+    const metrics = measure(graph, result, incremental.bounds(graph));
+    assert.equal(metrics.overlaps, 0);
+    assert.equal(metrics.circleHits, 0);
+    for (const {id} of graph.nodes) {
+      if (Object.hasOwn(input.previous, id)) assert.deepEqual(result[id], input.previous[id]);
+    }
+    const movement = p => displacement(graph, input.previous, input.positions, p);
+    const fresh = movement(sized.layout(input));
+    assert.equal(movement(result).retainedMax, 0);
+    assert.ok(fresh.retainedMean > 0);
+    assert.ok(movement(result).addedMean < fresh.addedMean);
+  });
+}
+
+test("C10 respects a hand-moved node and ignores removed nodes", () => {
+  const graph = parseDot("digraph { A -> B -> C }");
+  const previous = {A: {x: 0, y: 0}, B: {x: 0, y: 150}, removed: {x: 0, y: 400}};
+  const positions = {A: previous.A, B: {x: 40, y: 150}, C: previous.removed};
+  const result = incremental.layout({graph, positions, anchor: "A", previous});
+  assert.deepEqual(result, positions);
+  assert.deepEqual(displacement(graph, previous, positions, result),
+    {retainedMean: 20, retainedMax: 40, addedMean: 0});
+});
+
+test("C10 can escape a footprint larger than its local search area", () => {
+  const graph = parseDot('digraph { A [module="3000 2000 50"]; A -> B }');
+  const previous = {A: {x: 0, y: 0}};
+  const result = incremental.layout({graph, anchor: "A", previous, positions: {...previous, B: previous.A}});
+  assert.deepEqual(result.A, previous.A);
+  assert.equal(measure(graph, result, incremental.bounds(graph)).overlaps, 0);
+});
+
+test("C11 frees SR-3.5's preferred position by nudging SR-3.4", () => {
+  const example = transitions.find(e => e.start.anchor === "SR-6.12");
+  const graph = parseDot(example.dot);
+  const input = {...example.start, graph, previous: example.start.previous.positions};
+  const base = incremental.layout(input);
+  const result = paired.layout(input);
+  assert.ok(base["SR-3.5"].y < base["SR-6.5"].y);
+  assert.deepEqual(result["SR-3.5"], input.positions["SR-3.5"]);
+  assert.ok(result["SR-3.5"].y > result["SR-6.5"].y);
+  const dx = result["SR-3.4"].x - base["SR-3.4"].x;
+  assert.ok(dx > 0 && dx <= nodeRadius);
+  assert.ok(measure(graph, result, sized.bounds(graph)).edgeLength <
+    measure(graph, base, sized.bounds(graph)).edgeLength);
+});
+
+test("C11 leaves the old graph fixed and does not degrade C10 across all transitions", () => {
+  for (const {dot, start} of transitions) {
+    const graph = parseDot(dot);
+    const input = {graph, positions: start.positions, previous: start.previous.positions, anchor: start.anchor};
+    const saved = JSON.stringify(input);
+    const result = paired.layout(input);
+    assert.deepEqual(paired.layout(input), result);
+    assert.equal(JSON.stringify(input), saved);
+    assert.equal(displacement(graph, input.previous, input.positions, result).retainedMax, 0);
+    const metrics = points => measure(graph, points, paired.bounds(graph), input.positions);
+    const before = metrics(incremental.layout(input));
+    const after = metrics(result);
+    for (const key of ["overlaps", "circleHits", "upward", "crossings", "movement", "edgeLength"]) {
+      assert.ok(after[key] <= before[key], start.anchor + " " + key);
+    }
+  }
+});

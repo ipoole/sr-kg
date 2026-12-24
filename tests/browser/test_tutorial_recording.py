@@ -82,8 +82,7 @@ def test_record_search_selection_fit_and_redo_branch(tutorial_graph):
     _control(page, '#kg_context_preset_select', 'foundations')
     page.locator('#kg_fit_apply').click()
     _idle(page)
-    page.locator('#kg_fit_apply').click()
-    _idle(page)
+    _control(page, '#kg_display_scope_select', 'auto')
     assert page.evaluate('kgCaptureTutorialPresentation().contextFit.contraction') is not None
     page.locator('#kg_tutorial_recording_undo').click()
     _idle(page)

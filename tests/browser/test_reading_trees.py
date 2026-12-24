@@ -147,13 +147,13 @@ def test_sync_prepares_context_then_reading_position_leaves_camera_alone(reading
     }""")
     assert renders == 1
     assert page.evaluate("kgCaptureTutorialPresentation().moduleRepresentation")[module_id] == "expanded"
-    page.wait_for_function("kgViewerStateSnapshot().displayScope==='context'")
-    page.wait_for_function("kgContextContractionSnapshot().primed")
+    page.wait_for_function("kgViewerStateSnapshot().displayScope==='auto'")
+    assert page.locator("#kg_fit_apply").inner_text() == "Re-layout"
     page.wait_for_timeout(500)
     camera = page.evaluate("({pos:network.getViewPosition(),scale:network.getScale(),folds:kgViewerStateSnapshot().selection})")
     assert page.evaluate("kgViewerStateSnapshot().contextRule.preset") == "foundations"
     assert page.evaluate("kgReadingTrees.snapshot().synchronised") == "teaching"
-    assert page.locator("#kg_display_scope_select").input_value() == "context"
+    assert page.locator("#kg_display_scope_select").input_value() == "auto"
     assert page.locator("#kg_view_select").input_value() == "both"
     concept = card.locator('.kg-reading-concept-container[data-reading-concept="2.2"]').first
     _open_concept(concept)
@@ -318,3 +318,36 @@ def test_tutorial_reading_statements_are_typeset_before_framing(
         page.evaluate('(saved)=>kgRestoreTutorialPresentation(saved)', saved)
         assert_statements_rendered()
         assert not graph.page_errors
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("recipe", ["teaching", "derivation"])
+def test_sync_depth_keeps_adjustments_and_respects_graph_choice(reading_graph, recipe):
+    page = reading_graph.page
+    scope = page.locator("#kg_display_scope_select")
+    previous = scope.input_value()
+    tree = page.locator(f'details.kg-reading-tree[data-reading-recipe="{recipe}"]')
+    tree.locator(":scope > summary").click()
+    sync = tree.locator(".kg-reading-sync")
+    depth = tree.locator("[data-reading-depth]")
+    depth.select_option("one-hop")
+    sync.check()
+    page.wait_for_function("kgContextContractionSnapshot().active")
+    page.evaluate("""() => {
+        network.moveNode('2.2', 870, -2300);
+        network.emit('dragEnd', {nodes:['2.2']});
+    }""")
+    depth.select_option("two-hops")
+    page.wait_for_function("kgContextContractionSnapshot().nodeIds.includes('1.1')")
+    assert page.evaluate("network.getPosition('2.2')") == {"x": 870, "y": -2300}
+    sync.uncheck()
+    assert scope.input_value() == previous
+    assert not page.evaluate("kgContextContractionSnapshot().active")
+    sync.check()
+    scope.select_option("full")
+    depth.select_option("one-hop")
+    assert sync.is_checked()
+    assert scope.input_value() == "full"
+    sync.uncheck()
+    assert scope.input_value() == "full"
+    assert not reading_graph.page_errors

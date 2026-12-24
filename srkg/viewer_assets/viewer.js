@@ -17,12 +17,14 @@
       var DisplayScope = Object.freeze({
         OVERVIEW: "overview",
         FULL: "full",
-        CONTEXT: "context"
+        CONTEXT: "context",
+        AUTO: "auto"
       });
       var GraphScopes = {
         overview: {label: "Overview", includesBackground: true, overview: true},
         full: {label: "Context + background", includesBackground: true, overview: false},
-        context: {label: "Context only", includesBackground: false, overview: false}
+        context: {label: "Context only", includesBackground: false, overview: false},
+        auto: {label: "Auto layout", includesBackground: false, overview: false}
       };
 
       function normaliseDisplayScope(scope) {
@@ -90,6 +92,7 @@
           };
         }
         var viewerState = defaultViewerState();
+        function autoLayoutEnabled() { return viewerState.displayScope === DisplayScope.AUTO; }
         function graphScope() { return GraphScopes[viewerState.displayScope]; }
         var pendingContextFit = null;
         var layoutEditModeEnabled = false;
@@ -211,9 +214,11 @@
           typeset: function(element) { return typesetInfoPanel({element: element}); },
           clearMath: function(element) { detailsView.clearMathTypesetting(element); },
           onPosition: function() { if (initialGraphProjectionReady) { network.redraw(); } },
-          onSynchronise: function(id, rule) {
+          graphScope: function() { return viewerState.displayScope; },
+          restoreScope: setViewerDisplayScope,
+          onSynchronise: function(id, rule, entering) {
             if (activeNodeId !== id) { return; }
-            return showContextInGraph(createContextRule(rule.preset, rule.depth), {readingTree: true});
+            return showContextInGraph(createContextRule(rule.preset, rule.depth), {readingTree: true, entering: entering});
           }
         });
         window.kgReadingTrees = {snapshot: readingTrees.snapshot};
@@ -380,8 +385,8 @@
           network: network, nodes: nodes, edges: edges, originalEdges: originalEdges, camera: graphCamera,
           renderGraph: renderGraphFromViewerState,
           renderedGraph: function() { return lastGraphRender; },
-          beforeFitPlus: function(fitOptions) {
-            if (fitOptions && fitOptions.user) { pushFitHistory(); }
+          autoLayout: autoLayoutEnabled,
+          beforeFitPlus: function() {
             if (viewerState.displayScope !== DisplayScope.CONTEXT) {
               setViewerDisplayScope(DisplayScope.CONTEXT);
             }
@@ -395,7 +400,7 @@
             return module && module.title || moduleId;
           },
           revealSelection: revealViewerSelection, onControlsChange: updateGraphViewControls,
-          onPositionsChange: updateNodeLabelPositions, notice: showTransientContextNotice,
+          onPositionsChange: updateNodeLabelPositions,
           graph: {
             viewerSelectionSnapshot: viewerSelectionSnapshot,
             representedNodeIds: representedNodeIds,
@@ -480,16 +485,16 @@
             toggle.checked = layoutEditModeEnabled;
             toggle.disabled = Boolean(contextLayout.isActive());
             toggle.title = contextLayout.isActive()
-              ? "Personal layout editing resumes when the Fit++ arrangement ends"
+              ? "Personal layout editing resumes when you leave Auto layout"
               : "";
           }
           if (message) {
             if (contextLayout.isActive() && layoutEditModeEnabled) {
               message.textContent =
-                "Personal editing is suspended during this temporary Fit++ arrangement.";
+                "Personal editing is suspended during Auto layout.";
             } else if (contextLayout.isActive()) {
               message.textContent =
-                "Fit++ is temporary; drag context nodes to adjust this arrangement.";
+                "Drag nodes to adjust the temporary layout.";
             } else if (!layoutEditModeEnabled) {
               message.textContent = "Node dragging is off.";
             } else if (!graphIsVisible()) {
@@ -597,7 +602,6 @@
             draggedIds.forEach(function(nodeId) {
               contextLayout.recordDrag(nodeId, graphPositionForNode(nodeId));
             });
-            contextLayout.showTemporaryNotice();
             return;
           }
           var affectedModules = {};
@@ -1516,7 +1520,7 @@
           var select = document.getElementById("kg_display_scope_select");
           if (select) {
             select.value = viewerState.displayScope;
-            select.title = "Overview: internal concept edges and module summaries. Context + background: emphasise the selected context. Context only: omit the background.";
+            select.title = "Overview: internal concept edges and module summaries. Context + background: emphasise the selected context. Context only: omit the background. Auto layout: arrange the context around the selection.";
           }
           updateModuleActionControls();
           if (network && network.setOptions) {
@@ -2395,7 +2399,7 @@
           moduleId = String(moduleId);
           var state = foldedModules[moduleId];
           if (!state) { return null; }
-          if (contextLayout.canMove(moduleGraphNodeId(moduleId))) { return state.position; }
+          if (autoLayoutEnabled() || contextLayout.canMove(moduleGraphNodeId(moduleId))) { return state.position; }
           var graphNodePosition = graphPositionForNode(moduleGraphNodeId(moduleId));
           if (graphNodePosition) {
             var offset = state.footprint.offset;
@@ -2748,6 +2752,7 @@
 
           renderGraphFromViewerState();
           if (fitted) contextLayout.primeAfterFold();
+          else if (autoLayoutEnabled()) arrangeAutoLayout();
           if (activeModuleId === moduleId) {
             showModule(moduleId, {preserveSectionContext: true});
           }
@@ -2775,6 +2780,7 @@
 
         function refreshGraphAfterModuleFoldChange() {
           renderGraphFromViewerState();
+          if (autoLayoutEnabled() && !contextLayout.isActive()) { arrangeAutoLayout(); }
         }
 
         function foldAllModules() {
@@ -3980,7 +3986,8 @@
           setResponsiveOptionLabels("kg_display_scope_select", {
             overview: ["Overview", "Overview"],
             full: ["Context + background", "Context + bg"],
-            context: ["Context only", "Context"]
+            context: ["Context only", "Context"],
+            auto: ["Auto layout", "Auto"]
           }, compact);
           setResponsiveOptionLabels("kg_view_select", {
             both: ["Both", "Both"], graph: ["Graph", "Graph"], details: ["Details", "Details"]
@@ -4063,15 +4070,35 @@
           summary.setAttribute("aria-label", fullSummary);
         }
 
+        // Capture the visible representative before restoring saved coordinates.
+        // Expanded modules have no single node. Place their first numbered
+        // member at the centre of the module, including any group drag.
+        function autoLayoutAnchor(selection) {
+          if (selection.type === "module" && !selectedModuleIsFolded(selection.id)) {
+            var group = contextLayout.group(selection.id);
+            return group ? group.centre : moduleGraphNodePosition(selection.id);
+          }
+          var id = selectionRepresentationNodeIds(selection)[0];
+          return id && visibleGraphNode(id) ? graphPositionForNode(id) : null;
+        }
+
+        function arrangeAutoLayout(anchorPosition, change) {
+          fitViewerTarget("context", {
+            change: change,
+            anchorPosition: anchorPosition || autoLayoutAnchor(viewerSelectionSnapshot()),
+            animation: false
+          });
+        }
+
         function setViewerContextRule(rule) {
+          var next = createContextRule(rule && rule.preset, rule && rule.depth, rule && rule.customTraversals);
+          var change = autoLayoutEnabled() && contextLayout.incrementalStart();
+          var anchor = autoLayoutEnabled() && autoLayoutAnchor(viewerSelectionSnapshot());
           readingTrees.detach();
           resetContextFitInteraction();
-          viewerState.contextRule = createContextRule(
-            rule && rule.preset,
-            rule && rule.depth,
-            rule && rule.customTraversals
-          );
+          viewerState.contextRule = next;
           renderGraphFromViewerState();
+          if (autoLayoutEnabled()) { arrangeAutoLayout(anchor, change); }
         }
 
         function showRelationshipSectionInGraph(preset, fullTree) {
@@ -4082,12 +4109,13 @@
         }
 
         async function showContextInGraph(rule, options) {
+          var fromReadingTree = Boolean(options && options.readingTree);
+          var change = fromReadingTree && autoLayoutEnabled() && contextLayout.incrementalStart();
           resetContextFitInteraction();
           viewerState.contextRule = rule;
-          var fromReadingTree = Boolean(options && options.readingTree);
           var context = computeViewerContext(viewerSelectionSnapshot(), rule);
           if (fromReadingTree) {
-            viewerState.displayScope = DisplayScope.CONTEXT;
+            if (options.entering) viewerState.displayScope = DisplayScope.AUTO;
             unfoldContextModules(context.nodeIds);
             updateGraphViewControls();
           }
@@ -4102,14 +4130,21 @@
           pendingContextFit = null;
           if (!graphIsVisible() || (fromReadingTree && !readingTrees.snapshot().synchronised)) { return; }
           clearContextFitPriming();
-          fitViewerTarget("context");
+          if (fromReadingTree && autoLayoutEnabled()) arrangeAutoLayout(null, change);
+          else fitViewerTarget("context");
         }
 
-        function setViewerDisplayScope(scope) {
+        function setViewerDisplayScope(scope, manual) {
+          readingTrees.graphScopeChanged();
+          var leavingAuto = autoLayoutEnabled();
+          var anchor = scope === DisplayScope.AUTO && autoLayoutAnchor(viewerSelectionSnapshot());
+          if (manual && scope === DisplayScope.AUTO && !leavingAuto) { pushFitHistory(); }
           resetContextFitInteraction();
           viewerState.displayScope = normaliseDisplayScope(scope);
           updateGraphViewControls();
           renderGraphFromViewerState();
+          if (autoLayoutEnabled()) { arrangeAutoLayout(anchor); }
+          else if (leavingAuto) { fitViewerTarget("context"); }
         }
 
         function representedNodeIds(conceptIds) {
@@ -4963,6 +4998,8 @@
           viewerState.displayScope = scope;
           var changed = activeNodeId !== (type === "concept" ? id : null) ||
             activeModuleId !== (type === "module" ? id : null);
+          var arrange = autoLayoutEnabled() && (changed || !contextLayout.isActive());
+          var anchor = arrange && autoLayoutAnchor({type: type, id: id});
           var fitAfterSelection = changed && contextLayout.isActive() && !options.skipHistory;
           if (changed || scopeChanged) { readingTrees.detach(); resetContextFitInteraction(); }
           closeInspection();
@@ -4990,8 +5027,13 @@
           } else {
             showModule(id);
           }
-          if (!options.skipHistory) { pushSelectionHistory(type, id); }
-          if (fitAfterSelection) {
+          if (!options.skipHistory) {
+            pushSelectionHistory(type, id);
+            if (autoLayoutEnabled() && !fitHistory.has(navigationIndex)) { fitHistory.set(navigationIndex, null); }
+          }
+          if (arrange) {
+            arrangeAutoLayout(anchor);
+          } else if (fitAfterSelection) {
             fitViewerTarget("context");
           } else {
             revealViewerSelection();
@@ -5152,6 +5194,7 @@
           options = options || {};
           command = command || {};
           var name = String(command.command || "");
+          var manual = options.origin === "user" && !options.replaying && !(tutorialRecorder && tutorialRecorder.active());
           try {
             if (name === "home") {
               await restoreHome(options.origin);
@@ -5178,8 +5221,8 @@
               selectViewerObject(type, id, options.statusPrefix || null, selectionOptions);
             } else if (name === "set-display-scope") {
               setViewerDisplayScope(commandEnumValue(
-                command, "value", [DisplayScope.OVERVIEW, DisplayScope.FULL, DisplayScope.CONTEXT]
-              ));
+                command, "value", Object.values(DisplayScope)
+              ), manual);
             } else if (name === "set-context") {
               var preset = commandEnumValue(command, "preset", Object.keys(ContextPreset).map(function(key) {
                 return ContextPreset[key];
@@ -5213,11 +5256,13 @@
             } else if (name === "expand-context-modules") {
               expandContextModules();
             } else if (name === "fit") {
+              if (manual && autoLayoutEnabled() && command.value === "context") { pushFitHistory(); }
               fitViewerTarget(commandEnumValue(
                 command, "value", ["reveal", "selection", "context", "displayed"]
               ), {
                 animation: !options.replaying,
-                user: options.origin === "user" && !options.replaying && !(tutorialRecorder && tutorialRecorder.active())
+                anchorPosition: autoLayoutEnabled() ? autoLayoutAnchor(viewerSelectionSnapshot()) : null,
+                legacy: options.origin !== "user" || options.replaying
               });
             } else if (name === "place-context-node") {
               contextLayout.placeNode(placementNodeId(command.target), placementNodeId(command.anchor), {x:command.x, y:command.y});
@@ -6377,7 +6422,7 @@
             lockedLayoutNoticeShown = true;
             showTransientContextNotice(
               contextLayout.isActive()
-                ? "Only context nodes can be adjusted in this temporary Fit++ arrangement."
+                ? "Only nodes in the temporary layout can be adjusted."
                 : "Layout locked — enable editing in Tools → Layouts.",
               "layout-locked",
               2800

@@ -9,15 +9,14 @@ The [Quick start](viewer_quick_start.md) introduces the controls;
 
 1. **Selection**: always one concept or module.
 2. **Context rule**: relations, directions and a shared depth.
-3. **Graph**: Overview, Context + background, or Context only.
+3. **Graph**: Overview, Context + background, Context only or Auto layout.
 4. **Module representation**: each module folded or expanded.
 5. **View**: Both, Graph or Details.
 
 Selecting a concept in Overview switches Graph to Context + background.
 Selecting a module preserves the Graph mode, and selection preserves folding.
 Changing View preserves selection, context, camera, layout, splitter and
-reading state. Context and module-representation changes do not automatically
-fit. Explicit combined actions, such as Show in graph, are labelled as actions.
+reading state. In Auto layout, changing context also arranges and fits the graph. Explicit combined actions, such as Show in graph, are labelled as actions.
 
 ## Controls
 
@@ -51,8 +50,8 @@ expansion and Fit context remain meaningful in every mode.
 
 Graph objects, search, details links and history share one selection transition.
 It updates details, context, URL/history and active section, clears inspection,
-and restores any temporary Fit++ arrangement. It preserves View, Graph, Context
-rule, folding and saved layout. Outside Fit++, it preserves zoom and pans only to
+and preserves View, context rule, folding and saved layout. Outside Auto
+layout, it preserves zoom and pans only to
 reveal the selected object's representation. Empty-space clicks retain selection;
 there is no Clear action.
 
@@ -65,14 +64,19 @@ without changing selection or semantic context.
 
 ## Camera, details and layout
 
-Fit context frames the selected context in any Graph mode. If the context has
-a single visible anchor and at least one other node, the button becomes Fit++.
-The second press switches to Context only and arranges the graph around the
-fixed anchor. A manual Fit++ creates one history entry. Back restores the
-previous Graph mode, camera, folds and layout. Forward restores the fitted
-view, including subsequent drags and folds. These snapshots live only in the
-current document. Selecting another object exits Fit++ and fits its context.
-Tutorial and macro replay do not add Fit++ history entries.
+**Fit context** frames the selection and its context in the three saved-layout
+modes. Repeated presses only adjust the camera. **Auto layout** replaces
+that button with **Re-layout**. Entering Auto layout or changing the
+selection starts a new arrangement. Context and depth changes
+keep surviving nodes in place. Re-layout respects manual placements and
+integrates newly exposed concepts around the existing graph.
+Leaving the mode restores saved positions and fits the context. Home returns
+to Overview.
+
+A selection already on screen keeps its graph coordinates as the new anchor.
+For an expanded module the first member in numerical order anchors the layout
+at the module centre. A fresh one-node layout centres the node. See [Layout](layout.md)
+for module expansion and temporary adjustments.
 
 Details use authored individual section folds. Opening or scrolling sections
 does not change the graph. A separate Folded reading mode is retired; global
@@ -81,17 +85,18 @@ Collapse/Expand sections remains deferred.
 Show in graph in Derived from or Where this is used explicitly sets Derivation
 or Uses and the section's one-hop/Full-tree depth. It changes Details-only to
 Both, sets Frame Context and fits after the panes resize. It preserves Graph
-mode, selection and module folding, and never invokes Fit++ automatically.
-Synchronise graph uses the reading tree's preset and depth, switches to Context
-only, and expands the modules needed by that context. It keeps the reading tree
-attached so the graph marks the current reading position. Both actions apply
-their graph changes before rendering and fit after the panes settle. Changing
-selection or context cancels any pending fit.
+mode, selection and module folding. In Auto layout it arranges the new context.
+Synchronise graph enters Auto layout, applies the reading tree's preset and
+depth, and expands the modules needed by that context. The graph marks the
+current reading position. Changing tree depth keeps shared nodes in place
+in Auto layout. Unchecking restores the previous graph mode unless the user
+has chosen another mode while synchronised. The context and expanded modules
+remain. Changing selection or context cancels any pending fit.
 Concept previews and edge inspection are temporary inspection, with explicit
 endpoint selection actions; they do not replace the main selection details.
 
 Ordinary browsing locks dragging. Tools → Layouts enables Personal editing,
-which saves browser-local positions. Fit++ suspends Personal editing while its
+which saves browser-local positions. Auto layout suspends Personal editing while its
 context nodes are temporarily draggable, then restores the previous setting.
 View changes never initiate layout changes or automatic fitting.
 
