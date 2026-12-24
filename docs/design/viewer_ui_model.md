@@ -85,7 +85,7 @@ Collapse/Expand sections remains deferred.
 Show in graph in Derived from or Where this is used explicitly sets Derivation
 or Uses and the section's one-hop/Full-tree depth. It changes Details-only to
 Both, sets Frame Context and fits after the panes resize. It preserves Graph
-mode, selection and module folding, and never invokes Fit++ automatically.
+mode, selection and module folding. In Auto layout it arranges the new context.
 Synchronise graph enters Auto layout, applies the reading tree's preset and
 depth, and expands the modules needed by that context. The graph marks the
 current reading position. Changing tree depth keeps shared nodes in place
@@ -96,7 +96,7 @@ Concept previews and edge inspection are temporary inspection, with explicit
 endpoint selection actions; they do not replace the main selection details.
 
 Ordinary browsing locks dragging. Tools → Layouts enables Personal editing,
-which saves browser-local positions. Fit++ suspends Personal editing while its
+which saves browser-local positions. Auto layout suspends Personal editing while its
 context nodes are temporarily draggable, then restores the previous setting.
 View changes never initiate layout changes or automatic fitting.
 

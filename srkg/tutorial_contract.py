@@ -66,10 +66,10 @@ COMMANDS = {
         choice('value', 'Representation', [('expanded', 'Expanded'), ('folded', 'Folded')]), pointer='tools:section:modules'),
     'expand-context-modules': command('Expand context modules', pointer='control:expand-context'),
     'fit': command('Fit the graph', choice('value', 'Frame', [
-        ('context', 'Context (repeat for Fit++)'), ('displayed', 'All displayed'),
+        ('context', 'Context or Re-layout'), ('displayed', 'All displayed'),
         ('selection', 'Selection'), ('reveal', 'Reveal selection')]), pointer='control:fit'),
     'place-context-node': command('Place a temporary context node',
-        field('target', 'Node', 'object'), field('anchor', 'Fit++ anchor', 'object'),
+        field('target', 'Node', 'object'), field('anchor', 'Layout anchor', 'object'),
         field('x', 'Horizontal offset', 'number', min=-10000000, max=10000000, default=0),
         field('y', 'Vertical offset', 'number', min=-10000000, max=10000000, default=0),
         pointer='graph:{target}'),

@@ -84,7 +84,7 @@ animation and eager content work on older or slower devices.
 Use **Tools → Quick start → Start guided tutorial** for an automatic orientation, or
 choose interface and physics routes under **Tools → Tutorials**.
 **Using PhysicsKG** introduces Auto layout and synchronised reading in 14 cards.
-**Mass–energy equivalence (voiced)** includes recorded narration on most cards.
+**Mass–energy equivalence** explores how heating a box changes its mass.
 **Time dilation in ten cards** has written narration.
 Each introduction offers a direct launch link to bookmark or share. The time
 dilation route uses `?tutorial=time-dilation-short`.

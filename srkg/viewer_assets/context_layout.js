@@ -252,13 +252,13 @@ function kgCreateContextLayout(options) {
   }
   function placeNode(id, anchorId, offset) {
     if (!contextContractionState || String(anchorId) !== contextContractionState.anchorId || !canMove(id)) {
-      throw new Error('Node placement requires the recorded Fit++ context and anchor.');
+      throw new Error('Node placement requires the recorded layout context and anchor.');
     }
     if (!offset || !['x', 'y'].every(function(axis) {
       return typeof offset[axis] === 'number' && Number.isFinite(offset[axis]) && Math.abs(offset[axis]) <= 10000000;
     })) { throw new Error('Node placement needs finite graph offsets.'); }
     var anchor = graphPositionForNode(anchorId);
-    if (!validLayoutPosition(anchor)) { throw new Error('The Fit++ anchor is unavailable.'); }
+    if (!validLayoutPosition(anchor)) { throw new Error('The layout anchor is unavailable.'); }
     var position = {x:anchor.x + offset.x, y:anchor.y + offset.y};
     network.moveNode(id, position.x, position.y);
     followMember(id);
