@@ -100,6 +100,8 @@ def test_notes_after_figures_and_existing_paragraphs_survive_figure_insertion(fi
     api, browser = playwright_browser
     with _open_browser_graph(api, browser, figure_output, {'viewport': {'width': width, 'height': 900}}) as graph:
         page = graph.page; graph.click_concept('2.1'); page.locator('#kg_view_select').select_option('details')
+        if page.locator("#kg_controls").is_visible():
+            page.locator("#kg_controls_toggle").click()
         unit = block(page)
         for selector, title in [('.kg-body-figure', 'Figure observation'), ('.concept-line', 'Passage observation')]:
             unit.locator(':scope > summary .kg-note-block-action').click()

@@ -175,6 +175,8 @@ def test_same_concept_and_module_block_navigation(block_cref_output, playwright_
         page = graph.page
         graph.click_concept('2.1')
         page.locator('#kg_view_select').select_option('details')
+        if page.locator("#kg_controls").is_visible():
+            page.locator("#kg_controls_toggle").click()
         block = page.locator('#info_panel > [data-content-block-id="2.1.explanation"]')
         block.evaluate('e=>e.open=true')
         block.locator('a[data-block-id="2.1.definition"]').click()
