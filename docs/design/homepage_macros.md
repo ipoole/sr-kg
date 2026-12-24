@@ -6,7 +6,7 @@ the macro and for a launch that fails.
 
 Author the sequence with **Record card actions** on a single tutorial card.
 Press **Home** as the first action, then choose the concept, graph scope,
-context, and detail block. Finish with a fit that adapts to the viewer's
+context, and detail block. Finish with Auto layout or Fit context to adapt to the viewer's
 viewport. Rehearse the card on desktop and phone. Export the draft and copy
 the ordered `action` objects into `data/homepage_macros.yaml` as illustrated
 below. A recorded selection already identifies its concept. Omit the search
@@ -34,8 +34,7 @@ selection creates an ordinary concept or module link.
 A concept link can also opt into the standard view with
 `output/PhysicsKG.html?focus=derivation#concept-sr.magnetic_field`.
 This starts at Home, shows Both with a three-hop Derivation context, expands
-the context modules and fits the graph. It applies Fit++ when the current
-graph offers it. A concept with no Derivation neighbours gets a centred
+the context modules and enters Auto layout. A concept with no Derivation neighbours gets a centred
 single-node graph. A named macro takes precedence when a URL supplies both.
 
 Quick start is available from **Tools → Quick start**. Explicit tutorial
