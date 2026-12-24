@@ -79,27 +79,10 @@ tutorials:
       mimeType: audio/webm;codecs=opus
   - step_id: synchronise-teaching-tree
     title: Read with the graph
-    commentary: The Detailed teaching tree follows supporting concepts up to three
-      links away. Fit++ brings them together in the graph.
-    actions:
-    - action:
-        command: open-reading-tree
-        recipe: teaching
-        depth: three-hops
-        synchronise: true
-        open: true
-      pause_ms: 500
-    - action:
-        command: fit
-        value: context
-      pause_ms: 500
+    commentary: Synchronise the Detailed teaching tree with the graph. Auto layout
+      shows the ideas behind mass–energy equivalence up to three links away.
+    action: {command: open-reading-tree, recipe: teaching, depth: three-hops, synchronise: true, open: true}
     demonstrate: true
-    audio:
-      assetId: b032aeed4b719e51947df25d59d1ceb5bb36268c6342209703149ac366c7866a
-      duration: 9.43190000000596
-      commentaryHash: 89051460698677e35adab5187ddd4a2377157fafa3f5e030bdf2f0e75f0fe57f
-      actionsHash: d77142d831c474c7d6e0e805e8d3de3517bda9b0bdc41775500e6788a86f647c
-      mimeType: audio/webm;codecs=opus
   - step_id: consider-the-box
     title: Heat a box without moving it
     commentary: Imagine heating a box without adding matter. It stays at rest. Would
