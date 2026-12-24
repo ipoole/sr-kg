@@ -104,11 +104,11 @@ def test_homepage_macro_failure_opens_the_fragment_fallback(macro_viewer, playwr
 
 @pytest.mark.browser
 @pytest.mark.parametrize(
-    ("concept", "fit_plus_plus"),
+    ("concept", "has_neighbours"),
     [("sr.magnetic_field", True), ("gr.metric_tensor", False)],
 )
-def test_generic_derivation_focus_uses_fit_plus_plus_only_for_a_neighbourhood(
-    repo_browser_graph, concept, fit_plus_plus,
+def test_generic_derivation_focus_uses_auto_layout(
+    repo_browser_graph, concept, has_neighbours,
 ):
     page = repo_browser_graph.page
     repo_browser_graph.click_concept(concept)
@@ -116,13 +116,14 @@ def test_generic_derivation_focus_uses_fit_plus_plus_only_for_a_neighbourhood(
     page.goto(repo_browser_graph.output_path.as_uri() + f"?focus=derivation#concept-{concept}")
     page.wait_for_function("""id => typeof kgViewerStateSnapshot === 'function' &&
       !document.body.inert && kgViewerStateSnapshot().selection.id === id &&
-      kgViewerStateSnapshot().displayScope === 'context'""", arg=concept)
+      kgViewerStateSnapshot().displayScope === 'auto'""", arg=concept)
     view = page.evaluate("kgViewerStateSnapshot()")
     assert view["view"] == "both"
     assert view["contextRule"]["preset"] == "derivation"
     assert view["contextRule"]["depth"] == "three-hops"
-    assert page.evaluate("kgContextContractionSnapshot().active") is fit_plus_plus
-    if not fit_plus_plus:
+    assert page.evaluate("kgContextContractionSnapshot().active")
+    assert (len(page.evaluate("kgContextContractionSnapshot().nodeIds")) > 1) is has_neighbours
+    if not has_neighbours:
         assert page.evaluate("kgDisplayedGraphSnapshot().fitIds") == [concept]
     assert page.evaluate("""id => {
       const point = network.canvasToDOM(network.getPosition(id));
@@ -134,4 +135,27 @@ def test_generic_derivation_focus_uses_fit_plus_plus_only_for_a_neighbourhood(
     assert page.evaluate("kgPersonalData.getSnapshot()") == profile
     repo_browser_graph.click_concept("sr.time_dilation")
     assert page.url.endswith("viewer-fast.html#concept-sr.time_dilation")
+    assert not repo_browser_graph.page_errors
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("macro,concept,view,preset,depth", [
+    ("time-dilation", "sr.time_dilation", "both", "derivation", "three-hops"),
+    ("mass-energy-equivalence", "sr.mass_energy_equivalence", "both", "derivation", "three-hops"),
+    ("spacetime-metric", "gr.metric_tensor", "graph", "foundations", "two-hops"),
+])
+def test_homepage_examples_open_an_expanded_auto_layout(repo_browser_graph, macro, concept, view, preset, depth):
+    page = repo_browser_graph.page
+    page.goto(repo_browser_graph.output_path.as_uri() + f"?macro={macro}#concept-{concept}")
+    page.wait_for_function("""typeof kgViewerStateSnapshot === 'function' &&
+        !document.body.inert && kgViewerStateSnapshot().displayScope === 'auto'""")
+    state = page.evaluate("kgViewerStateSnapshot()")
+    assert state["selection"]["id"] == concept
+    assert state["view"] == view
+    assert state["contextRule"]["preset"] == preset
+    assert state["contextRule"]["depth"] == depth
+    layout = page.evaluate("kgContextContractionSnapshot()")
+    assert layout["anchorId"] == concept
+    assert len(layout["nodeIds"]) > 1
+    assert not any(node.startswith("module::") for node in layout["nodeIds"])
     assert not repo_browser_graph.page_errors

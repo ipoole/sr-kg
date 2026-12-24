@@ -7401,9 +7401,8 @@
             {command: "select", target: "concept:" + initialNodeId},
             {command: "set-view", value: "both"},
             {command: "set-context", preset: ContextPreset.DERIVATION, depth: ContextDepth.THREE_HOPS},
-            {command: "set-display-scope", value: DisplayScope.CONTEXT},
             {command: "expand-context-modules"},
-            {command: "fit", value: "context"}
+            {command: "set-display-scope", value: DisplayScope.AUTO}
           ];
         }
         startupMacroActive = !directTutorialId && Boolean(startupCommands);
@@ -7451,9 +7450,6 @@
             var fallback = captureTutorialPresentation();
             try {
               await replayPresentationCommands(commands, "macro");
-              if (focusDerivation && contextLayout.snapshot().primed) {
-                await replayPresentationCommands([{command: "fit", value: "context"}], "macro");
-              }
               var selected = viewerSelectionSnapshot();
               var entry = selectionHistoryEntry(selected.type, selected.id);
               window.history.replaceState(navigationHistoryState(entry.state), "", entry.hash);
