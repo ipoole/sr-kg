@@ -35,6 +35,17 @@ depth and full-width focus. It receives the actual `computeViewerContext` result
 its available edge IDs exactly match the shared Context algorithm for the loaded
 edition. Missing block kinds are skipped and ancestor cycles stop explicitly.
 
+The experimental Detailed teaching tree previews a concept before its branches
+and presents its teaching blocks afterwards. The first available statement in
+teaching order supplies the preview, preferring Definition. Folded branches
+keep their own preview and incoming edge justification visible.
+
+Immediately before the parent blocks, a recap repeats the statements of its
+direct supports at the selected depth. Each “Why it matters” disclosure uses
+that edge's authored note. A leaf has no recap. These summaries carry no
+additional read state or note controls. Shared branches still appear on each
+path. The Derivation tree retains its original parent-first order.
+
 The controller captures open occurrences before a same-page refresh, rebuilds
 only previously opened paths, then lets the shared renderer restore block/local
 state. Programmatic restoration does not move Reading position or detach sync.

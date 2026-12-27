@@ -165,6 +165,23 @@ function kgCreateReadingTrees(options) {
       tag("h3", {"class": "kg-reading-concept-title"}, title) +
       (tree.recipe === "teaching" && !cyclic ? conceptStatement(id, tree) : "") + justification(edge) + body);
   }
+  function recap(id, tree, path, edges) {
+    if (!edges.length) { return ""; }
+    var items = edges.map(function(edge) {
+      var child = String(edge.to);
+      var why = "";
+      if (edge.note) {
+        // A justification belongs to this relationship, even when the same
+        // supporting concept also appears elsewhere in the tree.
+        var found = entry([root, tree.recipe, path, "recap", String(edge.id)], {kind: "recap", tree: tree});
+        why = tag("details", {id: found.id, "class": "kg-reading-why", open: found.open},
+          tag("summary", {}, "Why it matters") + justification(edge));
+      }
+      return tag("li", {}, tag("strong", {}, escape(label(child))) + conceptStatement(child, tree) + why);
+    }).join("");
+    return tag("section", {"class": "kg-reading-recap"},
+      tag("h4", {}, "Back to " + escape(label(id))) + tag("ul", {}, items));
+  }
   function content(id, tree, path, ancestors, depth) {
     var blocks = matchingBlocks(id, tree);
     var material = blocks.map(function(block) { return ownedBlock(id, block, tree, path, depth); }).join("");
@@ -186,7 +203,7 @@ function kgCreateReadingTrees(options) {
     // Each branch already shows its preview outside the collapsible body.
     var preview = depth === 0 ? tag("h3", {"class": "kg-reading-concept-title"}, escape(label(id))) +
       conceptStatement(id, tree) : "";
-    return preview + support + material;
+    return preview + support + recap(id, tree, path, allowed) + material;
   }
   function controls(tree) {
     var depths = [["one-hop", "1 hop"], ["two-hops", "2 hops"], ["three-hops", "3 hops"], ["transitive", "Full tree"]];
@@ -257,6 +274,10 @@ function kgCreateReadingTrees(options) {
     var found = entryIds.get(element.id);
     if (found) {
       found.open = element.open;
+      if (found.kind === "recap") {
+        if (element.open && !quiet) { options.typeset(element); }
+        return;
+      }
       if (found.kind === "concept") {
         var toggle = element.parentElement.querySelector(":scope > .kg-reading-concept-title > button");
         if (toggle) {
@@ -409,7 +430,7 @@ function kgCreateReadingTrees(options) {
     if (element.hasAttribute('data-reading-depth')) { command.depth = element.value; return command; }
     if (element.classList.contains('kg-reading-sync')) { command.synchronise = element.checked; return command; }
     var found = entryIds.get(element.id);
-    if (!found) { return null; }
+    if (!found || found.kind === "recap") { return null; }
     var parent = element.closest('.kg-reading-concept');
     if (found.kind === 'concept') { command.target = 'concept:' + found.node; }
     else if (found.kind === 'block') {

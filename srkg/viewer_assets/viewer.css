@@ -3857,6 +3857,21 @@ details[open] > summary > .kg-content-preview { display: none; }
 #info_panel .kg-reading-concept-title { margin: 0 0 0.55em; font-size: 1em; }
 #info_panel .kg-reading-statement { overflow-wrap: anywhere; overflow-x: auto; }
 #info_panel .kg-reading-statement + .justification { border-top: 1px solid #8296a566; padding-top: 0.5em; }
+#info_panel .kg-reading-recap {
+    color: var(--kg-prose-color);
+    background: color-mix(in srgb, #35a38b 12%, transparent);
+    border-inline-start: 3px solid #348e7b;
+    border-radius: 0 6px 6px 0;
+    margin: 0.9em 0;
+    padding: 0.65em 0.8em;
+    overflow-wrap: anywhere;
+}
+#info_panel .kg-reading-recap h4 { margin: 0; font-size: 1em; }
+#info_panel .kg-reading-recap ul { list-style: none; margin: 0; padding: 0; }
+#info_panel .kg-reading-recap li { margin: 0.55em 0 0; padding: 0.55em 0 0; border-top: 1px solid #8296a566; }
+#info_panel .kg-reading-recap .kg-reading-statement { margin: 0.2em 0; }
+#info_panel .kg-reading-why > summary { cursor: pointer; font-size: 0.9em; font-weight: 600; }
+#info_panel .kg-reading-why[open] > summary { margin-bottom: 0.35em; }
 #info_panel .kg-reading-concept-toggle {
     display: grid; grid-template-columns: 0.65em minmax(0,1fr) auto;
     gap: 0.3em; align-items: start; width: 100%; border: 0; background: transparent;

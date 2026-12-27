@@ -375,3 +375,32 @@ def test_only_teaching_tree_previews_then_teaches_after_support(reading_graph):
             assert not leaf.locator(":scope > details").evaluate("el => el.open")
         else:
             assert not tree.locator(".kg-reading-statement").count()
+
+
+@pytest.mark.browser
+def test_teaching_recap_uses_direct_statements_and_edge_notes(reading_graph):
+    page = reading_graph.page
+    tree = page.locator(".kg-reading-teaching")
+    tree.locator(":scope > summary").click()
+    root = tree.locator(".kg-reading-root")
+    recap = root.locator(":scope > .kg-reading-recap")
+    assert recap.locator(":scope > ul > li").count() == 3
+    assert recap.evaluate("el => el.nextElementSibling.matches('.kg-reading-block')")
+    notes = recap.locator(".kg-reading-why")
+    assert notes.count() == 3
+    assert "Delta derives from gamma" in notes.nth(1).text_content()
+    assert "Delta depends on gamma" in notes.nth(2).text_content()
+    notes.nth(1).locator("summary").click()
+    assert notes.nth(1).locator(".justification").is_visible()
+    assert not notes.nth(2).locator(".justification").is_visible()
+    branch = root.locator(':scope > [data-reading-concept="2.2"]').first
+    _open_concept(branch)
+    nested = branch.locator(".kg-reading-recap").first
+    assert "A local result" in nested.locator(".kg-reading-statement").first.inner_text()
+    assert not nested.locator(".content-block-read-toggle, .kg-note-block-action").count()
+    tree.locator("[data-reading-depth]").select_option("one-hop")
+    if not branch.locator(":scope > details").evaluate("el => el.open"):
+        _open_concept(branch)
+    assert branch.locator(".kg-reading-boundary").count()
+    assert not branch.locator(".kg-reading-recap").count()
+    assert not reading_graph.page_errors
