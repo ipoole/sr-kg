@@ -1,4 +1,5 @@
 [
+  {"version": "5.5.1", "date": "2026-12-27", "summary": "All three built-in tutorials now include voice narration. Improved scrolling to synchronised reading trees."},
   {"version": "5.5.0", "date": "2026-12-24", "summary": "New Auto layout mode arranges connected concepts as you explore, replacing Fit++. Synchronised reading trees automatically use Auto layout."},
   {"version": "5.4.0", "date": "2026-12-15", "summary": "Substantial review of SR and GR content, concept graph and the in-text links.  Modules are now focused around key concepts with clearer dependency graphs and tidier layouts."},
   {"version": "5.3.1", "date": "2026-12-06", "summary": "During guided tutorials you can now hover or tap to inspect graph concepts, edges and glossary symbols"},
