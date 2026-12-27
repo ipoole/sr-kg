@@ -1,9 +1,10 @@
 schema_version: 1
 tutorials:
 - tutorial_id: using-physicskg
-  title: Using PhysicsKG
+  title: Using PhysicsKG (voiced)
   category: interface
-  summary: Follow a link from momentum to mass and energy. Try Auto layout, a synchronised teaching tree and the study tools.
+  summary: Follow a link from momentum to mass and energy. Try Auto layout, a synchronised
+    teaching tree and the study tools.
   sequence: 10
   domains:
   - math
@@ -11,13 +12,21 @@ tutorials:
   steps:
   - step_id: see-the-whole-map
     title: Start with the whole map
-    commentary: Each box is a module. Choose Next to follow the tour, or Explore to try things yourself. Resume brings you back.
+    commentary: Each box is a module. Choose Next to follow the tour, or Explore to
+      try things yourself. Resume brings you back.
     action:
       command: home
     demonstrate: false
+    audio:
+      assetId: 8cb6cdea39476a75c02c5dd68d208d6eedd3ac32c266f16ab45def33b4a0f1b2
+      duration: 11.855199999999954
+      commentaryHash: 91c9cd9d4a02a05dd4dfca65a8a226f98bb92cf1fbf2c1d4bad4d6bd19e451b5
+      actionsHash: e99386ca292b13fefe5ef2f65824f0178a974f25a9825eae4e7b0c3f3e483d32
+      mimeType: audio/webm;codecs=opus
   - step_id: reveal-the-concepts
     title: Look inside a module
-    commentary: Select Relativistic Particle Mechanics. The plus sign reveals its concepts. Fit selection brings them into view.
+    commentary: Select Relativistic Particle Mechanics. The plus sign reveals its
+      concepts. Fit selection brings them into view.
     actions:
     - action:
         command: set-view
@@ -45,9 +54,16 @@ tutorials:
       pointer:
         target: control:fit
     demonstrate: true
+    audio:
+      assetId: b3a0e59f7911aea6204ea631713903380526428b3ef5973296592e1d2fc8aa4b
+      duration: 9.205399999999994
+      commentaryHash: 58917a70417ce0b99a1a2cb1b5946cff9cbafe700875763a6e6af4083b7def9f
+      actionsHash: 37b7d86a06f517807ff8f929f45ccd0909d404d6a0f8c0aa203dd22168d77132
+      mimeType: audio/webm;codecs=opus
   - step_id: choose-the-pane
     title: Choose your view
-    commentary: Both puts the map beside its explanation. Choose Graph for more space to explore, or Details for reading.
+    commentary: Both puts the map beside its explanation. Choose Graph for more space
+      to explore, or Details for reading.
     actions:
     - action:
         command: set-view
@@ -68,9 +84,16 @@ tutorials:
       pointer:
         target: control:view
     demonstrate: true
+    audio:
+      assetId: 9e5aa686ade26e823e7430a17bc8b878e9ec006f6fb25f1c68dcbc7fa0396a23
+      duration: 11.247200000000012
+      commentaryHash: d6cdaf8048843611e482ddd65c75defc5968a39b1073015fb7715db516f296fc
+      actionsHash: e6c68e85fa17c2c5bb03bd4bbbce57a5cbe166ac12ab11ba8453812a3c2940c9
+      mimeType: audio/webm;codecs=opus
   - step_id: preview-a-concept
     title: Preview a concept
-    commentary: On a computer, hover over Momentum four-vector for a preview. Select it to follow its connections.
+    commentary: On a computer, hover over Momentum four-vector for a preview. Select
+      it to follow its connections.
     actions:
     - action:
         command: set-view
@@ -91,9 +114,16 @@ tutorials:
       pointer:
         target: graph:concept:sr.momentum_four_vector
     demonstrate: true
+    audio:
+      assetId: 76ad9143a3b1808ecee0cc31e0b092cf6240260f57c8e7b4160fdbb892ff5e20
+      duration: 8.367700000000012
+      commentaryHash: eafa5168458256ec2a2c6311ff19481f21c9d467cdcd34e0f7e976691bb8119f
+      actionsHash: eea510f78ca592c5b4b5adb9e1f223115ee4936291ca8ac8d2e10f2143428489
+      mimeType: audio/webm;codecs=opus
   - step_id: show-the-context
     title: What does momentum build on?
-    commentary: Choose Foundations at one hop. Context only isolates the direct links. Expand context reveals the ideas inside each module.
+    commentary: Choose Foundations at one hop. Context only isolates the direct links.
+      Expand context reveals the ideas inside each module.
     actions:
     - action:
         command: set-context
@@ -108,44 +138,92 @@ tutorials:
       pause_ms: 500
       pointer:
         target: control:display-scope
-    - action: {command: expand-context-modules}
-      pointer: {target: control:expand-context}
+    - action:
+        command: expand-context-modules
       pause_ms: 600
-    - action: {command: fit, value: context}
-      pointer: {target: control:fit}
+      pointer:
+        target: control:expand-context
+    - action:
+        command: fit
+        value: context
       pause_ms: 500
+      pointer:
+        target: control:fit
     demonstrate: true
+    audio:
+      assetId: a4a33fe313db9b11cdf60bedf427252da0771c452fd4dd47803ace34389d2193
+      duration: 14.536899999999994
+      commentaryHash: 76fd15a7bad5480f66be6bb5c1960204541639d7075b9d7e01cc43689d440b08
+      actionsHash: be94147115ed10c235df6cb64ddec85a7b3dd2b39573da6c96b9fb320179abaa
+      mimeType: audio/webm;codecs=opus
   - step_id: preview-a-relationship
     title: Bring the ideas together
-    commentary: Choose Auto layout to bring the connected ideas closer. Hover over the arrow to see how momentum follows from four-velocity.
+    commentary: Choose Auto layout to bring the connected ideas closer. Hover over
+      the arrow to see how momentum follows from four-velocity.
     actions:
-    - action: {command: set-display-scope, value: auto}
-      pointer: {target: control:display-scope}
+    - action:
+        command: set-display-scope
+        value: auto
       pause_ms: 1500
-    - action: {command: show-graph-edge-hover, target: 'edge:sr.momentum_four_vector|DERIVES_FROM|sr.velocity_four_vector'}
-      pointer: {target: 'graph:edge:sr.momentum_four_vector|DERIVES_FROM|sr.velocity_four_vector'}
+      pointer:
+        target: control:display-scope
+    - action:
+        command: show-graph-edge-hover
+        target: edge:sr.momentum_four_vector|DERIVES_FROM|sr.velocity_four_vector
       pause_ms: 500
+      pointer:
+        target: graph:edge:sr.momentum_four_vector|DERIVES_FROM|sr.velocity_four_vector
     demonstrate: true
+    audio:
+      assetId: 2b79657af7c10218dbbeb17a1166aed9bd07d916cdfba63a11f6f2a9a42da0aa
+      duration: 12.697299999999931
+      commentaryHash: 94963e27ceae918653fb28ba14022b8d9a1d39d28ce11a102bf9b16a02442d29
+      actionsHash: ba225da6d56df1b2902b284258fcfe89486093f0bef4b5963c996479d5c8fc96
+      mimeType: audio/webm;codecs=opus
   - step_id: grow-the-context
     title: Follow another link
-    commentary: Increase Depth to two hops. Watch new ideas appear around the first ones. You can drag a node to adjust its position.
-    action: {command: set-context, preset: foundations, depth: two-hops}
-    pointer: {target: control:depth}
+    commentary: Increase Depth to two hops. Watch new ideas appear around the first
+      ones. You can drag a node to adjust its position.
+    action:
+      command: set-context
+      preset: foundations
+      depth: two-hops
+    pointer:
+      target: control:depth
     demonstrate: true
+    audio:
+      assetId: 3ad7b72f19f6ce17ba62aa68322c5708bb0a3dedb43aff80f5b3bf63bacc5e72
+      duration: 10.583199999999954
+      commentaryHash: d12041aa61bcefb4f9997cd5f476f20e541d388690a2865b93bbd236d53a8171
+      actionsHash: 6105263f0eb6b4bbd82ef8084257d3792e6ca0645136b4aee0c85640505a61ac
+      mimeType: audio/webm;codecs=opus
   - step_id: expand-and-arrange
     title: Open the folded modules
-    commentary: Expand context reveals the concepts inside the boxes. Re-layout places the ones you need alongside the existing graph.
+    commentary: Expand context reveals the concepts inside the boxes. Re-layout places
+      the ones you need alongside the existing graph.
     actions:
-    - action: {command: expand-context-modules}
-      pointer: {target: control:expand-context}
+    - action:
+        command: expand-context-modules
       pause_ms: 2000
-    - action: {command: fit, value: context}
-      pointer: {target: control:fit}
+      pointer:
+        target: control:expand-context
+    - action:
+        command: fit
+        value: context
       pause_ms: 500
+      pointer:
+        target: control:fit
     demonstrate: true
+    audio:
+      assetId: 82e9d100084330e00ef4eaecc08d0623de76bb3aa331a1a342ba465b6c1ef6f7
+      duration: 13.578699999999953
+      commentaryHash: b5bf8ad4d37a20487e9fab0ab403aca3060e5234ab80ab797734d77fc13c52e2
+      actionsHash: 52153c25beaac34ada1b37718f91874aeb4f9ee4cd654c718f4658eeecbb23ed
+      mimeType: audio/webm;codecs=opus
   - step_id: find-by-search
     title: Find mass–energy equivalence
-    commentary: Search by name or number. Choose SR-3.6 and watch Auto layout build a new graph around mass–energy equivalence.
+    commentary: Search by name or number. Choose SR-3.6 and watch Auto layout build
+      a new graph around mass–energy equivalence.
     actions:
     - action:
         command: search
@@ -165,23 +243,46 @@ tutorials:
       pointer:
         target: control:search
     demonstrate: true
+    audio:
+      assetId: 4e2e91818bbf2ae82180cd074cc3cd275ea0d07f9fc543f9960377203f394e78
+      duration: 13.744
+      commentaryHash: c3feaa1b7445faad49d8967e6158f747ab2850bf22e8f556fca1c86f767653c3
+      actionsHash: 9882d02dcea8d2ba7b2c86a8d0f4a5d8370f434cab0f9c11af34fde7e15171b6
+      mimeType: audio/webm;codecs=opus
   - step_id: inspect-details
     title: Read a diagram and unpack a calculation
-    commentary: The diagram shows energy at zero momentum. In “Light leaves without a kick”, open the clarification to see the calculation.
+    commentary: The diagram shows energy at zero momentum. In “Light leaves without
+      a kick”, open the clarification to see the calculation.
     actions:
-    - action: {command: set-view, value: details}
-      pointer: {target: control:view}
+    - action:
+        command: set-view
+        value: details
       pause_ms: 600
-    - action: {command: open-details-graphic}
-      pointer: {target: details:graphic}
+      pointer:
+        target: control:view
+    - action:
+        command: open-details-graphic
       pause_ms: 3000
-    - action: {command: open-details-block, target: 'block:sr.mass_energy_equivalence.light_emission', first_clarification: true}
-      pointer: {target: 'details:block:sr.mass_energy_equivalence.light_emission'}
+      pointer:
+        target: details:graphic
+    - action:
+        command: open-details-block
+        target: block:sr.mass_energy_equivalence.light_emission
+        first_clarification: true
       pause_ms: 500
+      pointer:
+        target: details:block:sr.mass_energy_equivalence.light_emission
     demonstrate: true
+    audio:
+      assetId: 9758c4c39e071ed2b86c11d299e6727b3a51e5f9d1c3eed5d72be0146256e3e3
+      duration: 14.218199999999953
+      commentaryHash: 0c1bf5019e6bcd4c8159f867ab3c07f1b2ec7f879539ad4eeb09054b50e6c53b
+      actionsHash: 7a8678be39d569c55410fcce84b4129baf3776df3879aac11d209155a488e563
+      mimeType: audio/webm;codecs=opus
   - step_id: open-a-reading-tree
     title: Read with the graph
-    commentary: Open the Detailed teaching tree. Synchronise graph uses Auto layout to show the same supporting ideas as you read.
+    commentary: Open the Detailed teaching tree. Synchronise graph uses Auto layout
+      to show the same supporting ideas as you read.
     actions:
     - action:
         command: open-reading-tree
@@ -198,9 +299,16 @@ tutorials:
       pointer:
         target: details:reading-sync:teaching
     demonstrate: true
+    audio:
+      assetId: bfcf6a663eace949ddb4f9af3b06851a80cf749180accfe7049698a672b29723
+      duration: 11.441300000000046
+      commentaryHash: 0bfdcc27e74a775c0eff37b65bf4be6baacb2f2d68896de348e678a0a7c6610b
+      actionsHash: e063ecd0814fff60b224fbddeaab5fe7561d8831e37292c798b59dabd1bbd7e3
+      mimeType: audio/webm;codecs=opus
   - step_id: open-a-reading-support
     title: Follow the gold ring
-    commentary: Open Momentum four-vector in the tree. The gold ring follows you there while mass–energy equivalence stays selected.
+    commentary: Open Momentum four-vector in the tree. The gold ring follows you there
+      while mass–energy equivalence stays selected.
     action:
       command: open-reading-tree
       recipe: teaching
@@ -208,9 +316,16 @@ tutorials:
     pointer:
       target: details:reading-concept:teaching:sr.momentum_four_vector
     demonstrate: true
+    audio:
+      assetId: 161c7f0b6ac4e159459146b95c0f63a1800561aa718e28e384b9b7ba099ca32a
+      duration: 9.1175
+      commentaryHash: 4593068e4a0aafe462a805b709625c521422e8e8fad61a36502fd67096ae84ec
+      actionsHash: 089fea64694cb5f43188f30c50d3df2cce40bd41fbcc841709dd131b251b7bc0
+      mimeType: audio/webm;codecs=opus
   - step_id: try-study-questions
     title: Check your understanding
-    commentary: Open Study Questions. Choose Explore to try a question, then Resume to finish the tour.
+    commentary: Open Study Questions. Choose Explore to try a question, then Resume
+      to finish the tour.
     actions:
     - action:
         command: set-view
@@ -224,14 +339,35 @@ tutorials:
       pointer:
         target: details:study-questions
     demonstrate: true
+    audio:
+      assetId: c9b923517621a7980b084f67eda9ca9a55a1c7ed824102e0eed7d09d4c0d405c
+      duration: 9.268099999999977
+      commentaryHash: 8b7b0d9f61179e0c1eef23c5661365ca44bd7db1885e495d61564f9a846729be
+      actionsHash: 242d179bb5f7dfa751fb7c17a52173881e150eba48cd0cd9ee2e2e77d8b36ac2
+      mimeType: audio/webm;codecs=opus
   - step_id: continue-your-study
     title: Make PhysicsKG your own
-    commentary: Use Tools to review your notes and reading progress. Under Tutorials you can create a tour and record your own narration.
+    commentary: Use Tools to review your notes and reading progress. Under Tutorials
+      you can create a tour and record your own narration.  Thank you, I hope you
+      find PhysicsKG useful in your studies.
     actions:
-    - action: {command: show-tools-section, value: study}
-      pointer: {target: control:tools}
+    - action:
+        command: show-tools-section
+        value: study
       pause_ms: 2000
-    - action: {command: show-tools-section, value: tutorials}
-      pointer: {target: 'tools:section:tutorials'}
+      pointer:
+        target: control:tools
+    - action:
+        command: show-tools-section
+        value: tutorials
       pause_ms: 500
+      pointer:
+        target: tools:section:tutorials
     demonstrate: true
+    audio:
+      assetId: e2051c4d3ec91ad41aead3a9e9e79a1f11b3693d25655ed5be3a027456d0197c
+      duration: 17.30060000000009
+      commentaryHash: adc1ac367728c61bc440d5049b2c0ec5bf114cd0efd412b22ed9c07c741ba2e6
+      actionsHash: 4523db4f6acf67c6786e509898ef64fe356ed0d7f3aaa834fb4281ad4d57daf6
+      mimeType: audio/webm;codecs=opus
+  author: ''

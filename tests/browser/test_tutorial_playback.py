@@ -697,6 +697,17 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
         assert page.locator("#kg_tutorial_error").is_hidden(), (step["step_id"], page.locator("#kg_tutorial_error").inner_text())
         assert page.evaluate("kgViewerStateSnapshot().selection.type") != "none"
         selection = page.evaluate("kgViewerStateSnapshot().selection")
+        if step_id in {"synchronise-teaching-tree", "open-a-reading-tree"}:
+            # Both the heading and sync control should be in the readable
+            # area after the graph opens and resizes the Details pane.
+            assert page.locator("#info_panel .kg-reading-teaching").evaluate("""tree => {
+                const panel = document.getElementById('info_panel');
+                const header = panel.querySelector('.concept-sticky-header').getBoundingClientRect();
+                const heading = tree.querySelector(':scope > summary').getBoundingClientRect();
+                const sync = tree.querySelector('.kg-reading-sync').getBoundingClientRect();
+                return tree.open && heading.top >= header.bottom - 1 &&
+                    sync.bottom <= panel.getBoundingClientRect().bottom + 1;
+            }"""), step_id
         if short_route:
             presentation = page.evaluate("kgCaptureTutorialPresentation()")
             assert presentation["view"] == "both"

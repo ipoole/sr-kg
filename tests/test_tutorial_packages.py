@@ -117,6 +117,9 @@ def test_voiced_zip_installs_into_domain_catalogue_and_builds(installation, tmp_
                   if t.tutorial_id == "time-dilation-short")
     assert moving.source.is_relative_to(domains)
     route = moving.to_viewer_data()
+    # This fixture supplies one shared clip for two cards, independent of built-in narration.
+    for step in route["steps"]:
+        step.pop("audio", None)
     stream = io.BytesIO()
     with wave.open(stream, "wb") as wav:
         wav.setparams((1, 2, 8000, 0, "NONE", "not compressed"))

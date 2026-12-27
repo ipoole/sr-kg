@@ -85,7 +85,8 @@ Use **Tools → Quick start → Start guided tutorial** for an automatic orienta
 choose interface and physics routes under **Tools → Tutorials**.
 **Using PhysicsKG** introduces Auto layout and synchronised reading in 14 cards.
 **Mass–energy equivalence** explores how heating a box changes its mass.
-**Time dilation in ten cards** has written narration.
+**Time dilation in ten cards** compares a travelling clock with lab clocks.
+All three tutorials include written and recorded narration.
 Each introduction offers a direct launch link to bookmark or share. The time
 dilation route uses `?tutorial=time-dilation-short`.
 During playback PhysicsKG performs the actions. Use **Back**, **Next** and **Exit** to
