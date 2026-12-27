@@ -38,7 +38,13 @@ conda run -n sr-kg python tools/generate_pyvis.py \
   --data-root data --out output/PhysicsKG.html
 ```
 
-Open `output/PhysicsKG.html` in a browser. The generated page references
+To play or copy built-in narration, serve the viewer and its adjacent
+`tutorial-audio/` directory over HTTP. Browsers can block audio requests
+when opening the HTML directly from disk. From the repository root, run
+`conda run --no-capture-output -n sr-kg python -m http.server 8000 --bind 127.0.0.1 --directory output`
+and open [the local viewer](http://127.0.0.1:8000/PhysicsKG.html).
+
+The generated page references
 CDN-hosted vis-network assets and MathJax, as well as a relative
 `lib/bindings/utils.js` asset; it is not a self-contained offline file.
 Generated viewer HTML is an ignored build artifact and is not committed.
@@ -85,7 +91,8 @@ Use **Tools → Quick start → Start guided tutorial** for an automatic orienta
 choose interface and physics routes under **Tools → Tutorials**.
 **Using PhysicsKG** introduces Auto layout and synchronised reading in 14 cards.
 **Mass–energy equivalence** explores how heating a box changes its mass.
-**Time dilation in ten cards** has written narration.
+**Time dilation in ten cards** compares a travelling clock with lab clocks.
+All three tutorials include written and recorded narration.
 Each introduction offers a direct launch link to bookmark or share. The time
 dilation route uses `?tutorial=time-dilation-short`.
 During playback PhysicsKG performs the actions. Use **Back**, **Next** and **Exit** to

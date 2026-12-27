@@ -1,7 +1,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from conftest import _open_browser_graph
+from conftest import _open_browser_graph, _open_browser_graph_page
 
 
 def _tutorial_state(page):
@@ -697,6 +697,17 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
         assert page.locator("#kg_tutorial_error").is_hidden(), (step["step_id"], page.locator("#kg_tutorial_error").inner_text())
         assert page.evaluate("kgViewerStateSnapshot().selection.type") != "none"
         selection = page.evaluate("kgViewerStateSnapshot().selection")
+        if step_id in {"synchronise-teaching-tree", "open-a-reading-tree"}:
+            # Both the heading and sync control should be in the readable
+            # area after the graph opens and resizes the Details pane.
+            assert page.locator("#info_panel .kg-reading-teaching").evaluate("""tree => {
+                const panel = document.getElementById('info_panel');
+                const header = panel.querySelector('.concept-sticky-header').getBoundingClientRect();
+                const heading = tree.querySelector(':scope > summary').getBoundingClientRect();
+                const sync = tree.querySelector('.kg-reading-sync').getBoundingClientRect();
+                return tree.open && heading.top >= header.bottom - 1 &&
+                    sync.bottom <= panel.getBoundingClientRect().bottom + 1;
+            }"""), step_id
         if short_route:
             presentation = page.evaluate("kgCaptureTutorialPresentation()")
             assert presentation["view"] == "both"
@@ -806,10 +817,25 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
 
 @pytest.fixture
 def tutorial_copy_graph(fast_repo_browser_output, playwright_browser):
-    # A copied tutorial persists in IndexedDB for the lifetime of the context.
-    playwright_api, browser = playwright_browser
-    with _open_browser_graph(playwright_api, browser, fast_repo_browser_output) as graph:
-        yield graph
+    # Copying a voiced tutorial fetches the recordings before saving to IndexedDB.
+    # Chromium blocks those requests from file URLs.
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+
+    api, browser = playwright_browser
+    viewer = fast_repo_browser_output
+    handler = partial(SimpleHTTPRequestHandler, directory=viewer.parent)
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, browser.new_context() as context:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = f"http://127.0.0.1:{server.server_port}/{viewer.name}"
+            with _open_browser_graph_page(api, context, viewer, url=url) as graph:
+                yield graph
+        finally:
+            server.shutdown()
+            thread.join()
 
 
 @pytest.mark.browser_full
@@ -826,6 +852,7 @@ def test_show_on_copy_points_to_selection_without_an_explicit_target(tutorial_co
     _open_tutorial(tutorial_copy_graph, "time-dilation-short")
     page.locator("#kg_tutorial_intro_copy").click()
     page.locator("#kg_tutorial_editor_card").select_option("2")
+    expect(page.locator("#kg_tutorial_editor_voice_remove")).to_be_enabled()
     assert page.locator("#kg_tutorial_editor_demonstrate").input_value() == "hide"
     page.locator("#kg_tutorial_editor_demonstrate").select_option("show")
     page.locator("#kg_tutorial_editor_from").click()

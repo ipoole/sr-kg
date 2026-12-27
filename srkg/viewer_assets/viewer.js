@@ -5281,7 +5281,8 @@
               if (!detailsAreVisible()) { setViewerView("both"); }
               var readingTarget = await readingTrees.openForTutorial(recipe, readingNode, readingDepth, command.synchronise,
                 command.block === undefined ? null : commandTargetId(command.block, "block:", "block"), command.open);
-              if (!command.synchronise) { scrollInfoPanelTargetBelowStickyToc(readingTarget, {immediate: true}); }
+              // Synchronisation can resize Details. Frame the target after the graph settles.
+              scrollInfoPanelTargetBelowStickyToc(readingTarget, {immediate: true});
             } else if (name === "open-details-block") {
               openTutorialDetailsBlock(commandTargetId(command.target, "block:", "block"),
                 command.open, command.first_clarification);
