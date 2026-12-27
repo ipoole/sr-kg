@@ -23,7 +23,7 @@ function kgCreateDetailsView(options) {
     var items = Array.from(scope.querySelectorAll("details"));
     if (scope.matches("details")) { items.unshift(scope); }
     items.forEach(function(item) {
-      if (item.closest(".concept-toc") || item.matches(".user-note, .kg-reading-why") ||
+      if (item.closest(".concept-toc") || item.matches(".user-note, .kg-reading-recap") ||
           item.matches('.kg-content-inline[data-content-origin="authored"]:not(.kg-shared-explanation)')) { return; }
       var heading = item.querySelector(":scope > summary");
       if (!heading) { return; }

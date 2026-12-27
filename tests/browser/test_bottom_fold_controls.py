@@ -50,7 +50,7 @@ def test_matching_top_and_bottom_read_controls_share_one_record(browser_graph, w
 @pytest.mark.browser
 def test_folding_focused_concept_returns_and_preserves_descendants(reading_graph):
     page = reading_graph.page
-    card = page.locator('details.kg-reading-tree[data-reading-recipe="teaching"]')
+    card = page.locator('details.kg-reading-tree[data-reading-recipe="derivation"]')
     _reveal_tree(page, card)
     branch = card.locator('.kg-reading-concept-container[data-reading-concept="1.1"]').first
     block = branch.locator('[data-content-block-id="1.1.definition"]').first

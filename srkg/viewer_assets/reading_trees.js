@@ -8,7 +8,7 @@ function kgCreateReadingTrees(options) {
       statement: "Trace the derivation of {concept} through its supporting concepts, recursively.",
       kinds: ["definition", "derivation"]},
     teaching: {title: "Detailed teaching tree", preset: "foundations",
-      statement: "Preview {concept}, explore its foundations, then bring the ideas together.",
+      statement: "Read from the foundations up to {concept}, one concept at a time.",
       kinds: ["definition", "explanation", "intuition", "example"]}
   };
   var root = null, entries = new Map(), entryIds = new Map(), quietToggles = new WeakMap(), serial = 0, trees = {};
@@ -163,29 +163,53 @@ function kgCreateReadingTrees(options) {
     return tag("section", {"class": "kg-reading-concept-container", "data-reading-concept": id,
       "data-reading-edge": String(edge.id)},
       tag("h3", {"class": "kg-reading-concept-title"}, title) +
-      (tree.recipe === "teaching" && !cyclic ? conceptStatement(id, tree) : "") + justification(edge) + body);
+      justification(edge) + body);
   }
-  function recap(id, tree, path, edges) {
+  function recap(id, tree, edges, lessons) {
     if (!edges.length) { return ""; }
+    var found = entry([root, tree.recipe, id, "recap"], {kind: "recap", tree: tree, open: true});
     var items = edges.map(function(edge) {
       var child = String(edge.to);
-      var why = "";
-      if (edge.note) {
-        // A justification belongs to this relationship, even when the same
-        // supporting concept also appears elsewhere in the tree.
-        var found = entry([root, tree.recipe, path, "recap", String(edge.id)], {kind: "recap", tree: tree});
-        why = tag("details", {id: found.id, "class": "kg-reading-why", open: found.open},
-          tag("summary", {}, "Why it matters") + justification(edge));
-      }
-      return tag("li", {}, tag("strong", {}, escape(label(child))) + conceptStatement(child, tree) + why);
+      var link = tag("button", {type: "button", "data-reading-revisit": lessons.get(child)},
+        escape(label(child)));
+      return tag("li", {"data-reading-edge": String(edge.id)}, link + conceptStatement(child, tree) +
+        (edge.note ? tag("div", {"class": "kg-reading-reason"}, options.markup.renderConceptText(edge.note)) : ""));
     }).join("");
-    return tag("section", {"class": "kg-reading-recap"},
-      tag("h4", {}, "Back to " + escape(label(id))) + tag("ul", {}, items));
+    return tag("details", {id: found.id, "class": "kg-reading-recap", open: found.open},
+      tag("summary", {}, "Bringing the foundations together") + tag("ul", {}, items));
   }
-  function content(id, tree, path, ancestors, depth) {
+
+  // Emit sibling sections. Reserve a lesson before descending so shared
+  // foundations are taught once and even cyclic input terminates.
+  function teachingSequence(tree) {
+    var lessons = new Map(), parts = [], truncated = false;
+    function append(id) {
+      if (lessons.has(id)) { return; }
+      var lesson = entry([root, tree.recipe, id, "lesson"], {kind: "lesson", node: id});
+      lessons.set(id, lesson.id);
+      var support = foundations(id, tree);
+      truncated = truncated || support.truncated;
+      if (support.edges.some(function(edge) { return !lessons.has(String(edge.to)); })) {
+        parts.push(tag("aside", {"class": "kg-reading-preview"},
+          tag("strong", {}, (id === root ? "Our goal · " : "On the way · ") + escape(label(id))) +
+          conceptStatement(id, tree)));
+        support.edges.forEach(function(edge) { append(String(edge.to)); });
+      }
+      parts.push(tag("section", {id: lesson.id, "class": "kg-reading-lesson",
+        "data-reading-node": id, "data-reading-concept": id},
+        tag("h3", {"class": "kg-reading-concept-title", tabindex: "-1"}, escape(label(id))) +
+        recap(id, tree, support.edges, lessons) + material(id, tree, [], 0)));
+    }
+    append(root);
+    return parts.join("") + (truncated ? boundary(tree) : "");
+  }
+
+  function material(id, tree, path, depth) {
     var blocks = matchingBlocks(id, tree);
-    var material = blocks.map(function(block) { return ownedBlock(id, block, tree, path, depth); }).join("");
-    if (!blocks.length) { material = tag("p", {"class": "kg-reading-gap"}, "No matching blocks are available."); }
+    if (!blocks.length) { return tag("p", {"class": "kg-reading-gap"}, "No matching blocks are available."); }
+    return blocks.map(function(block) { return ownedBlock(id, block, tree, path, depth); }).join("");
+  }
+  function foundations(id, tree) {
     var relations = new Set(options.traversals(treeRule(tree)).map(function(traversal) {
       return traversal.relation;
     }));
@@ -194,16 +218,18 @@ function kgCreateReadingTrees(options) {
     });
     var allowedIds = plan(tree).edgeIds;
     var allowed = eligible.filter(function(edge) { return allowedIds.indexOf(String(edge.id)) >= 0; });
-    var support = allowed.map(function(edge) { return branch(edge, tree, path, ancestors, depth + 1); }).join("");
-    if (eligible.length > allowed.length) {
-      support += tag("p", {"class": "kg-reading-boundary"}, "Further support is beyond this tree’s depth. " +
-        tag("button", {type: "button", "data-reading-extend": tree.recipe}, "Extend to full tree"));
-    }
-    if (tree.recipe !== "teaching") { return material + support; }
-    // Each branch already shows its preview outside the collapsible body.
-    var preview = depth === 0 ? tag("h3", {"class": "kg-reading-concept-title"}, escape(label(id))) +
-      conceptStatement(id, tree) : "";
-    return preview + support + recap(id, tree, path, allowed) + material;
+    return {edges: allowed, truncated: eligible.length > allowed.length};
+  }
+  function boundary(tree) {
+    return tag("p", {"class": "kg-reading-boundary"}, "Further support is beyond this tree’s depth. " +
+      tag("button", {type: "button", "data-reading-extend": tree.recipe}, "Extend to full tree"));
+  }
+  function content(id, tree, path, ancestors, depth) {
+    if (tree.recipe === "teaching") { return teachingSequence(tree); }
+    var support = foundations(id, tree);
+    return material(id, tree, path, depth) + support.edges.map(function(edge) {
+      return branch(edge, tree, path, ancestors, depth + 1);
+    }).join("") + (support.truncated ? boundary(tree) : "");
   }
   function controls(tree) {
     var depths = [["one-hop", "1 hop"], ["two-hops", "2 hops"], ["three-hops", "3 hops"], ["transitive", "Full tree"]];
@@ -394,12 +420,15 @@ function kgCreateReadingTrees(options) {
       setDepth(tree, depth); card.querySelector("[data-reading-depth]").value = depth;
     }
     if (node) {
-      target = Array.from(card.querySelectorAll(".kg-reading-concept")).find(function(item) {
+      target = Array.from(card.querySelectorAll(".kg-reading-concept, .kg-reading-lesson")).find(function(item) {
         return item.getAttribute("data-reading-node") === node;
       });
       if (!target) { throw new Error("Reading support is unavailable: " + node); }
-      target.open = true; entryIds.get(target.id).open = true;
-      hydrate(target); afterRender(target); visit(tree, node);
+      if (target.matches("details")) {
+        target.open = true; entryIds.get(target.id).open = true;
+        hydrate(target); afterRender(target);
+      }
+      visit(tree, node);
     }
     if (blockId) {
       target = Array.from(target.querySelectorAll('[data-content-block-id]')).find(function(element) {
@@ -407,7 +436,7 @@ function kgCreateReadingTrees(options) {
       });
       if (!target) { throw new Error('Reading block is unavailable: ' + blockId); }
     }
-    if (open === false) { target.open = false; var closed = entryIds.get(target.id); if (closed) { closed.open = false; } }
+    if (open === false && target.matches("details")) { target.open = false; var closed = entryIds.get(target.id); if (closed) { closed.open = false; } }
     else if (blockId) {
       target.open = true;
       var opened = entryIds.get(target.id);
@@ -421,7 +450,7 @@ function kgCreateReadingTrees(options) {
     if (sync === true) { await synchronise(tree); }
     else if (sync === false) { unsynchronise(); }
     if (blockId && open !== false) { return target; }
-    return node ? target.parentElement : card;
+    return node ? (target.closest(".kg-reading-lesson") || target.parentElement) : card;
   }
   function commandFor(element, open) {
     var tree = treeFor(element);
@@ -431,10 +460,10 @@ function kgCreateReadingTrees(options) {
     if (element.classList.contains('kg-reading-sync')) { command.synchronise = element.checked; return command; }
     var found = entryIds.get(element.id);
     if (!found || found.kind === "recap") { return null; }
-    var parent = element.closest('.kg-reading-concept');
+    var parent = element.closest('.kg-reading-concept, .kg-reading-lesson');
     if (found.kind === 'concept') { command.target = 'concept:' + found.node; }
     else if (found.kind === 'block') {
-      if (parent) { command.target = 'concept:' + parent.dataset.readingNode; }
+      if (parent && parent.dataset.readingNode !== root) { command.target = 'concept:' + parent.dataset.readingNode; }
       command.block = 'block:' + element.getAttribute('data-content-block-id');
     }
     if (command.target && Array.from(document.getElementById(tree.entry.id).querySelectorAll('.kg-reading-concept')).filter(function(item) {
@@ -444,6 +473,14 @@ function kgCreateReadingTrees(options) {
     return command;
   }
   function click(event) {
+    var revisit = event.target.closest("[data-reading-revisit]");
+    if (revisit) {
+      var lesson = document.getElementById(revisit.dataset.readingRevisit);
+      lesson.querySelector("h3").focus({preventScroll: true});
+      lesson.querySelector("h3").scrollIntoView({block: "center"});
+      visit(treeFor(lesson), lesson.dataset.readingNode);
+      return true;
+    }
     var toggle = event.target.closest("[data-reading-toggle]");
     if (toggle) {
       var element = document.getElementById(toggle.getAttribute("data-reading-toggle"));

@@ -148,9 +148,7 @@ def test_record_details_and_reading_controls_without_personal_read_marks(tutoria
     depth = tree.locator('[data-reading-depth="teaching"]')
     depth.select_option('three-hops')
     _idle(page)
-    tree.locator('[data-reading-toggle]').first.click()
-    _idle(page)
-    child = tree.locator('.kg-reading-concept[open]').first
+    child = tree.locator('.kg-reading-lesson').first
     node_id = child.get_attribute('data-reading-node')
     borrowed = child.locator('details[data-content-block-id]').first
     block_id = borrowed.get_attribute('data-content-block-id')
@@ -174,7 +172,6 @@ def test_record_details_and_reading_controls_without_personal_read_marks(tutoria
     assert reading == [
         {'command':'open-reading-tree','recipe':'teaching','open':True},
         {'command':'open-reading-tree','recipe':'teaching','depth':'three-hops'},
-        {'command':'open-reading-tree','recipe':'teaching','target':'concept:'+node_id,'open':True},
         {'command':'open-reading-tree','recipe':'teaching','target':'concept:'+node_id,'block':'block:'+block_id,'open':True},
         {'command':'open-reading-tree','recipe':'teaching','synchronise':True},
         {'command':'open-reading-tree','recipe':'teaching','synchronise':False}]

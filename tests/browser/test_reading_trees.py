@@ -48,10 +48,6 @@ def reading_graph(reading_tree_output, playwright_browser):
         yield graph
 
 
-def _open_concept(element):
-    element.locator(":scope > .kg-reading-concept-title > button").click()
-
-
 @pytest.mark.browser
 def test_dark_reading_trees_keep_distinct_raised_edges(reading_graph):
     page = reading_graph.page
@@ -112,7 +108,10 @@ def test_blocks_and_graph_generated_routes(reading_graph, width):
         actual = card.locator("[data-reading-edge]").evaluate_all(
             "es=>[...new Set(es.map(e=>e.dataset.readingEdge))]")
         assert set(actual) == set(expected["edgeIds"])
-        assert card.locator(".kg-reading-concept-container > .kg-reading-boundary").count() > 0
+        if recipe == "derivation":
+            assert card.locator(".kg-reading-concept-container > .kg-reading-boundary").count() > 0
+        else:
+            assert card.locator(".kg-reading-lesson").count() == 4
         assert card.locator(".kg-reading-block[open]").count() == 0
         assert card.locator(".kg-content-statement").count() > 0
     after = page.evaluate(
@@ -155,8 +154,8 @@ def test_sync_prepares_context_then_reading_position_leaves_camera_alone(reading
     assert page.evaluate("kgReadingTrees.snapshot().synchronised") == "teaching"
     assert page.locator("#kg_display_scope_select").input_value() == "auto"
     assert page.locator("#kg_view_select").input_value() == "both"
-    concept = card.locator('.kg-reading-concept-container[data-reading-concept="2.2"]').first
-    _open_concept(concept)
+    concept = card.locator('[data-reading-concept="2.2"]')
+    concept.locator(".kg-reading-block > summary").first.click()
     page.wait_for_function("kgReadingTrees.snapshot().position==='2.2'")
     assert page.evaluate("kgViewerStateSnapshot().selection") == {"type": "concept", "id": "3.1"}
     assert page.evaluate("({pos:network.getViewPosition(),scale:network.getScale(),folds:kgViewerStateSnapshot().selection})") == camera
@@ -165,14 +164,14 @@ def test_sync_prepares_context_then_reading_position_leaves_camera_alone(reading
     page.locator("#kg_context_preset_select").select_option("connections")
     assert page.evaluate("kgReadingTrees.snapshot().synchronised") is None
     assert page.evaluate("kgReadingMarkerSnapshot()") is None
-    assert concept.locator(":scope > .justification").is_visible()
+    assert concept.locator(".kg-reading-reason").first.is_visible()
     assert not reading_graph.page_errors
 
 
 @pytest.mark.browser
 def test_reading_occurrences_share_progress_notes_and_preserve_focus(reading_graph):
     page = reading_graph.page
-    card = page.locator('details.kg-reading-tree[data-reading-recipe="teaching"]')
+    card = page.locator('details.kg-reading-tree[data-reading-recipe="derivation"]')
     card.locator(":scope > summary").click()
     page.wait_for_function("id=>document.getElementById(id).hasAttribute('data-reading-loaded')",
                            arg=card.get_attribute("id"))
@@ -183,8 +182,10 @@ def test_reading_occurrences_share_progress_notes_and_preserve_focus(reading_gra
         closed.evaluate_all("es=>es.forEach(e=>e.open=true)")
         page.wait_for_function("""() => [...document.querySelectorAll('.kg-reading-concept[open]')]
             .every(e=>e.hasAttribute('data-reading-loaded'))""")
-    copies = card.locator('[data-content-block-id="1.1.definition"]')
-    assert copies.count() >= 2
+    page.locator(".kg-reading-teaching > summary").click()
+    copies = page.locator('.kg-reading-tree [data-content-block-id="1.1.definition"]')
+    copies.nth(1).wait_for()
+    assert copies.count() == 2
     copies.first.locator(":scope > summary").click()
     copies.first.locator(":scope > summary .content-block-read-toggle").check()
     assert copies.locator(":scope > summary .content-block-read-toggle").evaluate_all(
@@ -229,7 +230,7 @@ def test_recipe_orders_kinds_and_preserves_authored_order_within_kind(reading_gr
         'es=>es.map(e=>e.dataset.contentBlockId)') == [
         '3.1.example', '3.1.intuition', '3.1.definition',
         '3.1.explanation.first', '3.1.explanation.second']
-    assert card.locator(':scope > .kg-reading-tree-body > .kg-reading-root > .kg-reading-block').evaluate_all(
+    assert card.locator('[data-reading-concept="3.1"] > .kg-reading-block').evaluate_all(
         'es=>es.map(e=>e.dataset.contentBlockId)') == expected
 
 
@@ -251,7 +252,7 @@ def test_tutorial_reading_actions_and_checkpoint_preserve_the_reading_path(readi
     assert page.evaluate('kgCaptureTutorialPresentation().reading') == saved['reading']
     card = page.locator('.kg-reading-tree[data-reading-recipe="teaching"]')
     assert card.evaluate('e=>e.open')
-    assert card.locator('.kg-reading-concept[data-reading-node="2.2"]').first.evaluate('e=>e.open')
+    assert card.locator('.kg-reading-lesson[data-reading-node="2.2"]').is_visible()
     assert page.evaluate('kgReadingTrees.snapshot().synchronised') is None
     command(command='select', target='concept:2.1')
     command(command='open-reading-tree', recipe='teaching', target='concept:1.1', synchronise=True)
@@ -264,7 +265,7 @@ def test_tutorial_reading_actions_and_checkpoint_preserve_the_reading_path(readi
 def test_tutorial_checkpoint_restores_full_width_reading(reading_graph):
     from test_maths_reading_trees import _reveal_tree
     page = reading_graph.page
-    card = page.locator('.kg-reading-tree[data-reading-recipe="teaching"]')
+    card = page.locator('.kg-reading-tree[data-reading-recipe="derivation"]')
     _reveal_tree(page, card)
     branch = card.locator('[data-reading-concept="1.1"]').first
     branch.locator(':scope > details > .kg-reading-concept-body > .kg-reading-focus-button').click()
@@ -354,53 +355,43 @@ def test_sync_depth_keeps_adjustments_and_respects_graph_choice(reading_graph, r
 
 
 @pytest.mark.browser
-def test_only_teaching_tree_previews_then_teaches_after_support(reading_graph):
-    page = reading_graph.page
-    for recipe in ("teaching", "derivation"):
-        tree = page.locator(f".kg-reading-tree.kg-reading-{recipe}")
-        tree.locator(":scope > summary").click()
-        root = tree.locator(".kg-reading-root")
-        branch = root.locator(':scope > [data-reading-concept="2.2"]').first
-        _open_concept(branch)
-        branch.locator(".kg-reading-source > .kg-reading-block").first.wait_for()
-        for source in (root, branch.locator(".kg-reading-source").first):
-            order = source.evaluate("""el => Array.from(el.children).map(e =>
-                e.matches('.kg-reading-block') ? 'material' :
-                e.matches('.kg-reading-concept-container') ? 'support' : '')""")
-            assert (order.index("support") < order.index("material")) == (recipe == "teaching")
-        if recipe == "teaching":
-            assert root.locator(":scope > .kg-reading-statement").inner_text() == "A concise root statement."
-            leaf = branch.locator('[data-reading-concept="1.1"]').first
-            assert leaf.locator(":scope > .kg-reading-statement").is_visible()
-            assert not leaf.locator(":scope > details").evaluate("el => el.open")
-        else:
-            assert not tree.locator(".kg-reading-statement").count()
-
-
-@pytest.mark.browser
-def test_teaching_recap_uses_direct_statements_and_edge_notes(reading_graph):
+def test_linear_teaching_sequence_visits_shared_foundations_once(reading_graph):
     page = reading_graph.page
     tree = page.locator(".kg-reading-teaching")
     tree.locator(":scope > summary").click()
     root = tree.locator(".kg-reading-root")
-    recap = root.locator(":scope > .kg-reading-recap")
-    assert recap.locator(":scope > ul > li").count() == 3
-    assert recap.evaluate("el => el.nextElementSibling.matches('.kg-reading-block')")
-    notes = recap.locator(".kg-reading-why")
+    root.locator(".kg-reading-lesson").first.wait_for()
+    assert root.locator(":scope > .kg-reading-lesson").evaluate_all(
+        "els => els.map(el => el.dataset.readingNode)") == ["1.1", "2.1", "2.2", "3.1"]
+    assert not root.locator(".kg-reading-concept-toggle").count()
+    assert root.locator(".kg-reading-preview .kg-reading-statement").first.inner_text() == "A concise root statement."
+    assert root.locator('[data-content-block-id="1.1.definition"]').count() == 1
+    assert root.locator('[data-reading-edge] .kg-reading-statement').all_inner_texts().count("A concise root statement.") == 1
+    tree.locator("[data-reading-depth]").select_option("one-hop")
+    assert root.locator(".kg-reading-boundary").count() == 1
+    assert root.locator(".kg-reading-preview").count() == 1
+    assert root.locator(".kg-reading-recap").count() == 1
+    assert not reading_graph.page_errors
+
+
+@pytest.mark.browser
+def test_teaching_recap_uses_direct_statements_and_edge_notes(reading_graph):
+    tree = reading_graph.page.locator(".kg-reading-teaching")
+    tree.locator(":scope > summary").click()
+    recap = tree.locator('[data-reading-concept="3.1"] > .kg-reading-recap')
+    recap.wait_for()
+    assert recap.evaluate("el => el.open && el.nextElementSibling.matches('.kg-reading-block')")
+    notes = recap.locator(".kg-reading-reason")
     assert notes.count() == 3
-    assert "Delta derives from gamma" in notes.nth(1).text_content()
-    assert "Delta depends on gamma" in notes.nth(2).text_content()
-    notes.nth(1).locator("summary").click()
-    assert notes.nth(1).locator(".justification").is_visible()
-    assert not notes.nth(2).locator(".justification").is_visible()
-    branch = root.locator(':scope > [data-reading-concept="2.2"]').first
-    _open_concept(branch)
-    nested = branch.locator(".kg-reading-recap").first
+    assert "Delta derives from gamma" in notes.nth(1).inner_text()
+    assert "Delta depends on gamma" in notes.nth(2).inner_text()
+    recap.locator("summary").click()
+    assert not notes.first.is_visible()
+    recap.locator("summary").click()
+    assert notes.first.is_visible() and notes.last.is_visible()
+    nested = tree.locator('[data-reading-concept="2.2"] > .kg-reading-recap')
     assert "A local result" in nested.locator(".kg-reading-statement").first.inner_text()
     assert not nested.locator(".content-block-read-toggle, .kg-note-block-action").count()
-    tree.locator("[data-reading-depth]").select_option("one-hop")
-    if not branch.locator(":scope > details").evaluate("el => el.open"):
-        _open_concept(branch)
-    assert branch.locator(".kg-reading-boundary").count()
-    assert not branch.locator(".kg-reading-recap").count()
+    nested.locator("[data-reading-revisit]").first.click()
+    assert reading_graph.page.evaluate("kgReadingTrees.snapshot().position") == "1.1"
     assert not reading_graph.page_errors
