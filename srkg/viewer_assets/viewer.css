@@ -3855,6 +3855,8 @@ details[open] > summary > .kg-content-preview { display: none; }
     padding: 0.55em; margin: 1em 0; min-width: 0;
 }
 #info_panel .kg-reading-concept-title { margin: 0 0 0.55em; font-size: 1em; }
+#info_panel .kg-reading-statement { overflow-wrap: anywhere; overflow-x: auto; }
+#info_panel .kg-reading-statement + .justification { border-top: 1px solid #8296a566; padding-top: 0.5em; }
 #info_panel .kg-reading-concept-toggle {
     display: grid; grid-template-columns: 0.65em minmax(0,1fr) auto;
     gap: 0.3em; align-items: start; width: 100%; border: 0; background: transparent;

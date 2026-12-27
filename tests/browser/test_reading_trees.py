@@ -351,3 +351,27 @@ def test_sync_depth_keeps_adjustments_and_respects_graph_choice(reading_graph, r
     sync.uncheck()
     assert scope.input_value() == "full"
     assert not reading_graph.page_errors
+
+
+@pytest.mark.browser
+def test_only_teaching_tree_previews_then_teaches_after_support(reading_graph):
+    page = reading_graph.page
+    for recipe in ("teaching", "derivation"):
+        tree = page.locator(f".kg-reading-tree.kg-reading-{recipe}")
+        tree.locator(":scope > summary").click()
+        root = tree.locator(".kg-reading-root")
+        branch = root.locator(':scope > [data-reading-concept="2.2"]').first
+        _open_concept(branch)
+        branch.locator(".kg-reading-source > .kg-reading-block").first.wait_for()
+        for source in (root, branch.locator(".kg-reading-source").first):
+            order = source.evaluate("""el => Array.from(el.children).map(e =>
+                e.matches('.kg-reading-block') ? 'material' :
+                e.matches('.kg-reading-concept-container') ? 'support' : '')""")
+            assert (order.index("support") < order.index("material")) == (recipe == "teaching")
+        if recipe == "teaching":
+            assert root.locator(":scope > .kg-reading-statement").inner_text() == "A concise root statement."
+            leaf = branch.locator('[data-reading-concept="1.1"]').first
+            assert leaf.locator(":scope > .kg-reading-statement").is_visible()
+            assert not leaf.locator(":scope > details").evaluate("el => el.open")
+        else:
+            assert not tree.locator(".kg-reading-statement").count()

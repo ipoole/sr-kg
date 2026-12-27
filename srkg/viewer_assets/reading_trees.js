@@ -8,7 +8,7 @@ function kgCreateReadingTrees(options) {
       statement: "Trace the derivation of {concept} through its supporting concepts, recursively.",
       kinds: ["definition", "derivation"]},
     teaching: {title: "Detailed teaching tree", preset: "foundations",
-      statement: "Explore {concept} through definitions, explanations, intuition and examples, following its foundational dependencies.",
+      statement: "Preview {concept}, explore its foundations, then bring the ideas together.",
       kinds: ["definition", "explanation", "intuition", "example"]}
   };
   var root = null, entries = new Map(), entryIds = new Map(), quietToggles = new WeakMap(), serial = 0, trees = {};
@@ -124,6 +124,13 @@ function kgCreateReadingTrees(options) {
     context.readingTree = true; context.readingDepth = depth;
     return options.renderBlock(id, block, {id: found.id, context: context, reading: true});
   }
+  // A preview is a statement, not another editable or trackable block.
+  function conceptStatement(id, tree) {
+    var block = matchingBlocks(id, tree).find(function(item) {
+      return item.statement && item.statement.trim();
+    });
+    return block ? options.markup.renderBodyLines(block.statement, "kg-content-statement kg-reading-statement") : "";
+  }
   function justification(edge) {
     var source = String(edge.from);
     var verb = options.phrase(edge);
@@ -155,12 +162,13 @@ function kgCreateReadingTrees(options) {
           tag("div", {"class": "kg-reading-source"})));
     return tag("section", {"class": "kg-reading-concept-container", "data-reading-concept": id,
       "data-reading-edge": String(edge.id)},
-      tag("h3", {"class": "kg-reading-concept-title"}, title) + justification(edge) + body);
+      tag("h3", {"class": "kg-reading-concept-title"}, title) +
+      (tree.recipe === "teaching" && !cyclic ? conceptStatement(id, tree) : "") + justification(edge) + body);
   }
   function content(id, tree, path, ancestors, depth) {
     var blocks = matchingBlocks(id, tree);
-    var html = blocks.map(function(block) { return ownedBlock(id, block, tree, path, depth); }).join("");
-    if (!blocks.length) { html += tag("p", {"class": "kg-reading-gap"}, "No matching blocks are available; dependencies remain below."); }
+    var material = blocks.map(function(block) { return ownedBlock(id, block, tree, path, depth); }).join("");
+    if (!blocks.length) { material = tag("p", {"class": "kg-reading-gap"}, "No matching blocks are available."); }
     var relations = new Set(options.traversals(treeRule(tree)).map(function(traversal) {
       return traversal.relation;
     }));
@@ -169,12 +177,16 @@ function kgCreateReadingTrees(options) {
     });
     var allowedIds = plan(tree).edgeIds;
     var allowed = eligible.filter(function(edge) { return allowedIds.indexOf(String(edge.id)) >= 0; });
-    html += allowed.map(function(edge) { return branch(edge, tree, path, ancestors, depth + 1); }).join("");
+    var support = allowed.map(function(edge) { return branch(edge, tree, path, ancestors, depth + 1); }).join("");
     if (eligible.length > allowed.length) {
-      html += tag("p", {"class": "kg-reading-boundary"}, "Further support is beyond this tree’s depth. " +
+      support += tag("p", {"class": "kg-reading-boundary"}, "Further support is beyond this tree’s depth. " +
         tag("button", {type: "button", "data-reading-extend": tree.recipe}, "Extend to full tree"));
     }
-    return html;
+    if (tree.recipe !== "teaching") { return material + support; }
+    // Each branch already shows its preview outside the collapsible body.
+    var preview = depth === 0 ? tag("h3", {"class": "kg-reading-concept-title"}, escape(label(id))) +
+      conceptStatement(id, tree) : "";
+    return preview + support + material;
   }
   function controls(tree) {
     var depths = [["one-hop", "1 hop"], ["two-hops", "2 hops"], ["three-hops", "3 hops"], ["transitive", "Full tree"]];
