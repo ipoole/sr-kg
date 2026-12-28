@@ -234,9 +234,11 @@ Matching free indices is a useful first check, but cannot prove that the ingredi
 \explanation{raising}{Can an index simply be moved up or down?}{No. Lowering a vector index uses a metric:
 \[V_\mu=g_{\mu\nu}V^\nu.\]
 The free label \(\mu\) stays on both sides, while \(\nu\) is summed. Raising an index uses the inverse metric. These operations change the tensor representation through additional geometric structure; they are not just a renaming of a dummy index.}","Matching indices is necessary for a tensor equation, but does not establish tensorial behaviour.",,
-math.tensor_transformation_law.overview,math.tensor_transformation_law,5,explanation,Components that transform correctly,"Two scientists can report different component tables for the same measurement on the terrain. That is expected, because components describe an object relative to a chosen basis. A basis change must be compensated by a component change.
-For a vector, follow the same route in both coordinate grids and apply the chain rule. For a covector, ask that its readout of that vector stay fixed. These requirements lead to opposite transformation factors, which cancel when the objects are paired.
-A tensor accepts several inputs and is linear in each separately, so its component rule collects one factor for each index. The transformation reconciles descriptions at the same point; it does not evolve the physical field or require its components to be constant.",Different component arrays can describe the same tensor in different coordinate bases.,,
+math.tensor_transformation_law.overview,math.tensor_transformation_law,5,explanation,Components that transform correctly,"Slide a temperature probe across a heated plate. Two people watching the same experiment draw different grids on the plate. They disagree about how many grid steps the probe moved and how much the temperature rises per step. Can they both predict the same change on the thermometer?
+
+The probe's displacement is a vector. The \cref{temperature differential}{math.cotangent_space.gradient_example} is a covector. It tells us how sensitive the temperature is to a displacement in each direction. When the grid changes, the two sets of components change together in just the way needed to preserve the prediction.
+
+The same idea extends to a tensor with several inputs. For example, the \cref{metric}{math.tensor_field.metric_example} takes the displacement twice to give the squared distance between the endpoints. Each input contributes a factor to the transformation law. Both observers must agree on the distance too.","Two grids give different components for the same displacement. Both must predict the same thermometer reading.",,
 math.tensor_transformation_law.definition,math.tensor_transformation_law,10,definition,One Jacobian factor for every index,"Consider overlapping coordinates \(x^i\) and \(y^a\). The \cref{coordinate-transition Jacobian}{math.coordinate_transformation.jacobian} gives an invertible Jacobian and its inverse:
 \[\begin{aligned}
 J^a{}_i&\coloneqq\frac{\partial y^a}{\partial x^i},\\
@@ -257,6 +259,52 @@ The forward and inverse factors cancel in \(\omega^y_a V_y^a=\omega^x_i V_x^i\).
 Substitute the vector rule. Since this must hold for every \(V_x^i\),
 \[\omega^y_a\frac{\partial y^a}{\partial x^i}=\omega^x_i.\]
 Multiplying by the inverse Jacobian undoes the forward factor and isolates \(\omega^y_a\), giving the displayed covector transformation. No metric entered the argument.}","Vectors and covectors transform oppositely, preserving their scalar pairing.",,
+math.tensor_transformation_law.shear,math.tensor_transformation_law,27,intuition,Change the grid and keep the reading,"Move a probe across a flat plate, 3 cm to the right and 2 cm up on the diagram. The blue arrow \(V\) shows this displacement. The plate has a steady temperature pattern. Moving right warms the probe by 4 °C per centimetre and moving up warms it by 6 °C per centimetre, everywhere on the plate.
+
+How much warmer is the far end of the arrow? The \cref{temperature differential}{math.cotangent_space.gradient_example} \(\omega\) gives the rise for each displacement. Here the rates are constant, so its prediction is exact even for the whole move:
+\[\omega(V)=4(3)+6(2)=24\,^\circ\mathrm C.\]
+Each gold line joins points at the same temperature. Its label gives the rise in degrees Celsius from the starting point.
+
+In each column of the table, \(L_1\) means one step along that grid's first axis and \(L_2\) one step along its second. The subscripts tell us which axis we used. On the original grid both steps are 1 cm long. The slider \(k\) acts on the numerical grid counts, so it is dimensionless.
+
+\figure{grid}{math.figure.shear}
+
+Set \(k=1\). The probe has stayed put while the grid has tilted. Two steps along the new \(y'\) axis take you 2 cm up but also 2 cm left. How many rightward steps do you now need to reach the tip? Follow the dotted guide down to the \(x'\) axis to check.
+
+Look at the gold numbers. One tilted step gains 6 °C by going up and loses 4 °C by going left. That leaves a gain of just 2 °C. The displacement counts steps and the covector gives degrees per step. Watch the units cancel separately for each axis:
+\[\begin{aligned}
+\omega_1 V^1 &= 4\,\frac{^\circ\mathrm C}{L_1}\,(5L_1)=20\,^\circ\mathrm C,\\
+\omega_2 V^2 &= 2\,\frac{^\circ\mathrm C}{L_2}\,(2L_2)=4\,^\circ\mathrm C.
+\end{aligned}\]
+Both contributions are temperature changes, so we can add them. A rise of one degree Celsius is a rise of one kelvin. The rise is still 24 °C. The units tell us which quantities fit together. The \cref{transformation law}{math.tensor_transformation_law.vector_covector} explains why their sum stays fixed.
+
+Try \(k=1.5\). The second covector component is now zero. Trace a step along the tilted axis. Can you see why the probe could move in that direction without its temperature changing?
+
+Switch to Metric tensor and press Reset. How far apart are the probe's starting and finishing points? The gold circle has radius 1 cm. The two gold dots mark one grid step along each axis. Set \(k=1\) again. Which dot has moved outside the circle?
+
+The \cref{metric}{math.tensor_field.metric_example} \(g\) measures the squared length of the displacement by taking it as both inputs. Its diagonal entries give the squared lengths of the grid steps in square centimetres. One \(L_2\) step now goes one centimetre left and one up. Its physical length is \(\sqrt{2}\) cm, so \(g_{22}=2\,\mathrm{cm}^2/L_2^2\). The off-diagonal entries give the dot product of the steps. Each is \(-1\) because the tilted step points partly backwards along the horizontal axis.
+
+The blue arrow now spans 5 and 2 grid steps. Simply squaring and adding would give 29. The metric accounts for the longer tilted step and for the angle between the steps. The table shows \(25-20+8=13\). The endpoints are still \(\sqrt{13}\) cm apart.
+
+\explanation{metric-units}{How do the units work for the metric?}{Read the units of \(g_{ij}\) one entry at a time. The first index selects the row and the second selects the column. Each entry compensates for two coordinate units:
+\[[g_{ij}]=\frac{\mathrm{cm}^2}{L_i L_j}.\]
+For example, at \(k=1\) one of the two cross terms is
+\[g_{12}V^1V^2=-\frac{\mathrm{cm}^2}{L_1L_2}(5L_1)(2L_2).\]
+This contributes \(-10\,\mathrm{cm}^2\). The other cross term contributes the same amount. All four products are in square centimetres.}
+
+\explanation{metric}{Why does the metric transform twice?}{Each new basis vector is a column of the inverse Jacobian \(K=J^{-1}\). The metric has two input slots, so evaluating it on each pair of new basis vectors brings in two factors of \(K\), one for each \cref{lower index}{math.tensor_transformation_law.higher_rank}. Starting with the Euclidean metric \(g=I\), we obtain
+\[g'=K^{\mathsf T}gK=\begin{pmatrix}1&-k\\-k&1+k^2\end{pmatrix}.\]
+For sheared components \(u=3+2k\) and \(v=2\), the three terms below the table are
+\[u^2-2kuv+(1+k^2)v^2.\]
+Regroup them as \((u-kv)^2+v^2\). Since \(u-kv=3\), the squared length is always \(3^2+2^2=13\).}
+
+\explanation{matrix}{How does the Jacobian do this?}{The shear relabels points by \(x'=x+ky,\ y'=y\). Its \cref{Jacobian}{math.coordinate_transformation.jacobian} and inverse are
+\[J=\begin{pmatrix}1&k\\0&1\end{pmatrix},\quad J^{-1}=\begin{pmatrix}1&-k\\0&1\end{pmatrix}.\]
+Apply the \cref{vector and covector rules}{math.tensor_transformation_law.vector_covector} to the column and row respectively:
+\[V'=JV=\begin{pmatrix}3+2k\\2\end{pmatrix},\]
+\[\omega'=\omega J^{-1}=(4,\ 6-4k).\]
+The two changes cancel in the pairing:
+\[4(3+2k)+2(6-4k)=24.\]}",Move a probe across a heated plate. Can two different grids agree on both the temperature rise and the distance?,,grid
 math.tensor_transformation_law.higher_rank,math.tensor_transformation_law,30,derivation,One factor per index,"A \cref{tensor}{math.tensor_field.multilinear_construction} is multilinear in its tangent/cotangent inputs. We can use that multilinearity, together with the coordinate-transition Jacobian, to obtain one transformation factor per index.
 At a point use overlapping coordinates \(x^i,y^a\). Use the \cref{coordinate-transition Jacobian}{math.coordinate_transformation.jacobian}, writing \(J^a{}_i=\partial y^a/\partial x^i\) and \(K^i{}_a=\partial x^i/\partial y^a\). The basis covectors and vectors obey
 \[\begin{aligned}
@@ -291,28 +339,32 @@ The new feature is that there are two inputs, and the map is linear in each one 
 But scaling both inputs multiplies the result twice: \(B(2V,2W)=4B(V,W)\). Each slot contributes a factor of two, so together they produce four. This is what separately linear means; it is not ordinary linearity in the pair treated as one input.}
 More generally a tensor of type \((r,s)\), viewed as a scalar-valued multilinear map, accepts \(r\) covectors and \(s\) vectors. This explains the index positions: upper slots pair with covectors, and lower slots pair with vectors.
 \explanation{vector-slot}{How can a vector be a tensor in this description?}{A vector \(V\) acts on a covector by returning \(\omega(V)\). Thus a type-\((1,0)\) tensor accepts one covector. A covector, of type \((0,1)\), accepts one vector. Both use only the natural vector/covector pairing, so neither requires a metric.}","A tensor accepts vectors and covectors, returning a scalar linearly in each input separately.",,
-math.tensor_field.metric_example,math.tensor_field,35,example,A metric gives a two-input measurement,"At one point of a two-dimensional surface, a metric \(g\) is a symmetric bilinear map pairing two tangent vectors. In a local basis suppose
+math.tensor_field.metric_example,math.tensor_field,35,example,A metric gives a two-input measurement,"A surveyor uses a rectangular grid on a flat test site. A step along the first axis covers 2 m and a step along the second covers 1 m. A probe moves one division across and two up. Sketch the route. The two sides of the right triangle are both 2 m, so the squared distance between the endpoints is \(4+4=8\,\mathrm{m}^2\).
+
+How can a calculation with the grid counts \(V^i=(1,2)\) recover that result? The metric \(g\) records the dot products of the two grid steps. Its diagonal entries are their squared lengths. The other entries vanish because the axes are perpendicular. With lengths measured in metres, the numerical matrix is
 \[g_{ij}=\begin{pmatrix}4&0\\ 0&1\end{pmatrix}.\]
-Take the component values to be dimensionless here, so we can focus on how the pairing works. For \(V^i=(1,2)\),
-\[\begin{aligned}
-g(V,V)&=4(1)^2+1(2)^2\\
-&=8.
-\end{aligned}\]
-If we had silently treated the grid as unit orthonormal, we would have obtained \(1^2+2^2=5\). The supplied metric instead weights the first component by four, so the correct answer is eight. For a displacement with physical units, the metric pairing supplies squared length with the corresponding units.
-For spacetime a Lorentzian metric supplies an interval rather than a positive squared length for every vector. Despite that change in sign structure, the metric is still a two-input bilinear tensor.","For \(g_{ij}=\mathrm{diag}(4,1)\) and \(V^i=(1,2)\), the metric pairing gives \(g(V,V)=8\).",,
-math.tensor_transformation_law.rescaling,math.tensor_transformation_law,25,example,"Double the labels, keep the readout","Use numerical coordinate labels with \(x'=2x\). At one point let \(V^x=3\) and \(\omega_x=8\). The forward Jacobian is two and the inverse is one half. Applying the vector and covector rules gives
+The metric takes the same displacement as both inputs:
+\[g(V,V)=\bigl(4(1)^2+1(2)^2\bigr)\,\mathrm{m}^2.\]
+The answer is again 8 square metres. Squaring and adding the counts alone would give 5. That shortcut silently assumes that both divisions are one metre long.
+
+\explanation{units}{Why is the first entry four?}{Call the two coordinate units \(L_1,L_2\). The first grid step is twice as long as the second. Because the metric uses that step in both input slots, \(g_{11}=4\,\mathrm{m}^2/L_1^2\). Multiplying by \((1L_1)^2\) leaves 4 square metres. The second contribution is \((1\,\mathrm{m}^2/L_2^2)(2L_2)^2\).}
+
+On a curved surface the same rule measures a tangent vector locally. For spacetime a Lorentzian metric supplies an interval rather than a positive squared length for every vector. Both metrics are bilinear.","On a grid with unequal steps, the displacement \((1,2)\) can have squared length \(8\,\mathrm{m}^2\).",,
+math.tensor_transformation_law.rescaling,math.tensor_transformation_law,25,example,"Double the labels, keep the readout","A probe slides 3 cm along a strip whose temperature rises uniformly by 8 °C per centimetre. Its displacement vector \(V\) has component \(V^x=3\) on a centimetre scale. The \cref{temperature differential}{math.cotangent_space.gradient_example} \(\omega\) has component \(\omega_x=8\), the rise in degrees Celsius for one step along that scale.
+
+Mark half-centimetres instead, so \(x'=2x\). The \cref{vector and covector rules}{math.tensor_transformation_law.vector_covector} give
 \[\begin{aligned}
 V^{x'}&=2(3)=6,\\
 \omega_{x'}&=\tfrac12(8)=4.
 \end{aligned}\]
-The pairing is \(8(3)=24\) before relabelling and \(4(6)=24\) afterwards. The factor of two and its inverse compensate. Thus the component values change while their scalar readout stays fixed.
+One old division is 1 cm and one new division is 0.5 cm. Multiplying degrees per division by the number of divisions leaves degrees Celsius. The first ruler predicts \(8(3)=24\), the second \(4(6)=24\).
 \figure{reciprocal-grid}{math.figure.reciprocal_components}
 
-Both panels describe the same point and tangent arrow. The smaller new basis unit accounts for the larger component count. The covector is a linear readout rule, not a second arrow: its component halves because its new basis input is half as large. The numerical coordinates and values in this example are dimensionless; no metric or physical speed is being inferred from the drawn ruler.
+The blue arrow has the same endpoints in both panels. The covector component halves because it measures the rise over a step that is now half as long.
 
 \explanation{two-index}{What happens to a two-index tensor?}{If the same rescaling is applied to a one-dimensional coordinate, a covariant component \(B_{xx}\) receives two inverse factors:
 \[B_{x'x'}=\tfrac14 B_{xx}.\]
-A mixed component \(A^x{}_{x}\) receives one factor of two and one of a half, so it stays unchanged in this particular rescaling. This cancellation belongs to this particular one-dimensional rescaling. A general basis change can mix components, so it does not make every mixed component individually invariant.}","Under \(x'=2x\), vector and covector components change reciprocally, preserving their scalar pairing.",,reciprocal-grid
+A mixed component \(A^x{}_{x}\) receives one factor of two and one of a half, so it stays unchanged in this particular rescaling. This cancellation belongs to this particular one-dimensional rescaling. A general basis change can mix components, so it does not make every mixed component individually invariant.}","A 3 cm displacement gives the same 24 °C rise whether the ruler counts centimetres or half-centimetres.",,reciprocal-grid
 math.manifold.smooth_structure,math.manifold,15,derivation,Specifying a smooth structure,"Start with a Hausdorff, second-countable topological space (one in which distinct points can be separated by neighbourhoods, with a countable base of open sets) \(M\) that is locally homeomorphic to \(\mathbb R^n\). Being locally homeomorphic means that small regions can be labelled continuously, with continuous inverses. Choose such local maps \(x_\alpha:U_\alpha\to x_\alpha(U_\alpha)\) whose regions cover \(M\).
 To support smooth calculus, we now require every overlap conversion \(x_\beta\circ x_\alpha^{-1}\), and its inverse, to be smooth. Include every chart smoothly compatible with this collection. The resulting maximal smooth atlas specifies the smooth structure, so that smoothness is a property of the manifold rather than one chosen map.
 These are conditions on the starting space and the chosen atlas; an arbitrary space need not satisfy them. Notice also what has not been assigned: smooth coordinate structure alone gives no distance or curvature.
@@ -391,10 +443,8 @@ Choosing \(i=2\) gives the analogous equation for \(C^2\). We do not add these t
 The summed label is different. Renaming both copies of \(j\) to \(k\) changes no contribution; it is bookkeeping for a completed sum. If we next pair the resulting vector with a covector, \(\omega_iC^i\), that remaining component label is also summed, leaving a scalar readout.
 
 This distinction makes indices useful rather than decorative: they show which slots remain and which have been paired. Matching free labels is a necessary first check on an equation, though it cannot by itself prove that its ingredients transform as tensors. Here the indices select components in a chosen basis; abstract-index notation expresses the slot pattern without making that numerical selection.",A free index labels a family of component questions; a contracted pair tells us to add matching contributions.,,
-math.tensor_transformation_law.compensating_descriptions,math.tensor_transformation_law,8,intuition,"Different components, the same question answered","Describe one tangent arrow using a coordinate unit, then use a grid with twice as many numerical units over the same coordinate extent. The component in that direction is now twice as large. The basis vector for one new unit is half the old one, so their product still describes the same arrow.
+math.tensor_transformation_law.compensating_descriptions,math.tensor_transformation_law,8,intuition,"Different components, the same question answered","Imagine replacing a ruler marked in centimetres with one marked in half-centimetres. A probe sliding along a heated strip now crosses twice as many divisions. If the temperature rises uniformly along the strip, how much does it rise over one new division?
 
-Now ask a covector to read that arrow. The covector's component is its readout on a basis vector. Halving that basis vector halves the component, because the readout is linear. Thus the doubled vector component and halved covector component compensate in their scalar pairing. Neither object was physically altered.
+Half as much. The number of divisions measures the displacement in the chosen basis. The rise per division is the component of a \cref{covector}{math.cotangent_space.readout} in that basis. Multiply them and the choice of ruler disappears.
 
-The \cref{numerical rescaling example}{math.tensor_transformation_law.rescaling} shows this with an unchanged result of 24. A general coordinate change can mix components, not merely multiply individual entries by one scale. The Jacobian and its inverse perform the corresponding compensation together.
-
-For a tensor with several slots, make the same comparison in each input place. Multilinearity supplies one factor per slot, producing the transformation law. This compares descriptions at the same point; it does not say that the field has the same value at every point or that it cannot evolve.",Basis and component changes compensate so the same tensor gives the same scalar readout on the same inputs.,,
+The \cref{rescaling example}{math.tensor_transformation_law.rescaling} puts numbers to this argument. In two dimensions we can also tilt a grid axis. Then a step along it can carry the probe both towards a warmer region in one direction and towards a cooler region in another.","Twice as many divisions, half the temperature rise per division. The thermometer registers the same change.",,

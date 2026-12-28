@@ -4094,3 +4094,69 @@ details[open] > summary > .kg-content-preview { display: none; }
         font-size: 10px;
     }
 }
+
+.kg-body-figure > .concept-graphic[hidden],
+kg-interactive-figure:empty { display: none !important; }
+kg-interactive-figure { display: block; max-width: 32rem; margin: auto; }
+kg-interactive-figure svg { display: block; width: 100%; height: auto; }
+
+kg-interactive-figure { white-space: normal; font: 0.9rem/1.4 system-ui; font-variant-numeric: tabular-nums; }
+kg-interactive-figure :is(.boost-controls, .figure-controls),
+kg-interactive-figure label { display: flex; gap: .4em; align-items: center; white-space: nowrap; }
+kg-interactive-figure :is(.boost-controls, .figure-controls) { flex-wrap: wrap; }
+kg-interactive-figure label { flex: 1 1 10em; }
+kg-interactive-figure input { flex: 1; min-width: 3em; width: 0; height: 2.5em; }
+kg-interactive-figure output { min-width: 3em; text-align: right; }
+kg-interactive-figure button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .4em; padding: .5em; cursor: pointer; }
+kg-interactive-figure table { width: 100%; text-align: center; margin-top: .3em; }
+html[data-kg-theme="dark"] kg-interactive-figure {
+    --boost-axis: #72ccff;
+    --boost-light: #ffbc60;
+    --boost-event: #ff8290;
+}
+html[data-kg-theme="dark"] kg-interactive-figure {
+    --vector-ink: #77caff;
+    --level-ink: #ffc371;
+}
+.shear-plot ~ table { border-collapse: collapse; }
+.shear-plot { margin-bottom: .45em; }
+.shear-plot ~ table tr > * { padding: .1em; white-space: nowrap; }
+.shear-plot ~ table tbody tr:last-child {
+    border-top: 1px solid currentColor;
+    font-weight: 700;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.shear-modes { display: flex; gap: .3em; margin-bottom: .55em; }
+.shear-modes button { flex: auto; }
+.shear-modes button[aria-pressed="true"] {
+    background: var(--vector-ink, #075fad);
+    color: var(--block-bg, white);
+}
+.shear-matrix {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    gap: .1em .55em;
+    padding: 0 .35em;
+    border-inline: .12em solid;
+    border-radius: .3em;
+    font-size: .93em;
+}
+.shear-plot ~ table tbody tr:has(.shear-matrix) td { padding-block: .4em; }
+.shear-plot ~ table tbody tr:has(.shear-matrix) + tr { font-weight: bold; }
+kg-interactive-figure:has(.shear-modes) { container-type: inline-size; }
+@container (max-width: 370px) {
+    .shear-plot ~ table { font-size: .92em; }
+}
+@container (max-width: 315px) {
+    .shear-plot ~ table { font-size: .85em; }
+    .shear-matrix { column-gap: .3em; padding-inline: .2em; }
+}
+.clock-controls [data-play] { min-width: 5em; }
+.clock-controls label { flex-basis: 7em; }
+.clock-controls input { cursor: pointer; }
+.clock-controls { margin-top: .35em; }
+@media (prefers-reduced-motion: reduce) {
+    kg-interactive-figure :is([data-send], [data-receive]) { display: none; }
+}
+.clock-controls .clock-return { flex: none; cursor: pointer; min-height: 2.5em; }
+.clock-controls .clock-return input { flex: none; min-width: 0; width: 1.1em; height: 1.1em; margin: 0; }

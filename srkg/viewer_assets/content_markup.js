@@ -31,6 +31,7 @@ function kgCreateContentMarkup(options) {
     }
     return '<figure class="kg-body-figure"' + attrs + '><div class="concept-graphic" role="img" aria-label="' +
       escapeHtml(asset.alt) + '">' + svg + '</div>' +
+      (asset.model ? "<kg-interactive-figure></kg-interactive-figure>" : "") +
       (asset.caption ? '<figcaption class="concept-graphic-caption">' + renderCaptionText(asset.caption) + '</figcaption>' : '') + '</figure>';
   }
 

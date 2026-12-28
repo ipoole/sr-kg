@@ -48,6 +48,7 @@ sr.minkowski_diagram.definition,sr.light_speed sr.coordinate_time_symbol sr.time
 sr.minkowski_diagram.axes,sr.light_speed sr.coordinate_time_symbol sr.time_coordinate_length
 sr.minkowski_diagram.events_worldlines,sr.light_speed sr.coordinate_time_symbol sr.time_coordinate_length
 sr.minkowski_diagram.primed_axes,sr.light_speed sr.coordinate_time_symbol sr.time_coordinate_length sr.particle_velocity sr.beta sr.lorentz_factor
+sr.minkowski_diagram.boost,sr.beta sr.particle_velocity sr.light_speed sr.time_coordinate_length sr.coordinate_time_symbol sr.spacetime_interval_squared
 sr.minkowski_diagram.what_it_reveals,sr.light_speed sr.coordinate_time_symbol sr.time_coordinate_length
 sr.time_dilation.definition,sr.particle_velocity sr.light_speed sr.proper_time_symbol sr.coordinate_time_symbol sr.lorentz_factor
 sr.time_dilation.measurement,sr.particle_velocity sr.light_speed sr.proper_time_symbol sr.coordinate_time_symbol
@@ -58,6 +59,7 @@ sr.time_dilation.worked_comparison,sr.particle_velocity sr.light_speed sr.coordi
 sr.time_dilation.lorentz_derivation,sr.particle_velocity sr.lorentz_factor sr.light_speed sr.proper_time_symbol sr.coordinate_time_symbol
 sr.time_dilation.interval_derivation,sr.particle_velocity sr.light_speed sr.proper_time_symbol sr.coordinate_time_symbol sr.lorentz_factor
 sr.time_dilation.reciprocal,sr.particle_velocity sr.lorentz_factor sr.light_speed sr.coordinate_time_symbol
+sr.time_dilation.travelling_clock,sr.beta sr.particle_velocity sr.light_speed
 sr.length_contraction.definition,sr.rest_length sr.particle_velocity sr.light_speed sr.measured_length sr.lorentz_factor
 sr.length_contraction.measurement,sr.coordinate_time_symbol
 sr.length_contraction.lorentz_derivation,sr.rest_length sr.particle_velocity sr.lorentz_factor sr.light_speed sr.coordinate_time_symbol sr.measured_length

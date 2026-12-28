@@ -62,3 +62,21 @@ def test_registered_svg_is_domain_local_and_optional_for_text_only_loading(tmp_p
     frame.loc[0, 'svg_path'] = '../outside.svg'
     with pytest.raises(KnowledgeBaseLoadError, match='escapes'):
         load_figures(frame)
+
+
+def test_model_names_are_local_and_code_is_bundled_once(tmp_path, monkeypatch):
+    from srkg import html_injection
+    monkeypatch.setattr(html_injection, 'ASSET_DIR', tmp_path / 'srkg/viewer_assets')
+    folder = tmp_path / 'domains/gr/graphics/models/demo'
+    folder.mkdir(parents=True)
+    (folder / 'model.js').write_text('const value = 1;')
+    (folder / 'view.js').write_text('function mount() {}')
+    (tmp_path / 'a.svg').write_text(SVG)
+    table = pd.DataFrame([dict(figure_id='gr.figure.a', svg_path='a.svg', caption='',
+                               alt='Arrow', _asset_root=tmp_path, model='demo')])
+    asset = load_figures(table)['gr.figure.a'].to_viewer_data()
+    assert asset['model'] == 'gr.demo'
+    assert html_injection._figure_models({'a': asset, 'b': asset}).count('function mount') == 1
+    table['model'] = '../other'
+    with pytest.raises(KnowledgeBaseLoadError, match='invalid figure model'):
+        load_figures(table)
