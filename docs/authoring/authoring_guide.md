@@ -18,7 +18,7 @@ unresolved questions in the domain's review/source worklists. Keep concept, bloc
 question and clarification identities stable: notes, ticks and tutorials use them.
 
 When consolidating blocks, keep the surviving ID and point each retired ID to
-its current replacement in the domain manifest’s block_redirects mapping.
+its current replacement in the domain manifest’s `block_redirects` mapping.
 Keep the owner and any annotated clarification slots. Update authored references
 and voiced tutorial targets too. Redirects support older personal data.
 
@@ -70,6 +70,12 @@ connective prose. There is no need to label every step.
   still to be established and say where the argument will come from. If there
   are two routes, use the introduction to distinguish their starting points
   and exactly what each establishes.
+
+When a diagram supports an argument, keep the same quantities, signs and
+order in the picture, worked example and algebra. Let the reader trace one
+number through all three. Show which inputs are measured, which are inferred
+and which remain unknown. Check that a diagram still makes sense if opened
+on its own or with a different setting from the worked example.
 
 ## Blocks and sequential reading
 
