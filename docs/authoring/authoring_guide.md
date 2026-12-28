@@ -42,6 +42,30 @@ alternative routes and why a step follows. Put commentary about our authoring
 process, graph maintenance or migration decisions in review notes. Avoid repeatedly
 telling learners how the KB was constructed.
 
+### Make the provenance of each claim clear
+
+A reader should be able to tell why a statement is justified, in prose as well
+as in equations, even when they choose to skip the details. Use ordinary
+connective prose. There is no need to label every step.
+
+- Distinguish a definition or convention from a physical assumption, observation
+  or result. Recall familiar background briefly when its conditions matter
+  (“Since the system is isolated, …”).
+- For an established result, state what you need and use a `\cref` to the
+  relevant argument, including one in the same concept. A glossary entry
+  explains a symbol but may leave the reason for an equation unclear.
+- For a direct consequence, “so” or “because” may suffice. If readers need to
+  do some work, give them a starting point and an operation (“Substitute the
+  two energies and collect the terms in velocity”). Put routine intermediate
+  steps in a clarification when useful.
+- Give a surprising step room. Invite a prediction, draw attention to the
+  observation that upsets it and explain what can now be inferred. Emphasise
+  the insight sparingly. Keep the decisive reasoning in the main text.
+- A Definition can state the result upfront. In an Explanation, flag a result
+  still to be established and say where the argument will come from. If there
+  are two routes, use the introduction to distinguish their starting points
+  and exactly what each establishes.
+
 ## Blocks and sequential reading
 
 Order a concept's blocks as a sensible exposition for someone reading them all
@@ -64,7 +88,9 @@ Do not automatically extract the first sentence. A body should add substance
 rather than merely paraphrase its statement. Definitions can be short.
 
 Aim for bite-sized blocks a learner can digest and mark read in a few minutes,
-without imposing a word limit. Split long arguments at meaningful results. Each
+without imposing a word limit. Split long arguments at meaningful results.
+Keep a question with its answer and a short worked example with its interpretation
+when separating them would force the reader to reconstruct the argument. Each
 part should state its starting result, introduce local notation and reach an
 identifiable conclusion.
 
