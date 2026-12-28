@@ -214,6 +214,11 @@
           typeset: function(element) { return typesetInfoPanel({element: element}); },
           clearMath: function(element) { detailsView.clearMathTypesetting(element); },
           onPosition: function() { if (initialGraphProjectionReady) { network.redraw(); } },
+          frameTarget: function(target) { scrollInfoPanelTargetBelowStickyToc(target, {immediate: true}); },
+          inTutorial: function() {
+            var playback = guidedTutorial && guidedTutorial.tutorialPlaybackSnapshot();
+            return playback && playback.active && !playback.exploring;
+          },
           graphScope: function() { return viewerState.displayScope; },
           restoreScope: setViewerDisplayScope,
           onSynchronise: function(id, rule, entering) {
@@ -5279,10 +5284,8 @@
                 throw new Error("open-reading-tree requires a synchronise boolean");
               }
               if (!detailsAreVisible()) { setViewerView("both"); }
-              var readingTarget = await readingTrees.openForTutorial(recipe, readingNode, readingDepth, command.synchronise,
+              await readingTrees.openForTutorial(recipe, readingNode, readingDepth, command.synchronise,
                 command.block === undefined ? null : commandTargetId(command.block, "block:", "block"), command.open);
-              // Synchronisation can resize Details. Frame the target after the graph settles.
-              scrollInfoPanelTargetBelowStickyToc(readingTarget, {immediate: true});
             } else if (name === "open-details-block") {
               openTutorialDetailsBlock(commandTargetId(command.target, "block:", "block"),
                 command.open, command.first_clarification);
@@ -6207,29 +6210,47 @@
             ? moduleGraphNodeId(moduleId) : state.position;
           var node = nodes.get(represented);
           if (!node || node.hidden) { return null; }
-          return {conceptId: state.position, nodeId: represented, module: represented !== state.position};
+          return {conceptId: state.position, nodeId: represented, module: represented !== state.position,
+            progress: state.progress};
         }
 
         function drawReadingMarker(ctx) {
           var marker = readingMarkerSnapshot();
           if (!marker) { return; }
-          var shape = visAdapter.nodeGeometry(marker.nodeId);
-          if (!shape || !Number.isFinite(shape.left) || !(shape.width > 0)) { return; }
           var scale = network.getScale() || 1, gap = 5 / scale;
           ctx.save();
+          // A folded module may mix earlier and later lessons. Only the
+          // current position can be represented unambiguously on its box.
+          if (marker.progress) {
+            ctx.strokeStyle = "#32998f"; ctx.lineWidth = 1.6 / scale;
+            marker.progress.earlier.forEach(function(id) {
+              var node = nodes.get(id);
+              if (node && !node.hidden) { drawReadingRing(ctx, node, gap); }
+            });
+          }
           ctx.strokeStyle = "#c08a13"; ctx.lineWidth = 3 / scale;
           if (marker.module) {
-            graphPresentation.roundedRectPath(ctx, shape.left - gap, shape.top - gap,
-              shape.width + 2 * gap, shape.height + 2 * gap,
-              moduleCornerRadius(shape.width, shape.height) + gap);
+            var shape = visAdapter.nodeGeometry(marker.nodeId);
+            if (shape && Number.isFinite(shape.left) && shape.width > 0) {
+              graphPresentation.roundedRectPath(ctx, shape.left - gap, shape.top - gap,
+                shape.width + 2 * gap, shape.height + 2 * gap,
+                moduleCornerRadius(shape.width, shape.height) + gap);
+              ctx.stroke();
+            }
           } else {
-            ctx.beginPath();
-            var node = nodes.get(marker.nodeId), pos = network.getPositions([marker.nodeId])[marker.nodeId];
-            var radius = (Number(node.visualSize) || Number(node.size) || 18) *
-              (String(marker.nodeId) === String(activeNodeId) ? activeNodeRadiusScale : 1);
-            ctx.arc(pos.x, pos.y, radius + gap + 3, 0, Math.PI * 2);
+            drawReadingRing(ctx, nodes.get(marker.nodeId), gap);
           }
-          ctx.stroke(); ctx.restore();
+          ctx.restore();
+        }
+
+        function drawReadingRing(ctx, node, gap) {
+          var pos = network.getPositions([node.id])[node.id];
+          if (!pos) { return; }
+          var radius = (Number(node.visualSize) || Number(node.size) || 18) *
+            (String(node.id) === String(activeNodeId) ? activeNodeRadiusScale : 1);
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, radius + gap + 3, 0, Math.PI * 2);
+          ctx.stroke();
         }
 
         function updateRenderedEdgeWidths() {

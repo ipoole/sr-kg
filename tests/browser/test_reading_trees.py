@@ -436,3 +436,42 @@ def test_shared_foundation_returns_to_the_requesting_recap(request, fixture):
     tree.locator("[data-reading-depth]").select_option("two-hops")
     assert scalar.count() == 1
     assert not tree.locator("[data-reading-back]").count()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("width", [390, 1280])
+def test_teaching_scroll_tracks_sequence_without_marking_read(reading_graph, width):
+    page = reading_graph.page
+    page.set_viewport_size({"width": width, "height": 820})
+    card = page.locator(".kg-reading-teaching")
+    card.locator(":scope > summary").click()
+    card.locator(".kg-reading-sync").check()
+    page.wait_for_function("kgContextContractionSnapshot().active")
+    page.wait_for_timeout(500)
+    before = page.evaluate("({camera:network.getViewPosition(), scale:network.getScale(), data:kgPersonalData.getSnapshot()})")
+
+    def scroll_to(node, step, earlier):
+        card.locator(f'[data-reading-concept="{node}"]').evaluate("""section => {
+            const panel = document.getElementById('info_panel');
+            panel.scrollTop += section.getBoundingClientRect().top - panel.getBoundingClientRect().top - 45;
+        }""")
+        page.wait_for_function("node => kgReadingMarkerSnapshot()?.conceptId === node", arg=node, timeout=4000)
+        assert page.evaluate("kgReadingMarkerSnapshot().progress") == {
+            "step": step, "total": 4, "earlier": earlier}
+
+    scroll_to("1.1", 1, [])
+    scroll_to("2.2", 3, ["1.1", "2.1"])
+    scroll_to("2.1", 2, ["1.1"])
+    card.locator(".kg-reading-preview").first.evaluate("""preview => {
+        const panel = document.getElementById('info_panel');
+        const top = panel.querySelector('.concept-sticky-header').getBoundingClientRect().bottom;
+        const line = top + (panel.getBoundingClientRect().bottom - top) / 3;
+        panel.scrollTop += preview.getBoundingClientRect().top - line + 10;
+    }""")
+    page.wait_for_function("kgReadingMarkerSnapshot()?.conceptId === '3.1'", timeout=4000)
+    assert page.evaluate("kgReadingMarkerSnapshot().progress") == {
+        "step": None, "total": 4, "earlier": []}
+    assert page.evaluate("({camera:network.getViewPosition(), scale:network.getScale(), data:kgPersonalData.getSnapshot()})") == before
+    card.locator(".kg-reading-sync").uncheck()
+    assert page.evaluate("kgReadingMarkerSnapshot()") is None
+    assert not reading_graph.page_errors

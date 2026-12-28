@@ -65,8 +65,14 @@ view becomes Both so the map is visible; graph-only view stays unchanged. Only o
 can synchronise. Manual selection/context changes, closing that card or reading
 in another unsynchronised tree detach the marker; the graph settings remain.
 
-Reading position follows the last opened/focused concept within the active tree.
-It is transient and does not mark content read. A steady amber outer ring is drawn
+In the synchronised Detailed teaching tree, the section one third of the way
+down the visible reading pane sets the position. Earlier lessons have thin teal
+rings. The current lesson or forward summary has a gold ring. A preview leaves
+the count at the number of preceding lessons. Scrolling back rewinds the rings.
+Folded modules only show the current marker because they may combine earlier
+and later lessons. Tutorial framing retains its explicit target. The Derivation
+tree continues to follow opened and focused concepts.
+Reading position is transient and does not mark content read. Rings are drawn
 after graph nodes, separately from selection styling. A folded module represents
 an enclosed reading position; its tooltip names the actual concept. No pulsing,
 automatic expansion or camera movement follows subsequent Reading-position changes.

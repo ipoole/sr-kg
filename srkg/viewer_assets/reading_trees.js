@@ -46,19 +46,32 @@ function kgCreateReadingTrees(options) {
       return result.concat(blocks.filter(function(block) { return block.kind === kind; }));
     }, []);
   }
-  function visit(tree, id) {
+  // A forward summary points ahead without advancing to that lesson.
+  var previewAt = null;
+  function progress() {
+    var order = trees.teaching && trees.teaching.order;
+    if (synchronised !== "teaching" || !order) { return null; }
+    var index = previewAt === null ? order.indexOf(position) : previewAt;
+    if (index < 0) { return null; }
+    return {step: previewAt === null ? index + 1 : null, total: order.length,
+      earlier: order.slice(0, index)};
+  }
+  function visit(tree, id, preview) {
     if (synchronised && synchronised !== tree.recipe) { detach(); }
+    previewAt = preview === undefined ? null : preview;
     activeRecipe = tree.recipe; position = id;
     updateControls();
     options.onPosition();
   }
   function updateControls() {
+    var stage = progress();
     document.querySelectorAll(".kg-reading-sync").forEach(function(input) {
       input.checked = input.getAttribute("data-reading-recipe") === synchronised;
     });
     document.querySelectorAll(".kg-reading-position").forEach(function(status) {
       status.textContent = status.getAttribute("data-reading-recipe") === activeRecipe && position
-        ? "Reading: " + label(position) : "";
+        ? (stage ? (stage.step ? stage.step + " / " + stage.total : "Preview") + " · " : "Reading: ") +
+          label(position) : "";
     });
   }
   function detach() {
@@ -98,12 +111,13 @@ function kgCreateReadingTrees(options) {
       });
       previousScope = saved.previousScope || null;
       synchronised = saved.synchronised; position = saved.position;
+      previewAt = saved.previewAt == null ? null : saved.previewAt;
       activeRecipe = saved.activeRecipe; resumeFocus = saved.focus.slice();
       return;
     }
     if (root !== id) {
       detach(); root = id; entries.clear(); entryIds.clear(); serial = 0; trees = {};
-      position = null; activeRecipe = null; resumeFocus = [];
+      position = null; activeRecipe = null; resumeFocus = []; previewAt = null;
       return;
     }
     panel.querySelectorAll("details[data-reading-entry]").forEach(function(element) {
@@ -189,6 +203,7 @@ function kgCreateReadingTrees(options) {
   // foundations are taught once and even cyclic input terminates.
   function teachingSequence(tree) {
     var lessons = new Map(), parts = [], truncated = false;
+    tree.order = [];
     function append(id) {
       if (lessons.has(id)) { return; }
       var lesson = entry([root, tree.recipe, id, "lesson"], {kind: "lesson", node: id});
@@ -196,11 +211,13 @@ function kgCreateReadingTrees(options) {
       var support = foundations(id, tree);
       truncated = truncated || support.truncated;
       if (support.edges.some(function(edge) { return !lessons.has(String(edge.to)); })) {
-        parts.push(tag("aside", {"class": "kg-reading-preview"},
+        parts.push(tag("aside", {"class": "kg-reading-preview", "data-preview-node": id,
+          "data-preview-at": tree.order.length},
           tag("strong", {}, (id === root ? "Our goal · " : "On the way · ") + escape(label(id))) +
           conceptStatement(id, tree)));
         support.edges.forEach(function(edge) { append(String(edge.to)); });
       }
+      tree.order.push(id);
       parts.push(tag("section", {id: lesson.id, "class": "kg-reading-lesson",
         "data-reading-node": id, "data-reading-concept": id},
         tag("h3", {"class": "kg-reading-concept-title", tabindex: "-1"}, escape(label(id))) +
@@ -209,6 +226,43 @@ function kgCreateReadingTrees(options) {
     append(root);
     return parts.join("") + (truncated ? boundary(tree) : "");
   }
+
+  // Follow the text in the upper third of the visible pane. A heading may
+  // already have scrolled away while its explanation is still being read.
+  var panel = document.getElementById("info_panel"), scrollFrame = 0, jumpTop = null;
+  var framing = false;
+  panel.addEventListener("scroll", function() {
+    if (synchronised !== "teaching" || framing || scrollFrame) { return; }
+    scrollFrame = requestAnimationFrame(function() {
+      scrollFrame = 0;
+      if (synchronised !== "teaching" || framing || focusStack.length || options.inTutorial()) { return; }
+      if (panel.scrollTop === jumpTop) { return; }
+      jumpTop = null;
+      var documentRoot = panel.querySelector(".kg-reading-teaching[open] .kg-reading-root");
+      if (!documentRoot || !panel.clientHeight) { return; }
+      var bounds = panel.getBoundingClientRect(), header = panel.querySelector(".concept-sticky-header");
+      var top = header ? Math.max(bounds.top, header.getBoundingClientRect().bottom) : bounds.top;
+      var line = top + (bounds.bottom - top) / 3;
+      var area = documentRoot.getBoundingClientRect();
+      if (area.top > line) {
+        if (area.top < bounds.bottom && (position !== root || previewAt !== 0)) {
+          visit(trees.teaching, root, 0);
+        }
+        return;
+      }
+      if (area.bottom < top) { return; }
+      var sections = documentRoot.children, lo = 0, hi = sections.length;
+      while (lo < hi) {
+        var mid = (lo + hi) >> 1;
+        if (sections[mid].getBoundingClientRect().top <= line) { lo = mid + 1; }
+        else { hi = mid; }
+      }
+      var item = sections[Math.max(0, lo - 1)].dataset;
+      var id = item.readingNode || item.previewNode;
+      var preview = item.previewNode ? Number(item.previewAt) : null;
+      if (id && (position !== id || previewAt !== preview)) { visit(trees.teaching, id, preview); }
+    });
+  });
 
   function material(id, tree, path, depth) {
     var blocks = matchingBlocks(id, tree);
@@ -307,6 +361,7 @@ function kgCreateReadingTrees(options) {
     if (found) {
       found.open = element.open;
       if (found.kind === "recap") {
+        if (!quiet) { visit(tree, element.closest(".kg-reading-lesson").dataset.readingNode); }
         if (element.open && !quiet) { options.typeset(element); }
         return;
       }
@@ -326,8 +381,9 @@ function kgCreateReadingTrees(options) {
     hydrate(element); afterRender(element); restored(element);
     var owner = blockOwners[element.getAttribute("data-content-block-id") || element.getAttribute("data-content-source-id")];
     var enclosing = element.open && element.hasAttribute("data-reading-node") ? element :
-      element.parentElement.closest(".kg-reading-concept[open], .kg-reading-concept-body");
-    visit(tree, owner || (enclosing && enclosing.getAttribute("data-reading-node")) || root);
+      element.parentElement.closest(".kg-reading-concept[open], .kg-reading-concept-body, .kg-reading-lesson");
+    visit(tree, owner || (enclosing && enclosing.getAttribute("data-reading-node")) || root,
+      element.classList.contains("kg-reading-teaching") ? 0 : null);
     options.typeset(element);
   }
   function setDepth(tree, depth) {
@@ -343,7 +399,7 @@ function kgCreateReadingTrees(options) {
     options.clearMath(element.querySelector(".kg-reading-root"));
     element.removeAttribute("data-reading-loaded");
     hydrate(element); afterRender(element);
-    visit(tree, root);
+    visit(tree, root, tree.recipe === "teaching" ? 0 : null);
     if (synchronised === tree.recipe) { synchronise(tree); }
     options.shared.afterRender(element); restored(element); options.typeset(element);
   }
@@ -402,9 +458,9 @@ function kgCreateReadingTrees(options) {
   }
   function restoreFocus() {
     var saved = resumeFocus.slice(); resumeFocus = [];
-    var savedPosition = position, savedRecipe = activeRecipe;
+    var savedPosition = position, savedRecipe = activeRecipe, savedPreview = previewAt;
     saved.forEach(function(id) { focus(id, true); });
-    position = savedPosition; activeRecipe = savedRecipe; updateControls();
+    position = savedPosition; previewAt = savedPreview; activeRecipe = savedRecipe; updateControls();
   }
   function capture() {
     document.querySelectorAll(".kg-reading-trees details, #kg-reading-focus details").forEach(function(element) {
@@ -419,12 +475,23 @@ function kgCreateReadingTrees(options) {
     });
     return {root: root, serial: serial, depthChoices: Object.assign({}, preferredDepths),
       depths: depths, entries: records, previousScope: previousScope, synchronised: synchronised, position: position,
-      activeRecipe: activeRecipe, focus: focusStack.map(function(item) { return item.targetId; })};
+      activeRecipe: activeRecipe, previewAt: previewAt, focus: focusStack.map(function(item) { return item.targetId; })};
   }
   async function openForTutorial(recipe, node, depth, sync, blockId, open) {
+    // Pane resizing and scripted scrolling must not override the requested marker.
+    framing = true;
+    try {
+      options.frameTarget(await tutorialTarget(recipe, node, depth, sync, blockId, open));
+    } finally {
+      jumpTop = panel.scrollTop;
+      framing = false;
+    }
+  }
+  async function tutorialTarget(recipe, node, depth, sync, blockId, open) {
     var tree = trees[recipe];
     if (!tree) { throw new Error("Reading tree is unavailable: " + recipe); }
     var card = document.getElementById(tree.entry.id), target = card;
+    if (!card.open && recipe === "teaching") { visit(tree, root, 0); }
     card.open = true; tree.entry.open = true; hydrate(card); afterRender(card);
     if (depth && depth !== tree.depth) {
       setDepth(tree, depth); card.querySelector("[data-reading-depth]").value = depth;
@@ -486,6 +553,7 @@ function kgCreateReadingTrees(options) {
     var lesson = item.closest(".kg-reading-lesson");
     item.focus({preventScroll: true});
     item.scrollIntoView({block: "center"});
+    jumpTop = panel.scrollTop;
     visit(treeFor(lesson), lesson.dataset.readingNode);
   }
   function click(event) {
@@ -536,7 +604,7 @@ function kgCreateReadingTrees(options) {
     }
     if (target.classList.contains("kg-reading-sync")) {
       var tree = trees[target.getAttribute("data-reading-recipe")];
-      if (target.checked) { visit(tree, root); synchronise(tree); } else { unsynchronise(); }
+      if (target.checked) { visit(tree, root, tree.recipe === "teaching" ? 0 : null); synchronise(tree); } else { unsynchronise(); }
       return true;
     }
     return false;
@@ -550,6 +618,6 @@ function kgCreateReadingTrees(options) {
       leaveFocus(true); detach(); root = null; position = null; activeRecipe = null;
       entries.clear(); entryIds.clear(); trees = {}; preferredDepths = {}; pendingCheckpoint = null; resumeFocus = [];
     },
-    snapshot: function() { return {root: root, synchronised: synchronised, position: position,
+    snapshot: function() { return {root: root, synchronised: synchronised, position: position, progress: progress(),
       activeRecipe: activeRecipe, focusDepth: focusStack.length}; }};
 }
