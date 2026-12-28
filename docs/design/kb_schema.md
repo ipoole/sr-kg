@@ -165,6 +165,14 @@ loaded-domain figure is an error; an excluded namespace produces a warning and
 a readable placeholder. Concept icons and canonical detail graphics retain
 their existing registry and Graphic-block contracts.
 
+An optional `model` column selects an interactive version by local name, e.g.
+`minkowski`. The generator bundles `model.js` and `view.js` once from
+`domains/<domain>/graphics/models/<model>/` in the checkout. The view defines
+`mount(host, signal)` for each expanded occurrence in the details panel. Keep
+state local to that occurrence and use the abort signal to release resources
+when it folds or leaves the panel. Reopening restores the initial state.
+The SVG remains the folded preview and fallback.
+
 The [authoring guide](../authoring/authoring_guide.md) requires explicit title,
 statement and body for new/revised blocks. An optional storage column preserves
 legacy compatibility; it does not make statements optional editorially. The

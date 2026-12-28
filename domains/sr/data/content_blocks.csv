@@ -307,6 +307,15 @@ ct'&=\gamma(ct-\beta x).
 The \(ct'\)-axis is the history of the primed origin, so \(x'=0\). Its plotted line is \(x=\beta ct=vt\). The \(x'\)-axis is the set of events simultaneous with the origin according to \(S'\), so \(ct'=0\), giving \(ct=\beta x\).
 The conditions follow from the meanings of the axes: points on a time axis have zero spatial coordinate, while points on a space axis have zero time coordinate. Once we choose the appropriate zero, the boost locates that axis on the unprimed plot. Marking ticks needs a further caution. Their calibration follows the Lorentz coordinates; equal Euclidean lengths along the tilted axes need not represent equal coordinate intervals.
 \optional_details{Deriving the tilted axes}{For \(x'\overset{\text{boost}}{=}\gamma(x-vt)\), setting \(x'=0\) gives \(x=vt\), the \(ct'\)-axis. For \(ct'\overset{\text{boost}}{=}\gamma(ct-\beta x)\), setting \(ct'=0\) gives \(ct=\beta x\), the \(x'\)-axis. Thus each axis is found by setting the other primed coordinate to zero. In the usual equal-scale diagram, the axes tilt symmetrically toward the light cone.}",The moving origin gives the \(ct'\)-axis; moving-frame simultaneity gives the \(x'\)-axis.,,
+sr.minkowski_diagram.boost,sr.minkowski_diagram,45,intuition,Which observer sees both events in the same place?,"Imagine a clock passing through A and then B. In the laboratory frame \(S\) it travels three metres between the two events. What would an observer riding with the clock measure?
+
+\figure{boost}{sr.figure.minkowski_boost}
+
+Start at \(\beta=0\). The blue axes of the moving frame \(S'\) coincide with the laboratory axes. Increase \(\beta=v/c\) until the blue time axis passes through B. This axis traces the moving origin, so the observer at that origin is present at both events. What does the clock record between them?
+
+Try a slightly greater speed. Why has \(\Delta x'\) changed sign? To read it from the diagram, follow the dotted line from B parallel to the blue time axis until it meets the blue space axis. For \(c\Delta t'\), follow the other guide.
+
+Can you make the events simultaneous? Watch the \cref{spacetime interval}{sr.spacetime_interval.fixed_pair}. Since \(\Delta s^2=(c\Delta t')^2-(\Delta x')^2=16\,\mathrm{m}^2\), even the smallest possible time separation has \(c\Delta t'=4\,\mathrm{m}\). It occurs when the clock is at rest in your frame.","Change the observer’s velocity and read the same pair of events in two frames.",,boost
 sr.minkowski_diagram.not_ordinary_graph,sr.minkowski_diagram,50,warning,Euclidean page distance is not interval,"A Minkowski diagram uses ordinary graph paper, but its spacetime measuring rule is not the ordinary Euclidean rule. Page lengths and angles can therefore suggest comparisons that are physically wrong.
 For instance, a drawn light-ray segment has nonzero page length but zero spacetime interval square. To calculate an invariant separation, use the metric and the event coordinates. The diagram helps organise causal relationships and coordinate choices; it does not replace that calculation with a ruler measurement.",Ordinary lengths and angles on the page do not measure the Minkowski interval.,,
 sr.minkowski_diagram.what_it_reveals,sr.minkowski_diagram,60,explanation,Different simultaneity slices,"The \(ct'\)-axis follows the moving frame's spatial origin. Lines parallel to its \(x'\)-axis collect events that this frame calls simultaneous. Since another inertial frame generally uses differently tilted axes, it also uses a different set of simultaneous slices through the same spacetime.
@@ -402,6 +411,19 @@ There is a further reason not to combine the two comparisons as though they used
 For two separated lab events simultaneous in \(S\), put \(\Delta t=0\). The expression becomes
 \[\Delta t'=-\gamma\frac{v\Delta x}{c^2},\]
 which is generally nonzero. So the frames disagree about the synchronisation of separated clocks, not about the result of one identical procedure. This relativity of simultaneity is what makes the reciprocal rate comparisons consistent.",The reciprocal clock comparisons use different synchronised clock networks and different event pairs.,,
+sr.time_dilation.travelling_clock,sr.time_dilation,35,intuition,Is the travelling clock really running slowly?,"A ship passes Earth at speed \(v\), with \(\beta=v/c\). Both clocks start at zero. The ship continuously transmits its clock reading and sends a pulse every ship second.
+
+\figure{ship}{sr.figure.travelling_clock}
+
+Set \(\beta=0.6\) and pause at 10 Earth seconds. Why does the received clock show only 5 seconds? The faint ship marks where that reading was sent. Imagine watching two lights on opposite wingtips through a telescope. Knowing their separation across the ship, you could use the angle between them to estimate how far away the ship was when the light left it.
+
+That distance is 3.75 light-seconds. So the signal left at Earth time \(10-3.75=6.25\) seconds. The ship clock advanced 5 seconds in 6.25 Earth seconds. At that rate, what does it read at Earth time 10 seconds? The corrected dial gives the answer, 8 seconds. Even after allowing for the travel time of light, the moving clock runs slow.
+
+Select Round trip. The ship reverses instantly at 20 Earth seconds. Pause at 26 seconds. Why is the faint ship still heading away? The turn took place 12 light-seconds away, so Earth first sees it at 32 seconds.
+
+Watch the last 8 seconds. Each pulse now travels a shorter distance than the previous one. Earth receives two pulses per second, yet the corrected clock ticks just as slowly as on the outward leg. Try \(\beta=0.95\). How much of the return journey do you see in the final second?
+
+At reunion you can put the clocks side by side. At \(0.6c\), Earth’s clock shows 40 seconds and the ship’s shows 32. This is the twin paradox in miniature. Only the traveller changed inertial frames, and the two paths through spacetime accumulated different amounts of proper time.","Compare the signals reaching Earth with the ship’s clock after correcting for travel time.",,ship
 sr.time_dilation.not_signal_delay,sr.time_dilation,40,warning,Clock time versus signal-arrival time,"A camera records when light arrives, whereas a synchronised coordinate-time network records when the clock events occur. The distinction matters: arrival rates can include Doppler effects as well as time dilation.
 Correcting for the signal's travel time therefore does not remove the SR clock-rate difference. It removes an additional effect that would otherwise obscure the comparison.
 Clocks that separate and later reunite can also compare their accumulated readings locally, without any remote signal delay. Such a reunion involves different worldlines, however, so one unchanging relative inertial frame cannot describe the entire trip. We must calculate the proper time along each clock's path.",Correcting light-travel delay does not remove time dilation.,,

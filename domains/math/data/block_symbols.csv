@@ -51,7 +51,8 @@ math.tensor_transformation_law.not_invariant_components,math.vector_components m
 math.tensor_field.rank,math.tensor_type math.vector_components math.covector_components gr.spacetime_metric math.spacetime_indices math.manifold_dimension
 math.tensor_field.slots,math.covector_symbol math.tensor_type math.vector_components math.coordinate_indices
 math.tensor_field.metric_example,math.metric_symbol math.vector_components math.coordinate_indices
-math.tensor_transformation_law.rescaling,math.chart_coordinates math.vector_components math.covector_components
+math.tensor_transformation_law.rescaling,math.chart_coordinates math.vector_components math.covector_symbol math.covector_components
+math.tensor_transformation_law.shear,math.vector_components math.covector_symbol math.covector_components math.jacobian_symbol math.inverse_jacobian math.metric_symbol
 math.tensor_field.multilinear_construction,math.tangent_space_symbol math.cotangent_space_symbol math.covector_symbol math.tensor_product math.tangent_basis_symbol math.dual_basis_symbol math.kronecker_delta math.coordinate_indices math.vector_components math.tensor_type
 math.index_notation.contraction,math.tangent_basis_symbol math.dual_basis_symbol math.kronecker_delta math.vector_components math.covector_components math.coordinate_indices
 math.index_notation.open_and_summed,math.vector_components math.coordinate_indices math.covector_components

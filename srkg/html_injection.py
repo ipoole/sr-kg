@@ -124,6 +124,7 @@ def inject_controls(
         "svg_dark_paint.js",
         "graph_presentation.js",
         "content_markup.js",
+        "interactive_figures.js",
         "symbol_glossary.js",
         "shared_explanations.js",
         "reading_trees.js",
@@ -160,6 +161,7 @@ def inject_controls(
             {
                 "__CONCEPT_DATA__": _json_for_script(concept_data),
                 "__FIGURE_DATA__": _json_for_script(figure_data or {}),
+                "__FIGURE_MODELS__": _figure_models(figure_data or {}),
                 "__SYMBOL_DATA__": _json_for_script(symbol_data),
                 "__MODULE_DATA__": _json_for_script(module_data or {}),
                 "__PUBLISHED_LAYOUT__": _json_for_script(published_layout or {
@@ -323,3 +325,18 @@ def _viewer_runtime_config(google_drive_client_id: str = "", *, domain_data=None
             "personalDataDevice": PERSONAL_DATA_DEVICE_STORAGE_KEY,
         },
     }
+
+
+def _figure_models(figures):
+    """Only package trusted checkout code. Figure data selects a local model by name."""
+    registry = []
+    for key in sorted({item["model"] for item in figures.values() if item.get("model")}):
+        if not re.fullmatch(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*", key):
+            raise ValueError(f"Invalid figure model {key!r}")
+        domain, name = key.split(".")
+        folder = ASSET_DIR.parents[1] / "domains" / domain / "graphics" / "models" / name
+        source = "\n".join((folder / file).read_text(encoding="utf-8") for file in ("model.js", "view.js"))
+        if "</script" in source.lower():
+            raise ValueError(f"Unsafe script terminator in {key}")
+        registry.append(f'"{key}": (() => {{\n{source}\nreturn mount;\n}})()')
+    return "{" + ",\n".join(registry) + "}"

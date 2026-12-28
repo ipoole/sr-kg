@@ -1,6 +1,7 @@
       /* Runtime data injected by srkg.html_injection. */
       var conceptData = __CONCEPT_DATA__;
       var figureData = __FIGURE_DATA__;
+      kgInstallInteractiveFigures(figureData, __FIGURE_MODELS__);
       var symbolData = __SYMBOL_DATA__;
       var moduleData = __MODULE_DATA__;
       var publishedLayout = __PUBLISHED_LAYOUT__;
