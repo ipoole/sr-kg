@@ -17,6 +17,11 @@ notes, not another publication to maintain. Preserve useful scope decisions and
 unresolved questions in the domain's review/source worklists. Keep concept, block,
 question and clarification identities stable: notes, ticks and tutorials use them.
 
+When consolidating blocks, keep the surviving ID and point each retired ID to
+its current replacement in the domain manifest’s block_redirects mapping.
+Keep the owner and any annotated clarification slots. Update authored references
+and voiced tutorial targets too. Redirects support older personal data.
+
 ## Teaching style
 
 Aim for **70 on our succinct–expansive scale**. The [20 and 80 examples](exposition_style_scale.md)

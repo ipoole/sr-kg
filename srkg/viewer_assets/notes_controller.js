@@ -299,8 +299,9 @@ function kgCreateNotesController(options) {
     var anchor = note.anchor || {};
     var scoped = [];
     if (anchor.blockId) {
+      var replacement = options.blockRedirects && options.blockRedirects.get(anchor.blockId);
       scoped = candidates.filter(function(candidate) {
-        return candidate.blockId === String(anchor.blockId) &&
+        return candidate.blockId === (replacement || String(anchor.blockId)) &&
           candidate.sectionKey === (String(anchor.sectionKey || "").indexOf("legacy:") === 0
             ? "" : String(anchor.sectionKey || ""));
       });
@@ -316,6 +317,10 @@ function kgCreateNotesController(options) {
         return String(anchor.sectionKey || "").indexOf("legacy:") === 0 && resolved.blockId
           ? repairResolvedNoteAnchor(note, resolved) : resolved;
       }
+
+      // A merged paragraph may have disappeared. Keep the original stored
+      // anchor, but show the note at the start of the surviving block.
+      if (replacement) { return scoped.find(function(candidate) { return candidate.blockIndex === 0; }); }
 
       // Early module-note builds could retain a valid stable block and
       // preceding paragraph while recording stale context fields. Use

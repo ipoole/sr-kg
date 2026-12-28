@@ -62,3 +62,36 @@ def test_sr2_content_equations_and_rest_energy_routes(sr1_reading_output, playwr
         assert page.locator('#info_panel > [data-content-block-id="sr.momentum_four_vector.energy_transformation"] '
                             '> summary .content-block-read-toggle').is_checked()
         assert not graph.page_errors
+
+
+@pytest.mark.browser
+def test_merged_mass_energy_block_keeps_old_note_tick_and_tutorial(fast_repo_browser_output, playwright_browser):
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, fast_repo_browser_output) as graph:
+        page = graph.page
+        page.evaluate("""() => {
+          const old = 'sr.mass_energy_equivalence.heating_calculation';
+          kgPersonalData.setRead(old, true);
+          kgPersonalData.replaceNotes([{
+            id:'old-box-note', targetType:'concept', targetId:'sr.mass_energy_equivalence',
+            section:'How much mass does stored energy add?', title:'Saved calculation',
+            body:'Check this result', anchor:{blockId:old, blockIndex:2, contextBefore:'old paragraph'},
+            createdAt:'2026-01-01T00:00:00Z', updatedAt:'2026-01-01T00:00:00Z'
+          }]);
+        }""")
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_function("typeof kgExecuteViewerCommand === 'function'")
+        page.evaluate("""async () => {
+          await kgExecuteViewerCommand({command:'set-view', value:'details'});
+          await kgExecuteViewerCommand({command:'select', target:'concept:sr.mass_energy_equivalence'});
+          await kgExecuteViewerCommand({command:'open-details-block',
+            target:'block:sr.mass_energy_equivalence.heating_calculation'});
+        }""")
+        block = page.locator('#info_panel > [data-content-block-id="sr.mass_energy_equivalence.heated_box"]')
+        assert block.evaluate('e => e.open')
+        assert block.locator('details.user-note').filter(has_text='Saved calculation').count() == 1
+        tick = block.locator(':scope > summary .content-block-read-toggle')
+        assert tick.is_checked()
+        tick.uncheck()
+        assert not tick.is_checked()
+        assert page.evaluate("kgPersonalData.getSnapshot().readingProgress['sr.mass_energy_equivalence.heating_calculation'].isRead")

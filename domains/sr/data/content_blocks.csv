@@ -576,77 +576,116 @@ Instead, massless energy–momentum is a future-directed null four-vector, satis
 For a light pulse, electrodynamics supplies the same energy–momentum relation and its physical interpretation. Its energy can be nonzero even though invariant mass is zero. The pulse has momentum in its direction of travel and has no inertial rest frame.","A massless particle has \(E=c|\mathbf p|\), but its four-momentum cannot be constructed as \(mU\).",,
 sr.momentum_four_vector.summary,sr.momentum_four_vector,90,explanation,One conservation law for energy and momentum,"For an isolated interaction, add the four-momenta of all participating particles and fields. The physical conservation law states that this total is the same before and after.
 Its time component expresses energy conservation; its three spatial components express momentum conservation. Because the total transforms as a four-vector, the same equality holds in every inertial frame. This is the practical bridge from spacetime geometry to collision calculations and, through the invariant norm, to rest energy.",Conservation of total four-momentum expresses energy and momentum conservation in every inertial frame.,,
-sr.mass_energy_equivalence.overview,sr.mass_energy_equivalence,5,explanation,Why should a resting body have energy?,"A resting body has no kinetic energy as a whole, but it can still contain thermal motion, strained material, chemical energy or trapped radiation. Rest energy is the energy of that whole state when its total momentum is zero.
-Mass–energy equivalence says \(E_0=Mc^2\). Here \(M\) is invariant mass: all inertial observers agree on it for the same physical state. Invariant does not mean constant or conserved. Supplying internal energy changes the state and can change its mass.
-There are two useful questions to ask. How does the result follow from the physical energy–momentum four-vector? And why should energy retained inside a body contribute to its inertia? The first has a compact mathematical answer; the equal-light-pulse experiment helps make the second less mysterious.",A body can store and release energy without moving as a whole; its rest mass measures that energy.,,
-sr.mass_energy_equivalence.three_energies,sr.mass_energy_equivalence,7,explanation,Rest energy is not kinetic energy,"For a massive particle, or a complete body considered in uniform bulk motion, write the rest energy as \(E_0\), the energy in the chosen frame as \(E\), and their difference as the bulk kinetic energy \(K\):
-\[ \begin{aligned}E_0&=mc^2,\\ E&=\gamma mc^2,\\ K&=E-E_0=(\gamma-1)mc^2.\end{aligned} \]
-Here \(v\) is the speed of the particle or the body's centre of momentum, and \(\gamma=(1-v^2/c^2)^{-1/2}\). At rest, \(K=0\), but \(E=E_0\) need not be zero.
-Changing observer changes the bulk kinetic energy, not the mass of that same physical state. Heating a body is different: it changes internal energy, so even an observer in its rest frame measures a different \(E_0\). The particles inside need not be individually at rest when the body as a whole is.","\(E=E_0+K\), with \(E_0=mc^2\) and \(K=(\gamma-1)mc^2\).",,
-sr.mass_energy_equivalence.definition,sr.mass_energy_equivalence,10,definition,Rest energy and invariant mass,"Mass–energy equivalence relates a system's invariant mass \(M\) to its energy \(E_0\) in the frame where its total spatial momentum vanishes:
-\[ E_0=Mc^2. \]
-For a single massive particle, write \(m\) instead of \(M\). For a composite body, include the energy of its contents, motion, fields and interactions within the specified system. Rest energy is the total energy in this frame, not just energy available for extraction.
-In any inertial frame, the equivalent energy–momentum relation is
-\[ E^2-c^2|\mathbf P|^2=M^2c^4. \]
-A system with null total four-momentum, such as a single light pulse in vacuum, has no rest frame. It is therefore not an example of a body sitting at rest with zero energy.","A system with a rest frame has \(E_0=Mc^2\), where \(M\) is its invariant mass.",,
-sr.mass_energy_equivalence.from_momentum,sr.mass_energy_equivalence,20,derivation,From the physical four-momentum to rest energy,"Use the \cref{physical energy–momentum identification}{sr.momentum_four_vector.energy_physical_input}: \(P^\mu=(E/c,\mathbf P)\), with total four-momentum conserved for an isolated system. Its time component is physical energy, not merely a fourth number appended to momentum.
-For a massive particle, \(p^\mu=mU^\mu\) and \(U_\mu U^\mu=c^2\). For a system with timelike total four-momentum, define its invariant mass \(M>0\) through the corresponding \cref{norm relation}{sr.momentum_four_vector.invariant_norm}. With signature \(+---\),
-\[ \begin{aligned}P_\mu P^\mu&=\frac{E^2}{c^2}-|\mathbf P|^2=M^2c^2,\\ E^2&=c^2|\mathbf P|^2+M^2c^4.\end{aligned} \]
-Now choose the system's centre-of-momentum frame, where \(\mathbf P=0\). The same equation becomes \(E_0^2=M^2c^4\). Taking the positive-energy branch gives
-\[ E_0=Mc^2. \]
-Thus the result combines the physical meaning of four-momentum, its invariant norm and a definite rest-frame condition. The symbol \(M\) agrees with inertial mass: for the same complete system in a slowly moving frame, \(\mathbf P\simeq M\mathbf v\). Geometry organises these inputs; it does not replace the conservation law.",The invariant norm of conserved four-momentum gives \(E_0=Mc^2\) when total momentum is zero.,,
-sr.mass_energy_equivalence.light_emission,sr.mass_energy_equivalence,22,intuition,Light leaves without a kick,"Imagine a resting body sending out two equal light pulses in opposite directions. Each carries energy \(L/2\). Their momenta cancel, so the body does not recoil: it is still at rest after losing energy \(L\). Nothing in this frame looks like a loss of bulk kinetic energy.
-Now watch the same experiment from a frame in which the body moves. The two pulses have different Doppler shifts. One loses energy and the other gains it, but the gains and losses do not cancel exactly: together they carry \(\gamma L\), which is larger than \(L\).
-The moving observer therefore assigns a larger energy loss to the body. The extra part, \((\gamma-1)L\), is a loss of its kinetic energy. Its speed is unchanged, so the natural explanation is that the body's inertia has decreased. Comparing the slow-speed kinetic energies makes that inference quantitative without first assuming \(E_0=Mc^2\).
-\optional_details{Why the light carries gamma times L}{Choose a boost along the pulse axis with speed \(v\), and \(\beta=v/c\). The \cref{energy transformation}{sr.momentum_four_vector.energy_transformation} is \(E'=\gamma(E-vp_x)\). Each pulse has \(p_x=\pm L/(2c)\), so
-\[ \begin{aligned}L'_+&=\frac{\gamma L}{2}(1-\beta),\\ L'_-&=\frac{\gamma L}{2}(1+\beta),\\ L'_++L'_-&=\gamma L.\end{aligned} \]
-The signs depend on which pulse we label plus; the sum does not. The light-energy rule can also be obtained from relativistic electrodynamics. In either form it is physical input about radiation, not an assumption of the emitting body's rest-energy formula.}
+sr.mass_energy_equivalence.overview,sr.mass_energy_equivalence,5,explanation,Why should a stationary body possess energy?,"Bring a moving box to rest and its bulk kinetic energy disappears. Yet the box could still warm your hands, power a lamp or release a burst of light. Does storing that energy make the box harder to accelerate?
 
-\figure{opposite-pulses}{sr.figure.emission_energy}","Symmetric light emission leaves a body at rest, yet another observer sees a loss of kinetic energy.",,opposite-pulses
-sr.mass_energy_equivalence.light_inertia,sr.mass_energy_equivalence,24,derivation,Inferring inertia from two energy balances,"A body emits two equal, opposite light pulses with total energy \(L\) in its rest frame. It does not recoil. In a frame moving at speed \(v\) along the pulse axis, the \cref{light energy transformation}{sr.momentum_four_vector.energy_transformation} gives the combined pulse energy \(\gamma L\), where \(\gamma=(1-v^2/c^2)^{-1/2}\).
-Call the body's rest-frame energies before and after \(E_{\rm b},E_{\rm a}\), and its energies in the moving frame \(H_{\rm b},H_{\rm a}\). Conservation of energy applied to body plus radiation in each frame gives
-\[ \begin{aligned}E_{\rm b}-E_{\rm a}&=L,\\ H_{\rm b}-H_{\rm a}&=\gamma L.\end{aligned} \]
-Subtract the first balance from the second. Since moving energy minus rest energy is kinetic energy, the result is
-\[ K_{\rm b}-K_{\rm a}=(\gamma-1)L. \]
-\optional_details{Why subtracting isolates kinetic energy}{Within a consistent energy convention, \(H-E\) is the work needed to bring that body's state from rest to speed \(v\), namely its kinetic energy. A common offset \(C\) between conventions cancels:
-\[ \begin{aligned}&(H_{\rm b}-E_{\rm b})-(H_{\rm a}-E_{\rm a})\\ &\quad=(K_{\rm b}+C)-(K_{\rm a}+C)\\ &\quad=K_{\rm b}-K_{\rm a}.\end{aligned} \]
-The same convention must be used before and after emission. Assigning a new arbitrary energy zero to each state would invalidate the comparison.}
-Now use a slow relative speed. Inertial mass is measured by \(K\simeq\tfrac12Mv^2\), while \(\gamma-1\simeq v^2/(2c^2)\). Comparing the leading coefficients gives
-\[ \begin{aligned}\tfrac12(M_{\rm b}-M_{\rm a})v^2&\simeq\frac{L}{2c^2}v^2,\\ M_{\rm b}-M_{\rm a}&=\frac{L}{c^2}.\end{aligned} \]
-The approximation is used to identify the low-speed inertia coefficient; the inferred coefficient is \(L/c^2\). This route establishes a change in mass from a change in rest energy. Its inputs are radiation's energy transformation, energy conservation and the Newtonian limit. It does not alone fix an absolute rest-energy zero; the full four-momentum identification supplies the relation \(E_0=Mc^2\).",Equal light pulses carrying energy \(L\) reduce the emitter's inertial mass by \(L/c^2\).,,
-sr.mass_energy_equivalence.rest_frame,sr.mass_energy_equivalence,30,explanation,Why zero momentum leaves nonzero energy,"Given the physical energy–momentum relation
-\[ E^2=c^2|\mathbf P|^2+M^2c^4, \]
-choose the system's rest frame. Its total momentum is zero, so the momentum term vanishes:
-\[ \begin{aligned}E_0^2&=M^2c^4,\\ E_0&=Mc^2\qquad\text{(positive-energy branch).}\end{aligned} \]
-What vanishes is bulk momentum, not the invariant norm of four-momentum. The nonzero time component remains. This is why “at rest” cannot be read as “has no energy”.
-For a composite body, total momentum can be zero while constituents move inside it. Their internal energies are included in \(E_0\), rather than being removed by choosing the body's rest frame.",Setting \(\mathbf P=0\) in the mass-shell relation gives the positive root \(E_0=Mc^2\).,,
-sr.mass_energy_equivalence.systems,sr.mass_energy_equivalence,40,explanation,The mass belongs to the whole system,"Choose exactly what belongs to the system, and let its total energy and momentum be \(E_{\rm tot}\) and \(\mathbf P_{\rm tot}\). Its invariant mass satisfies
+The \cref{mass–energy relation}{sr.mass_energy_equivalence.definition} makes an extraordinary prediction. Even if the box loses no matter, letting energy escape can reduce its mass. Why should the speed of light enter the answer?
+
+We shall take two routes. First we shall use the \cref{energy and momentum of a body}{sr.momentum_four_vector.energy_physical_input} to find its total energy at rest. The calculation is short because relativistic mechanics has already done much of the work. Lorentz transformations alone cannot tell us what energy a body possesses.
+
+Then we shall set that answer aside and follow Einstein’s \cref{experiment with two light pulses}{sr.mass_energy_equivalence.light_emission}. It asks a different question. How much inertia does a body lose when it gives up a known amount of energy? Finally we can come back to the box and put a number to the effect.",A body can release energy while remaining at rest. What does it lose when that energy escapes?,,
+sr.mass_energy_equivalence.three_energies,sr.mass_energy_equivalence,21,explanation,"Rest energy, kinetic energy and total energy","Compare two ways of giving a box more energy. We could set it moving or heat its contents. What would someone travelling with the box measure?
+
+Start in the box’s rest frame, where its \cref{rest energy}{sr.mass_energy_equivalence.from_momentum} is \(E_0=Mc^2\) and its total momentum is zero. The \cref{energy transformation}{sr.momentum_four_vector.energy_transformation} multiplies that energy by \(\gamma\) because the momentum term vanishes. An observer who sees the box moving at speed \(v\) therefore measures total energy \(E\) and \cref{kinetic energy}{sr.momentum_four_vector.kinetic_limit} \(K\) given by
+\[ \begin{aligned}
+E&=\gamma E_0=\gamma Mc^2,\\
+K&=E-E_0=(\gamma-1)Mc^2.
+\end{aligned} \]
+At \(v=0.6c\), \(\gamma=1.25\). The observer measures 25% more energy than the passenger travelling with the box. They agree on the box’s mass.
+
+Heating the box changes what the passenger measures too. If the box retains the energy, its rest energy rises and so does its mass. Simply changing observers could never do that.","For a body moving at speed \(v\), \(E=\gamma Mc^2\). Only the excess over \(Mc^2\) is bulk kinetic energy.",,
+sr.mass_energy_equivalence.definition,sr.mass_energy_equivalence,10,definition,Rest energy and invariant mass,"Choose a system, including any contents and fields that belong to it. Its rest frame is the frame in which its total momentum vanishes. The energy measured there is called its rest energy \(E_0\).
+
+Mass–energy equivalence relates this energy to the system’s invariant mass \(M\):
+\[ E_0=Mc^2. \]
+This is the positive root of the \cref{energy–momentum relation}{sr.mass_energy_equivalence.from_momentum} when the momentum term vanishes. For a single massive particle we often write \(m\) for its mass. For a box of moving particles we can use the same relation for the whole box. Only the total momentum has to vanish.
+
+“Invariant” means that observers agree on the mass of the same physical state. Heating the box changes its state. A \cref{single light pulse in vacuum}{sr.momentum_four_vector.massless_warning} has no rest frame, so we cannot use this equation to find its energy.",A system of invariant mass \(M\) has rest energy \(E_0=Mc^2\) if it has a rest frame.,,
+sr.mass_energy_equivalence.from_momentum,sr.mass_energy_equivalence,20,derivation,From four-momentum to rest energy,"The physical starting point is the \cref{identification of energy and momentum}{sr.momentum_four_vector.energy_physical_input} as components of a four-vector. For a complete system, add the contributions of matter, fields and radiation. Write the result as \(P^\mu=(E/c,\mathbf P)\), where \(E\) is total energy and \(\mathbf P\) is total momentum. Dividing by \(c\) gives the first component the same units as momentum.
+
+Why does this help? A Lorentz transformation changes the components but preserves the \cref{four-momentum norm}{sr.momentum_four_vector.invariant_norm}. With signature \(+---\), write the positive norm squared of a massive system as \(M^2c^2\). Thus
+\[ \begin{aligned}
+P_\mu P^\mu&=E^2/c^2-|\mathbf P|^2\\
+&=M^2c^2.
+\end{aligned} \]
+Multiply by \(c^2\) and choose the rest frame. Setting \(\mathbf P=0\) removes the momentum term. The energy in that frame is \(E_0\), so
+\[ E_0^2=M^2c^4. \]
+Taking the positive root gives
+\[ \boxed{E_0=Mc^2}. \]
+
+Have we merely given a name to the norm? We can check what \(M\) measures. View the resting system from a frame in which it moves along \(x\) at speed \(v\). The \cref{boost of four-momentum}{sr.momentum_four_vector.energy_transformation} gives \(P_x=\gamma vE_0/c^2=\gamma Mv\). Here \(\gamma\) is the Lorentz factor for speed \(v\). At low speed \(\gamma\) approaches one, so \(P_x\simeq Mv\). The very same \(M\) is the inertial mass we measure in ordinary mechanics.",The invariant energy–momentum relation gives \(E_0=Mc^2\) when total momentum vanishes.,,
+sr.mass_energy_equivalence.light_emission,sr.mass_energy_equivalence,22,intuition,Light leaves without a kick,"In 1905 Einstein asked whether an object’s inertia depends on its energy content. Let us set the \cref{rest-energy formula}{sr.mass_energy_equivalence.definition} aside and follow his reasoning.
+
+A body at rest in frame \(S\) emits two opposite light pulses, each carrying 50 J. Their \cref{momenta}{sr.momentum_four_vector.massless_warning} are equal and opposite, so conservation of momentum leaves the body at rest. It loses 100 J without a kick.
+
+Now travel to the left at \(0.6c\). In your frame \(S'\) the body moves to the right at \(0.6c\) both before and after emission. The leftward pulse is redshifted and the rightward pulse blueshifted. Would you expect the energy changes to cancel?
+
+\figure{opposite-pulses}{sr.figure.emission_energy}
+
+The \cref{energy transformation for light}{sr.momentum_four_vector.energy_transformation} gives 25 J to the left and 100 J to the right. Compare each with the original 50 J.
+
+The gains and losses do not cancel. One pulse loses 25 J, but the other gains 50 J.
+\[ \boxed{25\,\mathrm J+100\,\mathrm J=125\,\mathrm J} \]
+
+\optional_details{Why the light carries gamma times L}{Let \(L\) be the total emitted energy in \(S\). Let \(S'\) move at velocity \(-v\) along the pulse axis, with \(\beta=v/c\). The minus sign in the frame velocity gives \(E'=\gamma(E+vp_x)\). Substitute \(E=L/2\) and the pulse momenta \(p_x=\mp L/(2c)\) for left and right respectively:
+\[ \begin{aligned}
+L'_{\rm left}&=\tfrac12\gamma L(1-\beta),\\
+L'_{\rm right}&=\tfrac12\gamma L(1+\beta).
+\end{aligned} \]
+At \(\beta=0.6\) the factors multiplying each pulse energy are 0.5 and 2. For any speed, the terms in \(\beta\) cancel in the sum, leaving \(\gamma L\).}
+
+Where did the extra 25 J come from? By energy conservation the body lost 125 J in your frame and 100 J in its rest frame. The difference is a loss of \cref{kinetic energy}{sr.mass_energy_equivalence.light_inertia}.
+
+How can a body lose kinetic energy without slowing down? At low speed we know that kinetic energy depends on just two things, speed and inertia. The speed is unchanged. The body must have lost inertia.",The blueshift adds more energy than the redshift removes. The emitter loses kinetic energy without slowing down.,,opposite-pulses
+sr.mass_energy_equivalence.light_inertia,sr.mass_energy_equivalence,24,derivation,Inferring inertia from two energy balances,"Can we measure a change in inertia without assuming \(E_0=Mc^2\)? In the \cref{two-pulse experiment}{sr.mass_energy_equivalence.light_emission} equal pulses leave in opposite directions. The emitter stays at rest in one frame and keeps the same speed \(v\) in the other. The \cref{transformation of radiation energy}{sr.momentum_four_vector.energy_transformation} gives total light energies \(L\) and \(\gamma L\) respectively.
+
+Call the body’s rest-frame energy \(E\) and its moving-frame energy \(H\). Subscripts b and a mean before and after. Conservation of energy for body plus light gives two accounts of the same emission:
+\[ \begin{aligned}
+E_{\rm b}-E_{\rm a}&=L,\\
+H_{\rm b}-H_{\rm a}&=\gamma L.
+\end{aligned} \]
+
+Here is the useful subtraction. For either state of the body, the energy in excess of its rest energy is its kinetic energy \(K\). Subtract the first balance from the second and group the terms by state:
+\[ \begin{aligned}
+K_{\rm b}-K_{\rm a}
+&=(H_{\rm b}-E_{\rm b})\\
+&\quad -(H_{\rm a}-E_{\rm a})\\
+&=(\gamma-1)L.
+\end{aligned} \]
+\optional_details{Why subtracting isolates kinetic energy}{Compare the energy of a given state at speed \(v\) and at rest. With a common energy convention, the difference is the work needed to accelerate the body without changing its internal state. Even if the two observers’ energy zeros differ by a fixed offset, that offset appears in both differences and cancels. We need no formula for the body’s rest energy.}
+
+The body has lost kinetic energy at unchanged speed. To find the change in inertia, choose an observer moving as slowly as we please. Newtonian mechanics gives \(K\simeq Mv^2/2\), while the \cref{low-speed expansion}{sr.momentum_four_vector.kinetic_limit} gives \(\gamma-1\simeq v^2/(2c^2)\). Substitute both:
+\[ \tfrac12(M_{\rm b}-M_{\rm a})v^2
+\simeq \tfrac{Lv^2}{2c^2}. \]
+Divide by \(v^2/2\) before taking \(v\) to zero. The higher powers vanish, leaving an exact relation between the coefficients:
+\[ \boxed{M_{\rm b}-M_{\rm a}=L/c^2}. \]
+
+This argument measures a difference. It cannot by itself determine the absolute rest energy supplied by the \cref{four-momentum argument}{sr.mass_energy_equivalence.from_momentum}. For a gain as well as a loss, subtracting \(E_0=Mc^2\) for two states gives \(\Delta M=\Delta E_0/c^2\), with both changes taken as final minus initial.",Emitting energy \(L\) symmetrically in the rest frame reduces inertial mass by \(L/c^2\).,,
+sr.mass_energy_equivalence.systems,sr.mass_energy_equivalence,40,explanation,The mass belongs to the whole system,"Draw an imaginary boundary around a box of gas. Count the walls, the gas and the fields that hold the box together. What happens if two molecules inside the box fly in opposite directions with equal and opposite momenta?
+
+Their contributions to total momentum cancel. Their kinetic energies add. To see why this matters, use the \cref{invariant norm of the total four-momentum}{sr.mass_energy_equivalence.from_momentum}. If the energy and momentum of everything inside the boundary are \(E_{\rm tot}\) and \(\mathbf P_{\rm tot}\), then
 \[ M^2c^4=E_{\rm tot}^2-c^2|\mathbf P_{\rm tot}|^2. \]
-In the centre-of-momentum frame, opposite internal momenta can cancel while their energies add. Thermal motion and trapped radiation therefore contribute to \(M\), even though the system has no bulk momentum. Interaction energies matter too: a bound state can have less mass than its separated constituents when formation releases energy to the surroundings.
-Consequently \(M\) is not generally the sum of the constituents' individual rest masses. Include containers, stresses and interaction fields when they are needed for a complete body. For the complete isolated system, conserved total four-momentum means conserved invariant mass; energy exchange can change the mass of a chosen subsystem.","Internal motion, fields and binding contribute to system mass; constituent masses need not add.",,
-sr.mass_energy_equivalence.heated_box,sr.mass_energy_equivalence,42,example,A heated sealed box,"Choose the box, its walls and contents as the system. Supply energy, for example by absorbing equal light pulses from opposite directions, then seal it and let it settle. Compare states at rest, with no net momentum added and no matter entering or leaving.
-Would the warmer box resist acceleration more strongly? No new particles need have entered. What changed is their internal motion and the energy stored within the walls and contents. The box is a useful way to pose the puzzle, but temperature alone does not prove the answer.
-The \cref{two-pulse inertia argument}{sr.mass_energy_equivalence.light_inertia} supplies the missing reasoning: reversing the emission experiment shows why retained energy adds inertia. Once that relation is established, energy \(Q\) retained by the box increases its mass by \(Q/c^2\). If any energy escapes, use the net retained amount. Accelerating the whole box is a different operation: that changes its bulk kinetic energy, not its rest energy.","Energy retained inside a resting box contributes to its inertia, even when no matter is added.",,
-sr.mass_energy_equivalence.heating_calculation,sr.mass_energy_equivalence,44,example,How much mass does stored energy add?,"Suppose a box starts and ends at rest and retains \(Q=90\,\mathrm{kJ}=9.0\times10^4\,\mathrm J\), with no matter added. Once the rest-energy relation is established, apply it to the change of state:
-\[ \begin{aligned}\Delta M&=\frac{Q}{c^2}\\ &\simeq\frac{9.0\times10^4}{(3.0\times10^8)^2}\,\mathrm{kg}\\ &=1.0\times10^{-12}\,\mathrm{kg}.\end{aligned} \]
-This is one nanogram, a tiny mass change for an everyday amount of heating. Its small size comes from dividing by the enormous factor \(c^2\), not from the relation being only approximate in principle.
-If the box later radiates away that energy and returns to its original state, it loses the corresponding mass. For the larger isolated system containing both box and escaped radiation, total energy–momentum remains conserved.","Retaining \(90\,\mathrm{kJ}\) increases a resting box's mass by about one nanogram.",,
-sr.mass_energy_equivalence.not_substance_conversion,sr.mass_energy_equivalence,50,warning,Not a magic substance conversion,"“Mass turns into energy” can be convenient shorthand for a reaction that releases rest energy. Taken literally, it suggests two different substances being exchanged, which is misleading.
-Mass characterises the energy–momentum of a specified system. If a nucleus forms a more tightly bound state and radiation escapes, the remaining nucleus has lower mass. If the system includes that radiation as well, total energy–momentum is still conserved. The useful questions are therefore what system we mean, which state it is in, and where the released energy goes.
-A body's entire rest energy is not necessarily available to extract. The accessible amount depends on which physical transitions and final states are possible.",Mass measures a system's rest energy; it is not a separate substance transformed into energy.,,
-sr.mass_energy_equivalence.mass_change,sr.mass_energy_equivalence,60,example,Energy loss and mass change have the same sign,"Compare two states of the same chosen system, each in its centre-of-momentum frame. Define changes as final minus initial. Since \(E_0=Mc^2\) for each state,
-\[ \Delta M=\frac{\Delta E_0}{c^2}. \]
-If the body loses rest energy, \(\Delta E_0<0\), so its mass decreases. If it retains supplied energy, both changes are positive. Nothing here requires an unchanged particle count to imply unchanged mass.
-For example, a charged capacitor includes the stored electric field energy in its total rest energy. Compare the complete capacitor before and after charging, including its mechanical supports and any other changed energies. The mass increase is the net retained energy divided by \(c^2\).","For states compared at rest, \(\Delta M=\Delta E_0/c^2\).",,
-sr.mass_energy_equivalence.total_energy_warning,sr.mass_energy_equivalence,70,warning,Rest energy is not every observer's total energy,"The famous expression \(Mc^2\) gives rest energy. A frame in which the body moves assigns \(E=\gamma Mc^2\), and the excess is its bulk kinetic energy.
-Do not infer that \(M\) increased merely because this observer measures more energy. For the same state, the observer also measures momentum, and the combination
-\[ E^2-c^2|\mathbf P|^2=M^2c^4 \]
-stays fixed. Supplying internal energy, by contrast, changes the physical state and its rest mass. For a single massless particle, \(E=c|\mathbf p|\); there is no rest frame in which to apply a massive-body rest-energy formula.",A moving massive body has \(E=\gamma Mc^2\); \(Mc^2\) is its rest energy.,,
-sr.mass_energy_equivalence.historical_context,sr.mass_energy_equivalence,80,historical_note,Einstein's 1905 light-emission argument,"In September 1905, Einstein considered a body emitting equal light pulses in opposite directions. He used the transformation of light energy from his earlier relativity paper and compared energy conservation in the body's rest frame with conservation in a moving frame.
-The difference between those balances gave a change in kinetic energy. Its low-speed behaviour implied that emitting energy \(L\) reduces inertial mass by \(L/c^2\). This was a physical argument about radiation and inertia, not simply an algebraic substitution into an already assumed rest-energy formula.
-The later four-momentum formulation expresses the broader relation compactly and extends the bookkeeping to complete systems. It is useful to distinguish that modern formulation from the specific argument in the 1905 note.","Einstein inferred a change in inertia from radiation loss, using energy balances in two frames.",,
-sr.mass_energy_equivalence.summary,sr.mass_energy_equivalence,90,explanation,Why reaction masses do not simply add,"In a reaction, the sum of the final particles' rest masses can differ from the sum of the initial rest masses. The difference is accounted for by kinetic energy, radiation and interaction energy; it is not a failure of energy conservation.
-For a complete isolated system, total four-momentum is conserved and so is its invariant mass. What often changes is how that total is distributed among subsystems and their relative motion. This distinction makes mass–energy equivalence useful for understanding binding-energy mass defects, nuclear reactions and particle production, without treating rest mass as a separately conserved substance.","Binding, heating and radiation transfer change subsystem masses while total four-momentum is conserved.",,
+We must add the energies and momenta before forming this combination. In the rest frame of the box the momentum term vanishes, but the energy of molecular motion remains. Fields and interactions also enter the total. That is why simply adding the masses of the separate parts can give the wrong answer.
+
+Consider a capacitor charged from an external battery. Include its field and mechanical supports. By the \cref{rest-energy relation}{sr.mass_energy_equivalence.definition}, every joule retained increases the capacitor’s mass by one joule divided by \(c^2\). Now draw the boundary around the battery as well. If nothing crosses that larger boundary, \cref{conservation of four-momentum}{sr.momentum_four_vector.summary} keeps the mass of the whole system fixed.",Total momentum can vanish while internal energies add. A system’s mass need not equal the sum of its constituents’ masses.,,
+sr.mass_energy_equivalence.heated_box,sr.mass_energy_equivalence,42,example,Does a hot box weigh more?,"Imagine heating a sealed box without setting it in motion. Would the warmer box be harder to accelerate? We can supply the energy by shining equal beams onto opposite faces, so the momenta cancel. Let the box settle and compare the two states at rest.
+
+Choose the \cref{walls and contents together}{sr.mass_energy_equivalence.systems}. If the box retains energy \(Q\), its rest energy increases by \(\Delta E_0=Q\). Subtracting the \cref{rest-energy relation}{sr.mass_energy_equivalence.definition} for the two states gives the mass gain. For \(Q=90\,\mathrm{kJ}\), roughly enough to warm a litre of water by \(21\,^\circ\mathrm C\),
+\[ \begin{aligned}
+\Delta M&=Q/c^2\\
+&\simeq\frac{9.0\times10^4\,\mathrm J}
+{(3.0\times10^8\,\mathrm{m/s})^2}\\
+&=1.0\times10^{-12}\,\mathrm{kg}.
+\end{aligned} \]
+That is one nanogram. The warmer box really is harder to accelerate and, in the same gravitational field, weighs slightly more. The large value of \(c^2\) explains why ordinary weighing scales miss the difference.
+
+If the box radiates away those 90 kJ and returns to its initial state, it loses the same nanogram. Count only the energy retained.","A box that retains \(90\,\mathrm{kJ}\) gains about one nanogram of mass, even if no matter enters.",,
+sr.mass_energy_equivalence.not_substance_conversion,sr.mass_energy_equivalence,50,warning,What is conserved when a reaction releases energy?,"When a nucleus forms and releases radiation, people often say that “mass turns into energy”. Try asking instead which objects were weighed and where the radiation went.
+
+Start with separate particles at rest relative to one another. If they bind and energy escapes, the bound nucleus can have less mass than the sum of their separate masses. Its lower \cref{rest energy}{sr.mass_energy_equivalence.definition} accounts for the mass difference. The released energy can be shared between radiation and recoil. Compare rest energies when using \(\Delta M=\Delta E_0/c^2\).
+
+Now include the radiation and all the products in the \cref{complete system}{sr.mass_energy_equivalence.systems}. Its total four-momentum is conserved, so its invariant mass is unchanged. Adding the individual rest masses overlooks the energy of relative motion, fields and radiation.
+
+Mass measures the energy of a system in its rest frame. How much of that energy can actually be released depends on which final states are physically possible.",An isolated system keeps its invariant mass even when the sum of the individual particle masses changes.,,
 sr.action_principle.overview,sr.action_principle,5,explanation,Choosing a whole history,"Imagine drawing many trial paths between two specified events. A Lagrangian assigns an action to each path. The action principle says that the physical one has no first-order change in action when we perturb it in any allowed direction.
 This is a mathematical way of specifying dynamics, not a claim that a particle previews its future and chooses a route. Once expressed as differential equations, the same dynamics can be solved from suitable initial data.",The physical history is stationary under small allowed changes of the whole path.,,
 sr.action_principle.definition,sr.action_principle,10,definition,Stationarity with stated boundary conditions,"Given a \cref{Lagrangian}{sr.lagrangian.definition}, form
@@ -1569,11 +1608,18 @@ sr.momentum_four_vector.energy_transformation,sr.momentum_four_vector,55,derivat
 \[ \begin{aligned}\frac{E'}{c}&=\gamma\left(\frac{E}{c}-\beta p_x\right),\\ E'&=\gamma(E-vp_x).\end{aligned} \]
 Its longitudinal momentum correspondingly becomes \(p'_x=\gamma(p_x-vE/c^2)\). So energy and momentum must transform together; neither is an invariant by itself.
 For two equal light pulses of energy \(L/2\) travelling oppositely along \(x\), use \(p_x=\pm L/(2c)\). Their transformed energies add to \(\gamma L\), since the two terms linear in \(v\) cancel. This supplies the radiation energy transformation used in the light-emission argument. It assumes the physical four-vector description of light's energy–momentum, not a rest-energy formula for the emitter.","For a boost along \(x\), \(E'=\gamma(E-vp_x)\).",,
-sr.mass_energy_equivalence.trapped_light,sr.mass_energy_equivalence,41,intuition,A box of light can have mass,"Imagine a reflecting box containing light travelling in opposite directions. The box is at rest as a whole. Each light pulse has zero individual invariant mass, but it still carries energy and momentum. Opposite momenta can cancel; the energies do not cancel.
-The rest frame belongs to the complete box-plus-radiation system, not to a photon. Retaining extra radiation raises that system's rest energy and therefore its mass. A useful limiting calculation takes two opposite equal pulses, each with energy \(\epsilon\). Together they have total momentum zero and energy \(2\epsilon\), so their system mass is \(2\epsilon/c^2\), despite neither pulse having rest mass.
-This is an interpretation of the energy–momentum relation, not an independent proof. It helps break the intuition that mass must count pieces of massive material: even internal motion and radiation contribute. In a real reflecting box, include the walls and their changed state as part of the complete system.","Opposite light momenta can cancel while their energies add, contributing to a system's rest mass.",,
+sr.mass_energy_equivalence.trapped_light,sr.mass_energy_equivalence,41,intuition,How can massless light contribute mass?,"Try to travel alongside a single light pulse in vacuum. No inertial observer can do so. The pulse has \cref{zero invariant mass}{sr.momentum_four_vector.massless_warning} and carries momentum of magnitude equal to its energy divided by \(c\).
+
+Now send two pulses towards each other, each with energy \(\epsilon\) in the laboratory. The rule for \cref{combining their energies and momenta}{sr.mass_energy_equivalence.systems} gives
+\[ \begin{aligned}
+P_x&=\epsilon/c-\epsilon/c=0,\\
+E_0&=\epsilon+\epsilon=2\epsilon.
+\end{aligned} \]
+Here \(E_0\) denotes the pair’s rest energy. The laboratory is already the rest frame of the pair. The \cref{rest-energy relation}{sr.mass_energy_equivalence.definition} therefore gives \(M=2\epsilon/c^2\). Neither pulse can be at rest, yet together they have a rest frame.
+
+Trap the light between mirrors and the principle is the same. For the mass of the complete box, include the mirrors and any energy stored in the walls as they withstand the radiation pressure.",Two opposite pulses of equal energy have zero total momentum and a nonzero invariant mass together.,,
 sr.four_vectors.graphic,sr.four_vectors,1,graphic,"One vector, different frame components",A four-vector is one spacetime object with linked components; Lorentz transformations reshuffle the components without changing the underlying object.,One spacetime arrow and a component column represent a single four-vector.,detail,
-sr.mass_energy_equivalence.graphic,sr.mass_energy_equivalence,1,graphic,Rest energy in the momentum geometry,"Rest mass is stored energy: in the rest frame, the invariant four-momentum relation becomes E=mc^2.",The iconic equation marks rest energy as mass times c squared.,detail,
+sr.mass_energy_equivalence.graphic,sr.mass_energy_equivalence,1,graphic,Rest energy,Here E is the energy measured in the body’s rest frame.,"At rest, a body of mass m has energy mc².",detail,
 sr.momentum_four_vector.graphic,sr.momentum_four_vector,1,graphic,Energy and momentum components,Four-momentum p^mu packages energy and spatial momentum together; for a massive particle it points with the four-velocity u^mu.,The four-momentum arrow combines energy and spatial momentum.,detail,
 sr.position_four_vector.graphic,sr.position_four_vector,1,graphic,An event relative to the origin,"The position four-vector x^mu packages the coordinates of event P relative to origin O, making event location a spacetime vector.",The position four-vector points from the origin event O to event P.,detail,
 sr.proper_time.graphic,sr.proper_time,1,graphic,The clock follows the path,Proper time is the time carried by a clock along its own timelike path; coordinate time is a frame-dependent comparison.,Ticks along a timelike worldline represent accumulated proper time tau.,detail,

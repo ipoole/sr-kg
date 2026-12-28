@@ -639,7 +639,7 @@ def test_revised_physics_equations_render_with_real_mathjax(repo_browser_graph, 
     page.evaluate("kgExecuteViewerCommand({command:'set-view',value:'details'})")
     for concept, blocks in {
         "sr.momentum_four_vector": ["work_energy", "kinetic_limit"],
-        "sr.mass_energy_equivalence": ["three_energies", "systems", "heated_box", "heating_calculation", "light_emission", "light_inertia"],
+        "sr.mass_energy_equivalence": ["three_energies", "systems", "heated_box", "from_momentum", "light_emission", "light_inertia"],
         "sr.time_dilation": ["light_clock_setup", "light_clock_derivation", "worked_comparison", "interval_derivation", "reciprocal"],
         "sr.proper_time": ["rate"],
         "sr.lorentz_transformations": ["boost_formula", "interval_condition", "interval_check"],

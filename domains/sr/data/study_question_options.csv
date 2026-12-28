@@ -344,13 +344,13 @@ sr.momentum_four_vector.q6,sr.momentum_four_vector.q6.b,20,Every photon has a re
 sr.momentum_four_vector.q6,sr.momentum_four_vector.q6.c,30,"A null path has no massive-particle proper-time parametrization or rest frame, though its four-momentum exists.",true
 sr.momentum_four_vector.q6,sr.momentum_four_vector.q6.d,40,The formula applies by setting the photon's three-velocity to zero before taking its mass to zero.,false
 sr.mass_energy_equivalence.q1,sr.mass_energy_equivalence.q1.a,10,The kinetic energy of any moving particle,false
-sr.mass_energy_equivalence.q1,sr.mass_energy_equivalence.q1.b,20,The rest energy of a system with invariant mass \(m\),true
+sr.mass_energy_equivalence.q1,sr.mass_energy_equivalence.q1.b,20,The rest energy of a system with invariant mass \(M\),true
 sr.mass_energy_equivalence.q1,sr.mass_energy_equivalence.q1.c,30,The potential energy of an electromagnetic field only,false
 sr.mass_energy_equivalence.q1,sr.mass_energy_equivalence.q1.d,40,The energy lost by every object per second,false
-sr.mass_energy_equivalence.q2,sr.mass_energy_equivalence.q2.a,10,The full relation says total energy is \(mc^2\) in every moving frame.,false
+sr.mass_energy_equivalence.q2,sr.mass_energy_equivalence.q2.a,10,The full relation says total energy is \(Mc^2\) in every moving frame.,false
 sr.mass_energy_equivalence.q2,sr.mass_energy_equivalence.q2.b,20,The full relation removes any distinction between invariant mass and three-momentum.,false
 sr.mass_energy_equivalence.q2,sr.mass_energy_equivalence.q2.c,30,"The full relation applies only to particles at rest, unlike the slogan.",false
-sr.mass_energy_equivalence.q2,sr.mass_energy_equivalence.q2.d,40,The full relation includes momentum; \(E_0=mc^2\) is its zero-momentum case.,true
+sr.mass_energy_equivalence.q2,sr.mass_energy_equivalence.q2.d,40,The full relation includes momentum; \(E_0=Mc^2\) is its zero-momentum case.,true
 sr.mass_energy_equivalence.q3,sr.mass_energy_equivalence.q3.a,10,\(E_0=mc^2\) on the positive-energy branch.,true
 sr.mass_energy_equivalence.q3,sr.mass_energy_equivalence.q3.b,20,\(E_0=mc\) on the positive-energy branch.,false
 sr.mass_energy_equivalence.q3,sr.mass_energy_equivalence.q3.c,30,\(E_0=m^2c^4\) on the positive-energy branch.,false
@@ -367,6 +367,10 @@ sr.mass_energy_equivalence.q6,sr.mass_energy_equivalence.q6.a,10,Relativity forb
 sr.mass_energy_equivalence.q6,sr.mass_energy_equivalence.q6.b,20,"Energy and mass have the same SI units, so they are identical measurements.",false
 sr.mass_energy_equivalence.q6,sr.mass_energy_equivalence.q6.c,30,"It suggests two substances, whereas invariant mass measures the system's total energy-momentum content.",true
 sr.mass_energy_equivalence.q6,sr.mass_energy_equivalence.q6.d,40,Only kinetic energy contributes to the energy-momentum content of a system.,false
+sr.mass_energy_equivalence.q7,sr.mass_energy_equivalence.q7.b,10,50 J,false
+sr.mass_energy_equivalence.q7,sr.mass_energy_equivalence.q7.a,20,25 J,true
+sr.mass_energy_equivalence.q7,sr.mass_energy_equivalence.q7.c,30,100 J,false
+sr.mass_energy_equivalence.q7,sr.mass_energy_equivalence.q7.d,40,125 J,false
 sr.action_principle.q1,sr.action_principle.q1.a,10,\(S=0\),false
 sr.action_principle.q1,sr.action_principle.q1.b,20,\(\delta S\overset{\text{stationary}}{=}0\),true
 sr.action_principle.q1,sr.action_principle.q1.c,30,\(L=0\),false

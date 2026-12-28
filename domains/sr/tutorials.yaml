@@ -196,13 +196,13 @@ tutorials:
     action:
       command: open-reading-tree
       recipe: teaching
-      block: block:sr.mass_energy_equivalence.rest_frame
+      block: block:sr.mass_energy_equivalence.definition
     demonstrate: true
     audio:
       assetId: 3325afaa40eb05c148c4000a124e255d7702eb08eec55ad3f51d5bf356423c28
       duration: 14.205
       commentaryHash: e0f9636622fa22c9112a10eaeec53f6ccfc0c21fdf99928280064766ed777533
-      actionsHash: 36a3ac687dfa58b7021e98085198ebe6bf45a22b43b10db83b7b6d6920eab009
+      actionsHash: 99311ed62cbddb2477a06eafdc910bcdad8e5665e8130354b24078bc3d2a10a1
       mimeType: audio/webm;codecs=opus
   - step_id: choose-the-system
     title: Where do we draw the boundary?
@@ -241,13 +241,13 @@ tutorials:
     action:
       command: open-reading-tree
       recipe: teaching
-      block: block:sr.mass_energy_equivalence.heating_calculation
+      block: block:sr.mass_energy_equivalence.heated_box
     demonstrate: true
     audio:
       assetId: cddc19b34ae2d61886442f6e81c9b838b8460d025004e1a3f768d91c8130375e
       duration: 14.00459999999986
       commentaryHash: d59233688c4d78fe297b68f694ca7dbf7dc893dda5cd46f5c466b057d58c0ce4
-      actionsHash: 7a476986892d686dd32cdecb0f1f05f037f7585f13a6f86658997ba2b3589622
+      actionsHash: 33afe33398f9fe2c456f87df38931ba1f3d2650899a455a2cda8bac571d57118
       mimeType: audio/webm;codecs=opus
   author: ''
 - tutorial_id: time-dilation-short

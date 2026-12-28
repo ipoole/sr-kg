@@ -141,7 +141,8 @@ class KnowledgeBase:
         """Runtime preferences come from content metadata, not subject switches."""
         if self.domain_packages:
             return [{"id": package.id, "title": package.title, "label": package.display_name,
-                     "sequence": package.sequence, "initialSelection": package.initial_selection}
+                     "sequence": package.sequence, "initialSelection": package.initial_selection,
+                     **({"blockRedirects": dict(package.block_redirects)} if package.block_redirects else {})}
                     for package in self.domain_packages]
         # Legacy fixtures infer order from records and labels from module codes.
         domains = list(dict.fromkeys(concept.domain for concept in self.concepts))

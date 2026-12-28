@@ -9,6 +9,12 @@
       var homepageMacros = __HOMEPAGE_MACROS__;
       var edgeKey = __EDGE_KEY__;
       var kgViewerConfig = __VIEWER_CONFIG__;
+      var blockRedirects = new Map();
+      (kgViewerConfig.domains || []).forEach(function(domain) {
+        Object.entries(domain.blockRedirects || {}).forEach(function([oldId, id]) {
+          blockRedirects.set(oldId, id);
+        });
+      });
       var kgNodeLabelConfig = kgViewerConfig.nodeLabels || {};
       var kgInfoPanelConfig = kgViewerConfig.infoPanel || {};
       var kgStorageKeys = kgViewerConfig.storageKeys || {};
@@ -260,6 +266,7 @@
         var initialTocItem = detailsView.initialTocItem;
         var scheduleDetailScrollSync = detailsView.scheduleDetailScrollSync;
         var studyController = kgCreateStudyController({
+          blockRedirects: blockRedirects,
           store: personalDataStore, concepts: conceptData, modules: moduleData,
           content: contentModel, markup: contentMarkup,
           storageKeys: {study: studyProgressStorageKey, read: contentReadProgressStorageKey},
@@ -285,6 +292,7 @@
         var submitUnknownSelfAssessedQuestion = studyController.submitUnknownSelfAssessedQuestion;
         var renderContentBlockReadToggle = studyController.renderContentBlockReadToggle;
         var notesController = kgCreateNotesController({
+          blockRedirects: blockRedirects,
           typeset: function(element) { typesetInfoPanel({element: element}); },
           store: personalDataStore, storageKey: userNotesStorageKey,
           content: contentModel, markup: contentMarkup, writeStorage: safeLocalStorageSet,
@@ -5056,7 +5064,8 @@
           if (target.indexOf(prefix) !== 0 || target.length === prefix.length) {
             throw new Error("Expected " + label + " target beginning with " + prefix);
           }
-          return target.slice(prefix.length);
+          var id = target.slice(prefix.length);
+          return prefix === "block:" ? blockRedirects.get(id) || id : id;
         }
 
         function commandEnumValue(command, key, allowed) {
