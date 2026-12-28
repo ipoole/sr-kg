@@ -291,3 +291,37 @@ def test_travelling_clock(fast_repo_browser_output, playwright_browser, width):
         page.locator('#info_panel').evaluate('e => e.scrollTop = 0')
         host.get_by_role('button', name='Play').wait_for()
         assert not graph.page_errors
+
+
+@pytest.mark.browser
+@pytest.mark.browser_full
+@pytest.mark.parametrize('width', [320, 1280], ids=['phone', 'desktop'])
+def test_two_pulse_experiment(fast_repo_browser_output, playwright_browser, width):
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, fast_repo_browser_output,
+                             {'viewport': {'width': width, 'height': 920}}) as graph:
+        page = graph.page
+        graph.click_concept('sr.mass_energy_equivalence')
+        page.locator('#kg_view_select').select_option('details')
+        def experiment(name):
+            unit = page.locator(f'#info_panel > [data-content-block-id="sr.mass_energy_equivalence.{name}"]')
+            unit.locator(':scope > summary').click()
+            return unit.locator('kg-interactive-figure')
+        pulse = experiment('light_emission')
+        speed = pulse.get_by_role('slider')
+        speed.wait_for()
+        assert pulse.locator("[data-emitter]").last.evaluate("e=>Math.abs(e.transform.baseVal[0].matrix.e - 335.8) < 0.001")
+        assert pulse.locator('[data-total]').all_text_contents() == ['Total 100 J', 'Total 125 J']
+        assert pulse.locator('[data-left]').last.text_content() == '← 25 J'
+        assert pulse.locator('[data-right]').last.text_content() == '100 J →'
+        speed.fill('0')
+        assert pulse.locator('[data-emitter]').evaluate_all(
+            'es => es[0].getAttribute("transform") === es[1].getAttribute("transform")')
+        speed.fill('0.9')
+        assert pulse.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+        pulse.get_by_role('button', name='Play').click()
+        pulse.get_by_role('button', name='Pause').click()
+        assert pulse.evaluate("""e => {
+          const xs = [...e.querySelectorAll('[data-light]')].map(n => n.transform.baseVal[0].matrix.e);
+          return xs[0] === xs[2] && xs[1] === xs[3] && xs[1] < 413;
+        }""")
