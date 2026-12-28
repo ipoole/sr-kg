@@ -325,3 +325,15 @@ def test_two_pulse_experiment(fast_repo_browser_output, playwright_browser, widt
           const xs = [...e.querySelectorAll('[data-light]')].map(n => n.transform.baseVal[0].matrix.e);
           return xs[0] === xs[2] && xs[1] === xs[3] && xs[1] < 413;
         }""")
+        ledger = experiment('light_inertia')
+        ledger_speed = ledger.get_by_role('slider')
+        assert ledger_speed.input_value() == '0.9'
+        assert ledger.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+        ledger_speed.fill('0.6')
+        assert speed.input_value() == '0.6'
+        assert ledger.locator('[data-result]').text_content().endswith('125 J − 100 J = 25 J')
+        speed.fill('0')
+        assert ledger.locator('[data-result]').text_content().endswith('100 J − 100 J = 0 J')
+        ledger_speed.fill('0.8')
+        assert pulse.locator('[data-result]').text_content().endswith('66.67 J')
+        assert ledger.locator('svg').get_attribute('aria-label').endswith('66.67 J')

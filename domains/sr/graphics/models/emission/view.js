@@ -61,18 +61,68 @@ function pulseExperiment(host, signal) {
   };
 }
 
+// Only differences are measured. Absolute before/after energies stay symbolic.
+function ledger({total, excess}) {
+  const ink = "currentColor";
+  const label = (x, y, text, colour = ink, weight = 400) =>
+    `<text x="${x}" y="${y}" fill="${colour}" font-weight="${weight}">${text}</text>`;
+  function entry(x, y, symbol, index) {
+    return label(x, y, `${symbol}<tspan dy="6" font-size="15">${index}</tspan>`);
+  }
+  function row(y, title, symbol, loss, colour) {
+    return label(56, y, title) + entry(146, y, symbol, "b") + label(196, y, "−")
+      + entry(246, y, symbol, "a") + label(293, y, "=")
+      + label(370, y, joules(loss), colour, 650);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 235" text-anchor="middle" font-size="21"
+    role="img" aria-label="Moving-frame loss ${joules(total)} minus rest-frame loss ${joules(L)} gives kinetic energy loss ${joules(excess)}">
+    <rect width="440" height="235" rx="12" fill="currentColor" opacity=".05"/>
+    <rect x="311" y="40" width="120" height="186" rx="8" fill="${blue}" opacity=".09"/>
+    <rect x="8" y="173" width="423" height="53" rx="8" fill="${blue}" opacity=".1"/>
+    ${label(146, 28, "Before")}${label(246, 28, "After")}${label(370, 28, "Loss", blue, 650)}
+    ${row(73, "Moving", "H", total, ink)}
+    ${[146, 246, 370].map(x => label(x, 108, "−")).join("")}
+    ${row(145, "Rest", "E", L, ink)}
+    <path d="M12 165H428" stroke="currentColor" opacity=".6"/>
+    ${row(206, "Kinetic", "K", excess, blue)}
+  </svg>`;
+}
+
+function accounting(host) {
+  const display = document.createElement("div");
+  host.prepend(display);
+  return result => {
+    display.innerHTML = ledger(result);
+    host.querySelector("[data-result]").textContent =
+      "Kinetic energy lost: " + joules(result.total) + " − " + joules(L) + " = " + joules(result.excess);
+  };
+}
+
+// Keep both accounts of this experiment at the same speed. A reading tree
+// and the native concept own separate settings, even when both are visible.
+const experiments = new WeakMap();
 function mount(host, signal) {
+  const scope = host.closest(".kg-reading-tree") || host.closest("#info_panel");
+  if (!experiments.has(scope)) experiments.set(scope, {beta: .6, views: new Set()});
+  const experiment = experiments.get(scope);
+  const pulses = host.parentElement.dataset.figureId === "sr.figure.emission_energy";
   host.innerHTML = `<div class="figure-controls">
     <label>Speed β <output></output><input type="range" aria-label="Emitter speed β in S prime" min="0" max="0.9" step="0.01"></label>
-    <button type="button">Play</button>
+    ${pulses ? '<button type="button">Play</button>' : ""}
   </div><div data-result="" aria-live="polite"></div>`;
   const slider = host.querySelector("input");
-  const update = pulseExperiment(host, signal);
-  function setSpeed(beta) {
-    slider.value = beta;
-    host.querySelector("output").textContent = beta.toFixed(2);
-    update(emission(beta));
+  const update = pulses ? pulseExperiment(host, signal) : accounting(host);
+  function show(result) {
+    slider.value = result.beta;
+    host.querySelector("output").textContent = result.beta.toFixed(2);
+    update(result);
   }
-  slider.addEventListener("input", () => setSpeed(slider.valueAsNumber), {signal});
-  setSpeed(.6);
+  experiment.views.add(show);
+  signal.addEventListener("abort", () => experiment.views.delete(show), {once:true});
+  slider.addEventListener("input", () => {
+    experiment.beta = slider.valueAsNumber;
+    const result = emission(experiment.beta);
+    experiment.views.forEach(view => view(result));
+  }, {signal});
+  show(emission(experiment.beta));
 }

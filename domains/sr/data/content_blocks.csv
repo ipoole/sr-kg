@@ -644,7 +644,11 @@ E_{\rm b}-E_{\rm a}&=L,\\
 H_{\rm b}-H_{\rm a}&=\gamma L.
 \end{aligned} \]
 
-Here is the useful subtraction. For either state of the body, the energy in excess of its rest energy is its kinetic energy \(K\). Subtract the first balance from the second and group the terms by state:
+\figure{balances}{sr.figure.emission_balance}
+
+Read across the first two rows to find how much energy the body lost in each frame. Now read down the last column. Why does subtracting those losses give the loss of kinetic energy?
+
+For either state of the body, the energy in excess of its rest energy is its kinetic energy \(K\). Subtract the first balance from the second and group the terms by state:
 \[ \begin{aligned}
 K_{\rm b}-K_{\rm a}
 &=(H_{\rm b}-E_{\rm b})\\
@@ -659,7 +663,7 @@ The body has lost kinetic energy at unchanged speed. To find the change in inert
 Divide by \(v^2/2\) before taking \(v\) to zero. The higher powers vanish, leaving an exact relation between the coefficients:
 \[ \boxed{M_{\rm b}-M_{\rm a}=L/c^2}. \]
 
-This argument measures a difference. It cannot by itself determine the absolute rest energy supplied by the \cref{four-momentum argument}{sr.mass_energy_equivalence.from_momentum}. For a gain as well as a loss, subtracting \(E_0=Mc^2\) for two states gives \(\Delta M=\Delta E_0/c^2\), with both changes taken as final minus initial.",Emitting energy \(L\) symmetrically in the rest frame reduces inertial mass by \(L/c^2\).,,
+This argument measures a difference. It cannot by itself determine the absolute rest energy supplied by the \cref{four-momentum argument}{sr.mass_energy_equivalence.from_momentum}. For a gain as well as a loss, subtracting \(E_0=Mc^2\) for two states gives \(\Delta M=\Delta E_0/c^2\), with both changes taken as final minus initial.",Emitting energy \(L\) symmetrically in the rest frame reduces inertial mass by \(L/c^2\).,,balances
 sr.mass_energy_equivalence.systems,sr.mass_energy_equivalence,40,explanation,The mass belongs to the whole system,"Draw an imaginary boundary around a box of gas. Count the walls, the gas and the fields that hold the box together. What happens if two molecules inside the box fly in opposite directions with equal and opposite momenta?
 
 Their contributions to total momentum cancel. Their kinetic energies add. To see why this matters, use the \cref{invariant norm of the total four-momentum}{sr.mass_energy_equivalence.from_momentum}. If the energy and momentum of everything inside the boundary are \(E_{\rm tot}\) and \(\mathbf P_{\rm tot}\), then
