@@ -3863,6 +3863,7 @@ details[open] > summary > .kg-content-preview { display: none; }
 }
 #info_panel .kg-reading-lesson { margin: 1.6em 0 0; min-width: 0; }
 #info_panel .kg-reading-lesson > h3.kg-reading-concept-title { font-size: 1.18em; }
+#info_panel .kg-reading-lesson > [data-reading-back] { font-size: 0.9em; margin-bottom: 0.5em; }
 #info_panel .kg-reading-recap {
     color: var(--kg-prose-color);
     background: color-mix(in srgb, #35a38b 12%, transparent);

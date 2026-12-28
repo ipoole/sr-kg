@@ -168,15 +168,21 @@ function kgCreateReadingTrees(options) {
   function recap(id, tree, edges, lessons) {
     if (!edges.length) { return ""; }
     var found = entry([root, tree.recipe, id, "recap"], {kind: "recap", tree: tree, open: true});
-    var items = edges.map(function(edge) {
+    var items = edges.map(function(edge, index) {
       var child = String(edge.to);
-      var link = tag("button", {type: "button", "data-reading-revisit": lessons.get(child)},
+      var link = tag("button", {type: "button", id: found.id + "-source-" + index,
+        title: "Revisit " + label(child), "data-reading-revisit": lessons.get(child)},
         escape(label(child)));
       return tag("li", {"data-reading-edge": String(edge.id)}, link + conceptStatement(child, tree) +
         (edge.note ? tag("div", {"class": "kg-reading-reason"}, options.markup.renderConceptText(edge.note)) : ""));
     }).join("");
     return tag("details", {id: found.id, "class": "kg-reading-recap", open: found.open},
       tag("summary", {}, "Bringing the foundations together") + tag("ul", {}, items));
+  }
+
+  function returnLink(lesson) {
+    return lesson.origin ? tag("button", {type: "button", "data-reading-back": lesson.origin.link},
+      "↩ Back to " + escape(label(lesson.origin.node))) : "";
   }
 
   // Emit sibling sections. Reserve a lesson before descending so shared
@@ -198,7 +204,7 @@ function kgCreateReadingTrees(options) {
       parts.push(tag("section", {id: lesson.id, "class": "kg-reading-lesson",
         "data-reading-node": id, "data-reading-concept": id},
         tag("h3", {"class": "kg-reading-concept-title", tabindex: "-1"}, escape(label(id))) +
-        recap(id, tree, support.edges, lessons) + material(id, tree, [], 0)));
+        returnLink(lesson) + recap(id, tree, support.edges, lessons) + material(id, tree, [], 0)));
     }
     append(root);
     return parts.join("") + (truncated ? boundary(tree) : "");
@@ -326,6 +332,10 @@ function kgCreateReadingTrees(options) {
   }
   function setDepth(tree, depth) {
     leaveFocus(true);
+    // Changing depth can remove a recap or change its list of supports.
+    if (tree.recipe === "teaching") {
+      entries.forEach(function(item) { if (item.kind === "lesson") { delete item.origin; } });
+    }
     options.shared.beginPage("concept", root, document.getElementById("info_panel"));
     preferredDepths[tree.recipe] = depth;
     tree.depth = depth; tree.plan = null;
@@ -472,13 +482,32 @@ function kgCreateReadingTrees(options) {
     command.open = open;
     return command;
   }
+  function moveToReadingItem(item) {
+    var lesson = item.closest(".kg-reading-lesson");
+    item.focus({preventScroll: true});
+    item.scrollIntoView({block: "center"});
+    visit(treeFor(lesson), lesson.dataset.readingNode);
+  }
   function click(event) {
+    var back = event.target.closest("[data-reading-back]");
+    if (back) {
+      var source = document.getElementById(back.dataset.readingBack);
+      delete entryIds.get(back.closest(".kg-reading-lesson").id).origin;
+      back.remove();
+      source.closest(".kg-reading-recap").open = true;
+      moveToReadingItem(source);
+      return true;
+    }
     var revisit = event.target.closest("[data-reading-revisit]");
     if (revisit) {
       var lesson = document.getElementById(revisit.dataset.readingRevisit);
-      lesson.querySelector("h3").focus({preventScroll: true});
-      lesson.querySelector("h3").scrollIntoView({block: "center"});
-      visit(treeFor(lesson), lesson.dataset.readingNode);
+      var record = entryIds.get(lesson.id);
+      record.origin = {link: revisit.id, node: revisit.closest(".kg-reading-lesson").dataset.readingNode};
+      var previous = lesson.querySelector(":scope > [data-reading-back]");
+      if (previous) { previous.remove(); }
+      var heading = lesson.querySelector("h3");
+      heading.insertAdjacentHTML("afterend", returnLink(record));
+      moveToReadingItem(heading);
       return true;
     }
     var toggle = event.target.closest("[data-reading-toggle]");

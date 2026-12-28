@@ -395,3 +395,44 @@ def test_teaching_recap_uses_direct_statements_and_edge_notes(reading_graph):
     nested.locator("[data-reading-revisit]").first.click()
     assert reading_graph.page.evaluate("kgReadingTrees.snapshot().position") == "1.1"
     assert not reading_graph.page_errors
+
+
+@pytest.mark.browser_full
+@pytest.mark.parametrize("fixture", ["repo_browser_graph", "mobile_repo_browser_graph"])
+def test_shared_foundation_returns_to_the_requesting_recap(request, fixture):
+    page = request.getfixturevalue(fixture).page
+    page.evaluate("""async () => {
+        await kgExecuteViewerCommand({command:'select',target:'concept:gr.einstein_field_equations'});
+        await kgExecuteViewerCommand({command:'set-view',value:'details'});
+        await kgExecuteViewerCommand({command:'open-reading-tree',recipe:'teaching',depth:'three-hops'});
+    }""")
+    tree = page.locator(".kg-reading-teaching")
+
+    def lesson(node):
+        return tree.locator(f'[data-reading-concept="gr.{node}"]')
+
+    def follow(source, target):
+        button = source.locator(f'[data-reading-revisit="{target.get_attribute("id")}"]')
+        button.click()
+        assert target.locator("h3").first.evaluate("el => el === document.activeElement")
+        return button
+
+    scalar = lesson("ricci_scalar")
+    assert scalar.count() == 1
+    tensor = lesson("ricci_tensor")
+    for parent, reason in [("einstein_tensor", "Its trace term uses"),
+                           ("einstein_hilbert_action", "The gravitational action integrates")]:
+        source = lesson(parent)
+        assert reason in source.locator(".kg-reading-recap").inner_text()
+        origin = follow(source, scalar)
+        nested = follow(scalar, tensor)
+        for section, link in [(tensor, nested), (scalar, origin)]:
+            section.locator("[data-reading-back]").click(timeout=3000)
+            assert link.evaluate("el => el === document.activeElement")
+        assert page.evaluate("kgReadingTrees.snapshot().position") == "gr." + parent
+        assert not tree.locator("[data-reading-back]").count()
+
+    follow(lesson("einstein_tensor"), scalar)
+    tree.locator("[data-reading-depth]").select_option("two-hops")
+    assert scalar.count() == 1
+    assert not tree.locator("[data-reading-back]").count()

@@ -43,7 +43,9 @@ terminates cyclic input. Each section occupies the full reading width.
 
 A single initially open recap before the teaching blocks pairs each immediate
 foundation statement with the authored justification for this relationship.
-Each foundation name links back to the relevant lesson. These summaries have no read
+Each foundation name links back to its lesson. Record the originating recap
+link per lesson so nested visits can return to the exact referring statement.
+Changing depth clears these links. These summaries have no read
 state or note controls. Leaves go straight to their teaching blocks. Only the
 Derivation tree retains folded concept branches and parent-first order.
 
