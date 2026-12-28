@@ -16,7 +16,7 @@ math.coordinate_transformation.terrain_survey,math.chart_coordinates
 math.coordinate_transformation.jacobian,math.coordinate_chart_map math.jacobian_symbol math.chart_coordinates math.kronecker_delta
 math.worldline.definition,math.worldline_symbol math.manifold_symbol gr.spacetime_coordinates sr.proper_time_symbol
 math.worldline.curves_and_coordinates,math.worldline_symbol math.coordinate_chart_map
-math.worldline.terrain_survey,math.worldline_symbol sr.coordinate_time_symbol math.manifold_symbol math.chart_coordinates
+math.worldline.terrain_survey,math.worldline_symbol sr.coordinate_time_symbol math.manifold_symbol math.chart_coordinates sr.light_speed sr.time_coordinate_length
 math.worldline.tangent,math.worldline_symbol gr.spacetime_coordinates
 math.worldline.timelike_null,gr.spacetime_metric
 math.worldline.construction,math.manifold_symbol math.worldline_symbol
@@ -27,7 +27,7 @@ math.tangent_space.directional_derivative,math.directional_derivative math.world
 math.tangent_space.terrain_survey,math.surface_growth math.tangent_space_symbol
 math.tangent_space.worldline_example,math.tangent_space_symbol
 math.tangent_space.components,math.chart_coordinates math.manifold_dimension math.coordinate_basis
-math.tangent_space.units,math.chart_coordinates math.coordinate_basis
+math.tangent_space.units,math.chart_coordinates math.coordinate_basis math.temperature_field
 math.cotangent_space.gradient_example,math.temperature_field math.worldline_symbol math.directional_derivative math.scalar_differential math.tangent_space_symbol math.cotangent_space_symbol
 math.cotangent_space.basis,math.chart_coordinates math.coordinate_basis math.dual_basis math.kronecker_delta math.scalar_differential
 math.cotangent_space.terrain_survey,math.temperature_field math.coordinate_basis math.scalar_differential
@@ -35,14 +35,15 @@ math.cotangent_space.definition,math.cotangent_space_symbol math.covector_symbol
 math.cotangent_space.readout,math.scalar_differential math.flat_map math.kronecker_delta
 math.cotangent_space.units,math.temperature_field math.scalar_differential
 math.cotangent_space.units_example,math.temperature_field math.scalar_differential math.coordinate_basis
-math.cotangent_space.worked_example,math.scalar_differential math.dual_basis
-math.cotangent_space.physical_examples,math.scalar_differential
+math.cotangent_space.worked_example,math.temperature_field math.scalar_differential math.coordinate_basis math.vector_components
+math.cotangent_space.physical_examples,math.scalar_differential math.vector_components math.coordinate_indices
 math.tensor_field.definition,math.manifold_symbol math.tensor_type math.tangent_space_symbol math.cotangent_space_symbol
 math.tensor_field.pointwise,math.temperature_field math.surface_growth math.scalar_differential math.covector_components math.vector_components math.coordinate_indices
 math.tensor_field.examples,gr.spacetime_metric gr.matter_stress_energy math.tensor_type gr.riemann_curvature math.spacetime_indices
 math.index_notation.definition,math.vector_components math.covector_components math.coordinate_indices math.tensor_type
 math.index_notation.component_indices,math.coordinate_indices math.spacetime_indices math.vector_components
 math.index_notation.summation,math.coordinate_indices math.tensor_components math.vector_components math.spacetime_indices
+math.index_notation.consistency,math.coordinate_indices
 math.index_notation.not_coordinates_only,math.vector_components gr.spacetime_metric math.spacetime_indices
 math.tensor_transformation_law.definition,math.chart_coordinates math.jacobian_symbol math.inverse_jacobian math.coordinate_indices math.tensor_type math.tensor_components
 math.tensor_transformation_law.vector_covector,math.chart_coordinates math.vector_components math.covector_symbol math.covector_components math.coordinate_indices

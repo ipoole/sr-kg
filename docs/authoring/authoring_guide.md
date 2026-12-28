@@ -23,6 +23,12 @@ Aim for **70 on our succinct–expansive scale**. The [20 and 80 examples](expos
 calibrate expansiveness, not subject difficulty, prerequisites or word count.
 Keep titles and statements concise; let bodies explain the reasoning.
 
+**Give abstract mathematical objects a physical interpretation wherever possible.**
+Use units where they clarify what a number measures or help the reader predict
+or check a relationship. Carry them through physical examples and answers.
+When working with pure numbers or normalised quantities, say so if the choice
+might otherwise be unclear.
+
 Use “because”, “so”, “given” and similar connections when they help the reader
 follow an argument. Recall symbols and measurement conditions, with brief
 parenthetical reminders where useful. Explain technical terms directly (“Affine
