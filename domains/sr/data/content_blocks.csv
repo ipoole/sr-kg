@@ -580,7 +580,7 @@ sr.mass_energy_equivalence.overview,sr.mass_energy_equivalence,5,explanation,Why
 
 The \cref{mass–energy relation}{sr.mass_energy_equivalence.definition} makes an extraordinary prediction. Even if the box loses no matter, letting energy escape can reduce its mass. Why should the speed of light enter the answer?
 
-We shall take two routes. First we shall use the \cref{energy and momentum of a body}{sr.momentum_four_vector.energy_physical_input} to find its total energy at rest. The calculation is short because relativistic mechanics has already done much of the work. Lorentz transformations alone cannot tell us what energy a body possesses.
+We shall take two routes. First we shall use the \cref{energy and momentum of a body}{sr.momentum_four_vector.energy_physical_input} to find its total energy at rest. The Lorentz transformations alone cannot tell us what energy a body possesses. However, relativistic mechanics builds on these transformations to establish how energy and momentum are related, leaving us with a remarkably short derivation.
 
 Then we shall set that answer aside and follow Einstein’s \cref{experiment with two light pulses}{sr.mass_energy_equivalence.light_emission}. It asks a different question. How much inertia does a body lose when it gives up a known amount of energy? Finally we can come back to the box and put a number to the effect.",A body can release energy while remaining at rest. What does it lose when that energy escapes?,,
 sr.mass_energy_equivalence.three_energies,sr.mass_energy_equivalence,21,explanation,"Rest energy, kinetic energy and total energy","Compare two ways of giving a box more energy. We could set it moving or heat its contents. What would someone travelling with the box measure?
