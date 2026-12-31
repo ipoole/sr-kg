@@ -303,14 +303,21 @@ def test_two_pulse_experiment(fast_repo_browser_output, playwright_browser, widt
         page = graph.page
         graph.click_concept('sr.mass_energy_equivalence')
         page.locator('#kg_view_select').select_option('details')
+
         def experiment(name):
             unit = page.locator(f'#info_panel > [data-content-block-id="sr.mass_energy_equivalence.{name}"]')
             unit.locator(':scope > summary').click()
             return unit.locator('kg-interactive-figure')
+
         pulse = experiment('light_emission')
         speed = pulse.get_by_role('slider')
         speed.wait_for()
-        assert pulse.locator("[data-emitter]").last.evaluate("e=>Math.abs(e.transform.baseVal[0].matrix.e - 335.8) < 0.001")
+        # At a common elapsed time the emitter covers β times the distance light travels.
+        origin, moving = pulse.locator("[data-emitter]").evaluate_all(
+            "es => es.map(e => e.transform.baseVal[0].matrix.e)")
+        front = pulse.locator("[data-light]").last.evaluate("e => e.transform.baseVal[0].matrix.e")
+        assert origin < moving < front
+        assert (moving - origin) / (front - origin) == pytest.approx(0.6)
         assert pulse.locator('[data-total]').all_text_contents() == ['Total 100 J', 'Total 125 J']
         assert pulse.locator('[data-left]').last.text_content() == '← 25 J'
         assert pulse.locator('[data-right]').last.text_content() == '100 J →'
@@ -321,10 +328,10 @@ def test_two_pulse_experiment(fast_repo_browser_output, playwright_browser, widt
         assert pulse.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
         pulse.get_by_role('button', name='Play').click()
         pulse.get_by_role('button', name='Pause').click()
-        assert pulse.evaluate("""e => {
-          const xs = [...e.querySelectorAll('[data-light]')].map(n => n.transform.baseVal[0].matrix.e);
-          return xs[0] === xs[2] && xs[1] === xs[3] && xs[1] < 413;
-        }""")
+        left, right, left_prime, right_prime = pulse.locator("[data-light]").evaluate_all(
+            "es => es.map(e => e.transform.baseVal[0].matrix.e)")
+        assert (left, right) == (left_prime, right_prime)
+        assert right < front
         ledger = experiment('light_inertia')
         ledger_speed = ledger.get_by_role('slider')
         assert ledger_speed.input_value() == '0.9'

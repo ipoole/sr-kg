@@ -100,7 +100,7 @@ sr.momentum_four_vector.components,sr.momentum_time_component sr.spatial_momentu
 sr.momentum_four_vector.work_energy,sr.momentum_time_component sr.light_speed sr.invariant_mass sr.spatial_momentum sr.lorentz_factor sr.particle_velocity sr.force sr.coordinate_time_symbol
 sr.momentum_four_vector.kinetic_limit,sr.kinetic_energy sr.lorentz_factor sr.invariant_mass sr.light_speed sr.particle_velocity sr.particle_energy
 sr.momentum_four_vector.energy_physical_input,sr.momentum_time_component sr.light_speed sr.particle_energy sr.lorentz_factor sr.invariant_mass sr.spatial_momentum sr.beta
-sr.momentum_four_vector.invariant_norm,sr.four_momentum sr.invariant_mass sr.light_speed sr.four_velocity sr.minkowski_signature sr.particle_energy sr.spatial_momentum
+sr.momentum_four_vector.invariant_norm,sr.four_momentum sr.invariant_mass sr.light_speed sr.four_velocity sr.minkowski_signature sr.momentum_time_component sr.particle_energy sr.spatial_momentum
 sr.momentum_four_vector.energy_momentum_relation,sr.particle_energy sr.light_speed sr.spatial_momentum sr.invariant_mass
 sr.momentum_four_vector.frame_dependence,sr.momentum_time_component sr.beta sr.light_speed sr.lorentz_factor sr.particle_energy
 sr.momentum_four_vector.rest_frame,sr.momentum_time_component sr.light_speed sr.invariant_mass sr.rest_energy sr.lorentz_factor sr.particle_energy sr.kinetic_energy
@@ -115,7 +115,7 @@ sr.mass_energy_equivalence.systems,sr.system_mass sr.light_speed
 sr.mass_energy_equivalence.heated_box,sr.system_mass sr.rest_energy sr.light_speed
 sr.momentum_four_vector.energy_transformation,sr.particle_energy sr.lorentz_factor sr.light_speed sr.beta
 sr.momentum_four_vector.summary,sr.light_speed sr.particle_energy sr.spatial_momentum
-sr.mass_energy_equivalence.trapped_light,sr.system_mass sr.light_speed
+sr.mass_energy_equivalence.trapped_light,sr.light_speed sr.rest_energy sr.system_mass
 sr.proper_time.two_clock_histories,sr.light_speed
 sr.action_principle.definition,sr.mechanical_action sr.generalised_coordinate sr.mechanical_lagrangian sr.generalised_velocity sr.coordinate_time_symbol
 sr.action_principle.histories,sr.invariant_mass sr.generalised_velocity sr.generalised_coordinate sr.coordinate_time_symbol sr.mechanical_action
