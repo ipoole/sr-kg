@@ -40,7 +40,7 @@ def test_context_relation_filter_survives_scope_and_folding(browser_graph, folde
 def test_real_full_graph_filters_internal_and_projected_edges(shared_repo_browser_graph):
     page = shared_repo_browser_graph.page
     page.locator("#kg_context_preset_select").select_option("foundations")
-    assert visible_relations(page) == KEY_RELATIONS
+    assert visible_relations(page) == KEY_RELATIONS | {'qm.SUPPORTED_BY'}
     page.locator('#kg_context_preset_select').select_option('prerequisites')
     page.locator('#kg_context_depth_select').select_option('one-hop')
     assert visible_relations(page) == {'REQUIRES'}

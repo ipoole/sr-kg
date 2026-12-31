@@ -56,6 +56,8 @@ def test_symbols_browse_search_and_open_definition(repo_browser_graph):
     assert 'through spacetime, labelled by a parameter' in worldline.locator('td').nth(2).inner_text()
     query.fill('omega')
     frequency = rows.filter(has=page.get_by_role('link', name='Angular frequency', exact=True))
+    assert frequency.filter(has_text='Phase advance in radians per unit time').count() == 1
+    frequency = frequency.filter(has_text='radians per second')
     assert 'radians per second' in frequency.locator('td').nth(2).inner_text()
     name = frequency.get_by_role('link', name='Angular frequency', exact=True)
     assert name.evaluate('link => getComputedStyle(link).textDecorationLine') == 'none'
