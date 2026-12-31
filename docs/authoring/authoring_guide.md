@@ -53,6 +53,11 @@ A reader should be able to tell why a statement is justified, in prose as well
 as in equations, even when they choose to skip the details. Use ordinary
 connective prose. There is no need to label every step.
 
+Use enough words to explain why the next step is needed. When changing from
+one argument to another, say what the first has established, what question
+it leaves open and how the next argument can answer it. A short summary of
+two results can leave the reader to guess the connection.
+
 - Distinguish a definition or convention from a physical assumption, observation
   or result. Recall familiar background briefly when its conditions matter
   (“Since the system is isolated, …”).

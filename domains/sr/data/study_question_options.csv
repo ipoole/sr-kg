@@ -320,21 +320,21 @@ sr.velocity_four_vector.q5,sr.velocity_four_vector.q5.b,20,A finite displacement
 sr.velocity_four_vector.q5,sr.velocity_four_vector.q5.c,30,The spacetime coordinate position of the particle relative to a fixed origin.,false
 sr.velocity_four_vector.q5,sr.velocity_four_vector.q5.d,40,"The tangent per unit coordinate time, without a Lorentz-factor correction.",false
 sr.momentum_four_vector.q1,sr.momentum_four_vector.q1.a,10,"\(p^\mu=(m,\mathbf v)\)",false
-sr.momentum_four_vector.q1,sr.momentum_four_vector.q1.b,20,"\(p^\mu\coloneqq mU^\mu\coloneqq(E/c,\mathbf p)\)",true
+sr.momentum_four_vector.q1,sr.momentum_four_vector.q1.b,20,"\(p^\mu= mU^\mu=(E/c,\mathbf p)\)",true
 sr.momentum_four_vector.q1,sr.momentum_four_vector.q1.c,30,"\(p^\mu=(E,\mathbf p)\)",false
 sr.momentum_four_vector.q1,sr.momentum_four_vector.q1.d,40,"\(p^\mu=(c,\mathbf v)\)",false
 sr.momentum_four_vector.q2,sr.momentum_four_vector.q2.a,10,"Energy and momentum must agree component by component, so one observer is mistaken.",false
 sr.momentum_four_vector.q2,sr.momentum_four_vector.q2.b,20,Energy and spatial momentum are frame-dependent components of one four-vector with an invariant norm.,true
 sr.momentum_four_vector.q2,sr.momentum_four_vector.q2.c,30,Each observer describes a different particle whenever their energy measurements differ.,false
 sr.momentum_four_vector.q2,sr.momentum_four_vector.q2.d,40,"The norm changes with the components, so the particle has a different invariant mass in each frame.",false
-sr.momentum_four_vector.q3,sr.momentum_four_vector.q3.b,10,"\(E=1.6,\ |\mathbf p|=1.5\)",false
-sr.momentum_four_vector.q3,sr.momentum_four_vector.q3.c,20,"\(E=2.5,\ |\mathbf p|=1.2\)",false
-sr.momentum_four_vector.q3,sr.momentum_four_vector.q3.d,30,"\(E=2,\ |\mathbf p|=0.6\)",false
-sr.momentum_four_vector.q3,sr.momentum_four_vector.q3.a,40,"\(E=2.5,\ |\mathbf p|=1.5\)",true
-sr.momentum_four_vector.q4,sr.momentum_four_vector.q4.a,10,\(m=2\),true
-sr.momentum_four_vector.q4,sr.momentum_four_vector.q4.b,20,\(m=4\),false
-sr.momentum_four_vector.q4,sr.momentum_four_vector.q4.c,30,\(m=\sqrt{8.5}\),false
-sr.momentum_four_vector.q4,sr.momentum_four_vector.q4.d,40,\(m=1\),false
+sr.momentum_four_vector.q3,sr.momentum_four_vector.q3.b,10,"\(E=1.6\,\mathrm{GeV},\ |\mathbf p|=1.5\,\mathrm{GeV}/c\)",false
+sr.momentum_four_vector.q3,sr.momentum_four_vector.q3.c,20,"\(E=2.5\,\mathrm{GeV},\ |\mathbf p|=1.2\,\mathrm{GeV}/c\)",false
+sr.momentum_four_vector.q3,sr.momentum_four_vector.q3.d,30,"\(E=2\,\mathrm{GeV},\ |\mathbf p|=0.6\,\mathrm{GeV}/c\)",false
+sr.momentum_four_vector.q3,sr.momentum_four_vector.q3.a,40,"\(E=2.5\,\mathrm{GeV},\ |\mathbf p|=1.5\,\mathrm{GeV}/c\)",true
+sr.momentum_four_vector.q4,sr.momentum_four_vector.q4.a,10,"\(m=2\,\mathrm{GeV}/c^2\)",true
+sr.momentum_four_vector.q4,sr.momentum_four_vector.q4.b,20,"\(m=4\,\mathrm{GeV}/c^2\)",false
+sr.momentum_four_vector.q4,sr.momentum_four_vector.q4.c,30,"\(m=\sqrt{8.5}\,\mathrm{GeV}/c^2\)",false
+sr.momentum_four_vector.q4,sr.momentum_four_vector.q4.d,40,"\(m=1\,\mathrm{GeV}/c^2\)",false
 sr.momentum_four_vector.q5,sr.momentum_four_vector.q5.b,10,"\(p^\mu=(0,mc,0,0)\)",false
 sr.momentum_four_vector.q5,sr.momentum_four_vector.q5.a,20,"\(p^\mu=(mc,\mathbf0)\)",true
 sr.momentum_four_vector.q5,sr.momentum_four_vector.q5.c,30,"\(p^\mu=(mc^2,\mathbf0)\)",false
@@ -343,6 +343,10 @@ sr.momentum_four_vector.q6,sr.momentum_four_vector.q6.a,10,A massless particle h
 sr.momentum_four_vector.q6,sr.momentum_four_vector.q6.b,20,Every photon has a rest frame in which its four-velocity can be evaluated.,false
 sr.momentum_four_vector.q6,sr.momentum_four_vector.q6.c,30,"A null path has no massive-particle proper-time parametrization or rest frame, though its four-momentum exists.",true
 sr.momentum_four_vector.q6,sr.momentum_four_vector.q6.d,40,The formula applies by setting the photon's three-velocity to zero before taking its mass to zero.,false
+sr.momentum_four_vector.q7,sr.momentum_four_vector.q7.a,10,The particle has no energy until it moves.,false
+sr.momentum_four_vector.q7,sr.momentum_four_vector.q7.b,20,Mechanical work has different units from total energy.,false
+sr.momentum_four_vector.q7,sr.momentum_four_vector.q7.c,30,A common additive constant cancels when we subtract the initial energy from the final energy.,true
+sr.momentum_four_vector.q7,sr.momentum_four_vector.q7.d,40,Work can be measured only at low speeds.,false
 sr.mass_energy_equivalence.q1,sr.mass_energy_equivalence.q1.a,10,The kinetic energy of any moving particle,false
 sr.mass_energy_equivalence.q1,sr.mass_energy_equivalence.q1.b,20,The rest energy of a system with invariant mass \(M\),true
 sr.mass_energy_equivalence.q1,sr.mass_energy_equivalence.q1.c,30,The potential energy of an electromagnetic field only,false

@@ -527,55 +527,146 @@ The spatial components vanish because the particle stays at one place, while the
 A boosted observer assigns nonzero spatial components to the same four-velocity, but still obtains \(U_\mu U^\mu=c^2\). Being at rest is frame-dependent; the normalisation is not.","A particle at rest in an inertial frame has \(U^\mu=(c,0,0,0)\).",,
 sr.velocity_four_vector.later_role,sr.velocity_four_vector,80,explanation,The kinematic input to four-momentum,"Four-velocity describes how a worldline is traversed, without yet specifying which forces or conservation laws govern the motion. Multiplying by a Lorentz-scalar mass gives \(p^\mu=mU^\mu\), the \cref{massive-particle four-momentum}{sr.momentum_four_vector.components}.
 The transformation property follows from geometry. Identifying its components with physical energy and momentum, and conserving their total in interactions, adds dynamical input. Keeping those roles distinct helps explain both the usefulness and the limits of a purely kinematic derivation.",Multiplying four-velocity by invariant mass gives the massive-particle momentum candidate.,,
-sr.momentum_four_vector.overview,sr.momentum_four_vector,5,explanation,Energy and momentum transform together,"Observers moving relative to one another assign different energies and momenta to the same particle. Four-momentum tells us how those measurements fit together.
-For a massive particle, the construction starts with four-velocity and a scalar mass. To use the resulting object in physics, we also identify its components with measured momentum and energy transfer, and require conservation of total four-momentum in an isolated interaction. The mathematics and the physical identification are both needed.",Four-momentum combines energy and three-momentum into one conserved relativistic quantity.,,
-sr.momentum_four_vector.definition,sr.momentum_four_vector,10,definition,The energy–momentum four-vector,"For a massive particle of invariant mass \(m\), define
-\[ p^\mu\coloneqq mU^\mu=(E/c,\mathbf p), \]
-where \(U^\mu\) is its \cref{four-velocity}{sr.velocity_four_vector.definition}. Since \(m\) is a Lorentz scalar, \(p^\mu\) transforms as a four-vector. Its components are interpreted as energy divided by \(c\) and ordinary spatial momentum.
-Here invariant means that observers agree on \(m\) for the same particle state. It does not say that a composite body's mass cannot change when its internal energy changes. The construction \(mU\) requires a timelike worldline; massless four-momentum is treated separately.","For a massive particle, \(p^\mu=mU^\mu=(E/c,\mathbf p)\).",,
-sr.momentum_four_vector.components,sr.momentum_four_vector,20,derivation,From four-velocity to momentum components,"The \cref{four-velocity construction}{sr.velocity_four_vector.components} gives \(U^\mu=\gamma(c,\mathbf v)\). Multiplying by invariant mass gives
-\[ \begin{aligned}p^\mu&=mU^\mu=(\gamma mc,\gamma m\mathbf v),\\ \mathbf p&=\gamma m\mathbf v,\qquad E=\gamma mc^2.\end{aligned} \]
-At low speed, \(\gamma\simeq1\), so the spatial part approaches \(m\mathbf v\). This calibrates \(m\) against ordinary inertial mass.
-The time component has the right units for \(E/c\), but units alone do not establish that it is physical energy. The work–energy calculation verifies energy changes; conservation in interactions supplies the further physical identification.","For a massive particle, \(\mathbf p=\gamma m\mathbf v\) and \(E=\gamma mc^2\).",,
-sr.momentum_four_vector.work_energy,sr.momentum_four_vector,22,derivation,Why the time component tracks work,"For a particle whose invariant mass stays fixed, use \(\mathbf p=\gamma m\mathbf v\), three-force \(\mathbf F\coloneqq d\mathbf p/dt\), and the mechanical work rate \(\mathbf F\cdot\mathbf v\). These are dynamical inputs, not consequences of coordinate transformations alone.
-Let \(\mathbf a=d\mathbf v/dt\). Differentiating \(\gamma=(1-v^2/c^2)^{-1/2}\) gives \(d\gamma/dt=\gamma^3\mathbf v\cdot\mathbf a/c^2\).
+sr.momentum_four_vector.overview,sr.momentum_four_vector,5,explanation,What belongs alongside momentum?,"Imagine trying to stop a fast particle. How much momentum must you take from it? How much energy could you recover as it slows down? In Newtonian mechanics we learn to calculate these quantities separately. In relativity they turn out to be components of a single four-vector.
+
+The \cref{four-velocity}{sr.velocity_four_vector.components} suggests where to start. Multiply it by the particle’s mass and the three spatial components look promising as a relativistic version of momentum. But the calculation gives us a fourth number too. What does it measure?
+
+We shall test the proposal that this time component, \(p^0\), is the particle’s total energy divided by \(c\). First we shall accelerate a particle and compare the work we do with the change in \(cp^0\). Then we shall watch a collision from two inertial frames. The collision will tell us something that accelerating a single particle cannot.",Work and collisions give us two ways to test the physical meaning of the time component.,,
+sr.momentum_four_vector.definition,sr.momentum_four_vector,10,definition,The energy–momentum four-vector,"In an inertial frame, a particle of total energy \(E\) and spatial momentum \(\mathbf p\) has four-momentum
+\[ p^\mu=(E/c,\mathbf p). \]
+The superscript 0 labels the time component. It is the first entry in the list. All four entries have units of momentum.
+
+For a particle of invariant mass \(m>0\), we construct this vector from its \cref{four-velocity}{sr.velocity_four_vector.definition}:
+\[ p^\mu\coloneqq mU^\mu. \]
+Why does this construction give the physical energy? The \cref{work and collision arguments}{sr.momentum_four_vector.energy_physical_input} explain the identification. A \cref{light pulse}{sr.momentum_four_vector.massless_warning} also carries energy and momentum, although it has no rest frame in which a clock can travel with it.",The time component is \(p^0=E/c\). The other three components give the spatial momentum \(\mathbf p\).,,
+sr.momentum_four_vector.components,sr.momentum_four_vector,20,derivation,Building a momentum from four-velocity,"Ordinary momentum is mass times velocity. To obtain a quantity that transforms as a \cref{four-vector}{sr.four_vectors.definition}, try multiplying the \cref{four-velocity}{sr.velocity_four_vector.components} \(U^\mu=\gamma(c,\mathbf v)\) by the particle’s mass \(m\). All observers agree on \(m\), so multiplication by it preserves the transformation law:
+\[ p^\mu=mU^\mu=(\gamma mc,\gamma m\mathbf v). \]
+
+At low speeds \(\gamma\) approaches one, so the spatial part approaches the familiar \(m\mathbf v\). That is encouraging, but many expressions could agree at low speeds. The physical test is whether the momenta balance in collisions, including collisions at high speed. Relativistic mechanics uses the experimentally tested momentum law \(\mathbf p=\gamma m\mathbf v\).
+
+Now look at the first entry. Like the others, \(p^0=\gamma mc\) has units of momentum. Multiply by \(c\) and the units become
+\[ \frac{\mathrm{kg\,m}}{\mathrm s}
+   \frac{\mathrm m}{\mathrm s}
+   =\mathrm J. \]
+So \(cp^0=\gamma mc^2\) has the units of energy. Does it increase by one joule when we do one joule of work on the particle? We can \cref{test that directly}{sr.momentum_four_vector.work_energy}.",Multiplying four-velocity by mass gives spatial momentum \(\mathbf p=\gamma m\mathbf v\) and a time component \(p^0=\gamma mc\).,,
+sr.momentum_four_vector.work_energy,sr.momentum_four_vector,22,derivation,Does the time component track the work we do?,"Suppose we accelerate a particle without changing its invariant mass \(m\). We want to test the \cref{candidate for energy}{sr.momentum_four_vector.components}, \(cp^0=\gamma mc^2\), without assuming that it is correct.
+
+We can measure the rate at which we supply energy independently. In the laboratory the net force is \(\mathbf F=d\mathbf p/dt\). During a short time \(dt\) the displacement is \(\mathbf v\,dt\), so the work done per unit time is \(\mathbf F\cdot\mathbf v\). These are the mechanical laws we shall use.
+
+First find the force. In \(\mathbf p=\gamma m\mathbf v\) the mass is fixed, but the Lorentz factor \(\gamma\) depends on speed. So when we differentiate the momentum, the product rule gives two terms:
+\[ \begin{aligned}
+\mathbf F&=\frac{d\mathbf p}{dt}\\
+&=\gamma m\frac{d\mathbf v}{dt}
+ +m\mathbf v\frac{d\gamma}{dt}.
+\end{aligned} \]
+
+The first term contains the acceleration \(\mathbf a=d\mathbf v/dt\). The second accounts for the change in \(\gamma\) as the speed changes.
+
+Now turn this force into a rate of doing work by taking the scalar product of both sides with \(\mathbf v\). In the second term the velocity is dotted with itself, giving \(\mathbf v\cdot\mathbf v=v^2\). Thus
+\[ \mathbf F\cdot\mathbf v
+ =\gamma m\mathbf a\cdot\mathbf v
+ +mv^2\frac{d\gamma}{dt}. \]
+
+To compare this with the rate of change of \(\gamma mc^2\), we need to express the acceleration term using \(d\gamma/dt\). Differentiating \(\gamma=(1-v^2/c^2)^{-1/2}\) gives
+\[ \frac{d\gamma}{dt}=\gamma^3\frac{\mathbf v\cdot\mathbf a}{c^2}. \]
 \optional_details{Differentiating the Lorentz factor}{The speed may change with time. Write \(\gamma=(1-v^2/c^2)^{-1/2}\), where \(v^2=\mathbf v\cdot\mathbf v\). The product rule gives \(d(v^2)/dt=2\mathbf v\cdot\mathbf a\). Apply the chain rule: \[ \begin{aligned}\frac{d\gamma}{dt}&=-\frac12\left(1-\frac{v^2}{c^2}\right)^{-3/2}\left(-\frac{2\mathbf v\cdot\mathbf a}{c^2}\right)\\ &=\gamma^3\frac{\mathbf v\cdot\mathbf a}{c^2}.\end{aligned} \] The two minus signs cancel, and \((1-v^2/c^2)^{-3/2}=\gamma^3\). Thus speed increasing along the acceleration increases \(\gamma\); an acceleration perpendicular to velocity changes direction but not \(\gamma\) at that instant.}
-Now differentiate the momentum and take its scalar product with velocity:
-\[ \begin{aligned}\mathbf F\cdot\mathbf v&=\gamma m\mathbf a\cdot\mathbf v+mv^2\frac{d\gamma}{dt}\\ &=mc^2\frac{d\gamma}{dt}=\frac{d(\gamma mc^2)}{dt}.\end{aligned} \]
-The simplification uses \(\gamma+\gamma^3v^2/c^2=\gamma^3\).
-\optional_details{Simplifying the work rate}{Substitute the derivative just obtained and factor out \(m\mathbf v\cdot\mathbf a\): \[ \mathbf F\cdot\mathbf v=m\left(\gamma+\gamma^3\frac{v^2}{c^2}\right)\mathbf v\cdot\mathbf a. \] From \(\gamma^2(1-v^2/c^2)=1\), we have \(1+\gamma^2v^2/c^2=\gamma^2\). Multiplying by \(\gamma\) gives \(\gamma+\gamma^3v^2/c^2=\gamma^3\). Therefore \[ \mathbf F\cdot\mathbf v=m\gamma^3\mathbf v\cdot\mathbf a=mc^2\frac{d\gamma}{dt}. \] Since \(m\) and \(c\) are constant here, the last expression is \(d(\gamma mc^2)/dt\).}
-So changes in \(\gamma mc^2\) equal the energy delivered by mechanical work. This establishes the changing part of the energy, while leaving an additive constant to be addressed separately. It must not be applied unchanged to heating a body, because then its invariant mass can change.","For fixed mass, \(\mathbf F\cdot\mathbf v=d(\gamma mc^2)/dt\).",,
-sr.momentum_four_vector.kinetic_limit,sr.momentum_four_vector,24,derivation,Recovering Newtonian kinetic energy,"Given the fixed-mass work relation \(dE=d(\gamma mc^2)\), integrate from rest to speed \(v\). The energy supplied in the acceleration is
-\[ K\coloneqq E(v)-E(0)=(\gamma-1)mc^2. \]
-For \(v\ll c\), expand \(\gamma\simeq1+v^2/(2c^2)\). It follows that
-\[ K\simeq\frac12mv^2. \]
-This is an important check: relativistic dynamics reproduces the familiar work required to accelerate a slowly moving mass. The subtraction also shows why the check alone does not determine rest energy. Any common energy constant cancels between \(E(v)\) and \(E(0)\).",\(K=(\gamma-1)mc^2\simeq\tfrac12mv^2\) for \(v\ll c\).,,
-sr.momentum_four_vector.energy_physical_input,sr.momentum_four_vector,26,explanation,What work alone leaves undetermined,"The work calculation fixes how much energy acceleration transfers to a fixed-mass particle. By itself, it permits \(E=\gamma mc^2+C\): differentiating would remove any constant \(C\).
-Relativistic dynamics makes a stronger physical identification. It uses \(p^\mu=mU^\mu\), with mass calibrated by low-speed momentum, and conserves total four-momentum in isolated interactions. The time component then identifies the conserved energy as \(E=cp^0=\gamma mc^2\); the spatial components identify momentum. Radiation and fields must be included where they carry energy or momentum.
-A separate arbitrary rest-energy offset cannot simply be inserted in the time component while leaving the spatial components unchanged: that altered list would not obey the same Lorentz transformation rule. The conservation law and this physical identification are tested dynamical structure, not a proof from the two kinematic SR postulates alone. A convention for the empty reference state is also understood when specifying total energy.",Work fixes energy differences; conserved four-momentum supplies the relativistic energy identification.,,
-sr.momentum_four_vector.invariant_norm,sr.momentum_four_vector,30,derivation,Combining the metric and four-velocity normalisation,"The \cref{four-velocity norm}{sr.velocity_four_vector.fixed_norm} gives \(U_\mu U^\mu=c^2\). With \(p^\mu=mU^\mu\), both factors in a contraction acquire \(m\), so
+Solve for \(\mathbf v\cdot\mathbf a\) and substitute it into the work rate. The two terms now have a common factor:
+\[ \begin{aligned}
+\mathbf F\cdot\mathbf v
+ &=m\left(\frac{c^2}{\gamma^2}+v^2\right)\frac{d\gamma}{dt}\\
+ &=mc^2\frac{d\gamma}{dt}.
+\end{aligned} \]
+\optional_details{Simplifying the work rate}{The definition of \(\gamma\) gives \(1/\gamma^2=1-v^2/c^2\). Multiply by \(c^2\). The first term in the bracket is therefore \(c^2-v^2\), and the second term cancels the \(-v^2\).}
+
+Since \(m\) is fixed, the last expression is precisely the rate of change of \(cp^0\). Over the whole acceleration, the work \(W\) done on the particle is therefore
+\[ \boxed{W=\Delta(cp^0)}. \]
+Every joule we supply adds one joule to \(cp^0\). We have measured a change. We still have to decide what energy to assign to the particle before we started.","For fixed mass, the work done on a particle equals the change in \(cp^0\).",,
+sr.momentum_four_vector.kinetic_limit,sr.momentum_four_vector,24,derivation,What does it cost to accelerate a particle from rest?,"The \cref{work calculation}{sr.momentum_four_vector.work_energy} tells us that the change in \(\gamma mc^2\) equals the work done on a particle of fixed mass. Start at rest, where \(\gamma=1\), and accelerate to speed \(v\). The work supplied becomes the particle’s kinetic energy:
+\[ \begin{aligned}
+K&=E(v)-E(0)\\
+ &=\gamma mc^2-mc^2\\
+ &=(\gamma-1)mc^2.
+\end{aligned} \]
+
+Does this agree with ordinary mechanics? For \(v\ll c\), keep the first correction in the binomial expansion of the Lorentz factor,
+\[ \gamma\simeq1+\frac{v^2}{2c^2}. \]
+The 1 disappears on subtraction and the factors of \(c^2\) cancel, leaving \(K\simeq\tfrac12mv^2\).
+
+Notice what else would disappear on subtraction. If we added a constant to the energy at every speed, the work needed to accelerate the particle would be exactly the same. Even perfect measurements of that work could never tell us the energy of the particle at rest.",The work required is \(K=(\gamma-1)mc^2\). At low speeds this approaches \(\tfrac12mv^2\).,,
+sr.momentum_four_vector.energy_physical_input,sr.momentum_four_vector,26,explanation,Why the time component is energy divided by c,"Imagine a particle striking a target and coming to rest. How much energy could it give up simply by slowing down? And how much energy does it still have when it has stopped? These are different questions.
+
+The \cref{work calculation}{sr.momentum_four_vector.work_energy} answers the first. For a particle of fixed mass, each joule of work changes \(cp^0=\gamma mc^2\) by one joule. Yet \(E=\gamma mc^2+C\) would give the same answer for any constant \(C\). A difference measurement cannot determine that constant.
+
+Now consider the \cref{collision seen by two observers}{sr.momentum_four_vector.frame_dependence}. A Lorentz boost mixes the time component with spatial momentum. If the time components failed to balance, a moving observer would find that momentum had appeared or disappeared. So the sum of the \(p^0\) components, and hence the sum of the \(cp^0\) values, is conserved.
+
+We have found a quantity that changes by precisely the energy supplied as work and whose total balances in an isolated interaction. Relativistic mechanics identifies it with the particle’s total energy:
+\[ \boxed{p^0=\frac{E}{c}}
+\qquad E=cp^0=\gamma mc^2. \]
+
+Could we still add \(C\)? Even a collision between two particles that remain intact would let a common offset cancel from both sides. The stronger requirement is that \(E/c\) and the measured \(\mathbf p\) together transform as a four-vector. Adding \(C/c\) to the time component alone would then change the momentum predicted for a moving observer. We cannot keep the same momentum law and make that shift.
+\explanation{offset}{What would the moving observer find?}{For a boost of speed \(u\) along \(x\), the \cref{four-vector rule}{sr.four_vectors.transformation_law} gives \(p'_x=\gamma(p_x-\beta p^0)\), with \(\beta=u/c\). Try replacing \(p^0\) by \(p^0+C/c\). The new prediction for momentum differs from the measured one by \(-\gamma uC/c^2\). To agree for every \(u\), we need \(C=0\).}
+
+This identification is a physical claim. In applying it to real interactions we must count all carriers of energy and momentum, including any radiation or fields. Lorentz transformations tell us how to compare the accounts once we have specified what to measure.",The quantity \(cp^0\) tracks the work supplied to a particle and is conserved in total in isolated interactions. We identify \(p^0=E/c\).,,
+sr.momentum_four_vector.invariant_norm,sr.momentum_four_vector,30,derivation,What stays the same when the observer changes?,"The \cref{four-velocity norm}{sr.velocity_four_vector.fixed_norm} gives \(U_\mu U^\mu=c^2\). Since the \cref{construction of four-momentum}{sr.momentum_four_vector.components} gives \(p^\mu=mU^\mu\), both factors in the contraction acquire \(m\):
 \[ p_\mu p^\mu=m^2U_\mu U^\mu=m^2c^2. \]
-Now expand the same contraction with the \cref{\(+---\) metric}{sr.metric_tensor.interval_contraction} and \(p^\mu=(E/c,\mathbf p)\):
+
+What does this invariant tell us about measurements in the laboratory? Substitute \cref{the time component}{sr.momentum_four_vector.energy_physical_input} \(p^0=E/c\) and use the \cref{\(+---\) metric}{sr.metric_tensor.interval_contraction} to subtract the squares of the spatial components:
 \[ \frac{E^2}{c^2}-|\mathbf p|^2=m^2c^2. \]
-This equation joins two inputs: the proper-time normalisation fixes the norm, and the metric tells us how energy and momentum enter it. Both energy and momentum change under a boost, but this particular combination does not. The fixed-norm condition is often called the mass-shell relation.",\(p_\mu p^\mu=m^2c^2\) follows from \(p=mU\) and \(U_\mu U^\mu=c^2\).,,
-sr.momentum_four_vector.energy_momentum_relation,sr.momentum_four_vector,40,explanation,The mass-shell relation in energy units,"The invariant-norm result is \(E^2/c^2-|\mathbf p|^2=m^2c^2\). Multiplying by \(c^2\) and rearranging gives
+A change of observer can alter both measured quantities on the left. Their changes must compensate because every observer obtains the same mass on the right.",For a massive particle the invariant square of four-momentum is \(p_\mu p^\mu=m^2c^2\).,,
+sr.momentum_four_vector.energy_momentum_relation,sr.momentum_four_vector,40,explanation,Finding mass from energy and momentum,"Suppose a detector gives us a particle’s energy and momentum. Can we identify its mass without measuring its speed?
+
+The \cref{invariant square of four-momentum}{sr.momentum_four_vector.invariant_norm} is \(E^2/c^2-|\mathbf p|^2=m^2c^2\). Multiply by \(c^2\) to put every term in units of energy squared and rearrange:
 \[ E^2=c^2|\mathbf p|^2+m^2c^4. \]
-All terms now have dimensions of energy squared. For positive-energy particles, \(E=\sqrt{c^2|\mathbf p|^2+m^2c^4}\). Setting momentum to zero gives the rest-energy case; setting mass to zero gives the massless relation \(E=c|\mathbf p|\).
-This is often more useful than writing energy in terms of speed, because experiments and collision calculations naturally supply energy and momentum. It also avoids treating mass as something that grows merely because an observer chooses a different frame.","\(E^2=c^2|\mathbf p|^2+m^2c^4\) connects measured energy, momentum and invariant mass.",,
-sr.momentum_four_vector.frame_dependence,sr.momentum_four_vector,50,explanation,Different energies describe the same state,"A particle at rest in one frame has zero spatial momentum there. An observer moving relative to it measures nonzero momentum and a larger energy. Both descriptions can be correct because energy and momentum are components, not Lorentz scalars.
-The invariant relation \(E^2-c^2|\mathbf p|^2=m^2c^4\) ensures that both observers infer the same \(m\). Increasing energy by changing observer is therefore different from supplying internal energy to a body. In the first case only the description changes; in the second the physical state changes and its invariant mass may change too.",A boost changes energy and momentum together while preserving invariant mass.,,
-sr.momentum_four_vector.rest_frame,sr.momentum_four_vector,60,example,A nonzero time component at rest,"In a massive particle's rest frame, \(\mathbf v=0\) and \(\gamma=1\). Substitution into \(p^\mu=m\gamma(c,\mathbf v)\) gives
-\[ p^\mu=(mc,\mathbf0),\qquad E_0=cp^0=mc^2. \]
-The particle has no bulk kinetic energy in this frame, yet its energy component is nonzero. This is the rest energy, whose physical meaning is developed in \cref{mass–energy equivalence}{sr.mass_energy_equivalence.definition}.
-The conclusion uses the identification of four-momentum with physical energy and momentum, not just the fact that a four-vector can have a nonzero time component.","At rest, \(p^\mu=(mc,\mathbf0)\) and the energy component gives \(E_0=mc^2\).",,
-sr.momentum_four_vector.not_newtonian_only,sr.momentum_four_vector,70,warning,Momentum needs the Lorentz factor,"Writing Newtonian momentum \(m\mathbf v\) beside a number called energy does not produce a four-vector. The entries must transform together under boosts.
-For a massive particle they are \((\gamma mc,\gamma m\mathbf v)\). The factor \(\gamma\) is essential at high speed; at low speed it tends to one, recovering Newtonian momentum. We keep \(m\) for invariant mass rather than hiding this factor inside an observer-dependent “relativistic mass”. This leaves the distinction between changing frame and changing a body's internal state explicit.","Relativistic spatial momentum is \(\gamma m\mathbf v\), with \(m\) invariant.",,
-sr.momentum_four_vector.massless_warning,sr.momentum_four_vector,80,warning,Light has momentum without a rest frame,"The expression \(p^\mu=mU^\mu\) uses proper time along a timelike worldline. A massless particle has no such clock parameter, so inserting \(m=0\) into that construction is not a valid way to find its momentum.
-Instead, massless energy–momentum is a future-directed null four-vector, satisfying
-\[ p_\mu p^\mu=0,\qquad E=c|\mathbf p|. \]
-For a light pulse, electrodynamics supplies the same energy–momentum relation and its physical interpretation. Its energy can be nonzero even though invariant mass is zero. The pulse has momentum in its direction of travel and has no inertial rest frame.","A massless particle has \(E=c|\mathbf p|\), but its four-momentum cannot be constructed as \(mU\).",,
-sr.momentum_four_vector.summary,sr.momentum_four_vector,90,explanation,One conservation law for energy and momentum,"For an isolated interaction, add the four-momenta of all participating particles and fields. The physical conservation law states that this total is the same before and after.
-Its time component expresses energy conservation; its three spatial components express momentum conservation. Because the total transforms as a four-vector, the same equality holds in every inertial frame. This is the practical bridge from spacetime geometry to collision calculations and, through the invariant norm, to rest energy.",Conservation of total four-momentum expresses energy and momentum conservation in every inertial frame.,,
+This is often called the mass-shell relation.
+
+For example, suppose \(E=5\,\mathrm{GeV}\) and \(|\mathbf p|=3\,\mathrm{GeV}/c\). Here GeV means gigaelectronvolt, a unit of energy. Multiplying the momentum by \(c\) gives 3 GeV. So
+\[ \begin{aligned}
+mc^2&=\sqrt{5^2-3^2}\,\mathrm{GeV}\\
+&=4\,\mathrm{GeV}.
+\end{aligned} \]
+The mass is \(4\,\mathrm{GeV}/c^2\). Another observer might measure different numbers for energy and momentum, yet the same subtraction gives the same mass.",The mass-shell relation \(E^2=c^2|\mathbf p|^2+m^2c^4\) lets observers recover the same mass from different measurements.,,
+sr.momentum_four_vector.frame_dependence,sr.momentum_four_vector,25,derivation,What a second observer can tell us about a collision,"Imagine a collision in an isolated system. Measure the incoming and outgoing particles when they are far apart. For simplicity, suppose no radiation escapes and the particles account for all the momentum.
+
+Here is our physical input. The sum of the \cref{spatial momenta}{sr.momentum_four_vector.components} is conserved in every inertial frame. Can this tell us anything about the time component?
+
+Let \(P_x\) be the sum of the particles’ \(x\)-momenta and \(P^0\) the sum of their time components. A second observer moves along \(x\) at speed \(u\). Apply the \cref{standard boost}{sr.lorentz_transformations.boost_formula} to each four-momentum and add. Since the boost is linear, with \(\beta=u/c\) we get
+\[ P'_x=\gamma(P_x-\beta P^0). \]
+We have used only the transformation law here. We have yet to give \(P^0\) a physical interpretation.
+
+Write \(\Delta\) for the outgoing total minus the incoming total. The same boost applies before and after the collision, so
+\[ \Delta P'_x=\gamma(\Delta P_x-\beta\Delta P^0). \]
+Both observers find that momentum balances. Put zero on the left and set \(\Delta P_x=0\) on the right:
+\[ 0=-\gamma\beta\Delta P^0. \]
+Choose any nonzero boost. We are forced to conclude that
+\[ \boxed{\Delta P^0=0}. \]
+
+Why did we need the second observer? A change in the time component that went unnoticed in our momentum balance would show up in theirs. Requiring both balances to work gives us a new conservation law.
+
+The \cref{work calculation}{sr.momentum_four_vector.work_energy} supplies the scale. Multiplying \(p^0\) by \(c\) gives a quantity whose changes agree with the work supplied. Together these results motivate the \cref{physical identification}{sr.momentum_four_vector.energy_physical_input} \(E=cp^0\).","If spatial momentum balances in every inertial frame, the sum of the time components \(p^0\) must balance too.",,
+sr.momentum_four_vector.rest_frame,sr.momentum_four_vector,28,example,What energy remains when the particle stops?,"Consider a particle moving at \(0.6c\). Since \(\gamma=1.25\), the \cref{identification of the time component}{sr.momentum_four_vector.energy_physical_input} gives its total energy as \(E=cp^0=1.25mc^2\).
+
+Now bring it to rest without changing its mass. From the \cref{kinetic energy calculation}{sr.momentum_four_vector.kinetic_limit}, the energy transferred out of the particle is only \(K=0.25mc^2\). What happened to the other four fifths?
+
+They are still there. At rest \(\gamma=1\), so \(p^0=mc\) and the remaining energy is
+\[ E_0=cp^0=mc^2. \]
+In \cref{mass–energy equivalence}{sr.mass_energy_equivalence.definition} we shall ask what happens when a body gives up some of that energy while remaining at rest.","At rest \(p^0=mc\), so the energy that remains is \(E_0=mc^2\).",,
+sr.momentum_four_vector.not_newtonian_only,sr.momentum_four_vector,27,warning,Why kinetic energy cannot be the time component,"After measuring the \cref{work of acceleration}{sr.momentum_four_vector.kinetic_limit}, we might try using kinetic energy \(K\) to form the four-vector \((K/c,\mathbf p)\). Would that work?
+
+Watch a particle at rest. Its kinetic energy and all three components of momentum are zero. Apply any \cref{Lorentz transformation}{sr.four_vectors.transformation_law} to four zeros. The result is still four zeros.
+
+Yet an observer moving past the particle measures a perfectly definite momentum. If the particle moves at \(0.6c\) in that observer’s frame, the \cref{momentum law}{sr.momentum_four_vector.components} gives \(\gamma m v=1.25m(0.6c)=0.75mc\). Even the Newtonian estimate \(mv=0.6mc\) would miss part of that momentum.
+
+The moving observer’s momentum has to come from somewhere in the transformation. The only entry that can supply it is a nonzero time component in the rest frame.","At rest, kinetic energy and spatial momentum both vanish. A four-vector made from those zeros would vanish in every frame.",,
+sr.momentum_four_vector.massless_warning,sr.momentum_four_vector,45,warning,How can light carry momentum without mass?,"The \cref{construction for massive particles}{sr.momentum_four_vector.definition} uses four-velocity, the change in spacetime position per unit of proper time. Along a light ray in vacuum the \cref{proper time}{sr.proper_time.definition} between successive events is zero. We cannot form that quotient and then multiply it by zero mass.
+
+We need a physical input about radiation. Electrodynamics tells us that a directed pulse of light in vacuum carries momentum of magnitude \(E/c\) in its direction of travel. A pulse moving along the positive \(x\)-axis therefore has
+\[ p^\mu=(E/c,E/c,0,0). \]
+Its time and spatial contributions cancel in the \cref{invariant square}{sr.momentum_four_vector.invariant_norm}. This is what zero invariant mass means here. Both energy and momentum can be nonzero.",For a light pulse in vacuum \(E=c|\mathbf p|\). There is no rest frame in which to construct \(mU^\mu\).,,
+sr.momentum_four_vector.summary,sr.momentum_four_vector,90,explanation,One conservation law for a whole interaction,"When two particles collide, one may slow down, the other may speed up, and a flash of light may carry energy away. How do we check whether we have accounted for everything?
+
+For each incoming particle write down its \cref{four-momentum}{sr.momentum_four_vector.definition} \((E/c,\mathbf p)\) and add the entries column by column. Do the same after the collision, including the \cref{radiation}{sr.momentum_four_vector.massless_warning} and any changes in the fields. For an isolated system the two totals must agree.
+
+The three spatial columns check momentum conservation. The \cref{time component}{sr.momentum_four_vector.energy_physical_input} checks energy conservation once we multiply it by \(c\). Since a boost is linear, transforming equal totals gives equal totals in every inertial frame. An apparent imbalance gives us a reason to look for a missing participant.",Conserving total four-momentum means conserving energy and all three components of momentum in every inertial frame.,,
 sr.mass_energy_equivalence.overview,sr.mass_energy_equivalence,5,explanation,Why should a stationary body possess energy?,"When you bring a moving box to rest, it no longer has kinetic energy as a whole. Yet the box could still warm your hands, power a lamp or release a burst of light. Does storing that energy make the box harder to accelerate?
 
 The \cref{mass–energy relation}{sr.mass_energy_equivalence.definition} makes an extraordinary prediction. Even if the box loses no matter, letting energy escape can reduce its mass. Why should the speed of light enter the answer?
@@ -1612,10 +1703,18 @@ sr.minkowski_diagram.graphic,sr.minkowski_diagram,1,graphic,Events and worldline
 A different inertial frame assigns different coordinate slopes to these histories. The physical events remain the same, so the change is in their description rather than in which occurrences form the history.","One plot distinguishes stationary, moving and null histories.",detail,
 sr.lorentz_invariance.graphic,sr.lorentz_invariance,1,graphic,One law described by two inertial frames,"The two inertial-coordinate descriptions feed into the same physical relationship. Their component values can differ, but a consistently transformed equation remains true in either description.
 The emphasis is on preserving the law, not every number. Nor does the motif imply that any expression with indices automatically has the required physical symmetry; its transformation rules must be established first.","The unchanged law is the focus, rather than unchanged component values.",detail,
-sr.momentum_four_vector.energy_transformation,sr.momentum_four_vector,55,derivation,How a boost mixes energy and momentum,"Let frame \(S'\) move at speed \(v\) along the positive \(x\)-axis of \(S\), and define \(\beta=v/c\). Four-momentum obeys the same boost rule as a spacetime vector. With \(p^0=E/c\), its time component transforms as
-\[ \begin{aligned}\frac{E'}{c}&=\gamma\left(\frac{E}{c}-\beta p_x\right),\\ E'&=\gamma(E-vp_x).\end{aligned} \]
-Its longitudinal momentum correspondingly becomes \(p'_x=\gamma(p_x-vE/c^2)\). So energy and momentum must transform together; neither is an invariant by itself.
-For two equal light pulses of energy \(L/2\) travelling oppositely along \(x\), use \(p_x=\pm L/(2c)\). Their transformed energies add to \(\gamma L\), since the two terms linear in \(v\) cancel. This supplies the radiation energy transformation used in the light-emission argument. It assumes the physical four-vector description of light's energy–momentum, not a rest-energy formula for the emitter.","For a boost along \(x\), \(E'=\gamma(E-vp_x)\).",,
+sr.momentum_four_vector.energy_transformation,sr.momentum_four_vector,55,derivation,How a boost mixes energy and momentum,"Let \(S'\) move at speed \(v\) along the positive \(x\)-axis of \(S\), with \(\beta=v/c\). In the \cref{standard boost}{sr.lorentz_transformations.boost_formula}, replace the pair \((ct,x)\) by the corresponding components \((E/c,p_x)\) of \cref{four-momentum}{sr.momentum_four_vector.definition}. Here \(p_x\) denotes ordinary spatial momentum along \(x\).
+\[ \begin{aligned}
+E'/c&=\gamma(E/c-\beta p_x),\\
+p'_x&=\gamma(p_x-\beta E/c).
+\end{aligned} \]
+Multiply the first line by \(c\) and substitute \(v/c\) for \(\beta\) in both:
+\[ \begin{aligned}
+E'&=\gamma(E-vp_x),\\
+p'_x&=\gamma(p_x-vE/c^2).
+\end{aligned} \]
+
+A useful application will be \cref{Einstein’s light-emission experiment}{sr.mass_energy_equivalence.light_emission}. Two opposite \cref{light pulses}{sr.momentum_four_vector.massless_warning} each carry energy \(L/2\) in \(S\), with \(p_x=\pm L/(2c)\). Add their transformed energies. The two momentum terms cancel, leaving \(\gamma L\). We needed the energy and momentum of the light to get this result. We made no assumption about the rest energy of the emitter.","For a boost of speed \(v\) along \(x\), \(E'=\gamma(E-vp_x)\).",,
 sr.mass_energy_equivalence.trapped_light,sr.mass_energy_equivalence,41,intuition,How can massless light contribute mass?,"Try to travel alongside a single light pulse in vacuum. No inertial observer can do so. The pulse has \cref{zero invariant mass}{sr.momentum_four_vector.massless_warning} and carries momentum of magnitude equal to its energy divided by \(c\).
 
 Now send two pulses towards each other, each with energy \(\epsilon\) in the laboratory. The rule for \cref{combining their energies and momenta}{sr.mass_energy_equivalence.systems} gives
@@ -1628,7 +1727,7 @@ Here \(E_0\) denotes the pair’s rest energy. The laboratory is already the res
 Trap the light between mirrors and the principle is the same. For the mass of the complete box, include the mirrors and any energy stored in the walls as they withstand the radiation pressure.",Two opposite pulses of equal energy have zero total momentum and a nonzero invariant mass together.,,
 sr.four_vectors.graphic,sr.four_vectors,1,graphic,"One vector, different frame components",A four-vector is one spacetime object with linked components; Lorentz transformations reshuffle the components without changing the underlying object.,One spacetime arrow and a component column represent a single four-vector.,detail,
 sr.mass_energy_equivalence.graphic,sr.mass_energy_equivalence,1,graphic,Rest energy,Here E is the energy measured in the body’s rest frame.,"At rest, a body of mass m has energy mc².",detail,
-sr.momentum_four_vector.graphic,sr.momentum_four_vector,1,graphic,Energy and momentum components,Four-momentum p^mu packages energy and spatial momentum together; for a massive particle it points with the four-velocity u^mu.,The four-momentum arrow combines energy and spatial momentum.,detail,
+sr.momentum_four_vector.graphic,sr.momentum_four_vector,1,graphic,The time component of four-momentum,"The three spatial components give the particle’s momentum. The time component, written first, gives its energy divided by the speed of light.",Four-momentum combines energy and spatial momentum.,detail,
 sr.position_four_vector.graphic,sr.position_four_vector,1,graphic,An event relative to the origin,"The position four-vector x^mu packages the coordinates of event P relative to origin O, making event location a spacetime vector.",The position four-vector points from the origin event O to event P.,detail,
 sr.proper_time.graphic,sr.proper_time,1,graphic,The clock follows the path,Proper time is the time carried by a clock along its own timelike path; coordinate time is a frame-dependent comparison.,Ticks along a timelike worldline represent accumulated proper time tau.,detail,
 sr.velocity_four_vector.graphic,sr.velocity_four_vector,1,graphic,The timelike tangent,Four-velocity u^mu is tangent to a timelike worldline and measures change of position four-vector per unit proper time.,A green tangent vector at a worldline event represents four-velocity.,detail,
