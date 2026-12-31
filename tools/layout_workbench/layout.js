@@ -1,7 +1,8 @@
 "use strict";
 
 const workbench = (() => {
-  const {nodeRadius, distanceEpsilon, gridBounds, directedRows, edgeConflicts, overlaps, staggered, sizedBounds, flexibleGrid, sizeAwareGrid,
+  const {incrementalLayout, pairedLayout, geometry, visibleSegment, totalEdgeLength,
+    nodeRadius, distanceEpsilon, gridBounds, directedRows, staggered, sizedBounds, flexibleGrid, sizeAwareGrid,
     nudge, gridHierarchy, numberedGrid, rectangle, edgeSegment} =
     typeof module === "undefined" ? kgGridLayout : require("../../srkg/viewer_assets/grid_layout.js");
 
@@ -183,7 +184,13 @@ const workbench = (() => {
       }
       return [id, {x: p.x, y: p.y}];
     }));
-    return {dot: data.dot, graph, start: captureStart(positions, data.anchor)};
+    const start = captureStart(positions, data.anchor);
+    if (data.previous) {
+      const prior = decodeCase(JSON.stringify({version: 1, anchor: data.anchor,
+        dot: data.previous.dot, positions: data.previous.positions}));
+      start.previous = {dot: prior.dot, positions: prior.start.positions};
+    }
+    return {dot: data.dot, graph, start};
   }
 
   function encodeCase(dot, start) {
@@ -226,14 +233,6 @@ const workbench = (() => {
     return points => checks.reduce((sum, changed) => sum + Number(changed(points)), 0);
   }
 
-  function totalEdgeLength(graph, points) {
-    let length = 0;
-    for (const {from, to} of graph.edges) {
-      length += Math.hypot(points[from].x - points[to].x, points[from].y - points[to].y);
-    }
-    return length;
-  }
-
   function shortenEdges(input) {
     const rows = directedRows(input);
     const place = () => staggered(input, {rows, tryNarrowGaps: true});
@@ -258,6 +257,23 @@ const workbench = (() => {
     return nudge(input, best);
   }
 
+  const incremental = {id: "incremental", label: "Incremental layout (C10)",
+    layout: incrementalLayout, bounds: sizedBounds};
+
+  const paired = {id: "paired", label: "Incremental with neighbour nudge (C11)",
+    layout: pairedLayout, bounds: sizedBounds};
+
+  function displacement(graph, previous, start, result) {
+    const retained = [], added = [];
+    for (const {id} of graph.nodes) {
+      const old = Object.hasOwn(previous, id);
+      const p = old ? previous[id] : start[id];
+      (old ? retained : added).push(Math.hypot(p.x - result[id].x, p.y - result[id].y));
+    }
+    const mean = values => values.reduce((sum, d) => sum + d, 0) / Math.max(1, values.length);
+    return {retainedMean: mean(retained), retainedMax: Math.max(0, ...retained), addedMean: mean(added)};
+  }
+
   const algorithms = [
     {id: "fit-plus-plus", label: "PhysicsKG Fit++", layout: fitBaseline},
     {id: "nudged", label: "Staggered hierarchy (C2)", layout: input => nudge(input, staggered(input))},
@@ -271,98 +287,14 @@ const workbench = (() => {
       layout: sizeAwareGrid, bounds: sizedBounds}
   ];
 
-  function intersectRectangle([a, b], rect) {
-    let start = 0;
-    let end = 1;
-    for (const [axis, low, high] of [["x", rect.left, rect.right], ["y", rect.top, rect.bottom]]) {
-      const delta = b[axis] - a[axis];
-      if (!delta) {
-        if (a[axis] <= low || a[axis] >= high) return false;
-        continue;
-      }
-      const first = (low - a[axis]) / delta;
-      const second = (high - a[axis]) / delta;
-      start = Math.max(start, Math.min(first, second));
-      end = Math.min(end, Math.max(first, second));
-      if (start >= end) return false;
-    }
-    return true;
-  }
-
-  function crosses([a, b], [c, d]) {
-    const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
-    return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
-  }
-
   function measure(graph, positions, bounds, startPositions = positions) {
     return {...geometry(graph, positions, bounds, startPositions),
-      edgeLength: totalEdgeLength(graph, positions),
-      circleHits: edgeConflicts(graph, positions, 0).length,
       siblingChanges: siblingOrder(graph, startPositions)(positions)};
-  }
-
-  // Distance along a unit ray to a rounded rectangle. Only rays that
-  // miss both straight sides need the corner-circle intersection.
-  function boundary(box, ux, uy) {
-    if (!box) return nodeRadius;
-    const {halfWidth: w, halfHeight: h, radius: r} = box;
-    const t = Math.min(w / ux, h / uy);
-    if (ux * t <= w - r || uy * t <= h - r) return t;
-    const along = ux * (w - r) + uy * (h - r);
-    const across = ux * (h - r) - uy * (w - r);
-    return along + Math.sqrt(Math.max(0, r * r - across * across));
-  }
-
-  function visibleSegment(a, b, source, target) {
-    if (!source && !target) return edgeSegment(a, b);
-    const length = Math.hypot(b.x - a.x, b.y - a.y);
-    if (!length) return null;
-    const x = (b.x - a.x) / length, y = (b.y - a.y) / length;
-    const start = boundary(source, Math.abs(x), Math.abs(y));
-    const end = boundary(target, Math.abs(x), Math.abs(y));
-    if (start + end >= length) return null;
-    return [{x: a.x + start * x, y: a.y + start * y}, {x: b.x - end * x, y: b.y - end * y}];
-  }
-
-  function geometry(graph, positions, bounds, startPositions) {
-    const boxes = graph.nodes.map(({id}) => [id, rectangle(positions[id], bounds[id])]);
-    let overlapCount = 0;
-    let reversals = 0;
-    boxes.forEach(([left, a], index) => {
-      for (const [right, b] of boxes.slice(index + 1)) {
-        if (overlaps(a, b)) overlapCount += 1;
-        const before = startPositions[left].x - startPositions[right].x;
-        const after = positions[left].x - positions[right].x;
-        if (Math.abs(before) > distanceEpsilon && Math.abs(after) > distanceEpsilon && before * after < 0) reversals++;
-      }
-    });
-    const shapes = new Map(graph.nodes.map(n => [n.id, n.roundedBox]));
-    const segments = graph.edges.map(edge => ({...edge,
-      segment: visibleSegment(positions[edge.from], positions[edge.to], shapes.get(edge.from), shapes.get(edge.to))
-    })).filter(edge => edge.segment);
-    let edgeThroughNode = 0;
-    let crossings = 0;
-    segments.forEach(({from, to, segment}, index) => {
-      for (const [id, box] of boxes) {
-        if (id !== from && id !== to && intersectRectangle(segment, box)) edgeThroughNode += 1;
-      }
-      for (const other of segments.slice(index + 1)) {
-        if ([other.from, other.to].some(id => id === from || id === to)) continue;
-        if (crosses(segment, other.segment)) crossings += 1;
-      }
-    });
-    const movement = graph.nodes.reduce((sum, {id}) => sum + Math.hypot(
-      positions[id].x - startPositions[id].x, positions[id].y - startPositions[id].y
-    ), 0) / graph.nodes.length;
-    const upward = graph.edges.filter(({from, to}) => positions[to].y < positions[from].y - distanceEpsilon).length;
-    const width = Math.max(...boxes.map(([, b]) => b.right)) - Math.min(...boxes.map(([, b]) => b.left));
-    const height = Math.max(...boxes.map(([, b]) => b.bottom)) - Math.min(...boxes.map(([, b]) => b.top));
-    return {movement, reversals, overlaps: overlapCount, upward, crossings, edgeThroughNode, width, height};
   }
 
   return {parseDot, gridPositions, nodeBounds, nodeRadius, labelLines, labelLineHeight, labelOffset, labelWidthSlack,
     captureStart, decodeCase, encodeCase,
-    algorithms, rectangle, edgeSegment, visibleSegment, measure, reachableGraph, nudge};
+    algorithms, incremental, paired, displacement, rectangle, edgeSegment, visibleSegment, measure, reachableGraph, nudge};
 })();
 
 if (typeof module !== "undefined") module.exports = workbench;

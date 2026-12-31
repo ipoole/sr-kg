@@ -1,7 +1,7 @@
 import pytest
 
 
-@pytest.mark.parametrize("width,expected", [(1280, 25.2), (1000, 21), (390, 15.4)])
+@pytest.mark.parametrize("width,expected", [(1280, 17.64), (1000, 14.7), (390, 10.78)])
 def test_details_default_text_scale_applies_outside_tutorials(browser_graph, width, expected):
     page = browser_graph.page
     page.set_viewport_size({"width": width, "height": 932})

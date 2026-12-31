@@ -363,6 +363,7 @@ function kgCreateGraphCamera(options) {
     if (!Number.isFinite(maxScale) || maxScale <= 0) { maxScale = 0.7; }
     if (!Number.isFinite(minScale) || minScale <= 0) { minScale = 0.001; }
 
+    if (options.preserveView) maxScale = network.getScale();
     var scale = Math.min(
       available.width / bounds.width,
       available.height / bounds.height,
@@ -378,9 +379,19 @@ function kgCreateGraphCamera(options) {
       x: bounds.x - ((available.centerX - containerCenter.x) / scale),
       y: bounds.y - ((available.centerY - containerCenter.y) / scale)
     };
-    var animate = options.animation === undefined
+    if (options.preserveView) {
+      // The slack on each axis gives the interval of camera centres that
+      // show every node. Choose the point nearest the current camera.
+      const current = network.getViewPosition();
+      const clamp = (value, centre, slack) =>
+        Math.max(centre - slack, Math.min(centre + slack, value));
+      targetPosition.x = clamp(current.x, targetPosition.x, Math.max(0, available.width / scale - bounds.width) / 2);
+      targetPosition.y = clamp(current.y, targetPosition.y, Math.max(0, available.height / scale - bounds.height) / 2);
+      if (scale === network.getScale() && Math.hypot(current.x - targetPosition.x, current.y - targetPosition.y) < 0.001) return;
+    }
+    var animate = !options.preserveView && (options.animation === undefined
       ? cameraAnimationEnabled()
-      : options.animation !== false;
+      : options.animation !== false);
 
     moveCamera({
       position: targetPosition,

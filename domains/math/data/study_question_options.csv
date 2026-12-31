@@ -19,10 +19,10 @@ math.coordinate_chart.q1,math.coordinate_chart.q1.a,10,A tangent vector,false
 math.coordinate_chart.q1,math.coordinate_chart.q1.b,20,A physical distance from the origin,false
 math.coordinate_chart.q1,math.coordinate_chart.q1.c,30,An ordered tuple of real-number labels,true
 math.coordinate_chart.q1,math.coordinate_chart.q1.d,40,A unique observer,false
-math.coordinate_chart.q2,math.coordinate_chart.q2.a,10,"\((4,2)\)",true
-math.coordinate_chart.q2,math.coordinate_chart.q2.b,20,"\((2,4)\)",false
-math.coordinate_chart.q2,math.coordinate_chart.q2.c,30,"\((3,1)\)",false
-math.coordinate_chart.q2,math.coordinate_chart.q2.d,40,"\((4,-2)\)",false
+math.coordinate_chart.q2,math.coordinate_chart.q2.a,10,"\((4,2)\) m",true
+math.coordinate_chart.q2,math.coordinate_chart.q2.b,20,"\((2,4)\) m",false
+math.coordinate_chart.q2,math.coordinate_chart.q2.c,30,"\((3,1)\) m",false
+math.coordinate_chart.q2,math.coordinate_chart.q2.d,40,"\((4,-2)\) m",false
 math.coordinate_chart.q3,math.coordinate_chart.q3.a,10,The manifold is physically singular there,false
 math.coordinate_chart.q3,math.coordinate_chart.q3.b,20,The chart may fail there even if the manifold is regular,true
 math.coordinate_chart.q3,math.coordinate_chart.q3.c,30,Every tensor field must vanish there,false
@@ -51,10 +51,10 @@ math.worldline.q1,math.worldline.q1.a,10,A tensor field over all spacetime,false
 math.worldline.q1,math.worldline.q1.b,20,A coordinate chart,false
 math.worldline.q1,math.worldline.q1.c,30,A set of simultaneous events,false
 math.worldline.q1,math.worldline.q1.d,40,A parametrized curve through spacetime,true
-math.worldline.q2,math.worldline.q2.a,10,"\((6,9)\)",false
-math.worldline.q2,math.worldline.q2.b,20,"\((2,6)\)",true
-math.worldline.q2,math.worldline.q2.c,30,"\((2,3)\)",false
-math.worldline.q2,math.worldline.q2.d,40,"\((1,6)\)",false
+math.worldline.q2,math.worldline.q2.a,10,"\((6,9)\) m/s",false
+math.worldline.q2,math.worldline.q2.b,20,"\((2,6)\) m/s",true
+math.worldline.q2,math.worldline.q2.c,30,"\((2,3)\) m/s",false
+math.worldline.q2,math.worldline.q2.d,40,"\((1,6)\) m/s",false
 math.worldline.q3,math.worldline.q3.a,10,Massive particles are timelike and light is null,true
 math.worldline.q3,math.worldline.q3.b,20,Massive particles are null and light is timelike,false
 math.worldline.q3,math.worldline.q3.c,30,Both massive particles and light are spacelike,false
@@ -67,10 +67,10 @@ math.tangent_space.q1,math.tangent_space.q1.a,10,The set of all points near \(p\
 math.tangent_space.q1,math.tangent_space.q1.b,20,The vector space of tangents attached at \(p\),true
 math.tangent_space.q1,math.tangent_space.q1.c,30,The set of coordinate charts containing \(p\),false
 math.tangent_space.q1,math.tangent_space.q1.d,40,The dual space of linear maps on vectors,false
-math.tangent_space.q2,math.tangent_space.q2.a,10,"\((2,4)\)",false
-math.tangent_space.q2,math.tangent_space.q2.b,20,"\((1,2)\)",false
-math.tangent_space.q2,math.tangent_space.q2.c,30,"\((1,4)\)",true
-math.tangent_space.q2,math.tangent_space.q2.d,40,"\((2,2)\)",false
+math.tangent_space.q2,math.tangent_space.q2.a,10,"\((2,4)\) m/s",false
+math.tangent_space.q2,math.tangent_space.q2.b,20,"\((1,2)\) m/s",false
+math.tangent_space.q2,math.tangent_space.q2.c,30,"\((1,4)\) m/s",true
+math.tangent_space.q2,math.tangent_space.q2.d,40,"\((1,4)\) m",false
 math.tangent_space.q3,math.tangent_space.q3.a,10,Their components always have different dimensions,false
 math.tangent_space.q3,math.tangent_space.q3.b,20,A connection or transport rule is needed to compare their different tangent spaces,true
 math.tangent_space.q3,math.tangent_space.q3.c,30,Vector subtraction is forbidden even in flat Cartesian space,false
@@ -87,10 +87,10 @@ math.cotangent_space.q1,math.cotangent_space.q1.a,10,It maps a tangent vector li
 math.cotangent_space.q1,math.cotangent_space.q1.b,20,It maps a point to another point,false
 math.cotangent_space.q1,math.cotangent_space.q1.c,30,It measures vector length without extra structure,false
 math.cotangent_space.q1,math.cotangent_space.q1.d,40,It transports a vector to a neighbouring tangent space,false
-math.cotangent_space.q2,math.cotangent_space.q2.a,10,10,false
-math.cotangent_space.q2,math.cotangent_space.q2.b,20,-2,false
-math.cotangent_space.q2,math.cotangent_space.q2.c,30,2,true
-math.cotangent_space.q2,math.cotangent_space.q2.d,40,14,false
+math.cotangent_space.q2,math.cotangent_space.q2.a,10,0.10 K,false
+math.cotangent_space.q2,math.cotangent_space.q2.b,20,−0.02 K,false
+math.cotangent_space.q2,math.cotangent_space.q2.c,30,0.02 K,true
+math.cotangent_space.q2,math.cotangent_space.q2.d,40,2 K,false
 math.cotangent_space.q3,math.cotangent_space.q3.a,10,\(dx^\mu(\partial/\partial x^\nu)=\delta^\mu{}_{\nu}\),true
 math.cotangent_space.q3,math.cotangent_space.q3.b,20,\(dx^\mu(\partial/\partial x^\nu)=g^{\mu\nu}\),false
 math.cotangent_space.q3,math.cotangent_space.q3.c,30,"\(dx^\mu(\partial/\partial x^\nu)=0\) for all \(\mu,\nu\)",false
@@ -111,10 +111,10 @@ math.tensor_field.q2,math.tensor_field.q2.a,10,"Scalar \((0,0)\); vector \((1,0)
 math.tensor_field.q2,math.tensor_field.q2.b,20,"Scalar \((1,0)\); vector \((0,0)\); covector \((0,1)\)",false
 math.tensor_field.q2,math.tensor_field.q2.c,30,"Scalar \((0,1)\); vector \((1,1)\); covector \((1,0)\)",false
 math.tensor_field.q2,math.tensor_field.q2.d,40,"Scalar \((0,0)\); vector \((0,1)\); covector \((1,0)\)",false
-math.tensor_field.q3,math.tensor_field.q3.a,10,2,true
-math.tensor_field.q3,math.tensor_field.q3.b,20,10,false
-math.tensor_field.q3,math.tensor_field.q3.c,30,-2,false
-math.tensor_field.q3,math.tensor_field.q3.d,40,14,false
+math.tensor_field.q3,math.tensor_field.q3.a,10,2 K/s,true
+math.tensor_field.q3,math.tensor_field.q3.b,20,10 K/s,false
+math.tensor_field.q3,math.tensor_field.q3.c,30,−2 K/s,false
+math.tensor_field.q3,math.tensor_field.q3.d,40,2 K,false
 math.tensor_field.q4,math.tensor_field.q4.a,10,Only when every corresponding component value agrees between the charts.,false
 math.tensor_field.q4,math.tensor_field.q4.b,20,Only when both arrays are constant throughout the overlap.,false
 math.tensor_field.q4,math.tensor_field.q4.c,30,"Whenever the arrays have the same number of components, however their values are related.",false
@@ -123,10 +123,10 @@ math.index_notation.q1,math.index_notation.q1.a,10,A free index selecting one co
 math.index_notation.q1,math.index_notation.q1.b,20,A label for a coordinate chart,false
 math.index_notation.q1,math.index_notation.q1.c,30,A repeated dummy index that is summed,true
 math.index_notation.q1,math.index_notation.q1.d,40,An index that must not be renamed,false
-math.index_notation.q2,math.index_notation.q2.a,10,10,false
-math.index_notation.q2,math.index_notation.q2.b,20,2,true
-math.index_notation.q2,math.index_notation.q2.c,30,-2,false
-math.index_notation.q2,math.index_notation.q2.d,40,14,false
+math.index_notation.q2,math.index_notation.q2.a,10,10 W,false
+math.index_notation.q2,math.index_notation.q2.b,20,2 W,true
+math.index_notation.q2,math.index_notation.q2.c,30,−2 W,false
+math.index_notation.q2,math.index_notation.q2.d,40,2 J,false
 math.index_notation.q3,math.index_notation.q3.a,10,\(T^{\mu\nu}=V^\mu\),true
 math.index_notation.q3,math.index_notation.q3.b,20,\(A^\mu=B^\mu+C^\mu\),false
 math.index_notation.q3,math.index_notation.q3.c,30,\(S=A^\mu B_\mu\),false
@@ -139,10 +139,10 @@ math.tensor_transformation_law.q1,math.tensor_transformation_law.q1.a,10,Both us
 math.tensor_transformation_law.q1,math.tensor_transformation_law.q1.b,20,Both use the inverse Jacobian,false
 math.tensor_transformation_law.q1,math.tensor_transformation_law.q1.c,30,Upper indices do not transform but lower indices do,false
 math.tensor_transformation_law.q1,math.tensor_transformation_law.q1.d,40,Contravariant uses the Jacobian and covariant uses the inverse,true
-math.tensor_transformation_law.q2,math.tensor_transformation_law.q2.a,10,"\(V^{x'}=6\), \(\omega_{x'}=4\)",true
-math.tensor_transformation_law.q2,math.tensor_transformation_law.q2.b,20,"\(V^{x'}=3/2\), \(\omega_{x'}=16\)",false
-math.tensor_transformation_law.q2,math.tensor_transformation_law.q2.c,30,"\(V^{x'}=6\), \(\omega_{x'}=16\)",false
-math.tensor_transformation_law.q2,math.tensor_transformation_law.q2.d,40,"\(V^{x'}=3\), \(\omega_{x'}=8\)",false
+math.tensor_transformation_law.q2,math.tensor_transformation_law.q2.a,10,"6 divisions, 4 °C per division",true
+math.tensor_transformation_law.q2,math.tensor_transformation_law.q2.b,20,"1.5 divisions, 16 °C per division",false
+math.tensor_transformation_law.q2,math.tensor_transformation_law.q2.c,30,"6 divisions, 16 °C per division",false
+math.tensor_transformation_law.q2,math.tensor_transformation_law.q2.d,40,"3 divisions, 8 °C per division",false
 math.tensor_transformation_law.q3,math.tensor_transformation_law.q3.a,10,One,false
 math.tensor_transformation_law.q3,math.tensor_transformation_law.q3.b,20,Two,false
 math.tensor_transformation_law.q3,math.tensor_transformation_law.q3.c,30,Three,true
@@ -151,3 +151,15 @@ math.tensor_transformation_law.q4,math.tensor_transformation_law.q4.a,10,Both se
 math.tensor_transformation_law.q4,math.tensor_transformation_law.q4.b,20,"Their transformation factors cancel in the contraction, though individual components can change.",true
 math.tensor_transformation_law.q4,math.tensor_transformation_law.q4.c,30,The contraction changes for nonlinear charts because their Jacobian depends on position.,false
 math.tensor_transformation_law.q4,math.tensor_transformation_law.q4.d,40,The contraction is invariant only after a metric identifies the vector and covector.,false
+math.coordinate_transformation.q5,math.coordinate_transformation.q5.a,10,\(|d\theta|/r\),false
+math.coordinate_transformation.q5,math.coordinate_transformation.q5.b,20,\(r^2|d\theta|\),false
+math.coordinate_transformation.q5,math.coordinate_transformation.q5.c,30,\(r|d\theta|\),true
+math.coordinate_transformation.q5,math.coordinate_transformation.q5.d,40,\(|d\theta|\),false
+math.tensor_field.q5,math.tensor_field.q5.a,10,5 m²,false
+math.tensor_field.q5,math.tensor_field.q5.b,20,8 m,false
+math.tensor_field.q5,math.tensor_field.q5.c,30,4 m²,false
+math.tensor_field.q5,math.tensor_field.q5.d,40,8 m²,true
+math.index_notation.q5,math.index_notation.q5.a,10,\(v^i=u^i+2a^i t\),true
+math.index_notation.q5,math.index_notation.q5.b,20,\(v^i=u^i+a^i\),false
+math.index_notation.q5,math.index_notation.q5.c,30,\(v^i=u^j+a^j t\),false
+math.index_notation.q5,math.index_notation.q5.d,40,\(v^i=u^i+a^i t\),false

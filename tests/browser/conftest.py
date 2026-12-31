@@ -587,7 +587,7 @@ def _create_fixture_svg_graphic(concept_id: str, variant: str = "icon") -> str |
 
 
 @contextmanager
-def _open_browser_graph_page(playwright_api, context, output_path: Path):
+def _open_browser_graph_page(playwright_api, context, output_path: Path, *, url=None):
     page_errors: list[str] = []
     console_errors: list[str] = []
     page = context.new_page()
@@ -602,7 +602,7 @@ def _open_browser_graph_page(playwright_api, context, output_path: Path):
                 else None
             ),
         )
-        page.goto(output_path.as_uri(), wait_until="domcontentloaded")
+        page.goto(url or output_path.as_uri(), wait_until="domcontentloaded")
         _wait_for_browser_graph_ready(playwright_api, page)
 
         yield BrowserGraph(

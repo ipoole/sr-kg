@@ -38,7 +38,13 @@ conda run -n sr-kg python tools/generate_pyvis.py \
   --data-root data --out output/PhysicsKG.html
 ```
 
-Open `output/PhysicsKG.html` in a browser. The generated page references
+To play or copy built-in narration, serve the viewer and its adjacent
+`tutorial-audio/` directory over HTTP. Browsers can block audio requests
+when opening the HTML directly from disk. From the repository root, run
+`conda run --no-capture-output -n sr-kg python -m http.server 8000 --bind 127.0.0.1 --directory output`
+and open [the local viewer](http://127.0.0.1:8000/PhysicsKG.html).
+
+The generated page references
 CDN-hosted vis-network assets and MathJax, as well as a relative
 `lib/bindings/utils.js` asset; it is not a self-contained offline file.
 Generated viewer HTML is an ignored build artifact and is not committed.
@@ -75,15 +81,18 @@ All current questions mark automatically, including calculations; choose
 “I don't know” to reveal an answer without guessing. Clear ticks and crosses
 show the latest result, and optional graph ticks summarise reading and question
 completion. Use **Context** and **Depth** to choose related material, and
-**Fit context** to bring that context into view; press again for Fit++ when a
-compact arrangement is available.
+**Fit context** to bring that context into view. Choose **Auto layout** to
+arrange connected ideas together. Drag nodes to adjust the result, then
+use **Re-layout** to integrate concepts from expanded modules.
 The responsive viewer is tuned for phones and reduces costly rendering,
 animation and eager content work on older or slower devices.
 
 Use **Tools → Quick start → Start guided tutorial** for an automatic orientation, or
 choose interface and physics routes under **Tools → Tutorials**.
-**Using PhysicsKG (voiced)** and **Mass–energy equivalence (voiced)** include
-recorded narration. **Time dilation in ten cards** has written narration.
+**Using PhysicsKG** introduces Auto layout and synchronised reading in 14 cards.
+**Mass–energy equivalence** explores how heating a box changes its mass.
+**Time dilation in ten cards** compares a travelling clock with lab clocks.
+All three tutorials include written and recorded narration.
 Each introduction offers a direct launch link to bookmark or share. The time
 dilation route uses `?tutorial=time-dilation-short`.
 During playback PhysicsKG performs the actions. Use **Back**, **Next** and **Exit** to
@@ -94,8 +103,8 @@ recorded card, the **Voice** checkbox controls playback alongside the actions.
 
 Under **Tools → Tutorials**, choose **New tutorial** or **Make editable copy**.
 Give each card a title and add written narration if useful. Use **Record card
-actions** to capture viewer actions, pauses and temporary node placements after
-Fit++. **Undo** and **Redo** step through the sequence. To append actions,
+actions** to capture viewer actions, pauses and temporary node placements in
+Auto layout. **Undo** and **Redo** step through the sequence. To append actions,
 redo to the end first. Recording a new action replaces the remaining redo
 sequence. **Action visibility** controls whether playback demonstrates the
 actions or applies them quietly. **Finish recording** saves the take.

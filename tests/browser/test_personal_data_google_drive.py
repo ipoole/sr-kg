@@ -314,8 +314,8 @@ def test_google_drive_provider_creates_named_zip_when_cloud_copy_is_absent(brows
 
 @pytest.mark.browser
 @pytest.mark.parametrize('folded', [False, True], ids=['concepts', 'folded-module'])
-def test_sync_preserves_fitpp_but_navigation_uses_latest_saved_layout(browser_graph, folded):
-    from test_viewport_refit import _fit_then_contract, _close_tools_overlay
+def test_sync_preserves_auto_layout_until_mode_exit(browser_graph, folded):
+    from test_viewport_refit import _auto_layout, _close_tools_overlay
 
     page = browser_graph.page
     page.set_viewport_size({'width': 390, 'height': 844})
@@ -346,13 +346,13 @@ def test_sync_preserves_fitpp_but_navigation_uses_latest_saved_layout(browser_gr
     page.locator('#kg_cloud_sync_connect').click()
     page.wait_for_function("typeof window.__finishSync === 'function'")
     _close_tools_overlay(page)
-    _fit_then_contract(page)
+    _auto_layout(page)
     ids = page.evaluate('kgContextContractionSnapshot().nodeIds')
     compact = page.evaluate('ids=>network.getPositions(ids)', ids)
     canonical = page.evaluate('kgGlobalLayoutSnapshot()')
     camera = page.evaluate('({position:network.getViewPosition(),scale:network.getScale()})')
 
-    # A sync with no layout changes must leave even an untouched Fit++ alone.
+    # An unchanged sync must preserve the current Auto layout.
     page.evaluate('window.__finishSync({})')
     page.wait_for_function("document.getElementById('kg_cloud_sync_status').textContent.includes('Last synced')")
     assert page.evaluate('ids=>network.getPositions(ids)', ids) == compact
@@ -384,6 +384,8 @@ def test_sync_preserves_fitpp_but_navigation_uses_latest_saved_layout(browser_gr
     assert saved['modules'][module_id]['anchor'] == {'x': 6000, 'y': 7000}
 
     browser_graph.click_concept('2.1')
+    assert page.evaluate('kgContextContractionSnapshot().active')
+    page.locator('#kg_display_scope_select').select_option('context')
     assert not page.evaluate('kgContextContractionSnapshot().active')
     restored = page.evaluate('ids=>network.getPositions(ids)', ids)
     for node_id in ids:

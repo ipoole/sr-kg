@@ -377,11 +377,14 @@
       save();
     }
 
-    function readingState(validBlocks) {
+    function readingState(validBlocks, redirects) {
       var blocks = {};
       Object.keys(profile.readingProgress).forEach(function(blockId) {
-        if (validBlocks && !validBlocks[blockId]) { return; }
-        if (profile.readingProgress[blockId].isRead === true) { blocks[blockId] = true; }
+        var id = redirects && redirects.get(blockId) || blockId;
+        if (validBlocks && !validBlocks[id]) { return; }
+        // An explicit tick or untick on the surviving block takes precedence.
+        if (id !== blockId && profile.readingProgress[id]) { return; }
+        if (profile.readingProgress[blockId].isRead === true) { blocks[id] = true; }
       });
       return {version: 1, blocks: blocks};
     }

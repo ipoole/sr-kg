@@ -36,6 +36,13 @@ file of non-empty `[background, border]` hex-colour pairs), and optional `graphi
 is ordered by `(sequence, id)` and has no fixed list of domain names. No shared
 registration file changes when adding a package. See [domain packages](domain_packages.md).
 
+An optional domain-level `block_redirects` mapping pairs retired concept block IDs
+with surviving IDs in the same concept. Targets must be current blocks. The
+viewer resolves old tutorial commands and note anchors without changing the
+saved records. If the original paragraph cannot be matched, the note appears
+at the start of the replacement. An explicit read or unread mark on the
+surviving block takes precedence over a tick from a retired block.
+
 Single-root `manifest.yaml` datasets remain supported for tests/library callers.
 The table contracts below apply to both forms; collection tables are composed
 in memory, never written back to a combined source CSV. The domain directory
@@ -164,6 +171,14 @@ each rendered occurrence scopes its internal SVG IDs independently. An absent
 loaded-domain figure is an error; an excluded namespace produces a warning and
 a readable placeholder. Concept icons and canonical detail graphics retain
 their existing registry and Graphic-block contracts.
+
+An optional `model` column selects an interactive version by local name, e.g.
+`minkowski`. The generator bundles `model.js` and `view.js` once from
+`domains/<domain>/graphics/models/<model>/` in the checkout. The view defines
+`mount(host, signal)` for each expanded occurrence in the details panel. Keep
+state local to that occurrence and use the abort signal to release resources
+when it folds or leaves the panel. Reopening restores the initial state.
+The SVG remains the folded preview and fallback.
 
 The [authoring guide](../authoring/authoring_guide.md) requires explicit title,
 statement and body for new/revised blocks. An optional storage column preserves

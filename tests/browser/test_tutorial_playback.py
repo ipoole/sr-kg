@@ -1,7 +1,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from conftest import _open_browser_graph
+from conftest import _open_browser_graph, _open_browser_graph_page
 
 
 def _tutorial_state(page):
@@ -288,12 +288,11 @@ def test_tutorial_hides_the_previous_pointer_during_step_preparation(browser_gra
     assert page.evaluate("kgTutorialPointerSnapshot().target") == "control:context"
 
 
-def test_completed_fit_pointer_does_not_linger_over_fit_plus(repo_browser_graph):
+def test_completed_relayout_pointer_does_not_linger(repo_browser_graph):
     page = repo_browser_graph.page
     steps = page.evaluate("tutorialData.find(t => t.tutorial_id === 'using-physicskg').steps")
     preview_index = next(index for index, step in enumerate(steps)
-                         if step["step_id"] == "preview-a-relationship")
-    frame_index = preview_index + 1
+                         if step["step_id"] == "expand-and-arrange")
     page.evaluate("index => { void kgStartTutorial('using-physicskg', {startIndex: index}); }", preview_index)
     page.wait_for_function(
         "() => kgTutorialPointerSnapshot().target === 'control:expand-context' && "
@@ -307,18 +306,19 @@ def test_completed_fit_pointer_does_not_linger_over_fit_plus(repo_browser_graph)
         "kgTutorialPlaybackSnapshot().stepIndex === index"
     )
     page.wait_for_function(wait_for_card, arg=preview_index, timeout=30000)
-    page.locator("#kg_tutorial_next").click()
-    page.wait_for_function(wait_for_card, arg=frame_index, timeout=30000)
 
     pointer = page.evaluate("kgTutorialPointerSnapshot()")
     assert pointer["target"] == "control:fit"
     assert pointer["visible"] is False
     assert page.evaluate("kgViewerStateSnapshot().selection.id") == (
-        "sr.mass_energy_equivalence"
+        "sr.momentum_four_vector"
     )
 
     page.locator("#kg_tutorial_next").click()
-    page.wait_for_function(wait_for_card, arg=frame_index + 1, timeout=30000)
+    page.wait_for_function(wait_for_card, arg=preview_index + 1, timeout=30000)
+    assert page.evaluate("kgViewerStateSnapshot().selection.id") == "sr.mass_energy_equivalence"
+    page.locator("#kg_tutorial_next").click()
+    page.wait_for_function("kgTutorialPointerSnapshot().target === 'details:graphic'")
     pointer = page.evaluate("kgTutorialPointerSnapshot()")
     assert pointer["target"] == "details:graphic"
     assert pointer["visible"] is True
@@ -639,7 +639,7 @@ def test_revised_physics_equations_render_with_real_mathjax(repo_browser_graph, 
     page.evaluate("kgExecuteViewerCommand({command:'set-view',value:'details'})")
     for concept, blocks in {
         "sr.momentum_four_vector": ["work_energy", "kinetic_limit"],
-        "sr.mass_energy_equivalence": ["three_energies", "systems", "heated_box", "heating_calculation", "light_emission", "light_inertia"],
+        "sr.mass_energy_equivalence": ["three_energies", "systems", "heated_box", "from_momentum", "light_emission", "light_inertia"],
         "sr.time_dilation": ["light_clock_setup", "light_clock_derivation", "worked_comparison", "interval_derivation", "reciprocal"],
         "sr.proper_time": ["rate"],
         "sr.lorentz_transformations": ["boost_formula", "interval_condition", "interval_check"],
@@ -680,7 +680,7 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
         assert len(steps) == card_count
     interface_tour = tutorial_id == "using-physicskg"
     if interface_tour:
-        assert len(steps) == 13
+        assert len(steps) == 14
     page.locator("#kg_tutorial_start").click()
     for index, step in enumerate(steps):
         step_id = step["step_id"]
@@ -697,6 +697,17 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
         assert page.locator("#kg_tutorial_error").is_hidden(), (step["step_id"], page.locator("#kg_tutorial_error").inner_text())
         assert page.evaluate("kgViewerStateSnapshot().selection.type") != "none"
         selection = page.evaluate("kgViewerStateSnapshot().selection")
+        if step_id in {"synchronise-teaching-tree", "open-a-reading-tree"}:
+            # Both the heading and sync control should be in the readable
+            # area after the graph opens and resizes the Details pane.
+            assert page.locator("#info_panel .kg-reading-teaching").evaluate("""tree => {
+                const panel = document.getElementById('info_panel');
+                const header = panel.querySelector('.concept-sticky-header').getBoundingClientRect();
+                const heading = tree.querySelector(':scope > summary').getBoundingClientRect();
+                const sync = tree.querySelector('.kg-reading-sync').getBoundingClientRect();
+                return tree.open && heading.top >= header.bottom - 1 &&
+                    sync.bottom <= panel.getBoundingClientRect().bottom + 1;
+            }"""), step_id
         if short_route:
             presentation = page.evaluate("kgCaptureTutorialPresentation()")
             assert presentation["view"] == "both"
@@ -709,8 +720,8 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
                 assert presentation["reading"]["synchronised"] == "teaching"
                 assert presentation["contextRule"]["preset"] == "foundations"
                 assert presentation["contextRule"]["depth"] == depth
-                if tutorial_id == "mass-energy-short":
-                    assert page.evaluate("kgContextContractionSnapshot().active")
+                assert presentation["displayScope"] == "auto"
+                assert page.evaluate("kgContextContractionSnapshot().active")
             action = step.get("action", {})
             if "block" in action:
                 block_id = action["block"].removeprefix("block:")
@@ -736,6 +747,13 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
             if step_id == "preview-a-relationship":
                 assert page.locator("#kg_node_tooltip").is_visible()
                 assert selection["id"] == "sr.momentum_four_vector"
+            if step_id == "grow-the-context":
+                assert presentation["contextRule"]["depth"] == "two-hops"
+                assert presentation["displayScope"] == "auto"
+                assert any(node.startswith("module::") for node in page.evaluate("kgContextContractionSnapshot().nodeIds"))
+            if step_id == "expand-and-arrange":
+                assert not page.evaluate("kgExpandedModuleOutlineSnapshot()")
+                assert not any(node.startswith("module::") for node in page.evaluate("kgContextContractionSnapshot().nodeIds"))
             if step_id == "find-by-search":
                 assert selection["id"] == "sr.mass_energy_equivalence"
             if step_id in {"preview-a-relationship", "find-by-search"}:
@@ -750,7 +768,6 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
                 graphic = page.locator("#info_panel > .content-block-graphic, #info_panel > .concept-figure").first
                 assert graphic.evaluate("el => el.open")
                 assert graphic.locator("svg, img").first.is_visible()
-            if step_id == "open-a-clarification":
                 clarification = page.locator(
                     '[data-content-block-id="sr.mass_energy_equivalence.light_emission"] details.optional-detail'
                 ).first
@@ -800,10 +817,25 @@ def test_authored_route_walkthrough(request, graph_fixture, tutorial_id):
 
 @pytest.fixture
 def tutorial_copy_graph(fast_repo_browser_output, playwright_browser):
-    # A copied tutorial persists in IndexedDB for the lifetime of the context.
-    playwright_api, browser = playwright_browser
-    with _open_browser_graph(playwright_api, browser, fast_repo_browser_output) as graph:
-        yield graph
+    # Copying a voiced tutorial fetches the recordings before saving to IndexedDB.
+    # Chromium blocks those requests from file URLs.
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+
+    api, browser = playwright_browser
+    viewer = fast_repo_browser_output
+    handler = partial(SimpleHTTPRequestHandler, directory=viewer.parent)
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, browser.new_context() as context:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = f"http://127.0.0.1:{server.server_port}/{viewer.name}"
+            with _open_browser_graph_page(api, context, viewer, url=url) as graph:
+                yield graph
+        finally:
+            server.shutdown()
+            thread.join()
 
 
 @pytest.mark.browser_full
@@ -820,6 +852,7 @@ def test_show_on_copy_points_to_selection_without_an_explicit_target(tutorial_co
     _open_tutorial(tutorial_copy_graph, "time-dilation-short")
     page.locator("#kg_tutorial_intro_copy").click()
     page.locator("#kg_tutorial_editor_card").select_option("2")
+    expect(page.locator("#kg_tutorial_editor_voice_remove")).to_be_enabled()
     assert page.locator("#kg_tutorial_editor_demonstrate").input_value() == "hide"
     page.locator("#kg_tutorial_editor_demonstrate").select_option("show")
     page.locator("#kg_tutorial_editor_from").click()
@@ -845,11 +878,11 @@ def test_tour_back_from_search_keeps_foundations_on_canvas(request, graph_fixtur
     wait_for_card = """index => !kgTutorialPlaybackSnapshot().transitioning
         && kgTutorialPlaybackSnapshot().stepIndex === index"""
     page.locator("#kg_tutorial_start").click()
-    for index in range(7):
+    for index in range(9):
         page.wait_for_function(wait_for_card, arg=index, timeout=30000)
-        if index < 6:
+        if index < 8:
             page.locator("#kg_tutorial_next").click()
-    for index in (5, 4):
+    for index in (7, 6, 5, 4):
         page.locator("#kg_tutorial_back").click()
         page.wait_for_function(wait_for_card, arg=index, timeout=30000)
     assert page.locator("#kg_tutorial_error").is_hidden()

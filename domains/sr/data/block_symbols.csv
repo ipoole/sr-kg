@@ -48,6 +48,7 @@ sr.minkowski_diagram.definition,sr.light_speed sr.coordinate_time_symbol sr.time
 sr.minkowski_diagram.axes,sr.light_speed sr.coordinate_time_symbol sr.time_coordinate_length
 sr.minkowski_diagram.events_worldlines,sr.light_speed sr.coordinate_time_symbol sr.time_coordinate_length
 sr.minkowski_diagram.primed_axes,sr.light_speed sr.coordinate_time_symbol sr.time_coordinate_length sr.particle_velocity sr.beta sr.lorentz_factor
+sr.minkowski_diagram.boost,sr.beta sr.particle_velocity sr.light_speed sr.time_coordinate_length sr.coordinate_time_symbol sr.spacetime_interval_squared
 sr.minkowski_diagram.what_it_reveals,sr.light_speed sr.coordinate_time_symbol sr.time_coordinate_length
 sr.time_dilation.definition,sr.particle_velocity sr.light_speed sr.proper_time_symbol sr.coordinate_time_symbol sr.lorentz_factor
 sr.time_dilation.measurement,sr.particle_velocity sr.light_speed sr.proper_time_symbol sr.coordinate_time_symbol
@@ -58,6 +59,7 @@ sr.time_dilation.worked_comparison,sr.particle_velocity sr.light_speed sr.coordi
 sr.time_dilation.lorentz_derivation,sr.particle_velocity sr.lorentz_factor sr.light_speed sr.proper_time_symbol sr.coordinate_time_symbol
 sr.time_dilation.interval_derivation,sr.particle_velocity sr.light_speed sr.proper_time_symbol sr.coordinate_time_symbol sr.lorentz_factor
 sr.time_dilation.reciprocal,sr.particle_velocity sr.lorentz_factor sr.light_speed sr.coordinate_time_symbol
+sr.time_dilation.travelling_clock,sr.beta sr.particle_velocity sr.light_speed
 sr.length_contraction.definition,sr.rest_length sr.particle_velocity sr.light_speed sr.measured_length sr.lorentz_factor
 sr.length_contraction.measurement,sr.coordinate_time_symbol
 sr.length_contraction.lorentz_derivation,sr.rest_length sr.particle_velocity sr.lorentz_factor sr.light_speed sr.coordinate_time_symbol sr.measured_length
@@ -92,32 +94,28 @@ sr.velocity_four_vector.fixed_norm,sr.light_speed sr.four_velocity sr.lorentz_fa
 sr.velocity_four_vector.not_three_velocity,sr.light_speed sr.particle_velocity sr.coordinate_time_symbol sr.proper_time_symbol sr.lorentz_factor
 sr.velocity_four_vector.rest_case,sr.particle_velocity sr.lorentz_factor sr.four_velocity sr.light_speed sr.coordinate_time_symbol sr.proper_time_symbol
 sr.velocity_four_vector.later_role,sr.four_momentum
-sr.momentum_four_vector.definition,sr.invariant_mass sr.four_momentum sr.particle_energy sr.light_speed sr.spatial_momentum sr.four_velocity
-sr.momentum_four_vector.components,sr.four_velocity sr.lorentz_factor sr.light_speed sr.particle_velocity sr.four_momentum sr.invariant_mass sr.spatial_momentum sr.particle_energy
-sr.momentum_four_vector.work_energy,sr.spatial_momentum sr.lorentz_factor sr.invariant_mass sr.particle_velocity sr.force sr.coordinate_time_symbol sr.light_speed
-sr.momentum_four_vector.kinetic_limit,sr.lorentz_factor sr.particle_velocity sr.kinetic_energy sr.particle_energy sr.light_speed
-sr.momentum_four_vector.energy_physical_input,sr.particle_energy sr.lorentz_factor sr.four_momentum
-sr.momentum_four_vector.invariant_norm,sr.four_velocity sr.light_speed sr.four_momentum sr.invariant_mass sr.minkowski_signature sr.particle_energy sr.spatial_momentum
+sr.momentum_four_vector.overview,sr.momentum_time_component sr.light_speed
+sr.momentum_four_vector.definition,sr.momentum_time_component sr.particle_energy sr.light_speed sr.spatial_momentum sr.four_velocity sr.invariant_mass
+sr.momentum_four_vector.components,sr.momentum_time_component sr.spatial_momentum sr.lorentz_factor sr.invariant_mass sr.particle_velocity sr.light_speed sr.four_velocity sr.four_momentum
+sr.momentum_four_vector.work_energy,sr.momentum_time_component sr.light_speed sr.invariant_mass sr.spatial_momentum sr.lorentz_factor sr.particle_velocity sr.force sr.coordinate_time_symbol
+sr.momentum_four_vector.kinetic_limit,sr.kinetic_energy sr.lorentz_factor sr.invariant_mass sr.light_speed sr.particle_velocity sr.particle_energy
+sr.momentum_four_vector.energy_physical_input,sr.momentum_time_component sr.light_speed sr.particle_energy sr.lorentz_factor sr.invariant_mass sr.spatial_momentum sr.beta
+sr.momentum_four_vector.invariant_norm,sr.four_momentum sr.invariant_mass sr.light_speed sr.four_velocity sr.minkowski_signature sr.momentum_time_component sr.particle_energy sr.spatial_momentum
 sr.momentum_four_vector.energy_momentum_relation,sr.particle_energy sr.light_speed sr.spatial_momentum sr.invariant_mass
-sr.momentum_four_vector.frame_dependence,sr.particle_energy sr.light_speed sr.spatial_momentum sr.invariant_mass
-sr.momentum_four_vector.rest_frame,sr.particle_velocity sr.lorentz_factor sr.four_momentum sr.invariant_mass sr.light_speed sr.rest_energy
-sr.momentum_four_vector.not_newtonian_only,sr.invariant_mass sr.particle_velocity sr.lorentz_factor
-sr.momentum_four_vector.massless_warning,sr.four_momentum sr.invariant_mass sr.particle_energy sr.light_speed sr.spatial_momentum
-sr.mass_energy_equivalence.overview,sr.rest_energy sr.invariant_mass
-sr.mass_energy_equivalence.three_energies,sr.rest_energy sr.particle_energy sr.kinetic_energy sr.lorentz_factor sr.particle_velocity sr.light_speed
-sr.mass_energy_equivalence.definition,sr.rest_energy sr.invariant_mass sr.particle_energy sr.light_speed
-sr.mass_energy_equivalence.from_momentum,sr.particle_energy sr.light_speed sr.four_momentum sr.four_velocity sr.minkowski_signature sr.rest_energy sr.particle_velocity
-sr.mass_energy_equivalence.light_emission,sr.lorentz_factor sr.rest_energy sr.particle_velocity sr.beta sr.light_speed sr.particle_energy
-sr.mass_energy_equivalence.light_inertia,sr.particle_velocity sr.lorentz_factor sr.light_speed sr.particle_energy sr.kinetic_energy sr.rest_energy
-sr.mass_energy_equivalence.rest_frame,sr.particle_energy sr.light_speed sr.rest_energy
-sr.mass_energy_equivalence.systems,sr.light_speed sr.invariant_mass
-sr.mass_energy_equivalence.heated_box,sr.light_speed
-sr.mass_energy_equivalence.heating_calculation,sr.light_speed sr.invariant_mass
-sr.mass_energy_equivalence.mass_change,sr.rest_energy sr.light_speed sr.invariant_mass
-sr.mass_energy_equivalence.total_energy_warning,sr.particle_energy sr.lorentz_factor sr.light_speed sr.spatial_momentum
-sr.mass_energy_equivalence.historical_context,sr.light_speed
-sr.momentum_four_vector.energy_transformation,sr.particle_velocity sr.beta sr.light_speed sr.four_momentum sr.particle_energy sr.lorentz_factor
-sr.mass_energy_equivalence.trapped_light,sr.light_speed
+sr.momentum_four_vector.frame_dependence,sr.momentum_time_component sr.beta sr.light_speed sr.lorentz_factor sr.particle_energy
+sr.momentum_four_vector.rest_frame,sr.momentum_time_component sr.light_speed sr.invariant_mass sr.rest_energy sr.lorentz_factor sr.particle_energy sr.kinetic_energy
+sr.momentum_four_vector.not_newtonian_only,sr.kinetic_energy sr.light_speed sr.spatial_momentum sr.lorentz_factor sr.invariant_mass sr.particle_velocity
+sr.momentum_four_vector.massless_warning,sr.particle_energy sr.light_speed sr.spatial_momentum sr.invariant_mass sr.four_velocity sr.four_momentum
+sr.mass_energy_equivalence.three_energies,sr.lorentz_factor sr.system_mass sr.light_speed sr.rest_energy sr.kinetic_energy
+sr.mass_energy_equivalence.definition,sr.light_speed
+sr.mass_energy_equivalence.from_momentum,sr.rest_energy sr.system_mass sr.light_speed sr.minkowski_signature sr.lorentz_factor
+sr.mass_energy_equivalence.light_emission,sr.light_speed sr.lorentz_factor sr.beta
+sr.mass_energy_equivalence.light_inertia,sr.light_speed sr.lorentz_factor sr.kinetic_energy sr.rest_energy sr.system_mass
+sr.mass_energy_equivalence.systems,sr.system_mass sr.light_speed
+sr.mass_energy_equivalence.heated_box,sr.system_mass sr.rest_energy sr.light_speed
+sr.momentum_four_vector.energy_transformation,sr.particle_energy sr.lorentz_factor sr.light_speed sr.beta
+sr.momentum_four_vector.summary,sr.light_speed sr.particle_energy sr.spatial_momentum
+sr.mass_energy_equivalence.trapped_light,sr.light_speed sr.rest_energy sr.system_mass
 sr.proper_time.two_clock_histories,sr.light_speed
 sr.action_principle.definition,sr.mechanical_action sr.generalised_coordinate sr.mechanical_lagrangian sr.generalised_velocity sr.coordinate_time_symbol
 sr.action_principle.histories,sr.invariant_mass sr.generalised_velocity sr.generalised_coordinate sr.coordinate_time_symbol sr.mechanical_action
@@ -290,3 +288,4 @@ sr.radiation_reaction.pathologies,sr.invariant_mass sr.coordinate_acceleration s
 sr.radiation_reaction.effective_view,sr.invariant_mass sr.coordinate_acceleration sr.coordinate_time_symbol sr.force sr.radiation_reaction_timescale
 sr.four_current.boost_components,sr.particle_velocity sr.beta sr.light_speed sr.electric_four_current sr.charge_density sr.lorentz_factor
 sr.noether_theorem.sideways_symmetry,sr.invariant_mass sr.coordinate_time_symbol sr.spatial_momentum
+sr.mass_energy_equivalence.not_substance_conversion,sr.light_speed sr.system_mass sr.rest_energy

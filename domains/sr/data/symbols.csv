@@ -9,6 +9,8 @@ sr.proper_time_symbol,τ,Proper time,sr.proper_time.definition,tau clock time d 
 sr.position_four_vector_symbol,x,Position four-vector,sr.position_four_vector.definition,x mu ct spacetime coordinates x^μ x^mu,,μ,,The four inertial coordinates of an event relative to a chosen origin.
 sr.four_velocity,U,Four-velocity,sr.velocity_four_vector.definition,U mu four velocity U^μ U^mu,,μ,,
 sr.four_momentum,p,Four-momentum,sr.momentum_four_vector.definition,p mu four momentum energy momentum p^μ p^mu,,μ,,
+sr.momentum_time_component,p,Time component of four-momentum,sr.momentum_four_vector.energy_physical_input,p0 energy over c,,0,,"The total energy in the chosen frame divided by \(c\), with the same units as spatial momentum."
+sr.system_mass,M,Invariant mass of a system,sr.mass_energy_equivalence.definition,system mass rest mass,,,,The total rest energy of the system divided by \(c^2\).
 sr.invariant_mass,m,Invariant mass,sr.mass_energy_equivalence.definition,rest mass,,,,
 sr.rest_energy,E,Rest energy,sr.mass_energy_equivalence.definition,E0 E_0 mass energy E₀,0,,,
 sr.mechanical_action,S,Mechanical action,sr.action_principle.definition,stationary action variation,,,,

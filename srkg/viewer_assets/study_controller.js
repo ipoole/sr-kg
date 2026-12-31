@@ -70,7 +70,7 @@ function kgCreateStudyController(options) {
   }
 
   function loadContentReadProgress() {
-    return personalDataStore.getReadingState(contentBlockIndex);
+    return personalDataStore.getReadingState(contentBlockIndex, options.blockRedirects);
   }
 
   function saveContentReadProgress() {

@@ -73,7 +73,7 @@
 
 <p><strong>Graph</strong> controls how much of the map is shown and emphasised:</p>
 
-<table><thead><tr><th scope="col">Graph setting</th><th scope="col">What you see</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>The whole map, with internal concept edges and module-to-module summaries, whether modules are folded or expanded.</td></tr><tr><td><strong>Context + background</strong></td><td>The selected context stands out; surrounding material is subdued.</td></tr><tr><td><strong>Context only</strong></td><td>Just the selection and its context.</td></tr></tbody></table>
+<table><thead><tr><th scope="col">Graph setting</th><th scope="col">What you see</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>The whole map, with internal concept edges and module-to-module summaries, whether modules are folded or expanded.</td></tr><tr><td><strong>Context + background</strong></td><td>The selected context stands out; surrounding material is subdued.</td></tr><tr><td><strong>Context only</strong></td><td>Just the selection and its context, in their usual positions.</td></tr><tr><td><strong>Auto layout</strong></td><td>The selection and its context arranged together. Drag nodes to adjust this temporary layout.</td></tr></tbody></table>
 
 <p>Startup and Home use Overview. Selecting a concept in Overview switches to Context + background so its context stands out; selecting or expanding a module keeps Overview. Other Graph modes stay as you set them. Context only is useful for a tidy view of a particular argument.</p>
 
@@ -122,13 +122,13 @@
 
 <p>Both start with a <strong>3-hop</strong> context. Depth offers one or two hops for a smaller tree, or <strong>Full tree</strong> to continue further. Your chosen depth is retained for that recipe during the session; Home restores the defaults. Blocks start folded, with a title and result statement. Expand whichever you need. Deeper branches offer <strong>Read at full width</strong>; Return takes you back to the enclosing tree. Bottom <strong>Fold ↑</strong> controls save scrolling back to the heading.</p>
 
-<p><strong>Synchronise graph</strong> keeps the selected concept as the root, sets the tree’s Context and Depth, reveals its context modules and fits them in Context only mode. The amber ring marks your <strong>reading position</strong>, moving as you open supporting concepts. It does not change Selection or move the camera again. Unchecking synchronisation stops this following; the graph settings remain as they are.</p>
+<p><strong>Synchronise graph</strong> switches to Auto layout, expands the modules needed by the tree and uses its Context and Depth. The amber ring follows your <strong>reading position</strong> while the root stays selected. Change Depth to see more or fewer supporting ideas. Uncheck Synchronise graph to return to the previous graph mode. If you chose another mode while reading, that choice stands.</p>
 
 <figure class="guide-figure">
   <a href="guide/reading-tree.png" aria-label="Enlarge reading-tree screenshot">
     <img src="guide/reading-tree.png" alt="A Teaching tree for Covariant conservation includes Covariant derivative, with an open illustrated Intuition comparing Cartesian and polar grids. The graph marks Covariant derivative with an amber ring while Covariant conservation remains selected." width="1920" height="1200" loading="lazy" decoding="async">
   </a>
-  <figcaption>Covariant conservation stays selected while its Teaching tree opens Covariant derivative. The illustrated Intuition explains how the same arrow acquires different components on a turning grid. Synchronise graph marks that reading position with an amber ring; this example uses two hops and a temporary Fit++ arrangement. <a href="guide/reading-tree.png">Enlarge image</a>.</figcaption>
+  <figcaption>Covariant conservation stays selected while its Teaching tree opens Covariant derivative. The illustrated Intuition explains how the same arrow acquires different components on a turning grid. Synchronise graph marks that reading position with an amber ring; this example shows two hops. <a href="guide/reading-tree.png">Enlarge image</a>.</figcaption>
 </figure>
 
 <p>A block encountered here is the same block you would read in its own concept. Reading marks and personal notes are shared across occurrences. A concept can appear on several branches because different arguments use it; repeated appearances do not create separate study records. Trees follow the stored relationships, so they offer a route through the knowledge base rather than a separately written chapter.</p>
@@ -139,11 +139,11 @@
 
 <p><strong>Fit context</strong> frames the selection and the concepts or folded modules representing its context. It changes the camera without moving nodes or changing the context.</p>
 
-<p>When a compact arrangement is available, fitting changes the button to <strong>Fit++</strong>. Press it to bring context nodes closer together along their connections. The selection stays fixed while the arrangement contracts around it. You can then drag context nodes for a clearer arrangement, perhaps for a presentation or screenshot. This works in any Graph mode; background nodes stay in place.</p>
+<p>Choose <strong>Graph → Auto layout</strong> to arrange connected ideas around your selection. Change Context or Depth and the nodes you still see keep their positions. Drag any node to improve the arrangement. Selecting a different concept starts a fresh layout.</p>
 
-<p>The layout notice disappears after a few seconds; the temporary arrangement stays active and draggable. Fit++ arrangements are temporary. Changing the selection, context, Graph mode or module representation restores the underlying layout.</p>
+<p>Use <strong>+</strong> to open a folded module. Drag its boundary or a member to move the group. Choose <strong>Re-layout</strong> to place the relevant concepts near the group and remove the boundary. Re-layout respects nodes you moved individually. Leave Auto layout and return to clear those adjustments.</p>
 
-<p>For lasting adjustments, enable <strong>Tools → Layouts → Edit personal layout</strong> and move nodes. These positions are saved as personal data. <strong>Reset to published layout</strong> restores the supplied arrangement. Panning and zooming never edit node positions. While Fit++ is active, dragging adjusts its temporary arrangement.</p>
+<p>For lasting adjustments, enable <strong>Tools → Layouts → Edit personal layout</strong> and move nodes. These positions are saved as personal data. <strong>Reset to published layout</strong> restores the supplied arrangement. Panning and zooming never edit node positions. Leave Auto layout before editing your personal layout.</p>
 
 <h2 id="read-clarify-and-add-notes">7. Read, clarify and add notes</h2>
 
@@ -196,9 +196,9 @@
 
 <p>Hover over a text reference, or tap it on a phone, to inspect its source without leaving your reading. A reference can point to a whole concept or a particular block. Block previews offer <strong>Read full block</strong>; <strong>Go to block</strong> opens that block in its owning concept or module. Close the preview to carry on where you were.</p>
 
-<p>Under <strong>Tools → Tutorials</strong>, choose a route and press <strong>Start</strong>, then <strong>Next</strong>. PhysicsKG operates the controls during guided playback. You can scroll and zoom Details, select text, use Contents and open clarifications. Other navigation, hover previews and study actions stay locked. <strong>Explore</strong> hides the tutorial card and hands control to you; <strong>Resume</strong> restores the tutorial checkpoint while retaining your notes and study activity. <strong>Exit</strong> returns to ordinary browsing. Each introduction provides a direct tutorial link.</p>
+<p>Under <strong>Tools → Tutorials</strong>, choose a route and press <strong>Start</strong>, then <strong>Next</strong>. PhysicsKG operates the controls during guided playback. You can scroll and zoom Details, select text, use Contents and open clarifications. You can also preview graph concepts, arrows and glossary symbols. <strong>Explore</strong> hides the tutorial card and hands control to you; <strong>Resume</strong> restores the tutorial checkpoint while retaining your notes and study activity. <strong>Exit</strong> returns to ordinary browsing. Each introduction provides a direct tutorial link.</p>
 
-<p>Choose <strong>Start with voice</strong> to hear narration alongside the card actions. On cards with a recording, untick <strong>Voice</strong> to stop it and tick it again to hear the clip from the start.</p>
+<p>For tutorials with recordings, choose <strong>Start with voice</strong> to hear narration alongside the card actions. On cards with a recording, untick <strong>Voice</strong> to stop it and tick it again to hear the clip from the start.</p>
 
 <h3 id="create-a-tutorial">Create or edit a tutorial</h3>
 
@@ -225,8 +225,8 @@
 <li><strong>A concept is inside a folded module:</strong> it is still selected. Expand that module to see the concept separately.</li>
 <li><strong>A context is too small or too large:</strong> check its relationship rule and Depth, then use Fit context.</li>
 <li><strong>Other material remains visible:</strong> choose Context only to remove background.</li>
-<li><strong>Nodes will not move:</strong> ordinary browsing locks dragging. Use Fit++ for a temporary arrangement or enable Personal layout editing.</li>
-<li><strong>An arrangement disappeared:</strong> a navigation action ended the temporary Fit++ arrangement; saved Personal positions remain available.</li>
+<li><strong>Nodes will not move:</strong> ordinary browsing locks dragging. Use Auto layout for a temporary arrangement or enable Personal layout editing.</li>
+<li><strong>An arrangement disappeared:</strong> selecting another concept or leaving Auto layout ends the temporary arrangement. Your saved positions remain available.</li>
 </ul>
 
 <p>Tap the <strong>K logo</strong> to restore the starting selection, graph settings, folded modules, equal pane split and camera. Your notes, progress, saved layouts and text size are preserved. Open Quick Start through Tools whenever you want an orientation. <strong>Tools → Version history</strong> gives publication dates and brief descriptions of changes.</p>

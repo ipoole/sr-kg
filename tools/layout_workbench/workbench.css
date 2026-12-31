@@ -125,3 +125,7 @@ tbody th { font-weight: 500; }
   aside { order: 1; }
   textarea { min-height: 11rem; }
 }
+#change-help { margin: 0; font-size: .89rem; color: #acc6dd; }
+#nodes .added circle { fill: #124639; stroke: #6ce9ab; }
+.tabs button[hidden] + button { border-radius: .4rem 0 0 .4rem; }
+.tabs button:not([hidden]) + button:not(:last-child) { border-radius: 0; margin-left: -1px; }

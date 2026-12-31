@@ -100,6 +100,8 @@ def test_notes_after_figures_and_existing_paragraphs_survive_figure_insertion(fi
     api, browser = playwright_browser
     with _open_browser_graph(api, browser, figure_output, {'viewport': {'width': width, 'height': 900}}) as graph:
         page = graph.page; graph.click_concept('2.1'); page.locator('#kg_view_select').select_option('details')
+        if page.locator("#kg_controls").is_visible():
+            page.locator("#kg_controls_toggle").click()
         unit = block(page)
         for selector, title in [('.kg-body-figure', 'Figure observation'), ('.concept-line', 'Passage observation')]:
             unit.locator(':scope > summary .kg-note-block-action').click()
@@ -123,3 +125,222 @@ def test_notes_after_figures_and_existing_paragraphs_survive_figure_insertion(fi
         figure_line = unit.locator('.kg-body-figure[data-figure-slot="vector"]').first.locator('xpath=ancestor::div[contains(@class,"concept-line")][1]')
         assert figure_line.evaluate("e=>e.nextElementSibling.matches('.user-note') && e.nextElementSibling.textContent.includes('Figure observation')")
         assert not graph.page_errors
+
+
+@pytest.mark.browser
+@pytest.mark.browser_full
+@pytest.mark.parametrize('width', [390, 1280], ids=['phone', 'desktop'])
+def test_minkowski_figure(fast_repo_browser_output, playwright_browser, width):
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, fast_repo_browser_output,
+                             {'viewport': {'width': width, 'height': 900}}) as graph:
+        page = graph.page
+        graph.click_concept('sr.minkowski_diagram')
+        page.locator('#kg_view_select').select_option('details')
+        unit = page.locator('#info_panel > [data-content-block-id="sr.minkowski_diagram.boost"]')
+        summary = unit.locator(':scope > summary')
+        assert summary.locator('.kg-content-preview svg').is_visible()
+        host = unit.locator('kg-interactive-figure')
+        slider = host.locator('input')
+        assert slider.count() == 0
+        summary.click()
+        slider.wait_for()
+        assert host.evaluate('e => e.scrollWidth <= e.clientWidth + 1')
+        assert not unit.locator('.kg-body-figure .concept-graphic').is_visible()
+        cells = host.locator('tbody tr:last-child td')
+        assert cells.all_text_contents() == ['0.00', '4.00', '16.00']
+        host.locator('button').first.click()
+        assert cells.all_text_contents() == ['3.00', '5.00', '16.00']
+        slider.press('Home')
+        assert cells.all_text_contents() == ['17.21', '17.67', '16.00']
+        slider.press('End')
+        assert cells.first.inner_text().startswith('-')
+        host.get_by_text('Reset').click()
+        assert slider.input_value() == '0.6'
+        summary.click()
+        slider.wait_for(state='detached')
+        summary.click()
+        slider.wait_for()
+        assert slider.count() == 1
+
+
+@pytest.mark.browser
+@pytest.mark.browser_full
+@pytest.mark.parametrize('width', [320, 390, 1280], ids=["narrow", "phone", "desktop"])
+def test_shear_keeps_arrow_and_reading_fixed(fast_repo_browser_output, playwright_browser, width):
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, fast_repo_browser_output,
+                             {'viewport': {'width': width, 'height': 900}}) as graph:
+        page = graph.page
+        graph.click_concept('math.tensor_transformation_law')
+        page.locator('#kg_view_select').select_option('details')
+        unit = page.locator('#info_panel > [data-content-block-id="math.tensor_transformation_law.shear"]')
+        unit.locator(':scope > summary').click()
+        host = unit.locator('kg-interactive-figure')
+        slider = host.locator('input')
+        slider.wait_for()
+        arrow = host.locator('svg path[transform]')
+        initial = arrow.get_attribute('transform')
+        cells = host.locator('tbody td:last-child')
+        for k, x, weight in [('1', '5', '2'), ('1.5', '6', '0'), ('2', '7', '−2'), ('-2', '−1', '14')]:
+            slider.fill(k)
+            assert cells.all_text_contents() == [x, '2', '4', weight, '24']
+            assert arrow.get_attribute('transform') == initial
+            assert host.evaluate('e => e.scrollWidth <= e.clientWidth + 1')
+        host.get_by_text('Reset').click()
+        assert cells.all_text_contents() == ['3', '2', '4', '6', '24']
+        units = host.locator('tbody tr > td:nth-child(2)')
+        assert units.all_text_contents() == ['L₁', 'L₂', '°C/L₁', '°C/L₂', '°C']
+        slider.fill('1')
+        host.get_by_role('button', name='Metric tensor').click()
+        assert slider.input_value() == '1'
+        assert arrow.get_attribute('transform') == initial
+        matrix = host.locator('.shear-matrix').last.locator('span')
+        assert matrix.all_text_contents() == ['1', '−1', '−1', '2']
+        assert cells.last.inner_text() == '25 − 20 + 8 = 13 cm²'
+        assert units.all_text_contents() == ['L₁', 'L₂', 'cm²/(LᵢLⱼ)', 'cm²']
+        slider.fill('1.95')
+        assert matrix.all_text_contents() == ['1', '−1.95', '−1.95', '4.8025']
+        assert host.evaluate('e => e.scrollWidth <= e.clientWidth + 1')
+        host.get_by_role('button', name='Reset').click()
+        assert matrix.all_text_contents() == ['1', '0', '0', '1']
+        host.get_by_role('button', name='Vector & covector').click()
+        assert cells.all_text_contents() == ['3', '2', '4', '6', '24']
+        assert units.all_text_contents() == ['L₁', 'L₂', '°C/L₁', '°C/L₂', '°C']
+
+
+@pytest.mark.browser
+@pytest.mark.browser_full
+@pytest.mark.parametrize('width', [320, 1280], ids=['phone', 'desktop'])
+def test_travelling_clock(fast_repo_browser_output, playwright_browser, width):
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, fast_repo_browser_output,
+                             {'viewport': {'width': width, 'height': 900}}) as graph:
+        page = graph.page
+        graph.click_concept('sr.time_dilation')
+        page.locator('#kg_view_select').select_option('details')
+        unit = page.locator('#info_panel > [data-content-block-id="sr.time_dilation.travelling_clock"]')
+        summary = unit.locator(':scope > summary')
+        summary.click()
+        host = unit.locator('kg-interactive-figure')
+        speed = host.get_by_role('slider', name='Ship speed β')
+        scrub = host.get_by_role('slider', name='Earth time in seconds')
+        play = host.locator('[data-play]')
+        values = host.locator('[data-value]')
+        scrub.wait_for()
+        assert host.evaluate('e => e.scrollWidth <= e.clientWidth + 1')
+        assert values.all_text_contents() == ['10.00 s', '5.00 s', '8.00 s']
+        assert host.locator('[data-pulses] path').count() == 3
+        energy = host.locator('[data-energy]')
+        assert energy.is_visible()
+        assert '6,241 TWh' in energy.inner_text()
+        speed.fill('0.01')
+        assert '1.43 days' in energy.inner_text()
+        speed.fill('0')
+        assert energy.inner_text() == "0 TWh"
+        assert values.all_text_contents() == ['10.00 s'] * 3
+        assert host.locator('[data-pulses] path').count() == 0
+        speed.fill('0.99')
+        assert values.all_text_contents() == ['10.00 s', '0.71 s', '1.41 s']
+        speed.fill('0.6')
+        host.get_by_role('button', name='Reset').click()
+        assert values.all_text_contents() == ['0.00 s'] * 3
+        play.click()
+        page.wait_for_function('() => document.querySelector("[data-clock=time] [data-value]").textContent !== "0.00 s"')
+        play.click()
+        assert play.inner_text() == 'Play'
+        scrub.fill('5')
+        assert values.all_text_contents() == ['5.00 s', '2.50 s', '4.00 s']
+        summary.click()
+        scrub.wait_for(state='detached')
+        summary.click()
+        scrub.wait_for()
+        assert scrub.input_value() == '5'
+        route = host.get_by_role('checkbox', name='Round trip')
+        route.check()
+        hulls = host.locator('[data-hull]')
+        def scales():
+            return hulls.evaluate_all('els => els.map(e => e.transform.baseVal[0].matrix.a)')
+        scrub.fill('20')
+        assert values.all_text_contents() == ['20.00 s', '10.00 s', '16.00 s']
+        assert scales() == [-1, 1]
+        speed.fill("0.95")
+        assert scales() == [-1, 1]
+        speed.fill("0.6")
+        scrub.fill('26')
+        assert host.locator('[data-now]').text_content().endswith('8.40')
+        assert host.locator('[data-then]').text_content().endswith('9.75')
+        scrub.fill('32')
+        assert scales() == [-1, -1]
+        assert values.all_text_contents() == ['32.00 s', '16.00 s', '25.60 s']
+        scrub.fill('40')
+        assert values.all_text_contents() == ['40.00 s', '32.00 s', '32.00 s']
+        assert host.locator('[data-pulses] path').count() == 0
+        speed.fill('0')
+        assert energy.inner_text() == "0 TWh"
+        assert scales() == [1, 1]
+        speed.fill('0.6')
+        route.uncheck()
+        scrub.fill('39.95')
+        play.click()
+        host.get_by_role('button', name='Play').wait_for()
+        assert values.all_text_contents() == ['40.00 s', '20.00 s', '32.00 s']
+        assert play.inner_text() == 'Play'
+        play.click()
+        host.get_by_role('button', name='Pause').wait_for()
+        page.locator('#info_panel').evaluate('e => e.scrollTop = 0')
+        host.get_by_role('button', name='Play').wait_for()
+        assert not graph.page_errors
+
+
+@pytest.mark.browser
+@pytest.mark.browser_full
+@pytest.mark.parametrize('width', [320, 1280], ids=['phone', 'desktop'])
+def test_two_pulse_experiment(fast_repo_browser_output, playwright_browser, width):
+    api, browser = playwright_browser
+    with _open_browser_graph(api, browser, fast_repo_browser_output,
+                             {'viewport': {'width': width, 'height': 920}}) as graph:
+        page = graph.page
+        graph.click_concept('sr.mass_energy_equivalence')
+        page.locator('#kg_view_select').select_option('details')
+
+        def experiment(name):
+            unit = page.locator(f'#info_panel > [data-content-block-id="sr.mass_energy_equivalence.{name}"]')
+            unit.locator(':scope > summary').click()
+            return unit.locator('kg-interactive-figure')
+
+        pulse = experiment('light_emission')
+        speed = pulse.get_by_role('slider')
+        speed.wait_for()
+        # At a common elapsed time the emitter covers β times the distance light travels.
+        origin, moving = pulse.locator("[data-emitter]").evaluate_all(
+            "es => es.map(e => e.transform.baseVal[0].matrix.e)")
+        front = pulse.locator("[data-light]").last.evaluate("e => e.transform.baseVal[0].matrix.e")
+        assert origin < moving < front
+        assert (moving - origin) / (front - origin) == pytest.approx(0.6)
+        assert pulse.locator('[data-total]').all_text_contents() == ['Total 100 J', 'Total 125 J']
+        assert pulse.locator('[data-left]').last.text_content() == '← 25 J'
+        assert pulse.locator('[data-right]').last.text_content() == '100 J →'
+        speed.fill('0')
+        assert pulse.locator('[data-emitter]').evaluate_all(
+            'es => es[0].getAttribute("transform") === es[1].getAttribute("transform")')
+        speed.fill('0.9')
+        assert pulse.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+        pulse.get_by_role('button', name='Play').click()
+        pulse.get_by_role('button', name='Pause').click()
+        left, right, left_prime, right_prime = pulse.locator("[data-light]").evaluate_all(
+            "es => es.map(e => e.transform.baseVal[0].matrix.e)")
+        assert (left, right) == (left_prime, right_prime)
+        assert right < front
+        ledger = experiment('light_inertia')
+        ledger_speed = ledger.get_by_role('slider')
+        assert ledger_speed.input_value() == '0.9'
+        assert ledger.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+        ledger_speed.fill('0.6')
+        assert speed.input_value() == '0.6'
+        assert ledger.locator('[data-result]').text_content().endswith('125 J − 100 J = 25 J')
+        speed.fill('0')
+        assert ledger.locator('[data-result]').text_content().endswith('100 J − 100 J = 0 J')
+        ledger_speed.fill('0.8')
+        assert pulse.locator('[data-result]').text_content().endswith('66.67 J')
+        assert ledger.locator('svg').get_attribute('aria-label').endswith('66.67 J')

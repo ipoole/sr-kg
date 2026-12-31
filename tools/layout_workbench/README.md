@@ -22,6 +22,46 @@ and needs no viewer build, package install, server, or network access.
    hidden nodes) and current anchor as one JSON file. **Open case** restores
    it for another session.
 
+## Trying incremental layout (C10 and C11)
+
+Choose one of the five **Incremental · C10 / C11** examples at the bottom of the
+Example menu. **Before** shows the original C9 layout. **Start** shows the
+changed context with the new concepts highlighted in green. **Run layout**
+places them. Switch between the three views to compare positions at the same
+scale. C11 is selected by default. Choose C10 to compare single-node moves or
+C9 for a fresh layout of the changed graph.
+
+| Anchor | Change | Retained | Added |
+| --- | --- | ---: | ---: |
+| GR-1.6 | Open MATHS-2 | 5 | 3 |
+| SR-3.6 | Open SR-1 | 6 | 2 |
+| GR-5.6 | Open GR-3 | 12 | 3 |
+| SR-6.12 | Open SR-4 and SR-3 | 13 | 7 |
+| GR-1.6 | Increase depth from one to two hops | 3 | 6 |
+
+The expansion cases use the mixed examples below. Offsets from the module
+centres and the new links were captured in PhysicsKG. The growth case gives
+siblings the same starting point below their parent. All five use a fixed
+anchor. Save case preserves the previous graph and its coordinates in the
+optional `previous` field. Ordinary single-graph cases continue to use C9 by
+default. Both incremental algorithms require a previous graph and are excluded from
+single-graph benchmarks.
+
+C10 locks retained nodes at their Start positions, including any manual
+adjustments. It probes nearby positions for new nodes, then revisits them in
+reverse order with all links present. It rejects footprint overlaps and
+prefers fewer obstructed edges, then fewer upward links, then lower movement
+plus mean incident edge length. Keeping the search local can leave upward
+edges and crossings. The movement rows compare retained nodes with Before
+and additions with their preferred Start positions, in graph units.
+
+C11 follows C10 with one pass over added nodes. When a single added neighbour
+blocks a preferred position, C11 tries shifting that neighbour just far enough
+to clear it, by at most one concept radius. It checks both axes and rejects
+increases in overlaps, edge hits on shapes, upward edges, crossings, mean
+movement or total edge length. Retained nodes stay fixed. To see this, open
+SR-6.12 and compare the edge from SR-6.5 to SR-3.5 in C10 and C11.
+
 ## Input and measurements
 
 The DOT subset supports a single directed graph, named nodes, directed edge
@@ -182,6 +222,8 @@ the page. Distances are in graph units unless specified.
 - [layout.js](layout.js) defines label and padding geometry.
 - [grid_layout.js](../../srkg/viewer_assets/grid_layout.js) supplies the shared
   circle geometry, staggered spacing, grid placement and nudging code for the workbench and viewer.
+  C10 and C11 also live here. They take preferred positions and a map of previous
+  positions in workbench units. The viewer currently runs C9 for every fresh layout.
   C5 through C9 use `grid` and `gridBox`. Each box dimension must be larger than one
   grid step and smaller than two. Both share the nudging settings in `layers`.
   Its 10% overlap limit applies to
