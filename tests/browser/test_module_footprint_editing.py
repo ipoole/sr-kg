@@ -135,7 +135,7 @@ def test_full_dataset_module_boxes_fit_their_labels_and_contents(shared_repo_bro
         })()
       }));
     }""")
-    assert len(results) == 15
+    assert len(results) == 19
     for result in results:
         for side in ('left', 'right', 'top', 'bottom'):
             assert result['bounds'][side] == pytest.approx(result['footprint'][side], abs=1), result['id']

@@ -21,7 +21,7 @@ from srkg.model import Module
 STRUCTURAL_RELATIONS = frozenset(
     {"REQUIRES", "DERIVES_FROM", "CONSTRUCTED_FROM"}
 )
-_MODULE_CODE = re.compile(r"^(SR-\d+|GR-\d+|MATHS-\d+)(?:\s|$)")
+_MODULE_CODE = re.compile(r"^([A-Z][A-Z0-9]*-\d+)(?:\s|$)")
 
 
 @dataclass(frozen=True)
@@ -288,7 +288,7 @@ def module_display_code(module: Module) -> str:
     match = _MODULE_CODE.match(module.title.strip())
     if not match:
         raise ValueError(
-            f"Module {module.module_id} title does not start with SR-N, GR-N, or MATHS-N"
+            f"Module {module.module_id} title must start with a module code such as QM-1"
         )
     return match.group(1)
 
