@@ -36,6 +36,13 @@ file of non-empty `[background, border]` hex-colour pairs), and optional `graphi
 is ordered by `(sequence, id)` and has no fixed list of domain names. No shared
 registration file changes when adding a package. See [domain packages](domain_packages.md).
 
+An optional domain-level `block_redirects` mapping pairs retired concept block IDs
+with surviving IDs in the same concept. Targets must be current blocks. The
+viewer resolves old tutorial commands and note anchors without changing the
+saved records. If the original paragraph cannot be matched, the note appears
+at the start of the replacement. An explicit read or unread mark on the
+surviving block takes precedence over a tick from a retired block.
+
 Single-root `manifest.yaml` datasets remain supported for tests/library callers.
 The table contracts below apply to both forms; collection tables are composed
 in memory, never written back to a combined source CSV. The domain directory

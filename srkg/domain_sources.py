@@ -25,6 +25,7 @@ class DomainPackage:
     initial_selection: str = ""
     palette: tuple[tuple[str, str], ...] = ()
     shared_edge_types: tuple[str, ...] | None = None
+    block_redirects: tuple[tuple[str, str], ...] = ()
 
 
 def discover_domains(paths, *, domains=None) -> tuple[DomainPackage, ...]:
@@ -62,6 +63,9 @@ def discover_domains(paths, *, domains=None) -> tuple[DomainPackage, ...]:
         shared = manifest.get("shared_edge_types")
         if shared is not None and not isinstance(shared, str):
             raise KnowledgeBaseLoadError(f"{manifest_path}: shared_edge_types must be a space-separated list")
+        redirects = manifest.get("block_redirects", {})
+        if not isinstance(redirects, dict):
+            raise KnowledgeBaseLoadError(f"{manifest_path}: block_redirects must map old IDs to current IDs")
         # Package metadata must stay within its owning directory.
         for role in ("nodes", "edges", "content_blocks", "study_questions", "study_question_options",
                      "references", "reference_links", "graphic_designs", "module_graphic_designs",
@@ -75,7 +79,8 @@ def discover_domains(paths, *, domains=None) -> tuple[DomainPackage, ...]:
                                       str(manifest.get("display_name", domain_id.upper())),
                                       str(manifest.get("initial_selection", "")),
                                       _read_palette(manifest_path.parent, manifest.get("module_palette")),
-                                      tuple(shared.split()) if shared is not None else None))
+                                      tuple(shared.split()) if shared is not None else None,
+                                      tuple(redirects.items())))
     if not packages:
         raise KnowledgeBaseLoadError(f"No domain.yaml packages found in {root}")
     ids = [package.id for package in packages]
@@ -149,6 +154,9 @@ def _owned(package, tables):
     links = tables.get("reference_links")
     block_ids = _ids(tables.get("content_blocks"), "block_id")
     owned_blocks = block_ids | _ids(tables.get("module_content_blocks"), "block_id")
+    for old, new in package.block_redirects:
+        if old in owned_blocks or new not in block_ids or not old.startswith(package.id + "."):
+            raise KnowledgeBaseLoadError(f"{package.id}: invalid block redirect {old} -> {new}")
     foreign_blocks = _ids(tables.get("block_symbols"), "block_id") - owned_blocks
     if foreign_blocks:
         raise KnowledgeBaseLoadError(f"{package.paths.block_symbols}: symbol rows must belong to {package.id}: "

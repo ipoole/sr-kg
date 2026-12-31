@@ -17,6 +17,11 @@ notes, not another publication to maintain. Preserve useful scope decisions and
 unresolved questions in the domain's review/source worklists. Keep concept, block,
 question and clarification identities stable: notes, ticks and tutorials use them.
 
+When consolidating blocks, keep the surviving ID and point each retired ID to
+its current replacement in the domain manifest’s `block_redirects` mapping.
+Keep the owner and any annotated clarification slots. Update authored references
+and voiced tutorial targets too. Redirects support older personal data.
+
 ## Teaching style
 
 Aim for **70 on our succinct–expansive scale**. The [20 and 80 examples](exposition_style_scale.md)
@@ -42,6 +47,41 @@ alternative routes and why a step follows. Put commentary about our authoring
 process, graph maintenance or migration decisions in review notes. Avoid repeatedly
 telling learners how the KB was constructed.
 
+### Make the provenance of each claim clear
+
+A reader should be able to tell why a statement is justified, in prose as well
+as in equations, even when they choose to skip the details. Use ordinary
+connective prose. There is no need to label every step.
+
+Use enough words to explain why the next step is needed. When changing from
+one argument to another, say what the first has established, what question
+it leaves open and how the next argument can answer it. A short summary of
+two results can leave the reader to guess the connection.
+
+- Distinguish a definition or convention from a physical assumption, observation
+  or result. Recall familiar background briefly when its conditions matter
+  (“Since the system is isolated, …”).
+- For an established result, state what you need and use a `\cref` to the
+  relevant argument, including one in the same concept. A glossary entry
+  explains a symbol but may leave the reason for an equation unclear.
+- For a direct consequence, “so” or “because” may suffice. If readers need to
+  do some work, give them a starting point and an operation (“Substitute the
+  two energies and collect the terms in velocity”). Put routine intermediate
+  steps in a clarification when useful.
+- Give a surprising step room. Invite a prediction, draw attention to the
+  observation that upsets it and explain what can now be inferred. Emphasise
+  the insight sparingly. Keep the decisive reasoning in the main text.
+- A Definition can state the result upfront. In an Explanation, flag a result
+  still to be established and say where the argument will come from. If there
+  are two routes, use the introduction to distinguish their starting points
+  and exactly what each establishes.
+
+When a diagram supports an argument, keep the same quantities, signs and
+order in the picture, worked example and algebra. Let the reader trace one
+number through all three. Show which inputs are measured, which are inferred
+and which remain unknown. Check that a diagram still makes sense if opened
+on its own or with a different setting from the worked example.
+
 ## Blocks and sequential reading
 
 Order a concept's blocks as a sensible exposition for someone reading them all
@@ -64,7 +104,9 @@ Do not automatically extract the first sentence. A body should add substance
 rather than merely paraphrase its statement. Definitions can be short.
 
 Aim for bite-sized blocks a learner can digest and mark read in a few minutes,
-without imposing a word limit. Split long arguments at meaningful results. Each
+without imposing a word limit. Split long arguments at meaningful results.
+Keep a question with its answer and a short worked example with its interpretation
+when separating them would force the reader to reconstruct the argument. Each
 part should state its starting result, introduce local notation and reach an
 identifiable conclusion.
 

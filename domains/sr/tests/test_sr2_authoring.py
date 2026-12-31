@@ -44,10 +44,12 @@ def test_sr2_has_statement_led_self_contained_blocks(kb):
 
 
 def test_sr2_retains_note_scopes_and_tutorial_targets(kb):
+    redirects = next(d for d in kb.domain_data() if d["id"] == "sr").get("blockRedirects", {})
     for old in BASELINE['blocks']:
         if old['owner'] not in OWNERS and old['owner'] != MODULE:
             continue
-        unit = kb.content_units[old['block_id']]
+        unit = kb.content_units[redirects.get(old['block_id'], old['block_id'])]
+        assert unit.owner_id == old["owner"]
         slots = {path + (p.slot,) for p, path in walk(unit.parts)
                  if isinstance(p, ContentExplanation)}
         assert {tuple(p) for p in old['local_slots']} <= slots, old['block_id']

@@ -6,6 +6,13 @@ sequence: 10
 initial_selection: module:sr.electromagnetic_structure_gauge_and_stress_energy
 module_palette: module_palette.json
 graphics: graphics.registry
+block_redirects:
+  sr.mass_energy_equivalence.rest_frame: sr.mass_energy_equivalence.definition
+  sr.mass_energy_equivalence.heating_calculation: sr.mass_energy_equivalence.heated_box
+  sr.mass_energy_equivalence.historical_context: sr.mass_energy_equivalence.light_emission
+  sr.mass_energy_equivalence.summary: sr.mass_energy_equivalence.not_substance_conversion
+  sr.mass_energy_equivalence.mass_change: sr.mass_energy_equivalence.light_inertia
+  sr.mass_energy_equivalence.total_energy_warning: sr.mass_energy_equivalence.three_energies
 files:
   nodes: data/nodes.csv
   edges: data/edges.csv

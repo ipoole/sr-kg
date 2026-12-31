@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 235" text-anchor="middle" font-size="21"
+    role="img" aria-label="Moving-frame loss 125 J minus rest-frame loss 100 J gives kinetic energy loss 25 J">
+    <rect width="440" height="235" rx="12" fill="currentColor" opacity=".05"/>
+    <rect x="311" y="40" width="120" height="186" rx="8" fill="var(--boost-axis, #116ba0)" opacity=".09"/>
+    <rect x="8" y="173" width="423" height="53" rx="8" fill="var(--boost-axis, #116ba0)" opacity=".1"/>
+    <text x="146" y="28" fill="currentColor" font-weight="400">Before</text><text x="246" y="28" fill="currentColor" font-weight="400">After</text><text x="370" y="28" fill="var(--boost-axis, #116ba0)" font-weight="650">Loss</text>
+    <text x="56" y="73" fill="currentColor" font-weight="400">Moving</text><text x="146" y="73" fill="currentColor" font-weight="400">H<tspan dy="6" font-size="15">b</tspan></text><text x="196" y="73" fill="currentColor" font-weight="400">−</text><text x="246" y="73" fill="currentColor" font-weight="400">H<tspan dy="6" font-size="15">a</tspan></text><text x="293" y="73" fill="currentColor" font-weight="400">=</text><text x="370" y="73" fill="currentColor" font-weight="650">125 J</text>
+    <text x="146" y="108" fill="currentColor" font-weight="400">−</text><text x="246" y="108" fill="currentColor" font-weight="400">−</text><text x="370" y="108" fill="currentColor" font-weight="400">−</text>
+    <text x="56" y="145" fill="currentColor" font-weight="400">Rest</text><text x="146" y="145" fill="currentColor" font-weight="400">E<tspan dy="6" font-size="15">b</tspan></text><text x="196" y="145" fill="currentColor" font-weight="400">−</text><text x="246" y="145" fill="currentColor" font-weight="400">E<tspan dy="6" font-size="15">a</tspan></text><text x="293" y="145" fill="currentColor" font-weight="400">=</text><text x="370" y="145" fill="currentColor" font-weight="650">100 J</text>
+    <path d="M12 165H428" stroke="currentColor" opacity=".6"/>
+    <text x="56" y="206" fill="currentColor" font-weight="400">Kinetic</text><text x="146" y="206" fill="currentColor" font-weight="400">K<tspan dy="6" font-size="15">b</tspan></text><text x="196" y="206" fill="currentColor" font-weight="400">−</text><text x="246" y="206" fill="currentColor" font-weight="400">K<tspan dy="6" font-size="15">a</tspan></text><text x="293" y="206" fill="currentColor" font-weight="400">=</text><text x="370" y="206" fill="var(--boost-axis, #116ba0)" font-weight="650">25 J</text>
+  </svg>
