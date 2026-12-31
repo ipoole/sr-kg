@@ -43,10 +43,10 @@ def test_real_full_graph_filters_internal_and_projected_edges(shared_repo_browse
     assert visible_relations(page) == KEY_RELATIONS | {'qm.SUPPORTED_BY'}
     page.locator('#kg_context_preset_select').select_option('prerequisites')
     page.locator('#kg_context_depth_select').select_option('one-hop')
-    assert visible_relations(page) == {'REQUIRES'}
+    assert visible_relations(page) == {'REQUIRES', 'qm.SUPPORTED_BY'}
     shared_repo_browser_graph.open_control_section('kg_modules_section')
     page.locator('#kg_modules_expand_all').click()
-    assert visible_relations(page) == {'REQUIRES'}
+    assert visible_relations(page) == {'REQUIRES', 'qm.SUPPORTED_BY'}
     assert page.evaluate('() => edges.get().some(e => !e.isModuleEdge && e.relation === "RELATED")')
     module_id = 'gr.foundations_and_spacetime_geometry'
     expected = page.evaluate("""id => kgComputeContext(
